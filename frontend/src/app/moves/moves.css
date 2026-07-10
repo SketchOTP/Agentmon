@@ -220,6 +220,47 @@
   color: #fca5a5;
 }
 
+.move-mastery-governance-block {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid color-mix(in srgb, #a78bfa 35%, var(--border));
+  background: color-mix(in srgb, #a78bfa 8%, transparent);
+}
+
+.move-mastery-governance-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #a78bfa 50%, var(--border));
+  color: #c4b5fd;
+}
+
+.move-mastery-governance-mastered {
+  color: #fde68a;
+  border-color: color-mix(in srgb, #fde68a 45%, var(--border));
+}
+
+.move-mastery-governance-meta {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.move-mastery-governance-reason {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.move-mastery-governance-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 .move-proposal-block {
   display: flex;
   flex-direction: column;
@@ -568,6 +609,11 @@
 .move-status-probation {
   color: #fde68a;
   border-color: color-mix(in srgb, #fde68a 45%, var(--border));
+}
+
+.move-status-mastered {
+  color: #c4b5fd;
+  border-color: color-mix(in srgb, #c4b5fd 45%, var(--border));
 }
 
 .skillsmith-status-probation {

@@ -139,6 +139,18 @@ export default function MovesPage() {
   );
 }
 
+const MASTERY_DECISION_LABELS: Record<string, string> = {
+  promote_to_mastered: "Promoted",
+  continue_active: "Continue active",
+  block_mastery: "Blocked",
+  needs_more_evidence: "Needs more evidence",
+};
+
+function formatMasteryDecision(decision: string): string {
+  if (!decision) return "";
+  return MASTERY_DECISION_LABELS[decision] ?? formatSnakeLabel(decision);
+}
+
 function formatSnakeLabel(label: string): string {
   return label
     .split("_")
@@ -183,7 +195,11 @@ function MoveCard({
         </span>
         <span
           className={`move-status-badge${
-            skill.status === "probation" ? " move-status-probation" : ""
+            skill.status === "probation"
+              ? " move-status-probation"
+              : skill.status === "mastered"
+                ? " move-status-mastered"
+                : ""
           }`}
         >
           {skill.status}
@@ -211,7 +227,7 @@ function MoveCard({
         <div className="move-mastery-readiness-block">
           <span
             className={`move-mastery-readiness-badge move-mastery-${skill.mastery_readiness_label.replace(/_/g, "-")}`}
-            title="Mastery readiness from battle evidence — not mastered status"
+            title="Mastery readiness from battle evidence — governed promotion is autonomous"
           >
             Mastery readiness: {formatSnakeLabel(skill.mastery_readiness_label)}
           </span>
@@ -225,6 +241,52 @@ function MoveCard({
               ))}
             </ul>
           ) : null}
+        </div>
+      ) : null}
+      {skill.status === "active" || skill.status === "mastered" ? (
+        <div className="move-mastery-governance-block">
+          <span
+            className={`move-mastery-governance-badge${
+              skill.status === "mastered" ? " move-mastery-governance-mastered" : ""
+            }`}
+            title="Runtime mastery governance — no operator approval required"
+          >
+            Mastery status:{" "}
+            {skill.mastery_governance.mastery_status ||
+              (skill.status === "mastered" ? "Mastered" : "Active")}
+          </span>
+          {skill.mastery_governance.mastery_decision ? (
+            <p className="move-mastery-governance-meta">
+              Decision{" "}
+              <strong>{formatMasteryDecision(skill.mastery_governance.mastery_decision)}</strong>
+              {skill.mastery_governance.evidence_count > 0 ? (
+                <>
+                  {" "}
+                  · Evidence <strong>{skill.mastery_governance.evidence_count}</strong>
+                </>
+              ) : null}
+            </p>
+          ) : skill.mastery_governance.evidence_count > 0 ? (
+            <p className="move-mastery-governance-meta">
+              Evidence <strong>{skill.mastery_governance.evidence_count}</strong>
+            </p>
+          ) : null}
+          {skill.mastery_governance.mastery_decision_reason ? (
+            <p className="move-mastery-governance-reason">
+              {skill.mastery_governance.mastery_decision_reason}
+            </p>
+          ) : null}
+          {skill.mastery_governance.blocking_reasons.length > 0 ? (
+            <ul className="move-mastery-blocking-list">
+              {skill.mastery_governance.blocking_reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="move-mastery-governance-note">
+            Autonomous runtime governance — operator approval is override only. No XP,
+            evolution, or avatar changes from mastery.
+          </p>
         </div>
       ) : null}
       {skill.status === "probation" || skill.probation_trial.trial_status ? (

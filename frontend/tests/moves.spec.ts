@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+const defaultMasteryGovernance = {
+  mastery_status: "",
+  mastery_decision: "",
+  mastery_decision_reason: "",
+  evidence_count: 0,
+  blocking_reasons: [] as string[],
+  reviewed_at: null,
+};
+
 const defaultMasteryReadiness = {
   mastery_readiness_label: "",
   mastery_readiness_score: 0,
@@ -52,6 +61,7 @@ const mockMovesWithUsage = {
         evidence_task_ids: ["task-abc-123", "task-abc-456"],
       },
       ...defaultMasteryReadiness,
+      mastery_governance: defaultMasteryGovernance,
     },
   ],
 };
@@ -88,6 +98,7 @@ const mockMovesPromotionEligible = {
         evidence_task_ids: ["task-promote-1"],
       },
       ...defaultMasteryReadiness,
+      mastery_governance: defaultMasteryGovernance,
     },
   ],
 };
@@ -119,6 +130,7 @@ const mockMovesEmptyUsage = {
       allowed_lifecycle_actions: [],
       probation_trial: defaultProbationTrial,
       ...defaultMasteryReadiness,
+      mastery_governance: defaultMasteryGovernance,
     },
   ],
 };
@@ -664,6 +676,7 @@ const mockMovesActiveFromProbation = {
       mastery_readiness_reason: "7 uses, 6 autonomous helped, 0 hurt, 0 irrelevant.",
       mastery_blocking_reasons: [],
       mastery_evidence_task_ids: ["task-active-1"],
+      mastery_governance: defaultMasteryGovernance,
     },
   ],
 };
@@ -721,6 +734,7 @@ const mockMovesRejectedProbation = {
         reviewed_at: "2026-07-10T15:00:00.000Z",
       },
       ...defaultMasteryReadiness,
+      mastery_governance: defaultMasteryGovernance,
     },
   ],
 };
@@ -756,6 +770,100 @@ const mockMovesMasteryReadiness = {
       mastery_readiness_reason: "8 uses, 8 helped (8 autonomous), 0 hurt, no hallucination involvement.",
       mastery_blocking_reasons: [],
       mastery_evidence_task_ids: ["task-mastery-1", "task-mastery-2"],
+      mastery_governance: {
+        ...defaultMasteryGovernance,
+        mastery_status: "Active",
+        mastery_decision: "needs_more_evidence",
+        mastery_decision_reason: "Awaiting autonomous mastery review.",
+        evidence_count: 8,
+      },
+    },
+  ],
+};
+
+const mockMovesMasteredGovernance = {
+  agent_level: 1,
+  slot_capacity: 4,
+  total: 1,
+  skills: [
+    {
+      id: "skill-mastered",
+      name: "Mastered Move",
+      purpose: "Governed mastery promotion.",
+      domain: "general",
+      status: "mastered",
+      trust_level: "untrusted",
+      usage: {
+        usage_count: 8,
+        helped_count: 8,
+        hurt_count: 0,
+        irrelevant_count: 0,
+        last_used_at: "2026-01-02T00:00:00Z",
+        last_task_id: "task-mastered-1",
+      },
+      readiness_label: "reliable",
+      readiness_reason: "8 uses, 8 helped, 0 hurt.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Mastered move.",
+      allowed_lifecycle_actions: [],
+      probation_trial: defaultProbationTrial,
+      mastery_readiness_label: "",
+      mastery_readiness_score: 0,
+      mastery_readiness_reason: "",
+      mastery_blocking_reasons: [],
+      mastery_evidence_task_ids: [],
+      mastery_governance: {
+        ...defaultMasteryGovernance,
+        mastery_status: "Mastered",
+        mastery_decision: "promote_to_mastered",
+        mastery_decision_reason: "Near mastery with 8 distinct task evidence rows.",
+        evidence_count: 8,
+        reviewed_at: "2026-07-10T16:00:00.000Z",
+      },
+    },
+  ],
+};
+
+const mockMovesBlockedMastery = {
+  agent_level: 1,
+  slot_capacity: 4,
+  total: 1,
+  skills: [
+    {
+      id: "skill-blocked",
+      name: "Blocked Mastery Move",
+      purpose: "Anti-gaming block.",
+      domain: "general",
+      status: "active",
+      trust_level: "untrusted",
+      usage: {
+        usage_count: 8,
+        helped_count: 4,
+        hurt_count: 4,
+        irrelevant_count: 0,
+        last_used_at: "2026-01-02T00:00:00Z",
+        last_task_id: "task-blocked-1",
+      },
+      readiness_label: "harmful",
+      readiness_reason: "Repeated hurt outcomes.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Active move.",
+      allowed_lifecycle_actions: [],
+      probation_trial: defaultProbationTrial,
+      mastery_readiness_label: "blocked",
+      mastery_readiness_score: 0.2,
+      mastery_readiness_reason: "8 uses, 4 autonomous helped, 4 hurt; blocked by anti-gaming checks.",
+      mastery_blocking_reasons: ["Repeated hurt outcomes (4 hurt)."],
+      mastery_evidence_task_ids: ["task-blocked-1"],
+      mastery_governance: {
+        ...defaultMasteryGovernance,
+        mastery_status: "Active",
+        mastery_decision: "block_mastery",
+        mastery_decision_reason: "Repeated hurt outcomes (4 hurt).",
+        evidence_count: 8,
+        blocking_reasons: ["Repeated hurt outcomes (4 hurt)."],
+        reviewed_at: "2026-07-10T16:05:00.000Z",
+      },
     },
   ],
 };
@@ -868,5 +976,80 @@ test.describe("Moves page mastery readiness visibility", () => {
     await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toHaveCount(0);
     await expect(page.getByText(/Mastery achieved/i)).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Promote to mastered/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /approve mastery/i })).toHaveCount(0);
+  });
+});
+
+test.describe("Moves page mastery governance visibility", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposalsEmpty),
+      }),
+    );
+  });
+
+  test("shows mastered status for mastered moves", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesMasteredGovernance),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toBeVisible();
+    await expect(page.getByText("Mastery status: Mastered")).toBeVisible();
+    await expect(page.getByText("Decision Promoted")).toBeVisible();
+    await expect(page.getByText(/Evidence/)).toBeVisible();
+  });
+
+  test("shows blocked and needs-more-evidence decisions", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesBlockedMastery),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Decision Blocked")).toBeVisible();
+    await expect(page.locator(".move-mastery-governance-reason")).toContainText(
+      "Repeated hurt outcomes (4 hurt)",
+    );
+  });
+
+  test("governance UI does not require operator approval", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesMasteredGovernance),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText(/operator approval is override only/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /approve mastery/i })).toHaveCount(0);
+  });
+
+  test("does not show XP or evolution change from mastery", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesMasteredGovernance),
+      }),
+    );
+
+    await page.goto("/moves");
+    const governance = page.locator(".move-mastery-governance-block");
+    await expect(governance.getByText(/No XP/i)).toBeVisible();
+    await expect(governance.getByText(/evolution/i)).toBeVisible();
+    await expect(governance.getByText(/avatar/i)).toBeVisible();
   });
 });

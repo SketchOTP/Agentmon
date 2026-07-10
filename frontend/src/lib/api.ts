@@ -276,6 +276,15 @@ export type ProbationTrialSummary = {
   reviewed_at: string | null;
 };
 
+export type MasteryGovernanceSummary = {
+  mastery_status: string;
+  mastery_decision: string;
+  mastery_decision_reason: string;
+  evidence_count: number;
+  blocking_reasons: string[];
+  reviewed_at: string | null;
+};
+
 export type MoveSkill = {
   id: string;
   name: string;
@@ -295,6 +304,7 @@ export type MoveSkill = {
   mastery_readiness_reason: string;
   mastery_blocking_reasons: string[];
   mastery_evidence_task_ids: string[];
+  mastery_governance: MasteryGovernanceSummary;
 };
 
 export type MovesResponse = {

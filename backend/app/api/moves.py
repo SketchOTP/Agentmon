@@ -14,6 +14,9 @@ from app.schemas.moves import (
     ArchiveMoveRequest,
     ArchiveMoveResponse,
     CreateMoveRequest,
+    MasteryGovernanceSummary,
+    MasteryReviewDecision,
+    MasteryReviewScanResponse,
     MoveLifecycleActionRequest,
     MoveLifecycleActionResponse,
     MoveSkill,
@@ -35,7 +38,14 @@ from app.services.move_lifecycle_operator_service import (
     execute_operator_lifecycle_action,
 )
 from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
-from app.services.move_mastery_readiness_service import evaluate_mastery_readiness
+from app.services.move_mastery_governance_service import (
+    mastery_governance_from_metadata,
+    review_mastery_moves,
+)
+from app.services.move_mastery_readiness_service import (
+    MasteryReadiness,
+    evaluate_mastery_readiness,
+)
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.probation_review_service import probation_review_from_metadata, review_probation_moves
 from app.services.probation_move_trial_service import evaluate_probation_trial, trial_status_label
@@ -135,6 +145,51 @@ def _probation_trial_for_skill(
     return ProbationTrialSummary()
 
 
+def _mastery_governance_for_skill(
+    row: sqlite3.Row,
+    *,
+    mastery: MasteryReadiness | None,
+) -> MasteryGovernanceSummary:
+    status = str(row["status"])
+    metadata = _load_skill_metadata(row)
+    stored = mastery_governance_from_metadata(metadata)
+    blocking = list(mastery.blocking_reasons) if mastery else []
+    evidence_ids = list(mastery.evidence_task_ids) if mastery else []
+
+    if status == "mastered":
+        decision = str(stored.get("decision", "promote_to_mastered")) if stored else "promote_to_mastered"
+        return MasteryGovernanceSummary(
+            mastery_status="Mastered",
+            mastery_decision=decision,
+            mastery_decision_reason=str(stored.get("reason", "")) if stored else "",
+            evidence_count=int(stored.get("evidence_count", len(evidence_ids))) if stored else len(evidence_ids),
+            blocking_reasons=list(stored.get("blocking_reasons", blocking)) if stored else blocking,
+            reviewed_at=stored.get("reviewed_at") if stored else None,
+        )
+
+    if stored:
+        return MasteryGovernanceSummary(
+            mastery_status="Active",
+            mastery_decision=str(stored.get("decision", "")),
+            mastery_decision_reason=str(stored.get("reason", "")),
+            evidence_count=int(stored.get("evidence_count", len(evidence_ids))),
+            blocking_reasons=list(stored.get("blocking_reasons", blocking)),
+            reviewed_at=stored.get("reviewed_at"),
+        )
+
+    if mastery and status == "active":
+        return MasteryGovernanceSummary(
+            mastery_status="Active",
+            mastery_decision="",
+            mastery_decision_reason=mastery.readiness_reason,
+            evidence_count=len(evidence_ids),
+            blocking_reasons=blocking,
+            reviewed_at=None,
+        )
+
+    return MasteryGovernanceSummary()
+
+
 def _row_to_move_skill(
     row: sqlite3.Row,
     usage_stats: dict[str, dict] | None = None,
@@ -162,6 +217,11 @@ def _row_to_move_skill(
         if sqlite is not None and str(row["status"]) == "active"
         else None
     )
+    mastery_governance = (
+        _mastery_governance_for_skill(row, mastery=mastery)
+        if sqlite is not None
+        else MasteryGovernanceSummary()
+    )
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -181,6 +241,7 @@ def _row_to_move_skill(
         mastery_readiness_reason=mastery.readiness_reason if mastery else "",
         mastery_blocking_reasons=list(mastery.blocking_reasons) if mastery else [],
         mastery_evidence_task_ids=list(mastery.evidence_task_ids) if mastery else [],
+        mastery_governance=mastery_governance,
     )
 
 
@@ -332,6 +393,40 @@ def run_probation_review(
         continued_probation=result.continued_probation,
         rejected_count=result.rejected_count,
         quarantined_count=result.quarantined_count,
+        decisions=decisions,
+    )
+
+
+@router.post("/mastery/review", response_model=MasteryReviewScanResponse)
+def run_mastery_review(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> MasteryReviewScanResponse:
+    """Autonomous mastery gate — promote eligible active moves to mastered from evidence."""
+    result = review_mastery_moves(sqlite, kuzu_conn, audit)
+    decisions = [
+        MasteryReviewDecision(
+            skill_id=item.skill_id,
+            name=item.name,
+            previous_status=item.previous_status,
+            new_status=item.new_status,
+            readiness_label=item.readiness.mastery_readiness_label,
+            readiness_score=item.readiness.mastery_readiness_score,
+            evidence_task_ids=list(item.readiness.evidence_task_ids),
+            blocking_reasons=list(item.readiness.blocking_reasons),
+            decision=item.governance.decision,
+            reason=item.governance.reason,
+            reviewed_at=item.reviewed_at,
+        )
+        for item in result.decisions
+    ]
+    return MasteryReviewScanResponse(
+        reviewed_count=result.reviewed_count,
+        promoted_to_mastered=result.promoted_to_mastered,
+        continued_active=result.continued_active,
+        blocked_count=result.blocked_count,
+        needs_more_evidence_count=result.needs_more_evidence_count,
         decisions=decisions,
     )
 

@@ -26,6 +26,15 @@ class ProbationTrialSummary(BaseModel):
     reviewed_at: str | None = None
 
 
+class MasteryGovernanceSummary(BaseModel):
+    mastery_status: str = ""
+    mastery_decision: str = ""
+    mastery_decision_reason: str = ""
+    evidence_count: int = 0
+    blocking_reasons: list[str] = Field(default_factory=list)
+    reviewed_at: str | None = None
+
+
 class MoveSkill(BaseModel):
     id: str
     name: str
@@ -45,6 +54,9 @@ class MoveSkill(BaseModel):
     mastery_readiness_reason: str = ""
     mastery_blocking_reasons: list[str] = Field(default_factory=list)
     mastery_evidence_task_ids: list[str] = Field(default_factory=list)
+    mastery_governance: MasteryGovernanceSummary = Field(
+        default_factory=MasteryGovernanceSummary
+    )
 
 
 class MovesResponse(BaseModel):
@@ -173,3 +185,26 @@ class ProbationReviewScanResponse(BaseModel):
     rejected_count: int
     quarantined_count: int
     decisions: list[ProbationReviewDecision]
+
+
+class MasteryReviewDecision(BaseModel):
+    skill_id: str
+    name: str
+    previous_status: str
+    new_status: str
+    readiness_label: str
+    readiness_score: float
+    evidence_task_ids: list[str] = Field(default_factory=list)
+    blocking_reasons: list[str] = Field(default_factory=list)
+    decision: str
+    reason: str
+    reviewed_at: str
+
+
+class MasteryReviewScanResponse(BaseModel):
+    reviewed_count: int
+    promoted_to_mastered: int
+    continued_active: int
+    blocked_count: int
+    needs_more_evidence_count: int
+    decisions: list[MasteryReviewDecision]
