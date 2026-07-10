@@ -283,9 +283,14 @@ function MoveCard({
               ))}
             </ul>
           ) : null}
+          {skill.status === "mastered" && skill.mastery_xp_awarded ? (
+            <p className="move-mastery-xp-meta">
+              Mastery XP: <strong>+{skill.mastery_xp_delta}</strong> awarded
+            </p>
+          ) : null}
           <p className="move-mastery-governance-note">
-            Autonomous runtime governance — operator approval is override only. No XP,
-            evolution, or avatar changes from mastery.
+            Autonomous runtime governance — operator approval is override only. Mastery XP
+            is separate from battle task XP; no evolution or avatar changes from mastery alone.
           </p>
         </div>
       ) : null}

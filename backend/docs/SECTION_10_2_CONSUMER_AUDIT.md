@@ -78,6 +78,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_move_readiness.py`
 - `tests/test_move_mastery_readiness.py`
 - `tests/test_move_mastery_governance.py`
+- `tests/test_mastery_xp.py`
 - `tests/test_probation_review.py`
 - `tests/test_post_battle_learning.py`
 - `tests/test_autonomous_move_selector.py`
@@ -177,6 +178,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_sqlite_consumer_column_audit.py` | `id` |
 | `tests/test_tasks.py` | `created_at`, `id`, `updated_at` |
 | `tests/test_post_battle_learning.py` | `current_avatar_genome_id`, `evolution_stage` |
+| `tests/test_mastery_xp.py` | `current_avatar_genome_id`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 | `tests/test_xp_service.py` | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 
 ### `tasks` **CORE**
@@ -259,7 +261,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `xp_ledger`
 
 - **Spec columns (9):** `id`, `agent_id`, `task_id`, `related_skill_id`, `event_type`, `xp_delta`, `reason`, `source_evaluation_id`, `created_at`
-- **Consumer files:** 16
+- **Consumer files:** 17
 - **Extracted column-ref hits:** 111
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -269,7 +271,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/api/audit_ledger.py` ★ | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `task_id`, `xp_delta` |
 | `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `source_evaluation_id`, `task_id`, `xp_delta` |
 | `app/services/research_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `task_id`, `xp_delta` |
-| `app/services/xp_service.py` | `xp_delta` |
+| `app/services/xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `related_skill_id`, `task_id`, `xp_delta` |
 | `tests/schema_foundation_helpers.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
 | `tests/test_agent_loop_evaluator_contract.py` | `id` |
 | `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
@@ -282,6 +284,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_move_readiness.py` | `*` / COUNT / existence only |
 | `tests/test_move_mastery_readiness.py` | `*` / COUNT / existence only |
 | `tests/test_post_battle_learning.py` | `*` / COUNT / existence only |
+| `tests/test_mastery_xp.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `related_skill_id`, `task_id`, `xp_delta` |
 | `tests/test_xp_ledger_triggers.py` | `xp_delta` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
 

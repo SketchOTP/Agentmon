@@ -36,6 +36,7 @@ const mockPostBattleLearning = {
     "1 proposal entered probation",
     "1 probation move promoted to active",
     "Mastery review: 1 active move promoted to mastered.",
+    'Mastery XP: +100 awarded for mastered move "Focused Pytest Triage".',
   ],
 };
 
@@ -392,10 +393,11 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(page.getByText("1 new move proposal created").first()).toBeVisible();
     await expect(page.getByText("1 proposal entered probation").first()).toBeVisible();
     await expect(page.getByText(/Mastery review: 1 active move promoted to mastered/i).first()).toBeVisible();
+    await expect(page.getByText(/Mastery XP: \+100 awarded for mastered move/i).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /approve learning/i })).toHaveCount(0);
   });
 
-  test("mastery review summary does not show XP or evolution rewards", async ({ page }) => {
+  test("mastery review summary shows mastery XP not evolution or avatar", async ({ page }) => {
     await stubRoutes(page);
     await page.goto("/battle-console");
     await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
@@ -405,6 +407,7 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(learning).toBeVisible();
     await expect(learning).not.toContainText(/evolution/i);
     await expect(learning).not.toContainText(/avatar/i);
-    await expect(learning.getByText(/Mastery review:/)).not.toContainText(/XP/i);
+    await expect(learning.getByText(/Mastery XP:/)).toBeVisible();
+    await expect(learning.getByText(/Mastery review:/)).not.toContainText(/evolution/i);
   });
 });

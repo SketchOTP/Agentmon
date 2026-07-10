@@ -45,6 +45,7 @@ from app.services.post_battle_learning_service import (
     maybe_run_post_battle_learning_cycle,
 )
 from app.services.xp_service import (
+    MASTERY_XP_REWARD,
     compute_final_xp,
     sync_agent_growth_state_from_ledger,
     verdict_from_score,
@@ -605,6 +606,9 @@ class AgentLoopService:
                 enabled=self._config.post_battle_learning_enabled
                 if self._config is not None
                 else True,
+                mastery_xp_reward=self._config.mastery_xp_reward
+                if self._config is not None
+                else MASTERY_XP_REWARD,
             )
             audit_row = load_post_battle_learning_summaries(
                 self._sqlite, [task_id]
@@ -630,6 +634,7 @@ class AgentLoopService:
                             ),
                             "governance_decisions": cycle.governance,
                             "probation_decisions": cycle.probation_review,
+                            "mastery_decisions": cycle.mastery_review,
                         },
                         task_id=task_id,
                     ),

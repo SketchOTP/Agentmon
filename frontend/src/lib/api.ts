@@ -305,6 +305,8 @@ export type MoveSkill = {
   mastery_blocking_reasons: string[];
   mastery_evidence_task_ids: string[];
   mastery_governance: MasteryGovernanceSummary;
+  mastery_xp_awarded: boolean;
+  mastery_xp_delta: number;
 };
 
 export type MovesResponse = {

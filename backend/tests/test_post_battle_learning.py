@@ -430,6 +430,25 @@ def test_eligible_active_move_becomes_mastered_through_post_battle_cycle(
     assert any("promoted to mastered" in line for line in summary_lines)
 
 
+def test_post_battle_summary_includes_mastery_xp_line(client: TestClient) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    _create_active_skill(client, name="Focused Pytest Triage")
+    skill_id = sqlite.execute(
+        "SELECT id FROM skills WHERE name = ?", ("Focused Pytest Triage",)
+    ).fetchone()["id"]
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+
+    payload = _submit(client)
+    learning = payload.get("post_battle_learning") or {}
+    summary_lines = learning.get("summary_lines") or []
+    assert any(
+        "Mastery XP:" in line and "Focused Pytest Triage" in line for line in summary_lines
+    )
+
+
 def test_ineligible_active_move_remains_active_through_post_battle_cycle(
     client: TestClient,
 ) -> None:
@@ -468,18 +487,26 @@ def test_already_mastered_move_not_re_promoted_through_post_battle_cycle(
     assert _mastery_audit_count(sqlite, skill_id) == audits_before
 
 
-def test_mastery_review_in_cycle_writes_no_xp_ledger_rows(client: TestClient) -> None:
+def test_mastery_review_in_cycle_writes_skill_mastered_xp(client: TestClient) -> None:
     complete_origin(client)
     sqlite = client.app.state.sqlite
     agent = _agent_row(sqlite)
-    skill_id = _create_active_skill(client, name="No XP mastery")
+    skill_id = _create_active_skill(client, name="Mastery XP in cycle")
     _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
     _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
     before = _xp_ledger_count(sqlite)
 
     _submit(client)
 
-    assert _xp_ledger_count(sqlite) == before + 1
+    assert _xp_ledger_count(sqlite) == before + 2
+    row = sqlite.execute(
+        """
+        SELECT event_type, related_skill_id FROM xp_ledger
+        WHERE related_skill_id = ?
+        """,
+        (skill_id,),
+    ).fetchone()
+    assert row["event_type"] == "skill_mastered"
 
 
 def test_mastery_review_in_cycle_does_not_change_evolution_or_avatar(

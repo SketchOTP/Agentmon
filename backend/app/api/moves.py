@@ -52,6 +52,7 @@ from app.services.probation_move_trial_service import evaluate_probation_trial, 
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import aggregate_usage_for_skills
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
+from app.services.xp_service import MASTERY_XP_REWARD, load_mastery_xp_for_skill
 from app.services.skillsmith_proposal_service import (
     SkillProposalRecord,
     list_skillsmith_proposals,
@@ -222,6 +223,11 @@ def _row_to_move_skill(
         if sqlite is not None
         else MasteryGovernanceSummary()
     )
+    mastery_xp_awarded, mastery_xp_delta = (
+        load_mastery_xp_for_skill(sqlite, str(row["id"]))
+        if sqlite is not None
+        else (False, 0)
+    )
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -242,6 +248,8 @@ def _row_to_move_skill(
         mastery_blocking_reasons=list(mastery.blocking_reasons) if mastery else [],
         mastery_evidence_task_ids=list(mastery.evidence_task_ids) if mastery else [],
         mastery_governance=mastery_governance,
+        mastery_xp_awarded=mastery_xp_awarded,
+        mastery_xp_delta=mastery_xp_delta,
     )
 
 
@@ -399,12 +407,20 @@ def run_probation_review(
 
 @router.post("/mastery/review", response_model=MasteryReviewScanResponse)
 def run_mastery_review(
+    request: Request,
     sqlite: sqlite3.Connection = Depends(_sqlite),
     kuzu_conn: kuzu.Connection = Depends(_kuzu),
     audit: AuditLogger = Depends(_audit),
 ) -> MasteryReviewScanResponse:
     """Autonomous mastery gate — promote eligible active moves to mastered from evidence."""
-    result = review_mastery_moves(sqlite, kuzu_conn, audit)
+    config = request.app.state.config
+    mastery_xp_reward = getattr(config, "mastery_xp_reward", MASTERY_XP_REWARD)
+    result = review_mastery_moves(
+        sqlite,
+        kuzu_conn,
+        audit,
+        mastery_xp_reward=mastery_xp_reward,
+    )
     decisions = [
         MasteryReviewDecision(
             skill_id=item.skill_id,

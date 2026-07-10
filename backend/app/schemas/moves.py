@@ -57,6 +57,8 @@ class MoveSkill(BaseModel):
     mastery_governance: MasteryGovernanceSummary = Field(
         default_factory=MasteryGovernanceSummary
     )
+    mastery_xp_awarded: bool = False
+    mastery_xp_delta: int = 0
 
 
 class MovesResponse(BaseModel):

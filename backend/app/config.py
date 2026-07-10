@@ -47,6 +47,7 @@ class AppConfig(BaseSettings):
     kuzu_filename: str = "kuzu_brain"
     environment: str = "development"
     post_battle_learning_enabled: bool = True
+    mastery_xp_reward: int = 100
     embedding_provider: EmbeddingProviderConfig = Field(default_factory=EmbeddingProviderConfig)
     provider_roles: ProviderRoleAssignments = Field(default_factory=ProviderRoleAssignments)
 

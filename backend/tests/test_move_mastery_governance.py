@@ -231,7 +231,7 @@ def test_mastery_review_writes_audit_log(client: TestClient) -> None:
     assert "evidence_task_ids" in details
 
 
-def test_mastery_review_writes_no_xp_ledger_rows(client: TestClient) -> None:
+def test_mastery_review_writes_skill_mastered_xp(client: TestClient) -> None:
     skill_id = _create_active_skill(client)
     sqlite = client.app.state.sqlite
     _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
@@ -239,7 +239,17 @@ def test_mastery_review_writes_no_xp_ledger_rows(client: TestClient) -> None:
 
     _mastery_review(client)
 
-    assert _xp_ledger_count(sqlite) == before
+    assert _xp_ledger_count(sqlite) == before + 1
+    row = sqlite.execute(
+        """
+        SELECT event_type, related_skill_id, xp_delta
+        FROM xp_ledger
+        WHERE related_skill_id = ?
+        """,
+        (skill_id,),
+    ).fetchone()
+    assert row["event_type"] == "skill_mastered"
+    assert int(row["xp_delta"]) == 100
 
 
 def test_mastery_review_does_not_change_evolution_or_avatar(client: TestClient) -> None:
@@ -267,8 +277,7 @@ def test_mastery_review_does_not_change_evolution_or_avatar(client: TestClient) 
     ).fetchone()["n"]
     events_after = _evolution_event_count(kuzu)
     assert str(agent_after["evolution_stage"]) == str(agent_before["evolution_stage"])
-    assert int(agent_after["level"]) == int(agent_before["level"])
-    assert int(agent_after["total_xp"]) == int(agent_before["total_xp"])
+    assert int(agent_after["total_xp"]) == int(agent_before["total_xp"]) + 100
     assert genomes_after == genomes_before
     assert images_after == images_before
     assert events_after == events_before

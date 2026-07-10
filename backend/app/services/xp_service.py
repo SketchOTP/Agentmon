@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import sqlite3
+import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
@@ -21,6 +23,9 @@ XP_CLAMP_MIN = -100
 XP_CLAMP_MAX = 100
 
 RELIABILITY_XP_THRESHOLD = 0.8
+
+MASTERY_XP_REWARD = 100
+SKILL_MASTERED_EVENT_TYPE = "skill_mastered"
 
 EVOLUTION_STAGES: tuple[str, ...] = (
     "Hatchling",
@@ -334,6 +339,192 @@ def sync_agent_growth_state_from_ledger(
         "evolution_stage": evolution_stage,
         "ledger_events": len(deltas),
     }
+
+
+@dataclass(frozen=True)
+class MasteryXpAwardResult:
+    awarded: bool
+    xp_event_id: str | None
+    xp_delta: int
+    skill_id: str
+    skill_name: str
+    reason: str
+
+
+def mastery_xp_already_awarded(sqlite: sqlite3.Connection, skill_id: str) -> bool:
+    row = sqlite.execute(
+        """
+        SELECT 1 FROM xp_ledger
+        WHERE event_type = ? AND related_skill_id = ?
+        LIMIT 1
+        """,
+        (SKILL_MASTERED_EVENT_TYPE, skill_id),
+    ).fetchone()
+    return row is not None
+
+
+def load_mastery_xp_for_skill(
+    sqlite: sqlite3.Connection, skill_id: str
+) -> tuple[bool, int]:
+    row = sqlite.execute(
+        """
+        SELECT xp_delta FROM xp_ledger
+        WHERE event_type = ? AND related_skill_id = ?
+        ORDER BY created_at ASC, id ASC
+        LIMIT 1
+        """,
+        (SKILL_MASTERED_EVENT_TYPE, skill_id),
+    ).fetchone()
+    if row is None:
+        return False, 0
+    return True, int(row["xp_delta"])
+
+
+def sync_skill_mastered_xp_to_kuzu(
+    kuzu_conn: kuzu.Connection,
+    *,
+    xp_event_id: str,
+    agent_id: str,
+    skill_id: str,
+    xp_delta: int,
+    task_id: str | None,
+    created_at: str,
+) -> None:
+    kuzu_conn.execute(
+        """
+        CREATE (x:XPEvent {
+            id: $id, agent_id: $agent_id, xp_delta: $delta,
+            event_type: $event_type, created_at: $ts
+        })
+        """,
+        {
+            "id": xp_event_id,
+            "agent_id": agent_id,
+            "delta": xp_delta,
+            "event_type": SKILL_MASTERED_EVENT_TYPE,
+            "ts": created_at,
+        },
+    )
+    if task_id:
+        kuzu_conn.execute(
+            """
+            MATCH (t:Task {id: $task_id}), (x:XPEvent {id: $xp_id})
+            CREATE (t)-[:TASK_EARNED_XP {recorded_at: $ts}]->(x)
+            """,
+            {"task_id": task_id, "xp_id": xp_event_id, "ts": created_at},
+        )
+    try:
+        kuzu_conn.execute(
+            """
+            MATCH (s:Skill {id: $skill_id}), (x:XPEvent {id: $xp_id})
+            CREATE (s)-[:SKILL_EARNED_XP {recorded_at: $ts}]->(x)
+            """,
+            {"skill_id": skill_id, "xp_id": xp_event_id, "ts": created_at},
+        )
+    except RuntimeError:
+        # ponytail: SKILL_EARNED_XP rel may be absent on older Kuzu DBs; XPEvent still recorded
+        pass
+
+
+def award_mastery_xp_once(
+    sqlite: sqlite3.Connection,
+    kuzu_conn: kuzu.Connection,
+    *,
+    agent_id: str,
+    skill_id: str,
+    skill_name: str,
+    governance_decision: str,
+    xp_reward: int = MASTERY_XP_REWARD,
+    source_task_id: str | None = None,
+    source_mastery_audit_id: int | None = None,
+) -> MasteryXpAwardResult:
+    """Idempotent mastery XP — one skill_mastered ledger row per related_skill_id."""
+    skipped = MasteryXpAwardResult(
+        awarded=False,
+        xp_event_id=None,
+        xp_delta=0,
+        skill_id=skill_id,
+        skill_name=skill_name,
+        reason="",
+    )
+    if governance_decision != "promote_to_mastered":
+        return MasteryXpAwardResult(
+            awarded=False,
+            xp_event_id=None,
+            xp_delta=0,
+            skill_id=skill_id,
+            skill_name=skill_name,
+            reason="governance_decision_not_promote",
+        )
+
+    skill_row = sqlite.execute(
+        "SELECT status FROM skills WHERE id = ?", (skill_id,)
+    ).fetchone()
+    if skill_row is None or str(skill_row["status"]) != "mastered":
+        return MasteryXpAwardResult(
+            awarded=False,
+            xp_event_id=None,
+            xp_delta=0,
+            skill_id=skill_id,
+            skill_name=skill_name,
+            reason="skill_not_mastered",
+        )
+
+    if mastery_xp_already_awarded(sqlite, skill_id):
+        return MasteryXpAwardResult(
+            awarded=False,
+            xp_event_id=None,
+            xp_delta=0,
+            skill_id=skill_id,
+            skill_name=skill_name,
+            reason="already_awarded",
+        )
+
+    xp_event_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    reason_parts = [f"skill {skill_name} mastered"]
+    if source_task_id:
+        reason_parts.append(f"task {source_task_id}")
+    if source_mastery_audit_id is not None:
+        reason_parts.append(f"mastery audit {source_mastery_audit_id}")
+    reason = "; ".join(reason_parts)
+
+    sqlite.execute(
+        """
+        INSERT INTO xp_ledger (
+            id, agent_id, task_id, related_skill_id, event_type,
+            xp_delta, reason, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            xp_event_id,
+            agent_id,
+            source_task_id,
+            skill_id,
+            SKILL_MASTERED_EVENT_TYPE,
+            xp_reward,
+            reason,
+            now,
+        ),
+    )
+    sync_agent_growth_state_from_ledger(sqlite, kuzu_conn, agent_id)
+    sync_skill_mastered_xp_to_kuzu(
+        kuzu_conn,
+        xp_event_id=xp_event_id,
+        agent_id=agent_id,
+        skill_id=skill_id,
+        xp_delta=xp_reward,
+        task_id=source_task_id,
+        created_at=now,
+    )
+    return MasteryXpAwardResult(
+        awarded=True,
+        xp_event_id=xp_event_id,
+        xp_delta=xp_reward,
+        skill_id=skill_id,
+        skill_name=skill_name,
+        reason=reason,
+    )
 
 
 def recompute_agent_level_from_ledger(

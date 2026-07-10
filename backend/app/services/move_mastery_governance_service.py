@@ -16,6 +16,7 @@ from app.services.move_mastery_readiness_service import (
     evaluate_mastery_readiness,
 )
 from app.services.skill_lifecycle_service import SkillLifecycleService
+from app.services.xp_service import MASTERY_XP_REWARD, MasteryXpAwardResult, award_mastery_xp_once
 
 _MAX_REVIEWS_PER_SCAN = 20
 _MASTERY_GOVERNANCE_ACTOR = "librarian_mastery_governance"
@@ -40,6 +41,7 @@ class MasteryReviewRecord:
     readiness: MasteryReadiness
     governance: MasteryGovernanceResult
     reviewed_at: str
+    mastery_xp: MasteryXpAwardResult | None = None
 
 
 @dataclass(frozen=True)
@@ -49,11 +51,22 @@ class MasteryReviewScanResult:
     continued_active: int
     blocked_count: int
     needs_more_evidence_count: int
+    mastery_xp_awarded: int
+    mastery_xp_total: int
     decisions: tuple[MasteryReviewRecord, ...]
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _active_agent_id(sqlite: sqlite3.Connection) -> str:
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise ValueError("no active agent; complete Origin Sequence first")
+    return str(row["id"])
 
 
 def _mastery_reviewed_for_post_battle_task(
@@ -186,6 +199,7 @@ def review_mastery_moves(
     *,
     post_battle_task_id: str | None = None,
     max_reviews: int | None = None,
+    mastery_xp_reward: int = MASTERY_XP_REWARD,
 ) -> MasteryReviewScanResult:
     """Scan active moves, evaluate readiness, promote eligible moves to mastered."""
     review_limit = max_reviews if max_reviews is not None else _MAX_REVIEWS_PER_SCAN
@@ -201,6 +215,9 @@ def review_mastery_moves(
     lifecycle = SkillLifecycleService(sqlite, kuzu_conn)
     decisions: list[MasteryReviewRecord] = []
     promoted = continued = blocked = needs_more = 0
+    mastery_xp_awarded = 0
+    mastery_xp_total = 0
+    agent_id: str | None = None
 
     for row in rows:
         if len(decisions) >= review_limit:
@@ -273,13 +290,39 @@ def review_mastery_moves(
         }
         if post_battle_task_id:
             audit_details["post_battle_task_id"] = post_battle_task_id
-        audit.log(
+        audit_id = audit.log(
             actor=_MASTERY_GOVERNANCE_ACTOR,
             action="mastery_review_evaluate",
             resource=f"skill:{skill_id}",
             details=audit_details,
             outcome="success",
         )
+        audit_details["audit_id"] = audit_id
+
+        mastery_xp: MasteryXpAwardResult | None = None
+        if governance.decision == "promote_to_mastered" and new_status == "mastered":
+            if agent_id is None:
+                agent_id = _active_agent_id(sqlite)
+            sqlite.execute("BEGIN IMMEDIATE")
+            try:
+                mastery_xp = award_mastery_xp_once(
+                    sqlite,
+                    kuzu_conn,
+                    agent_id=agent_id,
+                    skill_id=skill_id,
+                    skill_name=str(row["name"]),
+                    governance_decision=governance.decision,
+                    xp_reward=mastery_xp_reward,
+                    source_task_id=post_battle_task_id,
+                    source_mastery_audit_id=audit_id,
+                )
+                sqlite.commit()
+            except Exception:
+                sqlite.rollback()
+                raise
+            if mastery_xp.awarded:
+                mastery_xp_awarded += 1
+                mastery_xp_total += mastery_xp.xp_delta
 
         decisions.append(
             MasteryReviewRecord(
@@ -290,6 +333,7 @@ def review_mastery_moves(
                 readiness=readiness,
                 governance=governance,
                 reviewed_at=reviewed_at,
+                mastery_xp=mastery_xp,
             )
         )
 
@@ -299,5 +343,7 @@ def review_mastery_moves(
         continued_active=continued,
         blocked_count=blocked,
         needs_more_evidence_count=needs_more,
+        mastery_xp_awarded=mastery_xp_awarded,
+        mastery_xp_total=mastery_xp_total,
         decisions=tuple(decisions),
     )

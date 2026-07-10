@@ -820,6 +820,8 @@ const mockMovesMasteredGovernance = {
         evidence_count: 8,
         reviewed_at: "2026-07-10T16:00:00.000Z",
       },
+      mastery_xp_awarded: true,
+      mastery_xp_delta: 100,
     },
   ],
 };
@@ -1005,6 +1007,9 @@ test.describe("Moves page mastery governance visibility", () => {
     await expect(page.getByText("Mastery status: Mastered")).toBeVisible();
     await expect(page.getByText("Decision Promoted")).toBeVisible();
     await expect(page.getByText(/Evidence/)).toBeVisible();
+    await expect(page.getByText(/Mastery XP:/)).toBeVisible();
+    await expect(page.getByText(/\+100/)).toBeVisible();
+    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toBeVisible();
   });
 
   test("shows blocked and needs-more-evidence decisions", async ({ page }) => {
@@ -1037,7 +1042,7 @@ test.describe("Moves page mastery governance visibility", () => {
     await expect(page.getByRole("button", { name: /approve mastery/i })).toHaveCount(0);
   });
 
-  test("does not show XP or evolution change from mastery", async ({ page }) => {
+  test("shows mastery XP without evolution or avatar unlock messaging", async ({ page }) => {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
         status: 200,
@@ -1048,8 +1053,9 @@ test.describe("Moves page mastery governance visibility", () => {
 
     await page.goto("/moves");
     const governance = page.locator(".move-mastery-governance-block");
-    await expect(governance.getByText(/No XP/i)).toBeVisible();
-    await expect(governance.getByText(/evolution/i)).toBeVisible();
-    await expect(governance.getByText(/avatar/i)).toBeVisible();
+    await expect(governance.getByText(/Mastery XP:/)).toBeVisible();
+    await expect(governance.getByText(/no evolution or avatar changes/i)).toBeVisible();
+    await expect(page.getByText(/evolution unlocked/i)).toHaveCount(0);
+    await expect(page.getByText(/badge unlock/i)).toHaveCount(0);
   });
 });

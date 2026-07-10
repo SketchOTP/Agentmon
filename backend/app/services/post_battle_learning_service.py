@@ -18,6 +18,7 @@ from app.services.move_mastery_readiness_service import mastery_readiness_summar
 from app.services.probation_review_service import review_probation_moves
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
 from app.services.skillsmith_proposal_service import scan_and_propose_moves
+from app.services.xp_service import MASTERY_XP_REWARD
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +62,9 @@ class PostBattleLearningSummary:
             "blocked": 0,
             "continued": 0,
             "needs_more_evidence": 0,
+            "xp_awarded": 0,
+            "xp_total": 0,
+            "xp_awards": [],
         }
     )
     errors: list[str] = field(default_factory=list)
@@ -118,6 +122,9 @@ def _audit_cycle(
         "mastery_promoted": summary.mastery_review.get("promoted", 0),
         "mastery_blocked": summary.mastery_review.get("blocked", 0),
         "mastery_continued": summary.mastery_review.get("continued", 0),
+        "mastery_xp_awarded": summary.mastery_review.get("xp_awarded", 0),
+        "mastery_xp_total": summary.mastery_review.get("xp_total", 0),
+        "mastery_xp_awards": list(summary.mastery_review.get("xp_awards", [])),
         "mastery_errors": [
             err
             for err in summary.errors
@@ -147,6 +154,7 @@ def maybe_run_post_battle_learning_cycle(
     truth_result: TruthAuditResult | None,
     xp_sync_succeeded: bool,
     enabled: bool = True,
+    mastery_xp_reward: int = MASTERY_XP_REWARD,
 ) -> PostBattleLearningSummary:
     """Run bounded learning cycle once per task after scored battle completion."""
     global _cycle_depth
@@ -223,13 +231,26 @@ def maybe_run_post_battle_learning_cycle(
                 audit,
                 post_battle_task_id=task_id,
                 max_reviews=_MAX_MASTERY_REVIEWS_PER_CYCLE,
+                mastery_xp_reward=mastery_xp_reward,
             )
+            xp_awards = [
+                {
+                    "skill_id": item.skill_id,
+                    "skill_name": item.name,
+                    "xp_delta": item.mastery_xp.xp_delta,
+                }
+                for item in mastery.decisions
+                if item.mastery_xp is not None and item.mastery_xp.awarded
+            ]
             summary.mastery_review = {
                 "reviewed": min(mastery.reviewed_count, _MAX_MASTERY_REVIEWS_PER_CYCLE),
                 "promoted": mastery.promoted_to_mastered,
                 "blocked": mastery.blocked_count,
                 "continued": mastery.continued_active,
                 "needs_more_evidence": mastery.needs_more_evidence_count,
+                "xp_awarded": mastery.mastery_xp_awarded,
+                "xp_total": mastery.mastery_xp_total,
+                "xp_awards": xp_awards,
             }
         except Exception as exc:
             logger.exception("post-battle mastery review failed task_id=%s", task_id)
@@ -313,6 +334,18 @@ def format_learning_summary_lines(summary: dict[str, Any]) -> list[str]:
     if blocked:
         noun = "move" if blocked == 1 else "moves"
         lines.append(f"Mastery review: {blocked} active {noun} blocked from mastery.")
+
+    xp_awards = mastery.get("xp_awards") or []
+    if isinstance(xp_awards, list):
+        for award in xp_awards:
+            if not isinstance(award, dict):
+                continue
+            skill_name = str(award.get("skill_name", "move"))
+            xp_delta = int(award.get("xp_delta", 0))
+            if xp_delta > 0:
+                lines.append(
+                    f"Mastery XP: +{xp_delta} awarded for mastered move \"{skill_name}\"."
+                )
 
     if not lines:
         lines.append("Cycle ran; no new move lifecycle changes this battle.")
