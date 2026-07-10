@@ -260,6 +260,82 @@ def collect_evolution_metrics(
     }
 
 
+def sync_agent_growth_state_from_ledger(
+    sqlite: sqlite3.Connection,
+    kuzu_conn: kuzu.Connection,
+    agent_id: str,
+) -> dict[str, Any]:
+    """Replay xp_ledger and project level/XP/evolution onto SQLite agents + Kuzu Agent.
+
+    Does not start or commit a transaction — callers own transaction boundaries.
+    Evolution stage uses :func:`compute_hallucination_rate` (truth-audited attempts
+    only) via :func:`collect_evolution_metrics`.
+    """
+    agent = sqlite.execute("SELECT * FROM agents WHERE id = ?", (agent_id,)).fetchone()
+    if agent is None:
+        raise ValueError(f"agent {agent_id} not found")
+
+    rows = sqlite.execute(
+        """
+        SELECT xp_delta FROM xp_ledger
+        WHERE agent_id = ?
+        ORDER BY created_at ASC, id ASC
+        """,
+        (agent_id,),
+    ).fetchall()
+    deltas = [int(row["xp_delta"]) for row in rows]
+    level, total_xp, current_level_xp = replay_agent_xp_from_ledger(deltas)
+
+    metrics = collect_evolution_metrics(
+        sqlite,
+        kuzu_conn,
+        agent_id,
+        str(agent["created_at"]),
+    )
+    evolution_stage = derive_evolution_stage(
+        total_xp=total_xp,
+        passed_tasks=int(metrics["passed_tasks"]),
+        badge_count=int(metrics["badge_count"]),
+        mastered_skills=int(metrics["mastered_skills"]),
+        hallucination_rate=float(metrics["hallucination_rate"]),
+        days_alive=int(metrics["days_alive"]),
+    )
+    now = datetime.now(timezone.utc).isoformat()
+
+    sqlite.execute(
+        """
+        UPDATE agents
+        SET level = ?, total_xp = ?, current_level_xp = ?,
+            evolution_stage = ?, updated_at = ?
+        WHERE id = ?
+        """,
+        (level, total_xp, current_level_xp, evolution_stage, now, agent_id),
+    )
+    kuzu_conn.execute(
+        """
+        MATCH (a:Agent {id: $agent_id})
+        SET a.level = $level,
+            a.total_xp = $total_xp,
+            a.current_level_xp = $current_xp,
+            a.evolution_stage = $evolution_stage
+        """,
+        {
+            "agent_id": agent_id,
+            "level": level,
+            "total_xp": total_xp,
+            "current_xp": current_level_xp,
+            "evolution_stage": evolution_stage,
+        },
+    )
+    return {
+        "level": level,
+        "total_xp": total_xp,
+        "current_level_xp": current_level_xp,
+        "evolution_stage": evolution_stage,
+        "ledger_events": len(deltas),
+    }
+
+
 def recompute_agent_level_from_ledger(
     sqlite: sqlite3.Connection,
     kuzu_conn: kuzu.Connection,
@@ -288,73 +364,21 @@ def recompute_agent_level_from_ledger(
             "evolution_stage": str(agent["evolution_stage"]),
         }
 
-        rows = sqlite.execute(
-            """
-            SELECT xp_delta FROM xp_ledger
-            WHERE agent_id = ?
-            ORDER BY created_at ASC, id ASC
-            """,
-            (agent_id,),
-        ).fetchall()
-        deltas = [int(row["xp_delta"]) for row in rows]
-        level, total_xp, current_level_xp = replay_agent_xp_from_ledger(deltas)
-
-        metrics = collect_evolution_metrics(
-            sqlite,
-            kuzu_conn,
-            agent_id,
-            str(agent["created_at"]),
-        )
-        evolution_stage = derive_evolution_stage(
-            total_xp=total_xp,
-            passed_tasks=int(metrics["passed_tasks"]),
-            badge_count=int(metrics["badge_count"]),
-            mastered_skills=int(metrics["mastered_skills"]),
-            hallucination_rate=float(metrics["hallucination_rate"]),
-            days_alive=int(metrics["days_alive"]),
-        )
-
+        growth = sync_agent_growth_state_from_ledger(sqlite, kuzu_conn, agent_id)
         after = {
-            "level": level,
-            "total_xp": total_xp,
-            "current_level_xp": current_level_xp,
-            "evolution_stage": evolution_stage,
+            "level": growth["level"],
+            "total_xp": growth["total_xp"],
+            "current_level_xp": growth["current_level_xp"],
+            "evolution_stage": growth["evolution_stage"],
         }
-        now = datetime.now(timezone.utc).isoformat()
-
-        sqlite.execute(
-            """
-            UPDATE agents
-            SET level = ?, total_xp = ?, current_level_xp = ?,
-                evolution_stage = ?, updated_at = ?
-            WHERE id = ?
-            """,
-            (level, total_xp, current_level_xp, evolution_stage, now, agent_id),
-        )
-        kuzu_conn.execute(
-            """
-            MATCH (a:Agent {id: $agent_id})
-            SET a.level = $level,
-                a.total_xp = $total_xp,
-                a.current_level_xp = $current_xp,
-                a.evolution_stage = $evolution_stage
-            """,
-            {
-                "agent_id": agent_id,
-                "level": level,
-                "total_xp": total_xp,
-                "current_xp": current_level_xp,
-                "evolution_stage": evolution_stage,
-            },
-        )
         sqlite.commit()
         return {
             "agent_id": agent_id,
             "before": before,
             "after": after,
-            "ledger_events": len(deltas),
+            "ledger_events": growth["ledger_events"],
             "changed": before != after,
-            "evolution_stage": evolution_stage,
+            "evolution_stage": growth["evolution_stage"],
         }
     except Exception:
         sqlite.rollback()

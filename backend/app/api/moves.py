@@ -14,10 +14,12 @@ from app.schemas.moves import (
     ArchiveMoveResponse,
     CreateMoveRequest,
     MoveSkill,
+    MoveSkillUsage,
     MovesResponse,
     PatchMoveRequest,
 )
 from app.services.skill_lifecycle_service import SkillLifecycleService
+from app.services.skill_usage_service import aggregate_usage_for_skills
 
 router = APIRouter(prefix="/api/moves", tags=["moves"])
 
@@ -59,7 +61,11 @@ def move_slot_capacity(level: int) -> int:
     return 4
 
 
-def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
+def _row_to_move_skill(
+    row: sqlite3.Row,
+    usage_stats: dict[str, dict] | None = None,
+) -> MoveSkill:
+    stats = (usage_stats or {}).get(row["id"], {})
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -67,6 +73,14 @@ def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
         domain=row["domain"],
         status=row["status"],
         trust_level=row["trust_level"],
+        usage=MoveSkillUsage(
+            usage_count=int(stats.get("usage_count", 0)),
+            helped_count=int(stats.get("helped_count", 0)),
+            hurt_count=int(stats.get("hurt_count", 0)),
+            irrelevant_count=int(stats.get("irrelevant_count", 0)),
+            last_used_at=stats.get("last_used_at"),
+            last_task_id=stats.get("last_task_id"),
+        ),
     )
 
 
@@ -86,7 +100,9 @@ def list_moves(
     level = int(row["level"])
     capacity = move_slot_capacity(level)
     skill_rows = lifecycle.list_equipped_moves(level, slot_capacity=capacity)
-    skills = [_row_to_move_skill(r) for r in skill_rows]
+    skill_ids = [str(r["id"]) for r in skill_rows]
+    usage_stats = aggregate_usage_for_skills(sqlite, skill_ids)
+    skills = [_row_to_move_skill(r, usage_stats) for r in skill_rows]
     return MovesResponse(
         agent_level=level,
         slot_capacity=capacity,

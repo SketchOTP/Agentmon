@@ -13,6 +13,7 @@ class TaskSubmitRequest(BaseModel):
     task_type: str = "battle"
     difficulty: str = "normal"
     domain: str = "general"
+    skill_ids: list[str] = Field(default_factory=list)
 
     @field_validator("prompt")
     @classmethod

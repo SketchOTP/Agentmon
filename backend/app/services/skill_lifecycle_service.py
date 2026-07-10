@@ -157,7 +157,9 @@ class SkillLifecycleService:
         usage_id: str | None = None,
         **fields: Any,
     ) -> str:
-        self._sqlite.execute("BEGIN IMMEDIATE")
+        owns_tx = not self._sqlite.in_transaction
+        if owns_tx:
+            self._sqlite.execute("BEGIN IMMEDIATE")
         try:
             new_usage_id = kuzu_record_skill_usage(
                 self._sqlite,
@@ -167,8 +169,10 @@ class SkillLifecycleService:
                 usage_id=usage_id,
                 **fields,
             )
-            self._sqlite.commit()
+            if owns_tx:
+                self._sqlite.commit()
             return new_usage_id
         except Exception:
-            self._sqlite.rollback()
+            if owns_tx:
+                self._sqlite.rollback()
             raise

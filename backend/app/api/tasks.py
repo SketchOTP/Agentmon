@@ -43,6 +43,7 @@ async def submit_task(
             task_type=body.task_type,
             difficulty=body.difficulty,
             domain=body.domain,
+            skill_ids=body.skill_ids,
         )
     except AgentNotFoundError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc

@@ -132,7 +132,35 @@
   font-size: 0.88rem;
   line-height: 1.45;
   color: var(--muted);
-  flex: 1;
+}
+
+.move-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.move-usage-stat strong {
+  color: var(--text);
+}
+
+.move-usage-last {
+  font-size: 0.72rem;
+}
+
+.move-usage-empty {
+  font-style: italic;
+}
+
+.move-task-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.move-task-link:hover {
+  text-decoration: underline;
 }
 
 .move-meta {

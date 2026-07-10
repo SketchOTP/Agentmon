@@ -22,7 +22,18 @@ from app.schemas.validation_schemas import (
 from app.db.kuzudb import sync_task_to_kuzu
 from app.services.provider_service import ProviderService, StructuredOutputError
 from app.services.golden_eval_service import GoldenEvalService
-from app.services.xp_service import apply_xp_to_agent, compute_final_xp, verdict_from_score
+from app.services.skill_lifecycle_service import SkillLifecycleService
+from app.services.skill_usage_service import (
+    build_skill_system_addon,
+    resolve_selected_skills,
+    review_usage_outcome,
+    used_skill_ids_json,
+)
+from app.services.xp_service import (
+    compute_final_xp,
+    sync_agent_growth_state_from_ledger,
+    verdict_from_score,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -92,9 +103,12 @@ class AgentLoopService:
         task_type: str,
         difficulty: str,
         domain: str,
+        skill_ids: list[str] | None = None,
     ) -> TaskSubmitResponse:
         agent = self._get_active_agent()
         provider = self._get_chat_provider()
+        selected_skills = resolve_selected_skills(self._sqlite, skill_ids)
+        skill_addon = build_skill_system_addon(selected_skills)
         task_id = str(uuid.uuid4())
         attempt_id = str(uuid.uuid4())
         now = _utc_now()
@@ -115,7 +129,9 @@ class AgentLoopService:
             sync_task_to_kuzu(self._kuzu, task_row)
 
         t0 = time.perf_counter()
-        main_output = self._run_main_agent(provider, prompt, agent)
+        main_output = self._run_main_agent(
+            provider, prompt, agent, skill_system_addon=skill_addon
+        )
         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
         eval_result, truth_result, unknown_result = await asyncio.gather(
@@ -167,15 +183,16 @@ class AgentLoopService:
         self._sqlite.execute(
             """
             INSERT INTO task_attempts (
-                id, task_id, agent_id, output, model_used, provider_id,
+                id, task_id, agent_id, output, used_skill_ids_json, model_used, provider_id,
                 latency_ms, status, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 attempt_id,
                 task_id,
                 agent["id"],
                 main_output,
+                used_skill_ids_json(selected_skills),
                 provider["default_model"] or "local-model",
                 provider["id"],
                 latency_ms,
@@ -292,19 +309,33 @@ class AgentLoopService:
                     completed_at,
                 ),
             )
-            total, current, level = apply_xp_to_agent(
-                agent["total_xp"],
-                agent["current_level_xp"],
-                agent["level"],
-                xp_delta,
+            sync_agent_growth_state_from_ledger(
+                self._sqlite, self._kuzu, str(agent["id"])
             )
-            self._sqlite.execute(
-                """
-                UPDATE agents SET total_xp = ?, current_level_xp = ?, level = ?, updated_at = ?
-                WHERE id = ?
-                """,
-                (total, current, level, completed_at, agent["id"]),
-            )
+
+        if selected_skills:
+            lifecycle = SkillLifecycleService(self._sqlite, self._kuzu)
+            for skill in selected_skills:
+                outcome = review_usage_outcome(
+                    selected=True,
+                    applied=skill.applied,
+                    evaluation_status=evaluation_status,
+                    eval_result=eval_result if isinstance(eval_result, EvaluationResult) else None,
+                    truth_result=truth_result if isinstance(truth_result, TruthAuditResult) else None,
+                )
+                lifecycle.record_usage(
+                    skill_id=skill.id,
+                    task_id=task_id,
+                    selected=int(outcome.selected),
+                    applied=int(outcome.applied),
+                    helped=int(outcome.helped),
+                    hurt=int(outcome.hurt),
+                    irrelevant=int(outcome.irrelevant),
+                    score_before=outcome.score_before,
+                    score_after=outcome.score_after,
+                    evaluator_notes=outcome.evaluator_notes,
+                    created_at=completed_at,
+                )
 
         final_status = "completed" if evaluation_status != "unscorable" else "unscorable"
         self._sqlite.execute(
@@ -473,10 +504,18 @@ class AgentLoopService:
         return items, total
 
     def _run_main_agent(
-        self, provider: dict[str, Any], prompt: str, agent: sqlite3.Row
+        self,
+        provider: dict[str, Any],
+        prompt: str,
+        agent: sqlite3.Row,
+        *,
+        skill_system_addon: str = "",
     ) -> str:
+        system = f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"
+        if skill_system_addon:
+            system = f"{system}\n\n{skill_system_addon}"
         messages = [
-            {"role": "system", "content": f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"},
+            {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ]
         return self._providers.chat_completion(provider, messages)

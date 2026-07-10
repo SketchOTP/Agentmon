@@ -223,6 +223,15 @@ export type KnowledgeDexResponse = {
   total: number;
 };
 
+export type MoveSkillUsage = {
+  usage_count: number;
+  helped_count: number;
+  hurt_count: number;
+  irrelevant_count: number;
+  last_used_at: string | null;
+  last_task_id: string | null;
+};
+
 export type MoveSkill = {
   id: string;
   name: string;
@@ -230,6 +239,7 @@ export type MoveSkill = {
   domain: string;
   status: string;
   trust_level: string;
+  usage: MoveSkillUsage;
 };
 
 export type MovesResponse = {

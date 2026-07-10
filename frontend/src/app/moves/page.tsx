@@ -110,6 +110,36 @@ function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
       </div>
       <h2 className="move-name">{skill.name}</h2>
       <p className="move-purpose">{skill.purpose}</p>
+      <div className="move-usage">
+        <span className="move-usage-stat">
+          Uses <strong>{skill.usage.usage_count}</strong>
+        </span>
+        <span className="move-usage-stat">
+          Helped <strong>{skill.usage.helped_count}</strong>
+        </span>
+        <span className="move-usage-stat">
+          Hurt <strong>{skill.usage.hurt_count}</strong>
+        </span>
+        <span className="move-usage-stat">
+          Irrelevant <strong>{skill.usage.irrelevant_count}</strong>
+        </span>
+        {skill.usage.last_used_at ? (
+          <span className="move-usage-last">
+            Last used {new Date(skill.usage.last_used_at).toLocaleString()}
+            {skill.usage.last_task_id ? (
+              <>
+                {" "}
+                ·{" "}
+                <a className="move-task-link" href={`/battle-console?task=${skill.usage.last_task_id}`}>
+                  task {skill.usage.last_task_id.slice(0, 8)}
+                </a>
+              </>
+            ) : null}
+          </span>
+        ) : (
+          <span className="move-usage-last move-usage-empty">No battle usage yet</span>
+        )}
+      </div>
       <div className="move-meta">
         <span className="move-domain-badge">{skill.domain}</span>
         <span className="move-trust-badge">{skill.trust_level}</span>

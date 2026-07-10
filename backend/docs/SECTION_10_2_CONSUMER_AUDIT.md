@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 31 files  
+**Discovered (AST):** 33 files  
 **Must-include union:** 4 files  
-**Enforced total:** 32 files  
+**Enforced total:** 34 files  
 **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
 
 ### Must-include (previously omitted)
@@ -57,6 +57,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/research_service.py`
 - `app/services/search_service.py`
 - `app/services/skill_lifecycle_service.py`
+- `app/services/skill_usage_service.py`
 - `app/services/xp_service.py`
 - `tests/schema_foundation_helpers.py`
 - `tests/test_agent_loop_evaluator_contract.py`
@@ -68,6 +69,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_research_evaluator_structured_output.py`
 - `tests/test_schema_completeness.py`
 - `tests/test_skill_lifecycle_service.py`
+- `tests/test_skill_usage_telemetry.py`
 - `tests/test_skills_tombstones_schema.py`
 - `tests/test_sqlite_consumer_column_audit.py`
 - `tests/test_tasks.py`
@@ -188,11 +190,12 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | Consumer file | Referenced columns |
 |---------------|--------------------|
 | `app/api/agent.py` | `*` / COUNT / existence only |
-| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id` |
+| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id`, `used_skill_ids_json` |
 | `app/services/xp_service.py` | `agent_id`, `id` |
 | `tests/test_agent_loop_evaluator_contract.py` | `*` / COUNT / existence only |
 | `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
 | `tests/test_tasks.py` | `*` / COUNT / existence only |
+| `tests/test_skill_usage_telemetry.py` | `used_skill_ids_json` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
 
 ### `evaluations`
@@ -290,14 +293,15 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `skill_usage`
 
 - **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
-- **Consumer files:** 2
-- **Extracted column-ref hits:** 20
+- **Consumer files:** 3
+- **Extracted column-ref hits:** 24
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
 
 | Consumer file | Referenced columns |
 |---------------|--------------------|
 | `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
+| `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
 | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
 
 ### `skill_tombstones`

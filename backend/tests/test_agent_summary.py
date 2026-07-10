@@ -302,6 +302,9 @@ def test_agent_summary_returns_profile_and_empty_neighborhood(client: TestClient
 
     assert data["agent"]["id"] == origin["agent_id"]
     assert data["agent"]["level"] == 1
+    assert data["agent"]["total_xp"] == 0
+    assert data["agent"]["current_level_xp"] == 0
+    assert data["agent"]["evolution_stage"] == "Hatchling"
     assert data["agent"]["xp_to_next_level"] > 0
     assert data["birth_certificate"] is not None
     assert data["birth_certificate"]["name"]
@@ -310,6 +313,36 @@ def test_agent_summary_returns_profile_and_empty_neighborhood(client: TestClient
     assert data["stats"]["total_skills"] == 0
     assert len(data["neighborhood"]["nodes"]) >= 1
     assert data["neighborhood"]["nodes"][0]["label"] == "AvatarGenome"
+
+
+def test_agent_summary_growth_fields_after_scored_battle(client: TestClient) -> None:
+    from app.services.xp_service import compute_final_xp
+
+    complete_origin(client)
+    before = client.get("/api/agent/summary")
+    assert before.status_code == 200
+    assert before.json()["agent"]["total_xp"] == 0
+
+    submit = client.post(
+        "/api/tasks",
+        json={
+            "prompt": "What is 2+2?",
+            "task_type": "battle",
+            "difficulty": "normal",
+            "domain": "general",
+        },
+    )
+    assert submit.status_code == 200, submit.text
+    expected_xp = compute_final_xp(83, "normal", 0)
+
+    after = client.get("/api/agent/summary")
+    assert after.status_code == 200, after.text
+    agent = after.json()["agent"]
+    assert agent["total_xp"] == expected_xp
+    assert agent["current_level_xp"] == expected_xp
+    assert agent["level"] >= 1
+    assert agent["evolution_stage"] == "Hatchling"
+    assert agent["xp_to_next_level"] > 0
 
 
 def test_agent_summary_neighborhood_capped(client: TestClient) -> None:

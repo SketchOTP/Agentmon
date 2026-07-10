@@ -5,6 +5,15 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 
+class MoveSkillUsage(BaseModel):
+    usage_count: int = 0
+    helped_count: int = 0
+    hurt_count: int = 0
+    irrelevant_count: int = 0
+    last_used_at: str | None = None
+    last_task_id: str | None = None
+
+
 class MoveSkill(BaseModel):
     id: str
     name: str
@@ -12,6 +21,7 @@ class MoveSkill(BaseModel):
     domain: str
     status: str = "candidate"
     trust_level: str = "untrusted"
+    usage: MoveSkillUsage = Field(default_factory=MoveSkillUsage)
 
 
 class MovesResponse(BaseModel):
