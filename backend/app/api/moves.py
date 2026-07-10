@@ -1,0 +1,233 @@
+"""Moves API — equipped skills and declarative skill lifecycle."""
+
+from __future__ import annotations
+
+import sqlite3
+
+import kuzu
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from app.audit.logger import AuditLogger
+from app.permissions.models import PermissionScope, check_permission
+from app.schemas.moves import (
+    ArchiveMoveRequest,
+    ArchiveMoveResponse,
+    CreateMoveRequest,
+    MoveSkill,
+    MovesResponse,
+    PatchMoveRequest,
+)
+from app.services.skill_lifecycle_service import SkillLifecycleService
+
+router = APIRouter(prefix="/api/moves", tags=["moves"])
+
+
+def _sqlite(request: Request) -> sqlite3.Connection:
+    return request.app.state.sqlite
+
+
+def _kuzu(request: Request) -> kuzu.Connection:
+    return request.app.state.kuzu
+
+
+def _audit(request: Request) -> AuditLogger:
+    return request.app.state.audit
+
+
+def _lifecycle(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> SkillLifecycleService:
+    return SkillLifecycleService(sqlite, kuzu_conn)
+
+
+def _require_modify_skills(actor: str = "operator") -> None:
+    if not check_permission(actor, PermissionScope.MODIFY_SKILLS):
+        raise HTTPException(status_code=403, detail="permission denied: modify_skills")
+
+
+def move_slot_capacity(level: int) -> int:
+    """Active skill slots per PROJECT_GOAL §14.4."""
+    if level >= 40:
+        return 16
+    if level >= 20:
+        return 12
+    if level >= 10:
+        return 8
+    if level >= 5:
+        return 6
+    return 4
+
+
+def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
+    return MoveSkill(
+        id=row["id"],
+        name=row["name"],
+        purpose=row["purpose"],
+        domain=row["domain"],
+        status=row["status"],
+        trust_level=row["trust_level"],
+    )
+
+
+@router.get("", response_model=MovesResponse)
+def list_moves(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    lifecycle: SkillLifecycleService = Depends(_lifecycle),
+) -> MovesResponse:
+    row = sqlite.execute(
+        "SELECT level FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(
+            status_code=409,
+            detail="no active agent; complete Origin Sequence first",
+        )
+    level = int(row["level"])
+    capacity = move_slot_capacity(level)
+    skill_rows = lifecycle.list_equipped_moves(level, slot_capacity=capacity)
+    skills = [_row_to_move_skill(r) for r in skill_rows]
+    return MovesResponse(
+        agent_level=level,
+        slot_capacity=capacity,
+        skills=skills,
+        total=len(skills),
+    )
+
+
+@router.post("", response_model=MoveSkill, status_code=201)
+def create_move(
+    body: CreateMoveRequest,
+    actor: str = "operator",
+    lifecycle: SkillLifecycleService = Depends(_lifecycle),
+    audit: AuditLogger = Depends(_audit),
+) -> MoveSkill:
+    _require_modify_skills(actor)
+    try:
+        skill_id = lifecycle.create_skill(
+            name=body.name,
+            purpose=body.purpose,
+            domain=body.domain,
+            procedure=body.procedure,
+        )
+    except Exception as exc:
+        audit.log(
+            actor=actor,
+            action="create_skill",
+            resource="skill:new",
+            details={"name": body.name, "error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="skill creation failed") from exc
+
+    row = lifecycle.get_skill(skill_id)
+    assert row is not None
+    audit.log(
+        actor=actor,
+        action="create_skill",
+        resource=f"skill:{skill_id}",
+        details={"name": body.name, "domain": body.domain, "status": row["status"]},
+        outcome="success",
+    )
+    return _row_to_move_skill(row)
+
+
+@router.patch("/{skill_id}", response_model=MoveSkill)
+def patch_move(
+    skill_id: str,
+    body: PatchMoveRequest,
+    actor: str = "operator",
+    lifecycle: SkillLifecycleService = Depends(_lifecycle),
+    audit: AuditLogger = Depends(_audit),
+) -> MoveSkill:
+    _require_modify_skills(actor)
+    if body.status is None and body.pinned is None:
+        raise HTTPException(status_code=400, detail="no fields to update")
+
+    try:
+        if body.status is not None:
+            lifecycle.transition_status(skill_id, body.status)
+        if body.pinned is not None:
+            lifecycle.set_pinned(skill_id, body.pinned)
+    except ValueError as exc:
+        audit.log(
+            actor=actor,
+            action="update_skill",
+            resource=f"skill:{skill_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor=actor,
+            action="update_skill",
+            resource=f"skill:{skill_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="skill update failed") from exc
+
+    row = lifecycle.get_skill(skill_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"skill {skill_id} not found")
+
+    audit.log(
+        actor=actor,
+        action="update_skill",
+        resource=f"skill:{skill_id}",
+        details={
+            "status": body.status,
+            "pinned": body.pinned,
+            "result_status": row["status"],
+        },
+        outcome="success",
+    )
+    return _row_to_move_skill(row)
+
+
+@router.post("/{skill_id}/archive", response_model=ArchiveMoveResponse)
+def archive_move(
+    skill_id: str,
+    body: ArchiveMoveRequest,
+    actor: str = "operator",
+    lifecycle: SkillLifecycleService = Depends(_lifecycle),
+    audit: AuditLogger = Depends(_audit),
+) -> ArchiveMoveResponse:
+    _require_modify_skills(actor)
+    try:
+        tombstone_id = lifecycle.archive_skill(
+            skill_id,
+            removal_reason=body.removal_reason,
+            embedding_hash=body.embedding_hash,
+        )
+    except ValueError as exc:
+        audit.log(
+            actor=actor,
+            action="archive_skill",
+            resource=f"skill:{skill_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor=actor,
+            action="archive_skill",
+            resource=f"skill:{skill_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="skill archive failed") from exc
+
+    audit.log(
+        actor=actor,
+        action="archive_skill",
+        resource=f"skill:{skill_id}",
+        details={
+            "tombstone_id": tombstone_id,
+            "removal_reason": body.removal_reason,
+        },
+        outcome="success",
+    )
+    return ArchiveMoveResponse(skill_id=skill_id, tombstone_id=tombstone_id)

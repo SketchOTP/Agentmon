@@ -1,0 +1,204 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import {
+  type ProviderLabStatus,
+  apiBaseUrl,
+  fetchJson,
+} from "@/lib/api";
+
+function statusClass(status: string): string {
+  return status === "connected" ? "status-pill status-ok" : "status-pill status-bad";
+}
+
+function formatTime(iso: string | null): string {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString();
+  } catch {
+    return iso;
+  }
+}
+
+export default function ProviderLabPage() {
+  const [data, setData] = useState<ProviderLabStatus | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [probing, setProbing] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const status = await fetchJson<ProviderLabStatus>("/api/provider-lab/status");
+      setData(status);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load Provider Lab status");
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function rerunProbes() {
+    setProbing(true);
+    setError(null);
+    try {
+      await fetchJson("/api/provider-lab/probe", { method: "POST" });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Probe run failed");
+    } finally {
+      setProbing(false);
+    }
+  }
+
+  const roles = data ? Object.entries(data.providers_by_role) : [];
+  const searchMode = data?.search_mode;
+
+  return (
+    <section className="provider-lab">
+      <header className="provider-lab-header">
+        <div>
+          <h1>Provider Lab</h1>
+          <p className="provider-lab-lead">
+            Live provider status, capability probes, and connection health from the AgentMon Brain API.
+          </p>
+        </div>
+        <div className="provider-lab-actions">
+          <button type="button" className="btn-secondary" onClick={() => void load()} disabled={loading}>
+            Refresh
+          </button>
+          <button type="button" className="btn-primary" onClick={() => void rerunProbes()} disabled={probing}>
+            {probing ? "Probing…" : "Re-run probes"}
+          </button>
+        </div>
+      </header>
+
+      <p className="provider-lab-api-hint">
+        API: <code>{apiBaseUrl()}</code>
+      </p>
+
+      {error && (
+        <div className="alert alert-error" role="alert">
+          <strong>Connection error</strong>
+          <p>{error}</p>
+        </div>
+      )}
+
+      {searchMode && searchMode.mode === "keyword_only" && (
+        <div className="alert alert-warn" role="alert">
+          <strong>Embedding provider offline — search degraded</strong>
+          <p>
+            Semantic search is disabled. Brain search falls back to keyword-only matching.
+            {searchMode.reason ? ` Reason: ${searchMode.reason}` : ""}
+          </p>
+        </div>
+      )}
+
+      {loading && !data && <p className="muted">Loading provider status…</p>}
+
+      {data && (
+        <>
+          <div className="provider-grid">
+            {roles.map(([role, roleStatus]) => (
+              <article key={role} className="provider-card">
+                <div className="provider-card-head">
+                  <h2>{role}</h2>
+                  <span className={statusClass(roleStatus.status)}>{roleStatus.status}</span>
+                </div>
+                <dl className="provider-meta">
+                  <div>
+                    <dt>Name</dt>
+                    <dd>{roleStatus.provider.name}</dd>
+                  </div>
+                  <div>
+                    <dt>Model</dt>
+                    <dd>{roleStatus.provider.default_model || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Structured output</dt>
+                    <dd>{roleStatus.provider.structured_output_mode}</dd>
+                  </div>
+                  <div>
+                    <dt>Endpoint</dt>
+                    <dd className="mono">{roleStatus.provider.base_url || "prompt-only"}</dd>
+                  </div>
+                  <div>
+                    <dt>Last success</dt>
+                    <dd>{formatTime(roleStatus.last_success)}</dd>
+                  </div>
+                  <div>
+                    <dt>Last failure</dt>
+                    <dd>{formatTime(roleStatus.last_failure)}</dd>
+                  </div>
+                  <div>
+                    <dt>Avg latency</dt>
+                    <dd>
+                      {roleStatus.average_latency_ms != null
+                        ? `${roleStatus.average_latency_ms} ms`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Failure rate</dt>
+                    <dd>{(roleStatus.failure_rate * 100).toFixed(1)}%</dd>
+                  </div>
+                </dl>
+                {roleStatus.latest_report && (
+                  <details className="provider-report">
+                    <summary>Latest capability report</summary>
+                    <pre>{JSON.stringify(roleStatus.latest_report, null, 2)}</pre>
+                  </details>
+                )}
+              </article>
+            ))}
+          </div>
+
+          <section className="capability-history">
+            <h2>Capability test history</h2>
+            {data.capability_test_history.length === 0 ? (
+              <p className="muted">No capability tests recorded yet.</p>
+            ) : (
+              <table className="capability-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Provider</th>
+                    <th>Test</th>
+                    <th>Model</th>
+                    <th>Result</th>
+                    <th>Latency</th>
+                    <th>Tier</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.capability_test_history.map((test) => (
+                    <tr key={test.id}>
+                      <td>{formatTime(test.tested_at)}</td>
+                      <td className="mono">{test.provider_id}</td>
+                      <td>{test.test_name}</td>
+                      <td>{test.model_name}</td>
+                      <td>
+                        <span className={test.passed ? "status-pill status-ok" : "status-pill status-bad"}>
+                          {test.passed ? "pass" : "fail"}
+                        </span>
+                      </td>
+                      <td>{test.latency_ms != null ? `${test.latency_ms} ms` : "—"}</td>
+                      <td>{test.capability_tier ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        </>
+      )}
+    </section>
+  );
+}

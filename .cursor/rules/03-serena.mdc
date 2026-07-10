@@ -1,0 +1,22 @@
+---
+description: Serena MCP — symbol-aware code navigation and surgical edits
+alwaysApply: false
+---
+
+# Serena MCP
+
+**AgentMon Serena project:** `Agentmon` (`.serena/project.yml`). Primary languages: Python (FastAPI backend), TypeScript (Next.js dashboard).
+
+Use **Serena** for symbol-level code inspection before modifying unfamiliar code.
+
+**When:** unfamiliar modules, refactors, tracing call sites, surgical symbol edits.
+
+**Task start:** `initial_instructions` (once per session) → `activate_project` if needed.
+
+**Inspect:** `get_symbols_overview`, `find_symbol`, `find_declaration`, `find_referencing_symbols`, `find_implementations`.
+
+**Edit (when appropriate):** `replace_symbol_body`, `rename_symbol`, `insert_before_symbol`, `insert_after_symbol`.
+
+**Complement:** Use cocoindex-code `search` for broad semantic discovery; Serena for precise symbol work.
+
+**Details:** `docs/serena-tools.md`

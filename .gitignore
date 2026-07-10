@@ -1,0 +1,25 @@
+# CocoIndex Code (ccc)
+/.cocoindex_code/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node
+node_modules/
+
+# Local/runtime
+.env
+.env.*
+data/
+
+# Next.js
+frontend/.next/
+frontend/out/
+
+# Test/coverage
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,361 @@
+const DEFAULT_API_URL = "http://localhost:8000";
+
+export function apiBaseUrl(): string {
+  return process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL;
+}
+
+export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${apiBaseUrl()}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || `HTTP ${response.status}`);
+  }
+  return response.json() as Promise<T>;
+}
+
+export type ProviderRecord = {
+  id: string;
+  provider_role: string;
+  provider_type: string;
+  name: string;
+  base_url: string;
+  default_model: string;
+  structured_output_mode: string;
+  is_active: boolean;
+};
+
+export type RoleStatus = {
+  provider: ProviderRecord;
+  status: "connected" | "offline";
+  last_success: string | null;
+  last_failure: string | null;
+  average_latency_ms: number | null;
+  failure_rate: number;
+  latest_report: Record<string, unknown> | null;
+};
+
+export type CapabilityTest = {
+  id: string;
+  provider_id: string;
+  model_name: string;
+  test_name: string;
+  passed: boolean;
+  latency_ms: number | null;
+  capability_tier: string | null;
+  raw_result: Record<string, unknown>;
+  notes: string;
+  tested_at: string;
+};
+
+export type ProviderLabStatus = {
+  providers_by_role: Record<string, RoleStatus>;
+  capability_test_history: CapabilityTest[];
+  search_mode: {
+    mode: string;
+    reason: string | null;
+    embedding_provider_id: string | null;
+  };
+};
+
+export type TaskAttemptSummary = {
+  output: string;
+  model_used: string;
+  latency_ms: number | null;
+};
+
+export type TaskEvaluationSummary = {
+  completion_score: number;
+  factuality_score: number;
+  instruction_score: number;
+  usefulness_score: number;
+  conciseness_score: number;
+  verdict: string;
+};
+
+export type TaskTruthAuditSummary = {
+  hallucination_detected: boolean;
+  fake_source_detected: boolean;
+  unsupported_claims_json: string[];
+  penalty_xp: number;
+};
+
+export type TaskUnknownSummary = {
+  description: string;
+  unknown_type: string;
+  priority: string;
+  status: string;
+};
+
+export type TaskHistoryItem = {
+  id: string;
+  user_prompt: string;
+  status: string;
+  started_at: string | null;
+  completed_at: string | null;
+  difficulty: string;
+  domain: string;
+  attempt: TaskAttemptSummary | null;
+  evaluation: TaskEvaluationSummary | null;
+  truth_audit: TaskTruthAuditSummary | null;
+  unknowns: TaskUnknownSummary[];
+  xp_delta: number | null;
+};
+
+export type TaskListResponse = {
+  tasks: TaskHistoryItem[];
+  limit: number;
+  offset: number;
+  total: number;
+};
+
+export type TaskSubmitResponse = {
+  task_id: string;
+  status: string;
+  xp_delta: number | null;
+  attempt_status: string | null;
+};
+
+export type ResearchClaimSummary = {
+  claim_text: string;
+  confidence: string;
+};
+
+export type ResearchSourceSummary = {
+  title: string;
+  url: string;
+  source_type: string;
+};
+
+export type ResearchDetailSummary = {
+  research_result_id: string;
+  explanation: string;
+  summary: string;
+  confidence: string;
+  claims: ResearchClaimSummary[];
+  sources: ResearchSourceSummary[];
+};
+
+export type UnknownQuestItem = {
+  id: string;
+  task_id: string;
+  description: string;
+  unknown_type: string;
+  priority: string;
+  status: string;
+  researchable: boolean;
+  skill_candidate: boolean;
+  created_at: string;
+  updated_at: string;
+  research: ResearchDetailSummary | null;
+};
+
+export type UnknownQuestListResponse = {
+  unknowns: UnknownQuestItem[];
+  total: number;
+};
+
+export type ResearchResolveResponse = {
+  unknown_id: string;
+  status: string;
+  xp_delta: number | null;
+  research_result_id: string | null;
+  message: string;
+};
+
+export function fetchUnknownQuests(): Promise<UnknownQuestListResponse> {
+  return fetchJson<UnknownQuestListResponse>("/api/research/unknowns");
+}
+
+export function resolveUnknownQuest(unknownId: string): Promise<ResearchResolveResponse> {
+  return fetchJson<ResearchResolveResponse>(`/api/research/resolve/${unknownId}`, {
+    method: "POST",
+  });
+}
+
+export type AuditLedgerItem = {
+  event_kind: "xp_ledger" | "audit_log";
+  timestamp: string;
+  xp_id?: string | null;
+  agent_id?: string | null;
+  task_id?: string | null;
+  event_type?: string | null;
+  xp_delta?: number | null;
+  reason?: string | null;
+  audit_id?: number | null;
+  actor?: string | null;
+  action?: string | null;
+  resource?: string | null;
+  outcome?: string | null;
+  details?: Record<string, unknown>;
+};
+
+export type AuditLedgerResponse = {
+  items: AuditLedgerItem[];
+  total: number;
+};
+
+export type KnowledgeDexSource = {
+  id: string;
+  title: string;
+  url: string;
+  source_type: string;
+  retrieved_at: string | null;
+};
+
+export type KnowledgeDexClaim = {
+  id: string;
+  claim_text: string;
+  confidence: string;
+  domain: string;
+  created_at: string;
+  sources: KnowledgeDexSource[];
+};
+
+export type KnowledgeDexResponse = {
+  claims: KnowledgeDexClaim[];
+  total: number;
+};
+
+export type MoveSkill = {
+  id: string;
+  name: string;
+  purpose: string;
+  domain: string;
+  status: string;
+  trust_level: string;
+};
+
+export type MovesResponse = {
+  agent_level: number;
+  slot_capacity: number;
+  skills: MoveSkill[];
+  total: number;
+};
+
+export function fetchAuditLedger(limit = 100): Promise<AuditLedgerResponse> {
+  return fetchJson<AuditLedgerResponse>(`/api/audit-ledger?limit=${limit}`);
+}
+
+export function fetchKnowledgeDex(): Promise<KnowledgeDexResponse> {
+  return fetchJson<KnowledgeDexResponse>("/api/knowledge-dex");
+}
+
+export function fetchMoves(): Promise<MovesResponse> {
+  return fetchJson<MovesResponse>("/api/moves");
+}
+
+export type AgentProfile = {
+  id: string;
+  name: string;
+  species_name: string;
+  level: number;
+  total_xp: number;
+  current_level_xp: number;
+  xp_to_next_level: number;
+  evolution_stage: string;
+  created_at: string;
+};
+
+export type AgentStats = {
+  total_tasks: number;
+  total_skills: number;
+};
+
+export type GenomeSummary = {
+  personality: Record<string, unknown>;
+  avatar_locked: Record<string, unknown>;
+};
+
+export type BirthCertificateSummary = {
+  id: string;
+  agent_id: string;
+  name: string;
+  species: string;
+  born_date: string;
+  starting_type: string;
+  nature: string;
+  starter_moves: string[];
+  original_form: Record<string, unknown>;
+  locked_visual_traits: Record<string, unknown>;
+  creator_preferences: Record<string, unknown>;
+  first_avatar_prompt: string;
+  personality_genome_id: string;
+  avatar_genome_id: string;
+};
+
+export type NeighborhoodNode = {
+  id: string;
+  label: string;
+  display_name: string;
+};
+
+export type NeighborhoodEdge = {
+  source: string;
+  target: string;
+  rel_type: string;
+  direction: string;
+};
+
+export type Neighborhood = {
+  nodes: NeighborhoodNode[];
+  edges: NeighborhoodEdge[];
+};
+
+export type AgentSummaryResponse = {
+  agent: AgentProfile;
+  birth_certificate: BirthCertificateSummary | null;
+  genome: GenomeSummary;
+  stats: AgentStats;
+  neighborhood: Neighborhood;
+};
+
+export function fetchAgentSummary(): Promise<AgentSummaryResponse> {
+  return fetchJson<AgentSummaryResponse>("/api/agent/summary");
+}
+
+export type BrainMapNode = {
+  id: string;
+  label: string;
+  display_name: string;
+  properties: Record<string, unknown>;
+};
+
+export type BrainMapEdge = {
+  source: string;
+  target: string;
+  rel_type: string;
+  properties: Record<string, unknown>;
+};
+
+export type BrainMapResponse = {
+  nodes: BrainMapNode[];
+  edges: BrainMapEdge[];
+};
+
+export type BrainMapQuery = {
+  view?: string;
+  max_nodes?: number;
+  status?: string;
+  domain?: string;
+  confidence?: string;
+  search_query?: string;
+};
+
+export function fetchBrainMap(params: BrainMapQuery = {}): Promise<BrainMapResponse> {
+  const qs = new URLSearchParams();
+  if (params.view) qs.set("view", params.view);
+  if (params.max_nodes != null) qs.set("max_nodes", String(params.max_nodes));
+  if (params.status) qs.set("status", params.status);
+  if (params.domain) qs.set("domain", params.domain);
+  if (params.confidence) qs.set("confidence", params.confidence);
+  if (params.search_query) qs.set("search_query", params.search_query);
+  const query = qs.toString();
+  return fetchJson<BrainMapResponse>(`/api/brain-map${query ? `?${query}` : ""}`);
+}

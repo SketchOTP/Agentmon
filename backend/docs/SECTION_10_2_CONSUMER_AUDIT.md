@@ -1,0 +1,373 @@
+# §10.2 SQLite Consumer Audit (D-035 / D-036)
+
+**Audit date:** 2026-07-08
+**Canonical column dictionary:** `backend/app/schemas/sqlite_ddl.py` → `SECTION_10_2_TABLE_SPECS`
+**Project directives:** D-035 (initial audit), D-036 (coverage closure), D-037 (core-table manifest enforcement)
+**Agent directive:** D-20260708-1200-core-manifest
+
+## Scan / enforcement method
+
+1. **Scan roots:** `backend/app/`, `backend/tests/` (all `*.py`, exclude `app/schemas/sqlite_ddl.py`).
+2. **AST extraction:** `tests/sqlite_consumer_audit_helpers.py` walks string literals, detects project-table SQL (`FROM`/`INTO`/`UPDATE`/`JOIN`/`DELETE FROM`).
+3. **Auto-discovery:** `discover_raw_sql_consumers()` → every file with project-table DML/SELECT.
+4. **Must-include override (D-036):** always unioned into the enforced inventory:
+   - `app/api/audit_ledger.py`
+   - `app/api/golden.py`
+   - `app/db/kuzudb.py`
+   - `tests/test_agent_summary.py`
+5. **Core-table manifest (D-037):** `CORE_TABLE_SERVICE_MANIFEST` in `sqlite_consumer_audit_helpers.py` — minimum verified raw-SQL consumers per core table (`agents`, `tasks`, `skills`, `provider_configs`). Schema-change scope must follow `SCHEMA_CHANGE_SCOPE.md`.
+6. **Enforced inventory:** `enforced_consumer_inventory() = discover ∪ MUST_INCLUDE`.
+7. **Column validation:** alias-aware refs checked against `SECTION_10_2_TABLE_SPECS` + `SQLITE_LIVE_COLUMN_EXTENSIONS`.
+8. **Artifact gate:** `test_enforced_inventory_is_documented_in_audit_artifact` fails if a new discovered consumer is absent from this document.
+
+Regression:
+```bash
+cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit.py -q
+```
+
+## Enforced consumer inventory
+
+**Discovered (AST):** 31 files  
+**Must-include union:** 4 files  
+**Enforced total:** 32 files  
+**Scan roots file count:** 72 `*.py` (excluding canonical DDL)
+
+### Must-include (previously omitted)
+
+| Path | Role | §10.2 tables referenced |
+|------|------|-------------------------|
+| `app/api/audit_ledger.py` | SELECT from xp_ledger (merged ledger API) | `xp_ledger` |
+| `app/api/golden.py` | Route delegate — no inline SQL; GoldenEvalService owns fixtures/system_state | _(delegate / non-§10.2 only)_ |
+| `app/db/kuzudb.py` | SQLite dual-write for skills / skill_usage / skill_tombstones (+ tasks lookup) | `skill_tombstones`, `skill_usage`, `skills`, `tasks` |
+| `tests/test_agent_summary.py` | Seeds/queries agents, tasks, attempts, evaluations, truth_audits, xp_ledger, skills | `agents`, `evaluations`, `skills`, `task_attempts`, `tasks`, `truth_audits`, `xp_ledger` |
+
+### Full enforced inventory
+
+- `app/api/agent.py`
+- `app/api/audit_ledger.py` **(must-include)**
+- `app/api/golden.py` **(must-include)** — SQL via `golden_eval_service.py` (non-§10.2 fixtures)
+- `app/api/moves.py`
+- `app/audit/logger.py`
+- `app/db/kuzudb.py` **(must-include)**
+- `app/services/agent_loop_service.py`
+- `app/services/birth_certificate_service.py`
+- `app/services/golden_eval_service.py`
+- `app/services/origin_service.py`
+- `app/services/provider_service.py`
+- `app/services/research_service.py`
+- `app/services/search_service.py`
+- `app/services/skill_lifecycle_service.py`
+- `app/services/xp_service.py`
+- `tests/schema_foundation_helpers.py`
+- `tests/test_agent_loop_evaluator_contract.py`
+- `tests/test_agent_summary.py` **(must-include)**
+- `tests/test_foundation.py`
+- `tests/test_golden_eval.py`
+- `tests/test_origin.py`
+- `tests/test_research.py`
+- `tests/test_research_evaluator_structured_output.py`
+- `tests/test_schema_completeness.py`
+- `tests/test_skill_lifecycle_service.py`
+- `tests/test_skills_tombstones_schema.py`
+- `tests/test_sqlite_consumer_column_audit.py`
+- `tests/test_tasks.py`
+- `tests/test_xp_ledger_triggers.py`
+- `tests/test_xp_service.py`
+
+## Mismatch summary
+
+**Total `(table, column)` refs extracted:** 485  
+**Mismatches against spec + live extensions:** 0  
+
+**Fixes applied (D-036):** none — expanded coverage confirmed zero residual drift.
+
+## Core table service consumers
+
+Minimum verified raw-SQL consumers (`CORE_TABLE_SERVICE_MANIFEST` in `tests/sqlite_consumer_audit_helpers.py`). Column mismatches for these files: **0**.
+
+### `agents`
+
+- **Spec:** 11 spec columns
+- **Manifest files:** 5
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/api/agent.py` | id |
+| `app/services/agent_loop_service.py` | current_level_xp, level, total_xp, updated_at |
+| `app/services/research_service.py` | current_level_xp, level, total_xp, updated_at |
+| `app/services/xp_service.py` | current_level_xp, evolution_stage, level, total_xp, updated_at |
+| `tests/test_agent_summary.py` | created_at, current_level_xp, evolution_stage, level, total_xp |
+
+### `tasks`
+
+- **Spec:** 9 spec columns
+- **Manifest files:** 1
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/agent_loop_service.py` | completed_at, difficulty, domain, high_risk_domain, id, started_at, status, task_type, user_prompt |
+
+### `skills`
+
+- **Spec:** 21 spec columns
+- **Manifest files:** 1
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/skill_lifecycle_service.py` | id, status |
+
+### `provider_configs`
+
+- **Spec:** 10 spec columns; live extensions: provider_role, timeout_seconds, max_retries
+- **Manifest files:** 1
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/provider_service.py` | api_key_secret_ref, base_url, created_at, default_model, id, is_active, max_retries, provider_role, provider_type, structured_output_mode, timeout_seconds, updated_at |
+
+## Per-§10.2-table consumer map
+
+Each table lists every consuming file, referenced columns (when extractable), file count, and mismatch count.
+Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **CORE**.
+
+### `agents` **CORE**
+
+- **Spec columns (11):** `id`, `name`, `species_name`, `level`, `total_xp`, `current_level_xp`, `evolution_stage`, `current_avatar_genome_id`, `personality_genome_json`, `created_at`, `updated_at`
+- **Consumer files:** 16
+- **Extracted column-ref hits:** 72
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/api/agent.py` | `id` |
+| `app/api/moves.py` | `level` |
+| `app/services/agent_loop_service.py` | `current_level_xp`, `level`, `total_xp`, `updated_at` |
+| `app/services/origin_service.py` | `created_at`, `current_avatar_genome_id`, `current_level_xp`, `evolution_stage`, `id`, `level`, `personality_genome_json`, `species_name`, `total_xp`, `updated_at` |
+| `app/services/research_service.py` | `current_level_xp`, `level`, `total_xp`, `updated_at` |
+| `app/services/xp_service.py` | `current_level_xp`, `evolution_stage`, `level`, `total_xp`, `updated_at` |
+| `tests/schema_foundation_helpers.py` | `created_at`, `id`, `updated_at` |
+| `tests/test_agent_summary.py` ★ | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
+| `tests/test_foundation.py` | `created_at`, `id`, `updated_at` |
+| `tests/test_origin.py` | `*` / COUNT / existence only |
+| `tests/test_research.py` | `total_xp` |
+| `tests/test_skill_lifecycle_service.py` | `created_at`, `id`, `updated_at` |
+| `tests/test_skills_tombstones_schema.py` | `created_at`, `id`, `updated_at` |
+| `tests/test_sqlite_consumer_column_audit.py` | `id` |
+| `tests/test_tasks.py` | `created_at`, `id`, `updated_at` |
+| `tests/test_xp_service.py` | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
+
+### `tasks` **CORE**
+
+- **Spec columns (9):** `id`, `user_prompt`, `task_type`, `difficulty`, `domain`, `started_at`, `completed_at`, `status`, `high_risk_domain`
+- **Consumer files:** 8
+- **Extracted column-ref hits:** 45
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/db/kuzudb.py` ★ | `*` / COUNT / existence only |
+| `app/services/agent_loop_service.py` | `completed_at`, `difficulty`, `domain`, `high_risk_domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
+| `tests/test_agent_summary.py` ★ | `difficulty`, `domain`, `high_risk_domain`, `id`, `status`, `task_type`, `user_prompt` |
+| `tests/test_foundation.py` | `id`, `started_at`, `status`, `user_prompt` |
+| `tests/test_skill_lifecycle_service.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
+| `tests/test_skills_tombstones_schema.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
+| `tests/test_tasks.py` | `*` / COUNT / existence only |
+| `tests/test_xp_service.py` | `difficulty`, `domain`, `high_risk_domain`, `id`, `status`, `task_type`, `user_prompt` |
+
+### `task_attempts`
+
+- **Spec columns (10):** `id`, `task_id`, `agent_id`, `output`, `used_skill_ids_json`, `model_used`, `provider_id`, `token_count`, `latency_ms`, `created_at`
+- **Live extensions:** `status`
+- **Consumer files:** 7
+- **Extracted column-ref hits:** 30
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/api/agent.py` | `*` / COUNT / existence only |
+| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id` |
+| `app/services/xp_service.py` | `agent_id`, `id` |
+| `tests/test_agent_loop_evaluator_contract.py` | `*` / COUNT / existence only |
+| `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
+| `tests/test_tasks.py` | `*` / COUNT / existence only |
+| `tests/test_xp_service.py` | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
+
+### `evaluations`
+
+- **Spec columns (11):** `id`, `task_attempt_id`, `evaluator_agent_id`, `completion_score`, `factuality_score`, `instruction_score`, `usefulness_score`, `conciseness_score`, `verdict`, `raw_json`, `created_at`
+- **Consumer files:** 6
+- **Extracted column-ref hits:** 39
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/agent_loop_service.py` | `completion_score`, `conciseness_score`, `created_at`, `factuality_score`, `id`, `instruction_score`, `raw_json`, `task_attempt_id`, `usefulness_score`, `verdict` |
+| `app/services/xp_service.py` | `task_attempt_id`, `verdict` |
+| `tests/test_agent_loop_evaluator_contract.py` | `id`, `task_attempt_id` |
+| `tests/test_agent_summary.py` ★ | `completion_score`, `conciseness_score`, `created_at`, `factuality_score`, `id`, `instruction_score`, `task_attempt_id`, `usefulness_score`, `verdict` |
+| `tests/test_tasks.py` | `*` / COUNT / existence only |
+| `tests/test_xp_service.py` | `completion_score`, `conciseness_score`, `created_at`, `factuality_score`, `id`, `instruction_score`, `task_attempt_id`, `usefulness_score`, `verdict` |
+
+### `truth_audits`
+
+- **Spec columns (10):** `id`, `task_attempt_id`, `auditor_agent_id`, `unsupported_claims_json`, `hallucination_detected`, `fake_source_detected`, `uncertainty_handled_correctly`, `penalty_xp`, `raw_json`, `created_at`
+- **Consumer files:** 6
+- **Extracted column-ref hits:** 46
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/agent_loop_service.py` | `created_at`, `fake_source_detected`, `hallucination_detected`, `id`, `penalty_xp`, `raw_json`, `task_attempt_id`, `uncertainty_handled_correctly`, `unsupported_claims_json` |
+| `app/services/xp_service.py` | `hallucination_detected`, `task_attempt_id` |
+| `tests/test_agent_loop_evaluator_contract.py` | `id`, `task_attempt_id` |
+| `tests/test_agent_summary.py` ★ | `created_at`, `fake_source_detected`, `hallucination_detected`, `id`, `penalty_xp`, `task_attempt_id`, `uncertainty_handled_correctly` |
+| `tests/test_tasks.py` | `*` / COUNT / existence only |
+| `tests/test_xp_service.py` | `created_at`, `fake_source_detected`, `hallucination_detected`, `id`, `penalty_xp`, `task_attempt_id`, `uncertainty_handled_correctly` |
+
+### `xp_ledger`
+
+- **Spec columns (9):** `id`, `agent_id`, `task_id`, `related_skill_id`, `event_type`, `xp_delta`, `reason`, `source_evaluation_id`, `created_at`
+- **Consumer files:** 13
+- **Extracted column-ref hits:** 111
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/api/audit_ledger.py` ★ | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `task_id`, `xp_delta` |
+| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `source_evaluation_id`, `task_id`, `xp_delta` |
+| `app/services/research_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `task_id`, `xp_delta` |
+| `app/services/xp_service.py` | `xp_delta` |
+| `tests/schema_foundation_helpers.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
+| `tests/test_agent_loop_evaluator_contract.py` | `id` |
+| `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
+| `tests/test_foundation.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
+| `tests/test_research.py` | `event_type`, `xp_delta` |
+| `tests/test_schema_completeness.py` | `xp_delta` |
+| `tests/test_tasks.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
+| `tests/test_xp_ledger_triggers.py` | `xp_delta` |
+| `tests/test_xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
+
+### `unknowns`
+
+- **Spec columns (11):** `id`, `task_id`, `description`, `unknown_type`, `priority`, `researchable`, `skill_candidate`, `status`, `research_result_id`, `created_at`, `updated_at`
+- **Consumer files:** 5
+- **Extracted column-ref hits:** 41
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/agent_loop_service.py` | `created_at`, `description`, `id`, `priority`, `researchable`, `skill_candidate`, `status`, `task_id`, `unknown_type`, `updated_at` |
+| `app/services/research_service.py` | `created_at`, `description`, `id`, `priority`, `research_result_id`, `researchable`, `skill_candidate`, `status`, `task_id`, `unknown_type`, `updated_at` |
+| `tests/test_research.py` | `id`, `research_result_id`, `status` |
+| `tests/test_research_evaluator_structured_output.py` | `id` |
+| `tests/test_tasks.py` | `*` / COUNT / existence only |
+
+### `skills` **CORE**
+
+- **Spec columns (21):** `id`, `name`, `purpose`, `domain`, `version`, `status`, `trust_level`, `procedure`, `inputs_schema_json`, `outputs_schema_json`, `safety_notes`, `pinned`, `usage_count`, `success_count`, `failure_count`, `success_rate`, `avg_score_delta`, `token_cost_avg`, `created_at`, `updated_at`, `last_used_at`
+- **Consumer files:** 7
+- **Extracted column-ref hits:** 53
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/db/kuzudb.py` ★ | `avg_score_delta`, `created_at`, `domain`, `failure_count`, `id`, `inputs_schema_json`, `last_used_at`, `outputs_schema_json`, `pinned`, `procedure`, `purpose`, `safety_notes`, `status`, `success_count`, `success_rate`, `token_cost_avg`, `trust_level`, `updated_at`, `usage_count`, `version` |
+| `app/services/skill_lifecycle_service.py` | `id`, `status` |
+| `app/services/xp_service.py` | `*` / COUNT / existence only |
+| `tests/test_agent_summary.py` ★ | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
+| `tests/test_foundation.py` | `created_at`, `domain`, `id`, `purpose`, `updated_at` |
+| `tests/test_skill_lifecycle_service.py` | `created_at`, `domain`, `id`, `last_used_at`, `pinned`, `purpose`, `status`, `trust_level`, `updated_at` |
+| `tests/test_xp_service.py` | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
+
+### `skill_usage`
+
+- **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
+- **Consumer files:** 2
+- **Extracted column-ref hits:** 20
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
+| `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
+
+### `skill_tombstones`
+
+- **Spec columns (6):** `id`, `old_skill_name`, `old_skill_purpose`, `removal_reason`, `embedding_hash`, `archived_at`
+- **Consumer files:** 2
+- **Extracted column-ref hits:** 6
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/db/kuzudb.py` ★ | `archived_at`, `embedding_hash`, `id`, `old_skill_name`, `old_skill_purpose`, `removal_reason` |
+| `tests/test_skill_lifecycle_service.py` | `*` / COUNT / existence only |
+
+### `provider_configs` **CORE**
+
+- **Spec columns (10):** `id`, `provider_type`, `name`, `base_url`, `api_key_secret_ref`, `default_model`, `structured_output_mode`, `is_active`, `created_at`, `updated_at`
+- **Live extensions:** `provider_role`, `timeout_seconds`, `max_retries`
+- **Consumer files:** 1
+- **Extracted column-ref hits:** 12
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/provider_service.py` | `api_key_secret_ref`, `base_url`, `created_at`, `default_model`, `id`, `is_active`, `max_retries`, `provider_role`, `provider_type`, `structured_output_mode`, `timeout_seconds`, `updated_at` |
+
+### `provider_capability_tests`
+
+- **Spec columns (8):** `id`, `provider_id`, `model_name`, `test_name`, `passed`, `raw_result_json`, `notes`, `tested_at`
+- **Live extensions:** `latency_ms`, `capability_tier`
+- **Consumer files:** 1
+- **Extracted column-ref hits:** 10
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+| Consumer file | Referenced columns |
+|---------------|--------------------|
+| `app/services/provider_service.py` | `capability_tier`, `id`, `latency_ms`, `model_name`, `notes`, `passed`, `provider_id`, `raw_result_json`, `test_name`, `tested_at` |
+
+### `backups`
+
+- **Spec columns (5):** `id`, `backup_path`, `manifest_json`, `created_at`, `status`
+- **Consumer files:** 0
+- **Extracted column-ref hits:** 0
+- **Mismatch count:** 0
+- **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+
+_No consumer SQL references found (DDL/registry only)._
+
+## Non-§10.2 tables (appendix — out of §10.2 drift enforcement)
+
+| Table | Consumer files |
+|-------|----------------|
+| `audit_log` | `app/api/audit_ledger.py`, `app/audit/logger.py`, `tests/test_agent_summary.py` |
+## Avatar / origin
+
+| `avatar_genomes` | `app/api/agent.py`, `app/services/origin_service.py`, `tests/test_origin.py` |
+| `avatar_images` | `app/services/origin_service.py`, `tests/test_origin.py` |
+| `birth_certificates` | `app/api/agent.py`, `app/services/birth_certificate_service.py`, `tests/test_origin.py` |
+| `golden_eval_runs` | `app/services/golden_eval_service.py` |
+| `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
+| `origin_sessions` | `app/services/origin_service.py` |
+| `system_state` | `app/services/golden_eval_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |
+
+`app/api/golden.py` is listed in the enforced inventory as a must-include route module; its SQL lives in `golden_eval_service.py` against `golden_fixtures` / `golden_eval_runs` / `system_state` (non-§10.2).
+
+## Closure
+
+**Zero unresolved §10.2 column mismatches remain** as of this audit date.
+Enforced consumer coverage is auto-discovered under `backend/app/` and `backend/tests/`, with explicit must-include for `kuzudb.py`, `audit_ledger.py`, `golden.py`, and `test_agent_summary.py`. Core-table schema work must use `CORE_TABLE_SERVICE_MANIFEST` and `SCHEMA_CHANGE_SCOPE.md`.
+

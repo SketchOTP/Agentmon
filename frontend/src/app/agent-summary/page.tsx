@@ -1,0 +1,279 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import ErrorState from "@/components/ErrorState";
+import LoadingState from "@/components/LoadingState";
+import {
+  type AgentSummaryResponse,
+  type NeighborhoodNode,
+  fetchAgentSummary,
+} from "@/lib/api";
+
+import "./summary.css";
+
+const LABEL_COLORS: Record<string, string> = {
+  Agent: "#38bdf8",
+  Task: "#a78bfa",
+  AvatarGenome: "#f472b6",
+  KnowledgeClaim: "#4ade80",
+  Source: "#fbbf24",
+  Unknown: "#fb923c",
+  ResearchResult: "#2dd4bf",
+  XPEvent: "#f87171",
+};
+
+function labelColor(label: string): string {
+  return LABEL_COLORS[label] ?? "#94a3b8";
+}
+
+function MiniNeighborhoodGraph({
+  agentId,
+  agentName,
+  nodes,
+}: {
+  agentId: string;
+  agentName: string;
+  nodes: NeighborhoodNode[];
+}) {
+  const layout = useMemo(() => {
+    const width = 320;
+    const height = 240;
+    const cx = width / 2;
+    const cy = height / 2;
+    const radius = Math.min(width, height) * 0.36;
+    const center = { id: agentId, x: cx, y: cy, label: "Agent", display_name: agentName };
+
+    const neighbors = nodes.map((node, index) => {
+      const angle = (2 * Math.PI * index) / Math.max(nodes.length, 1) - Math.PI / 2;
+      return {
+        ...node,
+        x: cx + radius * Math.cos(angle),
+        y: cy + radius * Math.sin(angle),
+      };
+    });
+
+    return { width, height, center, neighbors };
+  }, [agentId, agentName, nodes]);
+
+  return (
+    <svg
+      className="summary-neighborhood-svg"
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      role="img"
+      aria-label={`Agent neighborhood graph with ${nodes.length} neighbors`}
+    >
+      <defs>
+        <filter id="summary-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      {layout.neighbors.map((node) => (
+        <line
+          key={`edge-${node.id}`}
+          className="summary-graph-edge"
+          x1={layout.center.x}
+          y1={layout.center.y}
+          x2={node.x}
+          y2={node.y}
+        />
+      ))}
+
+      <g className="summary-graph-node summary-graph-node--center" filter="url(#summary-glow)">
+        <circle cx={layout.center.x} cy={layout.center.y} r={18} fill={labelColor("Agent")} />
+        <text x={layout.center.x} y={layout.center.y + 32} textAnchor="middle" className="summary-graph-label">
+          {agentName}
+        </text>
+      </g>
+
+      {layout.neighbors.map((node) => (
+        <g key={node.id} className="summary-graph-node">
+          <circle cx={node.x} cy={node.y} r={14} fill={labelColor(node.label)} />
+          <text x={node.x} y={node.y + 24} textAnchor="middle" className="summary-graph-label">
+            {node.label}
+          </text>
+          <title>{node.display_name}</title>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function formatTraitKey(key: string): string {
+  return key.replace(/_/g, " ");
+}
+
+export default function AgentSummaryPage() {
+  const [data, setData] = useState<AgentSummaryResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadSummary = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await fetchAgentSummary());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load agent summary");
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSummary();
+  }, [loadSummary]);
+
+  const xpPct =
+    data && data.agent.xp_to_next_level > 0
+      ? Math.min(100, (data.agent.current_level_xp / data.agent.xp_to_next_level) * 100)
+      : 0;
+
+  const personalityTraits = data
+    ? Object.entries(data.genome.personality).filter(
+        ([key]) => !key.endsWith("_score") && key !== "starting_type",
+      )
+    : [];
+
+  return (
+    <section className="summary-page">
+      <header className="summary-header">
+        <h1>Agent Summary</h1>
+        <p className="summary-lead">
+          Profile, birth certificate, XP progress, and a static snapshot of immediate graph neighbors.
+        </p>
+      </header>
+
+      {loading && <LoadingState message="Loading agent summary…" />}
+      {!loading && error && (
+        <ErrorState message={error} onRetry={() => void loadSummary()} />
+      )}
+
+      {!loading && !error && data && (
+        <div className="summary-grid">
+          <article className="summary-panel summary-profile-card">
+            <div className="summary-profile-badge">{data.agent.evolution_stage}</div>
+            <h2>{data.agent.name}</h2>
+            <p className="summary-species">{data.agent.species_name}</p>
+            <dl className="summary-profile-meta">
+              <div>
+                <dt>Level</dt>
+                <dd>{data.agent.level}</dd>
+              </div>
+              <div>
+                <dt>Total XP</dt>
+                <dd>{data.agent.total_xp}</dd>
+              </div>
+              <div>
+                <dt>Created</dt>
+                <dd>{new Date(data.agent.created_at).toLocaleDateString()}</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article className="summary-panel summary-xp-panel">
+            <h3>Level Progress</h3>
+            <div className="summary-xp-bar-track" aria-label="XP progress to next level">
+              <div
+                className="summary-xp-bar-fill"
+                style={{ width: `${xpPct}%` }}
+              />
+            </div>
+            <p className="summary-xp-caption">
+              {data.agent.current_level_xp} / {data.agent.xp_to_next_level} XP to level{" "}
+              {data.agent.level + 1}
+            </p>
+          </article>
+
+          <article className="summary-panel summary-stats-panel">
+            <h3>Stats</h3>
+            <div className="summary-stats-grid">
+              <div className="summary-stat">
+                <span className="summary-stat-label">Level</span>
+                <span className="summary-stat-value">{data.agent.level}</span>
+              </div>
+              <div className="summary-stat">
+                <span className="summary-stat-label">Total XP</span>
+                <span className="summary-stat-value">{data.agent.total_xp}</span>
+              </div>
+              <div className="summary-stat">
+                <span className="summary-stat-label">Tasks</span>
+                <span className="summary-stat-value">{data.stats.total_tasks}</span>
+              </div>
+              <div className="summary-stat">
+                <span className="summary-stat-label">Skills</span>
+                <span className="summary-stat-value">{data.stats.total_skills}</span>
+              </div>
+            </div>
+          </article>
+
+          {data.birth_certificate && (
+            <article className="summary-panel summary-cert-panel">
+              <h3>Birth Certificate</h3>
+              <dl className="summary-cert-grid">
+                <div>
+                  <dt>Species</dt>
+                  <dd>{data.birth_certificate.species}</dd>
+                </div>
+                <div>
+                  <dt>Nature</dt>
+                  <dd>{data.birth_certificate.nature}</dd>
+                </div>
+                <div>
+                  <dt>Starting Type</dt>
+                  <dd>{data.birth_certificate.starting_type}</dd>
+                </div>
+                <div>
+                  <dt>Born</dt>
+                  <dd>{data.birth_certificate.born_date}</dd>
+                </div>
+                <div className="summary-cert-wide">
+                  <dt>Starter Moves</dt>
+                  <dd>{data.birth_certificate.starter_moves.join(", ") || "—"}</dd>
+                </div>
+              </dl>
+            </article>
+          )}
+
+          {personalityTraits.length > 0 && (
+            <article className="summary-panel summary-genome-panel">
+              <h3>Personality Genome</h3>
+              <dl className="summary-trait-grid">
+                {personalityTraits.slice(0, 12).map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{formatTraitKey(key)}</dt>
+                    <dd>{String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          )}
+
+          <article className="summary-panel summary-neighborhood-panel">
+            <h3>Neighborhood</h3>
+            <p className="summary-neighborhood-hint">
+              Direct KuzuDB neighbors only — static preview, max 10 nodes.
+            </p>
+            {data.neighborhood.nodes.length === 0 ? (
+              <p className="summary-neighborhood-empty" role="status">
+                No connections yet — complete tasks to grow your Brain
+              </p>
+            ) : (
+              <MiniNeighborhoodGraph
+                agentId={data.agent.id}
+                agentName={data.agent.name}
+                nodes={data.neighborhood.nodes}
+              />
+            )}
+          </article>
+        </div>
+      )}
+    </section>
+  );
+}

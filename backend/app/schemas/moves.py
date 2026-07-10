@@ -1,0 +1,43 @@
+"""Moves API models."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class MoveSkill(BaseModel):
+    id: str
+    name: str
+    purpose: str
+    domain: str
+    status: str = "candidate"
+    trust_level: str = "untrusted"
+
+
+class MovesResponse(BaseModel):
+    agent_level: int
+    slot_capacity: int
+    skills: list[MoveSkill]
+    total: int
+
+
+class CreateMoveRequest(BaseModel):
+    name: str = Field(min_length=1)
+    purpose: str = Field(min_length=1)
+    domain: str = "general"
+    procedure: str = ""
+
+
+class PatchMoveRequest(BaseModel):
+    status: str | None = None
+    pinned: bool | None = None
+
+
+class ArchiveMoveRequest(BaseModel):
+    removal_reason: str = Field(min_length=1)
+    embedding_hash: str = Field(min_length=1)
+
+
+class ArchiveMoveResponse(BaseModel):
+    skill_id: str
+    tombstone_id: str

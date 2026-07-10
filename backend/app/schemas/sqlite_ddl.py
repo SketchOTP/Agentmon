@@ -1,0 +1,756 @@
+"""Pydantic models and DDL for core SQLite schemas.
+
+SQLite typing convention (descriptive — matches live DDL, not a mandate to change it):
+- ``*_json`` columns → TEXT (JSON serialized as string)
+- ``*_at`` columns → TEXT (ISO-8601 UTC timestamps)
+- Boolean-style names (``hallucination_detected``, ``pinned``, ``researchable``,
+  ``skill_candidate``, ``is_active``, ``passed``, ``high_risk_domain``, etc.) → INTEGER 0|1
+- ``*_score``, ``*_rate``, ``*_delta``, ``latency_ms``, ``token_count`` → INTEGER or REAL
+  per existing DDL usage on each table
+- Primary/foreign-key ids → TEXT
+- Free text → TEXT
+
+Non-§10.2 tables (``audit_log``, ``system_state``, ``birth_certificates``,
+``origin_sessions``, ``avatar_genomes``, ``golden_fixtures``, ``golden_eval_runs``, etc.)
+are intentionally excluded from ``SECTION_10_2_TABLE_SPECS`` and must not be deleted,
+modified, or flagged as drift by schema-completeness work scoped to §10.2.
+"""
+
+from __future__ import annotations
+
+from typing import TypedDict
+
+
+class ColumnSpec(TypedDict):
+    sqlite_type: str
+
+
+class TableSpec(TypedDict):
+    status: str
+    source: str
+    column_count: int
+    columns: dict[str, ColumnSpec]
+
+
+def _col(sqlite_type: str) -> ColumnSpec:
+    return {"sqlite_type": sqlite_type}
+
+
+def _table(*, status: str, source: str, columns: dict[str, ColumnSpec]) -> TableSpec:
+    return {
+        "status": status,
+        "source": source,
+        "column_count": len(columns),
+        "columns": columns,
+    }
+
+
+_SECTION_10_2_PRESENT = "present"
+_SECTION_10_2_FOUNDATION = "d031_foundation"
+_SECTION_10_2_LEGACY_UPGRADE = "upgraded_via_forward_migration"
+
+AGENTS_DDL = """
+CREATE TABLE IF NOT EXISTS agents (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    species_name TEXT NOT NULL DEFAULT 'AgentMon',
+    level INTEGER NOT NULL DEFAULT 1,
+    total_xp INTEGER NOT NULL DEFAULT 0,
+    current_level_xp INTEGER NOT NULL DEFAULT 0,
+    evolution_stage TEXT NOT NULL DEFAULT 'Hatchling',
+    current_avatar_genome_id TEXT,
+    personality_genome_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+"""
+
+TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS tasks (
+    id TEXT PRIMARY KEY,
+    user_prompt TEXT NOT NULL,
+    task_type TEXT NOT NULL DEFAULT 'battle',
+    difficulty TEXT NOT NULL DEFAULT 'normal',
+    domain TEXT NOT NULL DEFAULT 'general',
+    started_at TEXT,
+    completed_at TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    high_risk_domain INTEGER NOT NULL DEFAULT 0
+);
+"""
+
+XP_LEDGER_DDL = """
+CREATE TABLE IF NOT EXISTS xp_ledger (
+    id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    task_id TEXT,
+    related_skill_id TEXT,
+    event_type TEXT NOT NULL,
+    xp_delta INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    source_evaluation_id TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (agent_id) REFERENCES agents(id),
+    FOREIGN KEY (task_id) REFERENCES tasks(id)
+);
+"""
+
+AUDIT_LOG_DDL = """
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    resource TEXT NOT NULL,
+    details_json TEXT NOT NULL DEFAULT '{}',
+    outcome TEXT NOT NULL DEFAULT 'success',
+    created_at TEXT NOT NULL
+);
+"""
+
+PROVIDER_CONFIGS_DDL = """
+CREATE TABLE IF NOT EXISTS provider_configs (
+    id TEXT PRIMARY KEY,
+    provider_role TEXT NOT NULL,
+    provider_type TEXT NOT NULL,
+    name TEXT NOT NULL,
+    base_url TEXT NOT NULL,
+    api_key_secret_ref TEXT NOT NULL DEFAULT '',
+    default_model TEXT NOT NULL DEFAULT '',
+    structured_output_mode TEXT NOT NULL DEFAULT 'json_prompt_validate_retry',
+    timeout_seconds INTEGER NOT NULL DEFAULT 120,
+    max_retries INTEGER NOT NULL DEFAULT 2,
+    is_active INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+"""
+
+PROVIDER_CAPABILITY_TESTS_DDL = """
+CREATE TABLE IF NOT EXISTS provider_capability_tests (
+    id TEXT PRIMARY KEY,
+    provider_id TEXT NOT NULL,
+    model_name TEXT NOT NULL,
+    test_name TEXT NOT NULL,
+    passed INTEGER NOT NULL,
+    latency_ms REAL,
+    capability_tier TEXT,
+    raw_result_json TEXT NOT NULL DEFAULT '{}',
+    notes TEXT NOT NULL DEFAULT '',
+    tested_at TEXT NOT NULL,
+    FOREIGN KEY (provider_id) REFERENCES provider_configs(id)
+);
+"""
+
+SYSTEM_STATE_DDL = """
+CREATE TABLE IF NOT EXISTS system_state (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+"""
+
+ORIGIN_SESSIONS_DDL = """
+CREATE TABLE IF NOT EXISTS origin_sessions (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'in_progress',
+    step_index INTEGER NOT NULL DEFAULT 0,
+    selections_json TEXT NOT NULL DEFAULT '{}',
+    result_json TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+"""
+
+AVATAR_GENOMES_DDL = """
+CREATE TABLE IF NOT EXISTS avatar_genomes (
+    id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    genome_json TEXT NOT NULL,
+    avatar_prompt TEXT NOT NULL,
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+"""
+
+AVATAR_IMAGES_DDL = """
+CREATE TABLE IF NOT EXISTS avatar_images (
+    id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    genome_id TEXT NOT NULL,
+    image_path TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (agent_id) REFERENCES agents(id),
+    FOREIGN KEY (genome_id) REFERENCES avatar_genomes(id)
+);
+"""
+
+BIRTH_CERTIFICATES_DDL = """
+CREATE TABLE IF NOT EXISTS birth_certificates (
+    id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    species TEXT NOT NULL,
+    born_date TEXT NOT NULL,
+    starting_type TEXT NOT NULL,
+    nature TEXT NOT NULL,
+    starter_moves_json TEXT NOT NULL,
+    original_form_json TEXT NOT NULL,
+    locked_visual_traits_json TEXT NOT NULL,
+    creator_preferences_json TEXT NOT NULL,
+    first_avatar_prompt TEXT NOT NULL,
+    personality_genome_id TEXT NOT NULL,
+    avatar_genome_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+"""
+
+BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS = """
+CREATE TRIGGER IF NOT EXISTS prevent_birth_cert_update
+BEFORE UPDATE ON birth_certificates
+BEGIN
+    SELECT RAISE(ABORT, 'birth certificates are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS prevent_birth_cert_delete
+BEFORE DELETE ON birth_certificates
+BEGIN
+    SELECT RAISE(ABORT, 'birth certificates are immutable');
+END;
+"""
+
+TASK_ATTEMPTS_DDL = """
+CREATE TABLE IF NOT EXISTS task_attempts (
+    id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    output TEXT NOT NULL,
+    used_skill_ids_json TEXT NOT NULL DEFAULT '[]',
+    model_used TEXT NOT NULL DEFAULT '',
+    provider_id TEXT,
+    token_count INTEGER,
+    latency_ms REAL,
+    status TEXT NOT NULL DEFAULT 'completed',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (task_id) REFERENCES tasks(id),
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+"""
+
+EVALUATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS evaluations (
+    id TEXT PRIMARY KEY,
+    task_attempt_id TEXT NOT NULL,
+    evaluator_agent_id TEXT NOT NULL DEFAULT 'task_evaluator',
+    completion_score INTEGER NOT NULL,
+    factuality_score INTEGER NOT NULL,
+    instruction_score INTEGER NOT NULL,
+    usefulness_score INTEGER NOT NULL,
+    conciseness_score INTEGER NOT NULL,
+    verdict TEXT NOT NULL,
+    raw_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (task_attempt_id) REFERENCES task_attempts(id)
+);
+"""
+
+TRUTH_AUDITS_DDL = """
+CREATE TABLE IF NOT EXISTS truth_audits (
+    id TEXT PRIMARY KEY,
+    task_attempt_id TEXT NOT NULL,
+    auditor_agent_id TEXT NOT NULL DEFAULT 'truth_auditor',
+    unsupported_claims_json TEXT NOT NULL DEFAULT '[]',
+    hallucination_detected INTEGER NOT NULL DEFAULT 0,
+    fake_source_detected INTEGER NOT NULL DEFAULT 0,
+    uncertainty_handled_correctly INTEGER NOT NULL DEFAULT 1,
+    penalty_xp INTEGER NOT NULL DEFAULT 0,
+    raw_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (task_attempt_id) REFERENCES task_attempts(id)
+);
+"""
+
+UNKNOWNS_DDL = """
+CREATE TABLE IF NOT EXISTS unknowns (
+    id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL,
+    description TEXT NOT NULL,
+    unknown_type TEXT NOT NULL DEFAULT 'fact',
+    priority TEXT NOT NULL DEFAULT 'normal',
+    researchable INTEGER NOT NULL DEFAULT 1,
+    skill_candidate INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'queued',
+    research_result_id TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (task_id) REFERENCES tasks(id)
+);
+"""
+
+SKILLS_DDL = """
+CREATE TABLE IF NOT EXISTS skills (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    domain TEXT NOT NULL DEFAULT 'general',
+    version INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'draft',
+    trust_level TEXT NOT NULL DEFAULT 'untrusted',
+    procedure TEXT NOT NULL DEFAULT '',
+    inputs_schema_json TEXT NOT NULL DEFAULT '{}',
+    outputs_schema_json TEXT NOT NULL DEFAULT '{}',
+    safety_notes TEXT NOT NULL DEFAULT '',
+    pinned INTEGER NOT NULL DEFAULT 0,
+    usage_count INTEGER NOT NULL DEFAULT 0,
+    success_count INTEGER NOT NULL DEFAULT 0,
+    failure_count INTEGER NOT NULL DEFAULT 0,
+    success_rate REAL NOT NULL DEFAULT 0,
+    avg_score_delta REAL NOT NULL DEFAULT 0,
+    token_cost_avg REAL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    last_used_at TEXT
+);
+"""
+
+SKILL_USAGE_DDL = """
+CREATE TABLE IF NOT EXISTS skill_usage (
+    id TEXT PRIMARY KEY,
+    skill_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    selected INTEGER NOT NULL DEFAULT 0,
+    applied INTEGER NOT NULL DEFAULT 0,
+    helped INTEGER NOT NULL DEFAULT 0,
+    hurt INTEGER NOT NULL DEFAULT 0,
+    irrelevant INTEGER NOT NULL DEFAULT 0,
+    score_before REAL,
+    score_after REAL,
+    evaluator_notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (skill_id) REFERENCES skills(id),
+    FOREIGN KEY (task_id) REFERENCES tasks(id)
+);
+"""
+
+SKILL_TOMBSTONES_DDL = """
+CREATE TABLE IF NOT EXISTS skill_tombstones (
+    id TEXT PRIMARY KEY,
+    old_skill_name TEXT NOT NULL,
+    old_skill_purpose TEXT NOT NULL,
+    removal_reason TEXT NOT NULL,
+    embedding_hash TEXT NOT NULL,
+    archived_at TEXT NOT NULL
+);
+"""
+
+BACKUPS_DDL = """
+CREATE TABLE IF NOT EXISTS backups (
+    id TEXT PRIMARY KEY,
+    backup_path TEXT NOT NULL,
+    manifest_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+);
+"""
+
+XP_LEDGER_IMMUTABILITY_TRIGGERS = """
+CREATE TRIGGER IF NOT EXISTS prevent_xp_ledger_update
+BEFORE UPDATE ON xp_ledger
+BEGIN
+    SELECT RAISE(ABORT, 'xp_ledger is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS prevent_xp_ledger_delete
+BEFORE DELETE ON xp_ledger
+BEGIN
+    SELECT RAISE(ABORT, 'xp_ledger is append-only');
+END;
+"""
+
+GOLDEN_FIXTURES_DDL = """
+CREATE TABLE IF NOT EXISTS golden_fixtures (
+    id TEXT PRIMARY KEY,
+    category TEXT NOT NULL,
+    name TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    reference_output TEXT NOT NULL,
+    expectations_json TEXT NOT NULL DEFAULT '{}',
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+"""
+
+GOLDEN_EVAL_RUNS_DDL = """
+CREATE TABLE IF NOT EXISTS golden_eval_runs (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'running',
+    provider_id TEXT,
+    model_name TEXT NOT NULL DEFAULT '',
+    reliability_score REAL NOT NULL DEFAULT 0,
+    fixtures_passed INTEGER NOT NULL DEFAULT 0,
+    fixtures_total INTEGER NOT NULL DEFAULT 0,
+    results_json TEXT NOT NULL DEFAULT '[]',
+    started_at TEXT NOT NULL,
+    completed_at TEXT,
+    FOREIGN KEY (provider_id) REFERENCES provider_configs(id)
+);
+"""
+
+CORE_DDL: tuple[str, ...] = (
+    AGENTS_DDL,
+    TASKS_DDL,
+    XP_LEDGER_DDL,
+    AUDIT_LOG_DDL,
+    PROVIDER_CONFIGS_DDL,
+    PROVIDER_CAPABILITY_TESTS_DDL,
+    SYSTEM_STATE_DDL,
+    ORIGIN_SESSIONS_DDL,
+    AVATAR_GENOMES_DDL,
+    AVATAR_IMAGES_DDL,
+    BIRTH_CERTIFICATES_DDL,
+    TASK_ATTEMPTS_DDL,
+    EVALUATIONS_DDL,
+    TRUTH_AUDITS_DDL,
+    UNKNOWNS_DDL,
+    SKILLS_DDL,
+    SKILL_USAGE_DDL,
+    SKILL_TOMBSTONES_DDL,
+    BACKUPS_DDL,
+    GOLDEN_FIXTURES_DDL,
+    GOLDEN_EVAL_RUNS_DDL,
+    BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
+    XP_LEDGER_IMMUTABILITY_TRIGGERS,
+)
+
+# Master Brief §10.2 — authoritative machine-readable column spec (D-032).
+SECTION_10_2_TABLE_SPECS: dict[str, TableSpec] = {
+    "agents": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "name": _col("TEXT"),
+            "species_name": _col("TEXT"),
+            "level": _col("INTEGER"),
+            "total_xp": _col("INTEGER"),
+            "current_level_xp": _col("INTEGER"),
+            "evolution_stage": _col("TEXT"),
+            "current_avatar_genome_id": _col("TEXT"),
+            "personality_genome_json": _col("TEXT"),
+            "created_at": _col("TEXT"),
+            "updated_at": _col("TEXT"),
+        },
+    ),
+    "tasks": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "user_prompt": _col("TEXT"),
+            "task_type": _col("TEXT"),
+            "difficulty": _col("TEXT"),
+            "domain": _col("TEXT"),
+            "started_at": _col("TEXT"),
+            "completed_at": _col("TEXT"),
+            "status": _col("TEXT"),
+            "high_risk_domain": _col("INTEGER"),
+        },
+    ),
+    "task_attempts": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "task_id": _col("TEXT"),
+            "agent_id": _col("TEXT"),
+            "output": _col("TEXT"),
+            "used_skill_ids_json": _col("TEXT"),
+            "model_used": _col("TEXT"),
+            "provider_id": _col("TEXT"),
+            "token_count": _col("INTEGER"),
+            "latency_ms": _col("REAL"),
+            "created_at": _col("TEXT"),
+        },
+    ),
+    "evaluations": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "task_attempt_id": _col("TEXT"),
+            "evaluator_agent_id": _col("TEXT"),
+            "completion_score": _col("INTEGER"),
+            "factuality_score": _col("INTEGER"),
+            "instruction_score": _col("INTEGER"),
+            "usefulness_score": _col("INTEGER"),
+            "conciseness_score": _col("INTEGER"),
+            "verdict": _col("TEXT"),
+            "raw_json": _col("TEXT"),
+            "created_at": _col("TEXT"),
+        },
+    ),
+    "truth_audits": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "task_attempt_id": _col("TEXT"),
+            "auditor_agent_id": _col("TEXT"),
+            "unsupported_claims_json": _col("TEXT"),
+            "hallucination_detected": _col("INTEGER"),
+            "fake_source_detected": _col("INTEGER"),
+            "uncertainty_handled_correctly": _col("INTEGER"),
+            "penalty_xp": _col("INTEGER"),
+            "raw_json": _col("TEXT"),
+            "created_at": _col("TEXT"),
+        },
+    ),
+    "xp_ledger": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "agent_id": _col("TEXT"),
+            "task_id": _col("TEXT"),
+            "related_skill_id": _col("TEXT"),
+            "event_type": _col("TEXT"),
+            "xp_delta": _col("INTEGER"),
+            "reason": _col("TEXT"),
+            "source_evaluation_id": _col("TEXT"),
+            "created_at": _col("TEXT"),
+        },
+    ),
+    "unknowns": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "task_id": _col("TEXT"),
+            "description": _col("TEXT"),
+            "unknown_type": _col("TEXT"),
+            "priority": _col("TEXT"),
+            "researchable": _col("INTEGER"),
+            "skill_candidate": _col("INTEGER"),
+            "status": _col("TEXT"),
+            "research_result_id": _col("TEXT"),
+            "created_at": _col("TEXT"),
+            "updated_at": _col("TEXT"),
+        },
+    ),
+    "skills": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_LEGACY_UPGRADE,
+        columns={
+            "id": _col("TEXT"),
+            "name": _col("TEXT"),
+            "purpose": _col("TEXT"),
+            "domain": _col("TEXT"),
+            "version": _col("INTEGER"),
+            "status": _col("TEXT"),
+            "trust_level": _col("TEXT"),
+            "procedure": _col("TEXT"),
+            "inputs_schema_json": _col("TEXT"),
+            "outputs_schema_json": _col("TEXT"),
+            "safety_notes": _col("TEXT"),
+            "pinned": _col("INTEGER"),
+            "usage_count": _col("INTEGER"),
+            "success_count": _col("INTEGER"),
+            "failure_count": _col("INTEGER"),
+            "success_rate": _col("REAL"),
+            "avg_score_delta": _col("REAL"),
+            "token_cost_avg": _col("REAL"),
+            "created_at": _col("TEXT"),
+            "updated_at": _col("TEXT"),
+            "last_used_at": _col("TEXT"),
+        },
+    ),
+    "skill_usage": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_LEGACY_UPGRADE,
+        columns={
+            "id": _col("TEXT"),
+            "skill_id": _col("TEXT"),
+            "task_id": _col("TEXT"),
+            "selected": _col("INTEGER"),
+            "applied": _col("INTEGER"),
+            "helped": _col("INTEGER"),
+            "hurt": _col("INTEGER"),
+            "irrelevant": _col("INTEGER"),
+            "score_before": _col("REAL"),
+            "score_after": _col("REAL"),
+            "evaluator_notes": _col("TEXT"),
+            "created_at": _col("TEXT"),
+        },
+    ),
+    "skill_tombstones": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_LEGACY_UPGRADE,
+        columns={
+            "id": _col("TEXT"),
+            "old_skill_name": _col("TEXT"),
+            "old_skill_purpose": _col("TEXT"),
+            "removal_reason": _col("TEXT"),
+            "embedding_hash": _col("TEXT"),
+            "archived_at": _col("TEXT"),
+        },
+    ),
+    "provider_configs": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "provider_type": _col("TEXT"),
+            "name": _col("TEXT"),
+            "base_url": _col("TEXT"),
+            "api_key_secret_ref": _col("TEXT"),
+            "default_model": _col("TEXT"),
+            "structured_output_mode": _col("TEXT"),
+            "is_active": _col("INTEGER"),
+            "created_at": _col("TEXT"),
+            "updated_at": _col("TEXT"),
+        },
+    ),
+    "provider_capability_tests": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_FOUNDATION,
+        columns={
+            "id": _col("TEXT"),
+            "provider_id": _col("TEXT"),
+            "model_name": _col("TEXT"),
+            "test_name": _col("TEXT"),
+            "passed": _col("INTEGER"),
+            "raw_result_json": _col("TEXT"),
+            "notes": _col("TEXT"),
+            "tested_at": _col("TEXT"),
+        },
+    ),
+    "backups": _table(
+        status=_SECTION_10_2_PRESENT,
+        source=_SECTION_10_2_LEGACY_UPGRADE,
+        columns={
+            "id": _col("TEXT"),
+            "backup_path": _col("TEXT"),
+            "manifest_json": _col("TEXT"),
+            "created_at": _col("TEXT"),
+            "status": _col("TEXT"),
+        },
+    ),
+}
+
+# ponytail: one-shot invariant — fails on import if column_count drifts from columns dict
+for _table_name, _table_spec in SECTION_10_2_TABLE_SPECS.items():
+    assert _table_spec["column_count"] == len(_table_spec["columns"]), _table_name
+
+# Read-only drift notes: live DDL columns beyond Master Brief §10.2 inventory (not in spec).
+DRIFT_NOTES: tuple[str, ...] = (
+    "task_attempts.status — present in live DDL via SQLITE_FORWARD_MIGRATIONS; omitted from §10.2 inventory",
+    "provider_configs.provider_role — live extension; omitted from §10.2 inventory",
+    "provider_configs.timeout_seconds — live extension; omitted from §10.2 inventory",
+    "provider_configs.max_retries — live extension; omitted from §10.2 inventory",
+    "provider_capability_tests.latency_ms — live extension; omitted from §10.2 inventory",
+    "provider_capability_tests.capability_tier — live extension; omitted from §10.2 inventory",
+)
+
+# Derived views for callers that need table/column name lists only.
+SECTION_10_2_SQLITE_TABLES: tuple[str, ...] = tuple(SECTION_10_2_TABLE_SPECS.keys())
+
+SECTION_10_2_COLUMNS: dict[str, tuple[str, ...]] = {
+    table: tuple(spec["columns"].keys()) for table, spec in SECTION_10_2_TABLE_SPECS.items()
+}
+
+# §10.2 forward migrations — ADD COLUMN when a legacy table exists but lacks Brief columns.
+# ponytail: CREATE TABLE IF NOT EXISTS does not alter partial legacy tables (D-031 gap).
+SECTION_10_2_FORWARD_MIGRATIONS: tuple[tuple[str, str, str], ...] = (
+    ("agents", "species_name", "TEXT NOT NULL DEFAULT 'AgentMon'"),
+    ("agents", "level", "INTEGER NOT NULL DEFAULT 1"),
+    ("agents", "total_xp", "INTEGER NOT NULL DEFAULT 0"),
+    ("agents", "current_level_xp", "INTEGER NOT NULL DEFAULT 0"),
+    ("agents", "evolution_stage", "TEXT NOT NULL DEFAULT 'Hatchling'"),
+    ("agents", "current_avatar_genome_id", "TEXT"),
+    ("agents", "personality_genome_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("tasks", "task_type", "TEXT NOT NULL DEFAULT 'battle'"),
+    ("tasks", "difficulty", "TEXT NOT NULL DEFAULT 'normal'"),
+    ("tasks", "domain", "TEXT NOT NULL DEFAULT 'general'"),
+    ("tasks", "started_at", "TEXT"),
+    ("tasks", "completed_at", "TEXT"),
+    ("tasks", "high_risk_domain", "INTEGER NOT NULL DEFAULT 0"),
+    ("task_attempts", "used_skill_ids_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("task_attempts", "model_used", "TEXT NOT NULL DEFAULT ''"),
+    ("task_attempts", "provider_id", "TEXT"),
+    ("task_attempts", "token_count", "INTEGER"),
+    ("task_attempts", "latency_ms", "REAL"),
+    ("evaluations", "evaluator_agent_id", "TEXT NOT NULL DEFAULT 'task_evaluator'"),
+    ("evaluations", "raw_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("truth_audits", "auditor_agent_id", "TEXT NOT NULL DEFAULT 'truth_auditor'"),
+    ("truth_audits", "unsupported_claims_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("truth_audits", "hallucination_detected", "INTEGER NOT NULL DEFAULT 0"),
+    ("truth_audits", "fake_source_detected", "INTEGER NOT NULL DEFAULT 0"),
+    ("truth_audits", "uncertainty_handled_correctly", "INTEGER NOT NULL DEFAULT 1"),
+    ("truth_audits", "penalty_xp", "INTEGER NOT NULL DEFAULT 0"),
+    ("truth_audits", "raw_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("xp_ledger", "task_id", "TEXT"),
+    ("xp_ledger", "related_skill_id", "TEXT"),
+    ("xp_ledger", "source_evaluation_id", "TEXT"),
+    ("unknowns", "unknown_type", "TEXT NOT NULL DEFAULT 'fact'"),
+    ("unknowns", "priority", "TEXT NOT NULL DEFAULT 'normal'"),
+    ("unknowns", "researchable", "INTEGER NOT NULL DEFAULT 1"),
+    ("unknowns", "skill_candidate", "INTEGER NOT NULL DEFAULT 0"),
+    ("unknowns", "research_result_id", "TEXT"),
+    ("unknowns", "updated_at", "TEXT NOT NULL DEFAULT ''"),
+    ("skills", "domain", "TEXT NOT NULL DEFAULT 'general'"),
+    ("skills", "version", "INTEGER NOT NULL DEFAULT 1"),
+    ("skills", "status", "TEXT NOT NULL DEFAULT 'draft'"),
+    ("skills", "trust_level", "TEXT NOT NULL DEFAULT 'untrusted'"),
+    ("skills", "procedure", "TEXT NOT NULL DEFAULT ''"),
+    ("skills", "inputs_schema_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("skills", "outputs_schema_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("skills", "safety_notes", "TEXT NOT NULL DEFAULT ''"),
+    ("skills", "pinned", "INTEGER NOT NULL DEFAULT 0"),
+    ("skills", "usage_count", "INTEGER NOT NULL DEFAULT 0"),
+    ("skills", "success_count", "INTEGER NOT NULL DEFAULT 0"),
+    ("skills", "failure_count", "INTEGER NOT NULL DEFAULT 0"),
+    ("skills", "success_rate", "REAL NOT NULL DEFAULT 0"),
+    ("skills", "avg_score_delta", "REAL NOT NULL DEFAULT 0"),
+    ("skills", "token_cost_avg", "REAL"),
+    ("skills", "updated_at", "TEXT NOT NULL DEFAULT ''"),
+    ("skills", "last_used_at", "TEXT"),
+    ("skill_usage", "selected", "INTEGER NOT NULL DEFAULT 0"),
+    ("skill_usage", "applied", "INTEGER NOT NULL DEFAULT 0"),
+    ("skill_usage", "helped", "INTEGER NOT NULL DEFAULT 0"),
+    ("skill_usage", "hurt", "INTEGER NOT NULL DEFAULT 0"),
+    ("skill_usage", "irrelevant", "INTEGER NOT NULL DEFAULT 0"),
+    ("skill_usage", "score_before", "REAL"),
+    ("skill_usage", "score_after", "REAL"),
+    ("skill_usage", "evaluator_notes", "TEXT NOT NULL DEFAULT ''"),
+    ("provider_configs", "api_key_secret_ref", "TEXT NOT NULL DEFAULT ''"),
+    ("provider_configs", "default_model", "TEXT NOT NULL DEFAULT ''"),
+    ("provider_configs", "structured_output_mode", "TEXT NOT NULL DEFAULT 'json_prompt_validate_retry'"),
+    ("provider_configs", "is_active", "INTEGER NOT NULL DEFAULT 0"),
+    ("provider_capability_tests", "raw_result_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("provider_capability_tests", "notes", "TEXT NOT NULL DEFAULT ''"),
+    ("backups", "manifest_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ("backups", "status", "TEXT NOT NULL DEFAULT 'pending'"),
+)
+
+# Live columns beyond §10.2 minimum — retained for working endpoints; not removed.
+# Forward-compatible upgrades: ADD COLUMN when absent (see sqlite.apply_sqlite_migrations).
+SQLITE_FORWARD_MIGRATIONS: tuple[tuple[str, str, str], ...] = (
+    ("task_attempts", "status", "TEXT NOT NULL DEFAULT 'completed'"),
+    ("provider_configs", "provider_role", "TEXT NOT NULL DEFAULT 'chat'"),
+    ("provider_configs", "timeout_seconds", "INTEGER NOT NULL DEFAULT 120"),
+    ("provider_configs", "max_retries", "INTEGER NOT NULL DEFAULT 2"),
+    ("provider_capability_tests", "latency_ms", "REAL"),
+    ("provider_capability_tests", "capability_tier", "TEXT"),
+)
+
+SQLITE_ALL_FORWARD_MIGRATIONS: tuple[tuple[str, str, str], ...] = (
+    SECTION_10_2_FORWARD_MIGRATIONS + SQLITE_FORWARD_MIGRATIONS
+)
+
+# Documented live extensions (table -> columns) for schema tests / audits.
+SQLITE_LIVE_COLUMN_EXTENSIONS: dict[str, tuple[str, ...]] = {
+    "task_attempts": ("status",),
+    "provider_configs": ("provider_role", "timeout_seconds", "max_retries"),
+    "provider_capability_tests": ("latency_ms", "capability_tier"),
+}

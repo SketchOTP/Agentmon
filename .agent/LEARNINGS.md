@@ -1,0 +1,7 @@
+- 2026-07-06 | area:kuzudb | lesson:Kuzu path is a file; show_tables row is [id,name,type,...] | evidence:backend/app/db/kuzudb.py
+- 2026-07-06 | area:kuzudb | lesson:Kuzu Cypher param `desc` is reserved; use `description` | evidence:backend/app/services/agent_loop_service.py
+- 2026-07-07 | area:structured-output | lesson:StructuredOutputError carries provider_id, schema_name, raw_snippet, retryable, detail; golden maps failures to deviation 1.0 not score 0 | evidence:backend/app/services/provider_service.py
+- 2026-07-07 | area:recompute | lesson:Kuzu-fail recompute tests must use isolated MagicMock stub + finally restore; do not patch live app.state.kuzu | evidence:backend/tests/test_xp_service.py
+- 2026-07-08 | area:schema | lesson:§10.2 four legacy SQLite tables already matched brief; live extensions documented in SQLITE_FORWARD_MIGRATIONS | evidence:backend/app/schemas/sqlite_ddl.py
+- 2026-07-08 | area:sqlite | lesson:Legacy partial §10.2 tables need SECTION_10_2_FORWARD_MIGRATIONS; CREATE IF NOT EXISTS alone leaves gaps | evidence:backend/app/schemas/sqlite_ddl.py
+- 2026-07-08 | area:sqlite-consumer-audit | lesson:Enforced inventory is discover∪MUST_INCLUDE; golden.py has no inline SQL but must stay listed; bare SELECT WHERE needs FROM-scoped attribution | evidence:backend/tests/sqlite_consumer_audit_helpers.py

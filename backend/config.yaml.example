@@ -1,0 +1,14 @@
+# AgentMon local configuration (optional — env vars AGENTMON_* also work)
+data_dir: data
+environment: development
+
+embedding_provider:
+  type: lmstudio_openai_compatible
+  name: local_lmstudio_embeddings
+  base_url: http://localhost:1234/v1
+  api_key_literal: not-needed
+  model: text-embedding-nomic-embed-text-v1.5
+  endpoint: /embeddings
+
+provider_roles:
+  embedding_provider: local_lmstudio_embeddings

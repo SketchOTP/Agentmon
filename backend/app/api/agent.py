@@ -1,0 +1,267 @@
+"""Agent Summary API routes."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from typing import Any
+
+import kuzu
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from app.schemas.agent import (
+    AgentLevelStats,
+    AgentProfile,
+    AgentStats,
+    AgentSummaryResponse,
+    GenomeSummary,
+    Neighborhood,
+    NeighborhoodEdge,
+    NeighborhoodNode,
+    RecomputeLevelResponse,
+)
+from app.schemas.genomes import BirthCertificate
+from app.audit.logger import AuditLogger
+from app.permissions.models import PermissionScope, check_permission
+from app.services.birth_certificate_service import BirthCertificateService
+from app.services.skill_lifecycle_service import count_non_archived_skills
+from app.services.xp_service import recompute_agent_level_from_ledger, xp_required_for_next_level
+
+router = APIRouter(prefix="/api/agent", tags=["agent"])
+
+NEIGHBORHOOD_CAP = 10
+
+_NODE_NAME_KEYS = ("name", "description", "claim_text", "summary", "verdict", "domain")
+
+
+def _sqlite(request: Request) -> sqlite3.Connection:
+    return request.app.state.sqlite
+
+
+def _kuzu(request: Request) -> kuzu.Connection:
+    return request.app.state.kuzu
+
+
+def _audit(request: Request) -> AuditLogger:
+    return request.app.state.audit
+
+
+def _require_write_agentmon_db(actor: str = "operator") -> None:
+    if not check_permission(actor, PermissionScope.WRITE_AGENTMON_DB):
+        raise HTTPException(status_code=403, detail="permission denied: write_agentmon_db")
+
+
+def _neighbor_display(props: dict[str, Any], node_id: str, label: str) -> str:
+    for key in _NODE_NAME_KEYS:
+        value = props.get(key)
+        if value:
+            return str(value)[:80]
+    return f"{label}:{node_id[:8]}"
+
+
+def _fetch_neighborhood(kuzu_conn: kuzu.Connection, agent_id: str) -> Neighborhood:
+    result = kuzu_conn.execute(
+        """
+        MATCH (a:Agent {id: $agent_id})-[e]-(n)
+        RETURN labels(n) AS nlabels, n AS node, e AS rel
+        LIMIT $cap
+        """,
+        {"agent_id": agent_id, "cap": NEIGHBORHOOD_CAP},
+    )
+    nodes: list[NeighborhoodNode] = []
+    edges: list[NeighborhoodEdge] = []
+    seen: set[str] = set()
+
+    while result.has_next():
+        nlabels, node, rel = result.get_next()
+        props = dict(node) if isinstance(node, dict) else {}
+        label = props.get("_label")
+        if not label:
+            if isinstance(nlabels, (list, tuple)) and nlabels:
+                label = str(nlabels[0])
+            elif isinstance(nlabels, str):
+                label = nlabels
+            else:
+                label = "Unknown"
+        label = str(label)
+        node_id = str(props.get("id", ""))
+        if not node_id or node_id in seen:
+            continue
+        seen.add(node_id)
+        nodes.append(
+            NeighborhoodNode(
+                id=node_id,
+                label=label,
+                display_name=_neighbor_display(props, node_id, label),
+            )
+        )
+        rel_props = dict(rel) if isinstance(rel, dict) else {}
+        rel_type = str(rel_props.get("_label", "LINKED"))
+        # ponytail: Agent is first Kuzu node table (table id 0); upgrade if DDL order changes
+        agent_is_src = rel_props.get("_src", {}).get("table") == 0
+        if agent_is_src:
+            edges.append(
+                NeighborhoodEdge(
+                    source=agent_id,
+                    target=node_id,
+                    rel_type=rel_type,
+                    direction="outbound",
+                )
+            )
+        else:
+            edges.append(
+                NeighborhoodEdge(
+                    source=node_id,
+                    target=agent_id,
+                    rel_type=rel_type,
+                    direction="inbound",
+                )
+            )
+
+    return Neighborhood(nodes=nodes, edges=edges)
+
+
+@router.post("/recompute-level", response_model=RecomputeLevelResponse)
+def recompute_agent_level(
+    request: Request,
+    actor: str = "operator",
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> RecomputeLevelResponse:
+    """Replay XP ledger and sync level/evolution stage.
+
+    ``evolution_stage`` in the response reflects audited-only hallucination
+    rate gates (see ``compute_hallucination_rate`` in xp_service).
+    """
+    _require_write_agentmon_db(actor)
+
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        result = recompute_agent_level_from_ledger(sqlite, kuzu_conn, agent_id)
+    except ValueError as exc:
+        audit.log(
+            actor=actor,
+            action="recompute_agent_level",
+            resource=f"agent:{agent_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor=actor,
+            action="recompute_agent_level",
+            resource=f"agent:{agent_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="recompute failed") from exc
+
+    audit.log(
+        actor=actor,
+        action="recompute_agent_level",
+        resource=f"agent:{agent_id}",
+        details={
+            "before": result["before"],
+            "after": result["after"],
+            "ledger_events": result["ledger_events"],
+            "changed": result["changed"],
+        },
+        outcome="success",
+    )
+
+    return RecomputeLevelResponse(
+        agent_id=agent_id,
+        before=AgentLevelStats(**result["before"]),
+        after=AgentLevelStats(**result["after"]),
+        ledger_events=result["ledger_events"],
+        changed=result["changed"],
+        evolution_stage=result["evolution_stage"],
+    )
+
+
+@router.get("/summary", response_model=AgentSummaryResponse)
+def agent_summary(
+    request: Request,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> AgentSummaryResponse:
+    """Return agent profile, stats, and graph neighborhood.
+
+    ``agent.evolution_stage`` is gated in part by audited-only hallucination
+    rate (attempts with truth_audits records only; see xp_service).
+    """
+    row = sqlite.execute(
+        "SELECT * FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    level = int(row["level"])
+    xp_next = xp_required_for_next_level(level)
+
+    personality: dict[str, Any] = {}
+    try:
+        parsed = json.loads(row["personality_genome_json"] or "{}")
+        if isinstance(parsed, dict):
+            personality = parsed
+    except json.JSONDecodeError:
+        personality = {}
+
+    avatar_locked: dict[str, Any] = {}
+    if row["current_avatar_genome_id"]:
+        genome_row = sqlite.execute(
+            "SELECT genome_json FROM avatar_genomes WHERE id = ?",
+            (row["current_avatar_genome_id"],),
+        ).fetchone()
+        if genome_row:
+            try:
+                genome_data = json.loads(genome_row["genome_json"])
+                if isinstance(genome_data, dict):
+                    avatar_locked = genome_data.get("locked", genome_data)
+            except json.JSONDecodeError:
+                avatar_locked = {}
+
+    cert_row = sqlite.execute(
+        "SELECT * FROM birth_certificates WHERE agent_id = ? ORDER BY created_at DESC LIMIT 1",
+        (agent_id,),
+    ).fetchone()
+    birth_cert: BirthCertificate | None = None
+    if cert_row is not None:
+        birth_cert = BirthCertificateService._row_to_model(cert_row)
+
+    task_count = sqlite.execute(
+        "SELECT COUNT(*) AS n FROM task_attempts WHERE agent_id = ?",
+        (agent_id,),
+    ).fetchone()
+    total_tasks = int(task_count["n"]) if task_count else 0
+
+    total_skills = count_non_archived_skills(sqlite)
+
+    neighborhood = _fetch_neighborhood(kuzu_conn, agent_id)
+
+    return AgentSummaryResponse(
+        agent=AgentProfile(
+            id=agent_id,
+            name=row["name"],
+            species_name=row["species_name"],
+            level=level,
+            total_xp=int(row["total_xp"]),
+            current_level_xp=int(row["current_level_xp"]),
+            xp_to_next_level=xp_next,
+            evolution_stage=row["evolution_stage"],
+            created_at=row["created_at"],
+        ),
+        birth_certificate=birth_cert,
+        genome=GenomeSummary(personality=personality, avatar_locked=avatar_locked),
+        stats=AgentStats(total_tasks=total_tasks, total_skills=total_skills),
+        neighborhood=neighborhood,
+    )
