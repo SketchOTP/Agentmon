@@ -19,6 +19,9 @@ from app.schemas.moves import (
     MoveSkillUsage,
     MovesResponse,
     PatchMoveRequest,
+    SkillsmithProposal,
+    SkillsmithProposalScanResponse,
+    SkillsmithProposalsResponse,
 )
 from app.services.move_lifecycle_operator_service import (
     allowed_actions_for_proposal,
@@ -29,6 +32,11 @@ from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import aggregate_usage_for_skills
+from app.services.skillsmith_proposal_service import (
+    SkillProposalRecord,
+    list_skillsmith_proposals,
+    scan_and_propose_moves,
+)
 
 router = APIRouter(prefix="/api/moves", tags=["moves"])
 
@@ -101,6 +109,23 @@ def _row_to_move_skill(
     )
 
 
+def _proposal_to_schema(record: SkillProposalRecord) -> SkillsmithProposal:
+    return SkillsmithProposal(
+        id=record.id,
+        name=record.name,
+        purpose=record.purpose,
+        domain=record.domain,
+        procedure=record.procedure,
+        status=record.status,
+        evidence_task_ids=record.evidence_task_ids,
+        evidence_task_count=len(record.evidence_task_ids),
+        confidence=record.confidence,
+        proposal_reason=record.proposal_reason,
+        duplicate_risk=record.duplicate_risk,
+        safety_notes=record.safety_notes,
+    )
+
+
 @router.get("", response_model=MovesResponse)
 def list_moves(
     sqlite: sqlite3.Connection = Depends(_sqlite),
@@ -125,6 +150,31 @@ def list_moves(
         slot_capacity=capacity,
         skills=skills,
         total=len(skills),
+    )
+
+
+@router.get("/skillsmith-proposals", response_model=SkillsmithProposalsResponse)
+def get_skillsmith_proposals(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> SkillsmithProposalsResponse:
+    """List Skillsmith candidate proposals — never equipped or auto-selected."""
+    proposals = [_proposal_to_schema(item) for item in list_skillsmith_proposals(sqlite)]
+    return SkillsmithProposalsResponse(proposals=proposals, total=len(proposals))
+
+
+@router.post("/skillsmith-proposals/scan", response_model=SkillsmithProposalScanResponse)
+def run_skillsmith_proposal_scan(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> SkillsmithProposalScanResponse:
+    """Scan battle history and persist candidate proposals only (no activation)."""
+    result = scan_and_propose_moves(sqlite, kuzu_conn)
+    proposals = [_proposal_to_schema(item) for item in result.proposals]
+    return SkillsmithProposalScanResponse(
+        proposals_created=result.proposals_created,
+        proposals=proposals,
+        skipped_duplicate=result.skipped_duplicate,
+        skipped_insufficient_evidence=result.skipped_insufficient_evidence,
     )
 
 

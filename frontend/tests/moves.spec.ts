@@ -88,6 +88,16 @@ const mockMovesEmptyUsage = {
 };
 
 test.describe("Moves page usage telemetry", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposalsEmpty),
+      }),
+    );
+  });
+
   test("displays usage counts from API", async ({ page }) => {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
@@ -168,6 +178,16 @@ test.describe("Moves page usage telemetry", () => {
 });
 
 test.describe("Moves page lifecycle operator actions", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposalsEmpty),
+      }),
+    );
+  });
+
   test("renders allowed action buttons for eligible proposals", async ({ page }) => {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
@@ -300,5 +320,109 @@ test.describe("Moves page lifecycle operator actions", () => {
     await page.goto("/moves");
     await expect(page.getByText("Promotion Candidate")).toBeVisible();
     expect(actionCalls).toBe(0);
+  });
+});
+
+const mockSkillsmithProposalsEmpty = { proposals: [], total: 0 };
+
+const mockSkillsmithProposals = {
+  proposals: [
+    {
+      id: "proposal-1",
+      name: "Debug failing pytest with focused traceback triage",
+      purpose: "Reusable procedure for diagnosing pytest failures from tracebacks.",
+      domain: "Debugging",
+      procedure: "1. Identify failing test. 2. Read assertion/error.",
+      status: "proposed",
+      evidence_task_ids: ["task-a", "task-b", "task-c"],
+      evidence_task_count: 3,
+      confidence: 0.72,
+      proposal_reason: "Similar debugging pattern succeeded in 3 passed battles.",
+      duplicate_risk: "low",
+      safety_notes: "Declarative procedure only; no shell execution permission.",
+    },
+  ],
+  total: 1,
+};
+
+test.describe("Moves page Skillsmith proposals", () => {
+  test("shows Skillsmith proposals separately from equipped moves", async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposals),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    await expect(page.getByRole("heading", { name: "Skillsmith proposals" })).toBeVisible();
+    await expect(page.getByText("Debug failing pytest with focused traceback triage")).toBeVisible();
+    await expect(page.getByText("Checklist Move")).toBeVisible();
+  });
+
+  test("proposal shows evidence reason and duplicate risk", async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposals),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    await expect(page.getByText("Similar debugging pattern succeeded in 3 passed battles.")).toBeVisible();
+    await expect(page.getByText("Duplicate risk: low")).toBeVisible();
+    await expect(page.getByText(/Evidence tasks/)).toBeVisible();
+    await expect(page.getByText("72%")).toBeVisible();
+  });
+
+  test("proposal is not shown as active or mastered", async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposals),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    const proposalCard = page.locator(".skillsmith-proposal-card");
+    await expect(proposalCard.getByText("proposed")).toBeVisible();
+    await expect(proposalCard.getByText("active")).not.toBeVisible();
+    await expect(proposalCard.getByText("mastered")).not.toBeVisible();
   });
 });

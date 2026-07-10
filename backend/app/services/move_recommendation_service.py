@@ -7,7 +7,9 @@ from dataclasses import dataclass
 
 from app.schemas.moves import MoveSkill, MoveSkillUsage
 
-EXCLUDED_STATUSES = frozenset({"archived", "rejected", "tombstoned", "deprecated"})
+EXCLUDED_STATUSES = frozenset(
+    {"archived", "rejected", "tombstoned", "deprecated", "proposed"}
+)
 
 STATUS_BOOST: dict[str, int] = {
     "active": 8,

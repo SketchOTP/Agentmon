@@ -11,6 +11,7 @@ const EXCLUDED_STATUSES = new Set([
   "rejected",
   "tombstoned",
   "deprecated",
+  "proposed",
 ]);
 
 const STATUS_BOOST: Record<string, number> = {

@@ -70,3 +70,30 @@ class MoveLifecycleActionResponse(BaseModel):
     proposal_at_time: str
     reason: str
     tombstone_id: str | None = None
+
+
+class SkillsmithProposal(BaseModel):
+    id: str
+    name: str
+    purpose: str
+    domain: str
+    procedure: str
+    status: str
+    evidence_task_ids: list[str] = Field(default_factory=list)
+    evidence_task_count: int = 0
+    confidence: float = 0.0
+    proposal_reason: str = ""
+    duplicate_risk: str = "low"
+    safety_notes: str = ""
+
+
+class SkillsmithProposalsResponse(BaseModel):
+    proposals: list[SkillsmithProposal]
+    total: int
+
+
+class SkillsmithProposalScanResponse(BaseModel):
+    proposals_created: int
+    proposals: list[SkillsmithProposal]
+    skipped_duplicate: int
+    skipped_insufficient_evidence: int

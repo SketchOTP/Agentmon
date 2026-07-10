@@ -307,6 +307,30 @@ export function applyMoveLifecycleAction(
   });
 }
 
+export type SkillsmithProposal = {
+  id: string;
+  name: string;
+  purpose: string;
+  domain: string;
+  procedure: string;
+  status: string;
+  evidence_task_ids: string[];
+  evidence_task_count: number;
+  confidence: number;
+  proposal_reason: string;
+  duplicate_risk: string;
+  safety_notes: string;
+};
+
+export type SkillsmithProposalsResponse = {
+  proposals: SkillsmithProposal[];
+  total: number;
+};
+
+export function fetchSkillsmithProposals(): Promise<SkillsmithProposalsResponse> {
+  return fetchJson<SkillsmithProposalsResponse>("/api/moves/skillsmith-proposals");
+}
+
 export type AgentProfile = {
   id: string;
   name: string;

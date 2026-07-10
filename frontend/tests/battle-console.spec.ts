@@ -319,4 +319,48 @@ test.describe("Battle Console autonomous moves", () => {
 
     expect(lifecycleCalls).toHaveLength(0);
   });
+
+  test("does not auto-use Skillsmith proposed moves", async ({ page }) => {
+    let postBody: Record<string, unknown> | null = null;
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          proposals: [
+            {
+              id: "proposal-only",
+              name: "Proposed Only Move",
+              purpose: "Should never be auto-selected in battle.",
+              domain: "Debugging",
+              procedure: "1. Proposed only.",
+              status: "proposed",
+              evidence_task_ids: ["task-p1", "task-p2"],
+              evidence_task_count: 2,
+              confidence: 0.8,
+              proposal_reason: "Learned pattern.",
+              duplicate_risk: "low",
+              safety_notes: "Declarative only.",
+            },
+          ],
+          total: 1,
+        }),
+      }),
+    );
+    await stubRoutes(page, {
+      capturePost: (body) => {
+        postBody = body;
+      },
+    });
+
+    await page.goto("/battle-console");
+    await expect(page.getByText("Proposed Only Move")).not.toBeVisible();
+    await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
+
+    expect(postBody).not.toBeNull();
+    expect(postBody).not.toHaveProperty("skill_ids");
+    expect(JSON.stringify(postBody)).not.toContain("proposal-only");
+  });
 });

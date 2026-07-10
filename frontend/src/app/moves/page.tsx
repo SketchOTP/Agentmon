@@ -8,8 +8,10 @@ import LoadingState from "@/components/LoadingState";
 import {
   type MovesResponse,
   type MoveSkill,
+  type SkillsmithProposal,
   applyMoveLifecycleAction,
   fetchMoves,
+  fetchSkillsmithProposals,
 } from "@/lib/api";
 
 import "./moves.css";
@@ -23,6 +25,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 export default function MovesPage() {
   const [data, setData] = useState<MovesResponse | null>(null);
+  const [proposals, setProposals] = useState<SkillsmithProposal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,10 +33,13 @@ export default function MovesPage() {
     setLoading(true);
     setError(null);
     try {
-      setData(await fetchMoves());
+      const [moves, skillsmith] = await Promise.all([fetchMoves(), fetchSkillsmithProposals()]);
+      setData(moves);
+      setProposals(skillsmith.proposals);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load moves");
       setData(null);
+      setProposals([]);
     } finally {
       setLoading(false);
     }
@@ -107,6 +113,25 @@ export default function MovesPage() {
               message="No skills are equipped yet. Open slots are shown above—promote or unlock moves to fill them."
             />
           )}
+
+          <section className="skillsmith-proposals-section" aria-labelledby="skillsmith-proposals-heading">
+            <header className="skillsmith-proposals-header">
+              <h2 id="skillsmith-proposals-heading">Skillsmith proposals</h2>
+              <p className="skillsmith-proposals-lead">
+                Candidate moves learned from repeated successful battles. Governance review
+                required before activation — never auto-equipped or auto-approved.
+              </p>
+            </header>
+            {proposals.length === 0 ? (
+              <p className="skillsmith-proposals-empty">No Skillsmith proposals yet.</p>
+            ) : (
+              <div className="skillsmith-proposals-grid">
+                {proposals.map((proposal) => (
+                  <SkillsmithProposalCard key={proposal.id} proposal={proposal} />
+                ))}
+              </div>
+            )}
+          </section>
         </>
       )}
     </section>
@@ -254,6 +279,39 @@ function MoveCard({
         <span className="move-domain-badge">{skill.domain}</span>
         <span className="move-trust-badge">{skill.trust_level}</span>
       </div>
+    </article>
+  );
+}
+
+function SkillsmithProposalCard({ proposal }: { proposal: SkillsmithProposal }) {
+  const duplicateClass = `skillsmith-duplicate-${proposal.duplicate_risk.replace(/_/g, "-")}`;
+  return (
+    <article className="skillsmith-proposal-card">
+      <div className="skillsmith-proposal-head">
+        <span className="skillsmith-proposal-status">{proposal.status}</span>
+        <span className={`skillsmith-duplicate-badge ${duplicateClass}`}>
+          Duplicate risk: {proposal.duplicate_risk}
+        </span>
+      </div>
+      <h3 className="skillsmith-proposal-name">{proposal.name}</h3>
+      <p className="skillsmith-proposal-purpose">{proposal.purpose}</p>
+      <p className="skillsmith-proposal-reason">{proposal.proposal_reason}</p>
+      <div className="skillsmith-proposal-meta">
+        <span className="move-domain-badge">{proposal.domain}</span>
+        <span className="skillsmith-confidence">
+          Confidence <strong>{Math.round(proposal.confidence * 100)}%</strong>
+        </span>
+        <span className="skillsmith-evidence-count">
+          Evidence tasks <strong>{proposal.evidence_task_count}</strong>
+        </span>
+      </div>
+      {proposal.evidence_task_ids.length > 0 ? (
+        <p className="skillsmith-evidence-ids">
+          Evidence:{" "}
+          {proposal.evidence_task_ids.map((taskId) => taskId.slice(0, 8)).join(", ")}
+        </p>
+      ) : null}
+      <p className="skillsmith-safety-notes">{proposal.safety_notes}</p>
     </article>
   );
 }

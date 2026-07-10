@@ -363,3 +363,108 @@
   color: var(--muted);
   line-height: 1.4;
 }
+
+.skillsmith-proposals-section {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.skillsmith-proposals-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+
+.skillsmith-proposals-lead {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.skillsmith-proposals-empty {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.skillsmith-proposals-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.skillsmith-proposal-card {
+  border: 1px dashed color-mix(in srgb, #a78bfa 35%, var(--border));
+  border-radius: 0.65rem;
+  padding: 1rem;
+  background: color-mix(in srgb, #a78bfa 6%, var(--surface));
+}
+
+.skillsmith-proposal-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.skillsmith-proposal-status {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #a78bfa 45%, var(--border));
+  color: #c4b5fd;
+}
+
+.skillsmith-duplicate-badge {
+  font-size: 0.68rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.skillsmith-duplicate-low {
+  color: #86efac;
+  border-color: color-mix(in srgb, #86efac 40%, var(--border));
+}
+
+.skillsmith-duplicate-medium {
+  color: #fde68a;
+  border-color: color-mix(in srgb, #fde68a 40%, var(--border));
+}
+
+.skillsmith-duplicate-high {
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #fca5a5 40%, var(--border));
+}
+
+.skillsmith-proposal-name {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.skillsmith-proposal-purpose,
+.skillsmith-proposal-reason,
+.skillsmith-evidence-ids,
+.skillsmith-safety-notes {
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.skillsmith-proposal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+  font-size: 0.78rem;
+}
+
+.skillsmith-confidence strong,
+.skillsmith-evidence-count strong {
+  color: var(--text);
+}
