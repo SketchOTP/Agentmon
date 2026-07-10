@@ -1,0 +1,261 @@
+"""Bounded post-battle learning orchestration (D-062)."""
+
+from __future__ import annotations
+
+import json
+import logging
+import sqlite3
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any
+
+import kuzu
+
+from app.audit.logger import AuditLogger
+from app.schemas.validation_schemas import TruthAuditResult
+from app.services.probation_review_service import review_probation_moves
+from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
+from app.services.skillsmith_proposal_service import scan_and_propose_moves
+
+logger = logging.getLogger(__name__)
+
+_CYCLE_ACTOR = "post_battle_learning"
+_CYCLE_ACTION = "post_battle_learning_cycle"
+# ponytail: caps mirror skillsmith/governance/probation service ceilings; upgrade via AppConfig when varied
+_MAX_PROPOSALS_PER_CYCLE = 5
+_MAX_GOVERNANCE_EVALS_PER_CYCLE = 10
+_MAX_PROBATION_REVIEWS_PER_CYCLE = 20
+
+_cycle_depth = 0
+
+
+@dataclass
+class PostBattleLearningSummary:
+    ran: bool = False
+    reason: str = ""
+    skillsmith: dict[str, Any] = field(
+        default_factory=lambda: {"proposals_created": 0, "skipped": False}
+    )
+    governance: dict[str, Any] = field(
+        default_factory=lambda: {
+            "evaluated": 0,
+            "promoted_to_probation": 0,
+            "rejected": 0,
+        }
+    )
+    probation_review: dict[str, Any] = field(
+        default_factory=lambda: {
+            "reviewed": 0,
+            "promoted_to_active": 0,
+            "continued": 0,
+            "rejected": 0,
+        }
+    )
+    errors: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "ran": self.ran,
+            "reason": self.reason,
+            "skillsmith": dict(self.skillsmith),
+            "governance": dict(self.governance),
+            "probation_review": dict(self.probation_review),
+            "errors": list(self.errors),
+        }
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _severe_hallucination(truth: TruthAuditResult | None) -> bool:
+    if truth is None:
+        return False
+    return bool(truth.hallucination_detected or truth.fake_source_detected)
+
+
+def cycle_already_ran(sqlite: sqlite3.Connection, task_id: str) -> bool:
+    row = sqlite.execute(
+        """
+        SELECT 1 FROM audit_log
+        WHERE action = ? AND resource = ?
+        LIMIT 1
+        """,
+        (_CYCLE_ACTION, f"task:{task_id}"),
+    ).fetchone()
+    return row is not None
+
+
+def _audit_cycle(
+    audit: AuditLogger,
+    *,
+    task_id: str,
+    summary: PostBattleLearningSummary,
+    skipped_reason: str | None = None,
+    outcome: str = "success",
+) -> None:
+    details = {
+        "task_id": task_id,
+        "cycle_ran": summary.ran,
+        "cycle_reason": summary.reason,
+        "proposals_created": summary.skillsmith.get("proposals_created", 0),
+        "governance_decisions": dict(summary.governance),
+        "probation_decisions": dict(summary.probation_review),
+        "skipped_reason": skipped_reason,
+        "errors": list(summary.errors),
+        "created_at": _utc_now(),
+    }
+    audit.log(
+        actor=_CYCLE_ACTOR,
+        action=_CYCLE_ACTION,
+        resource=f"task:{task_id}",
+        details=details,
+        outcome=outcome,
+    )
+
+
+def maybe_run_post_battle_learning_cycle(
+    sqlite: sqlite3.Connection,
+    kuzu_conn: kuzu.Connection,
+    audit: AuditLogger,
+    *,
+    task_id: str,
+    evaluation_status: str,
+    truth_result: TruthAuditResult | None,
+    xp_sync_succeeded: bool,
+    enabled: bool = True,
+) -> PostBattleLearningSummary:
+    """Run bounded learning cycle once per task after scored battle completion."""
+    global _cycle_depth
+
+    if _cycle_depth > 0:
+        return PostBattleLearningSummary(ran=False, reason="recursive_guard")
+
+    if not enabled:
+        summary = PostBattleLearningSummary(
+            ran=False, reason="post_battle_learning_disabled"
+        )
+        _audit_cycle(audit, task_id=task_id, summary=summary, skipped_reason=summary.reason)
+        return summary
+
+    if cycle_already_ran(sqlite, task_id):
+        return PostBattleLearningSummary(ran=False, reason="already_ran_for_task")
+
+    if evaluation_status == "unscorable":
+        summary = PostBattleLearningSummary(ran=False, reason="evaluation_unscorable")
+        _audit_cycle(audit, task_id=task_id, summary=summary, skipped_reason=summary.reason)
+        return summary
+
+    if not xp_sync_succeeded:
+        summary = PostBattleLearningSummary(ran=False, reason="xp_sync_not_succeeded")
+        _audit_cycle(audit, task_id=task_id, summary=summary, skipped_reason=summary.reason)
+        return summary
+
+    if _severe_hallucination(truth_result):
+        summary = PostBattleLearningSummary(ran=False, reason="severe_hallucination")
+        _audit_cycle(audit, task_id=task_id, summary=summary, skipped_reason=summary.reason)
+        return summary
+
+    summary = PostBattleLearningSummary(ran=True, reason="scored_battle_completed")
+    _cycle_depth += 1
+    try:
+        try:
+            scan = scan_and_propose_moves(sqlite, kuzu_conn)
+            created = min(scan.proposals_created, _MAX_PROPOSALS_PER_CYCLE)
+            summary.skillsmith = {
+                "proposals_created": created,
+                "skipped": created == 0,
+            }
+        except Exception as exc:
+            logger.exception("post-battle skillsmith scan failed task_id=%s", task_id)
+            summary.errors.append(f"skillsmith_scan: {exc}")
+
+        try:
+            gov = evaluate_skillsmith_proposals(sqlite, kuzu_conn, audit)
+            summary.governance = {
+                "evaluated": min(gov.evaluated_count, _MAX_GOVERNANCE_EVALS_PER_CYCLE),
+                "promoted_to_probation": gov.promoted_to_probation,
+                "rejected": gov.rejected_count,
+            }
+        except Exception as exc:
+            logger.exception("post-battle governance failed task_id=%s", task_id)
+            summary.errors.append(f"governance: {exc}")
+
+        try:
+            prob = review_probation_moves(sqlite, kuzu_conn, audit)
+            summary.probation_review = {
+                "reviewed": min(prob.reviewed_count, _MAX_PROBATION_REVIEWS_PER_CYCLE),
+                "promoted_to_active": prob.promoted_to_active,
+                "continued": prob.continued_probation,
+                "rejected": prob.rejected_count,
+            }
+        except Exception as exc:
+            logger.exception("post-battle probation review failed task_id=%s", task_id)
+            summary.errors.append(f"probation_review: {exc}")
+    finally:
+        _cycle_depth -= 1
+
+    outcome = "failure" if summary.errors else "success"
+    _audit_cycle(audit, task_id=task_id, summary=summary, outcome=outcome)
+    return summary
+
+
+def load_post_battle_learning_summaries(
+    sqlite: sqlite3.Connection,
+    task_ids: list[str],
+) -> dict[str, dict[str, Any]]:
+    if not task_ids:
+        return {}
+    placeholders = ",".join("?" for _ in task_ids)
+    resources = [f"task:{task_id}" for task_id in task_ids]
+    rows = sqlite.execute(
+        f"""
+        SELECT resource, details_json
+        FROM audit_log
+        WHERE action = ? AND resource IN ({placeholders})
+        ORDER BY created_at ASC
+        """,
+        (_CYCLE_ACTION, *resources),
+    ).fetchall()
+    result: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        resource = str(row["resource"])
+        task_id = resource.removeprefix("task:")
+        try:
+            details = json.loads(str(row["details_json"] or "{}"))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(details, dict):
+            result[task_id] = details
+    return result
+
+
+def format_learning_summary_lines(summary: dict[str, Any]) -> list[str]:
+    """Compact inspection lines for UI — no operator approval."""
+    if not summary.get("cycle_ran"):
+        skipped = summary.get("skipped_reason")
+        if skipped:
+            return [f"Skipped: {str(skipped).replace('_', ' ')}"]
+        return []
+
+    lines: list[str] = []
+    proposals = int(summary.get("proposals_created", 0))
+    if proposals:
+        noun = "proposal" if proposals == 1 else "proposals"
+        lines.append(f"{proposals} new move {noun} created")
+
+    gov = summary.get("governance_decisions") or {}
+    promoted_prob = int(gov.get("promoted_to_probation", 0))
+    if promoted_prob:
+        noun = "proposal" if promoted_prob == 1 else "proposals"
+        lines.append(f"{promoted_prob} {noun} entered probation")
+
+    prob = summary.get("probation_decisions") or {}
+    promoted_active = int(prob.get("promoted_to_active", 0))
+    if promoted_active:
+        noun = "move" if promoted_active == 1 else "moves"
+        lines.append(f"{promoted_active} probation {noun} promoted to active")
+
+    if not lines:
+        lines.append("Cycle ran; no new move lifecycle changes this battle.")
+    return lines

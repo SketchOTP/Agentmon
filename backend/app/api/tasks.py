@@ -8,6 +8,7 @@ import sqlite3
 import kuzu
 from fastapi import APIRouter, Depends, HTTPException, Request
 
+from app.config import AppConfig
 from app.schemas.tasks import TaskListResponse, TaskSubmitRequest, TaskSubmitResponse
 from app.services.agent_loop_service import (
     AgentLoopService,
@@ -29,7 +30,8 @@ def _agent_loop_service(request: Request) -> AgentLoopService:
     sqlite: sqlite3.Connection = request.app.state.sqlite
     kuzu_conn: kuzu.Connection = request.app.state.kuzu
     provider_service: ProviderService = request.app.state.provider_service
-    return AgentLoopService(sqlite, kuzu_conn, provider_service)
+    config: AppConfig = request.app.state.config
+    return AgentLoopService(sqlite, kuzu_conn, provider_service, config=config)
 
 
 @router.post("", response_model=TaskSubmitResponse)

@@ -105,6 +105,16 @@ export type TaskMoveUsageSummary = {
   outcome: string;
 };
 
+export type PostBattleLearningSummary = {
+  ran: boolean;
+  reason: string;
+  skillsmith: Record<string, unknown>;
+  governance: Record<string, unknown>;
+  probation_review: Record<string, unknown>;
+  errors: string[];
+  summary_lines: string[];
+};
+
 export type TaskHistoryItem = {
   id: string;
   user_prompt: string;
@@ -121,6 +131,7 @@ export type TaskHistoryItem = {
   selection_mode?: string | null;
   selection_reason?: string | null;
   move_usage?: TaskMoveUsageSummary[];
+  post_battle_learning?: PostBattleLearningSummary | null;
 };
 
 export type TaskListResponse = {
@@ -140,6 +151,7 @@ export type TaskSubmitResponse = {
   selection_mode?: string | null;
   selection_reason?: string | null;
   move_usage?: TaskMoveUsageSummary[];
+  post_battle_learning?: PostBattleLearningSummary | null;
 };
 
 export type ResearchClaimSummary = {

@@ -24,6 +24,20 @@ function summaryBody(totalXp: number) {
 
 const emptyTasks = { tasks: [], limit: 50, offset: 0, total: 0 };
 
+const mockPostBattleLearning = {
+  ran: true,
+  reason: "scored_battle_completed",
+  skillsmith: { proposals_created: 1, skipped: false },
+  governance: { evaluated: 1, promoted_to_probation: 1, rejected: 0 },
+  probation_review: { reviewed: 2, promoted_to_active: 1, continued: 1, rejected: 0 },
+  errors: [],
+  summary_lines: [
+    "1 new move proposal created",
+    "1 proposal entered probation",
+    "1 probation move promoted to active",
+  ],
+};
+
 const completedTaskWithMoves = {
   id: "task-1",
   user_prompt: "Help me debug this Python traceback",
@@ -64,6 +78,7 @@ const completedTaskWithMoves = {
       outcome: "helped",
     },
   ],
+  post_battle_learning: mockPostBattleLearning,
 };
 
 const mockMoves = {
@@ -158,6 +173,7 @@ test.describe("Battle Console growth panel", () => {
             selection_mode: "autonomous",
             selection_reason: 'Prompt/domain match: "debug"',
             move_usage: completedTaskWithMoves.move_usage,
+            post_battle_learning: mockPostBattleLearning,
           }),
         });
         return;
@@ -219,6 +235,7 @@ test.describe("Battle Console autonomous moves", () => {
               ? "Operator/debug override"
               : 'Prompt/domain match: "debug"',
             move_usage: postBody.skill_ids ? completedTaskWithMoves.move_usage : [],
+            post_battle_learning: mockPostBattleLearning,
           }),
         });
         return;
@@ -362,5 +379,17 @@ test.describe("Battle Console autonomous moves", () => {
     expect(postBody).not.toBeNull();
     expect(postBody).not.toHaveProperty("skill_ids");
     expect(JSON.stringify(postBody)).not.toContain("proposal-only");
+  });
+
+  test("shows post-battle learning summary without operator approval", async ({ page }) => {
+    await stubRoutes(page);
+    await page.goto("/battle-console");
+    await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
+    await page.getByRole("button", { name: "Submit" }).click();
+
+    await expect(page.getByTestId("post-battle-learning").first()).toBeVisible();
+    await expect(page.getByText("1 new move proposal created").first()).toBeVisible();
+    await expect(page.getByText("1 proposal entered probation").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /approve learning/i })).toHaveCount(0);
   });
 });

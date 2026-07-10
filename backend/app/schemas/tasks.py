@@ -24,6 +24,16 @@ class TaskSubmitRequest(BaseModel):
         return value
 
 
+class PostBattleLearningSummary(BaseModel):
+    ran: bool = False
+    reason: str = ""
+    skillsmith: dict[str, object] = Field(default_factory=dict)
+    governance: dict[str, object] = Field(default_factory=dict)
+    probation_review: dict[str, object] = Field(default_factory=dict)
+    errors: list[str] = Field(default_factory=list)
+    summary_lines: list[str] = Field(default_factory=list)
+
+
 class TaskMoveUsageSummary(BaseModel):
     skill_id: str
     skill_name: str
@@ -46,6 +56,7 @@ class TaskSubmitResponse(BaseModel):
     selection_mode: str | None = None
     selection_reason: str | None = None
     move_usage: list[TaskMoveUsageSummary] = Field(default_factory=list)
+    post_battle_learning: PostBattleLearningSummary | None = None
 
 
 class TaskAttemptSummary(BaseModel):
@@ -106,6 +117,7 @@ class TaskHistoryItem(BaseModel):
     selection_mode: str | None = None
     selection_reason: str | None = None
     move_usage: list[TaskMoveUsageSummary] = Field(default_factory=list)
+    post_battle_learning: PostBattleLearningSummary | None = None
 
 
 class TaskListResponse(BaseModel):

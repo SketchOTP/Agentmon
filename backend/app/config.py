@@ -46,6 +46,7 @@ class AppConfig(BaseSettings):
     sqlite_filename: str = "agentmon.sqlite"
     kuzu_filename: str = "kuzu_brain"
     environment: str = "development"
+    post_battle_learning_enabled: bool = True
     embedding_provider: EmbeddingProviderConfig = Field(default_factory=EmbeddingProviderConfig)
     provider_roles: ProviderRoleAssignments = Field(default_factory=ProviderRoleAssignments)
 

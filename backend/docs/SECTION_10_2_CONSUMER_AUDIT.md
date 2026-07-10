@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 38 files  
+**Discovered (AST):** 40 files  
 **Must-include union:** 4 files  
-**Enforced total:** 39 files  
+**Enforced total:** 41 files  
 **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
 
 ### Must-include (previously omitted)
@@ -62,6 +62,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/librarian_decision_service.py`
 - `app/services/probation_move_trial_service.py`
 - `app/services/probation_review_service.py`
+- `app/services/post_battle_learning_service.py`
 - `app/services/skillsmith_governance_service.py`
 - `app/services/skillsmith_proposal_service.py`
 - `app/services/xp_service.py`
@@ -74,6 +75,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_move_lifecycle_operator.py`
 - `tests/test_move_readiness.py`
 - `tests/test_probation_review.py`
+- `tests/test_post_battle_learning.py`
 - `tests/test_autonomous_move_selector.py`
 - `tests/test_origin.py`
 - `tests/test_research.py`
@@ -148,7 +150,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `agents` **CORE**
 
 - **Spec columns (11):** `id`, `name`, `species_name`, `level`, `total_xp`, `current_level_xp`, `evolution_stage`, `current_avatar_genome_id`, `personality_genome_json`, `created_at`, `updated_at`
-- **Consumer files:** 16
+- **Consumer files:** 17
 - **Extracted column-ref hits:** 72
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -170,12 +172,13 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_skills_tombstones_schema.py` | `created_at`, `id`, `updated_at` |
 | `tests/test_sqlite_consumer_column_audit.py` | `id` |
 | `tests/test_tasks.py` | `created_at`, `id`, `updated_at` |
+| `tests/test_post_battle_learning.py` | `current_avatar_genome_id`, `evolution_stage` |
 | `tests/test_xp_service.py` | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 
 ### `tasks` **CORE**
 
 - **Spec columns (9):** `id`, `user_prompt`, `task_type`, `difficulty`, `domain`, `started_at`, `completed_at`, `status`, `high_risk_domain`
-- **Consumer files:** 8
+- **Consumer files:** 9
 - **Extracted column-ref hits:** 45
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -187,6 +190,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_agent_summary.py` ★ | `difficulty`, `domain`, `high_risk_domain`, `id`, `status`, `task_type`, `user_prompt` |
 | `tests/test_foundation.py` | `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_probation_review.py` | `difficulty`, `domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
+| `tests/test_post_battle_learning.py` | `difficulty`, `domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
 | `tests/test_skill_lifecycle_service.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_skills_tombstones_schema.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_tasks.py` | `*` / COUNT / existence only |
@@ -250,7 +254,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `xp_ledger`
 
 - **Spec columns (9):** `id`, `agent_id`, `task_id`, `related_skill_id`, `event_type`, `xp_delta`, `reason`, `source_evaluation_id`, `created_at`
-- **Consumer files:** 15
+- **Consumer files:** 16
 - **Extracted column-ref hits:** 111
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -271,6 +275,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_move_lifecycle_proposal.py` | `*` / COUNT / existence only |
 | `tests/test_move_lifecycle_operator.py` | `*` / COUNT / existence only |
 | `tests/test_move_readiness.py` | `*` / COUNT / existence only |
+| `tests/test_post_battle_learning.py` | `*` / COUNT / existence only |
 | `tests/test_xp_ledger_triggers.py` | `xp_delta` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
 
@@ -311,13 +316,14 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_move_lifecycle_operator.py` | `status`, `trust_level` |
 | `tests/test_move_readiness.py` | `status`, `trust_level` |
 | `tests/test_probation_review.py` | `created_at`, `domain`, `id`, `status` |
+| `tests/test_post_battle_learning.py` | `status` |
 | `tests/test_skill_lifecycle_service.py` | `created_at`, `domain`, `id`, `last_used_at`, `pinned`, `purpose`, `status`, `trust_level`, `updated_at` |
 | `tests/test_xp_service.py` | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
 
 ### `skill_usage`
 
 - **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
-- **Consumer files:** 6
+- **Consumer files:** 7
 - **Extracted column-ref hits:** 24
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -329,6 +335,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
 | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
 | `tests/test_probation_review.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `selected`, `skill_id`, `task_id` |
+| `tests/test_post_battle_learning.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `selected`, `skill_id`, `task_id` |
 | `tests/test_autonomous_move_selector.py` | `applied`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
 
 ### `skill_tombstones`

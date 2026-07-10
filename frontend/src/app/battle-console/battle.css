@@ -423,6 +423,27 @@
   color: #fca5a5;
 }
 
+.post-battle-learning {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.post-battle-learning h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.post-battle-learning-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  color: var(--muted, #94a3b8);
+}
+
 [data-theme="operator"] .xp-gain {
   color: #15803d;
 }

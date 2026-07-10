@@ -13,7 +13,9 @@ from typing import Any
 
 import kuzu
 
-from app.schemas.tasks import TaskMoveUsageSummary, TaskSubmitResponse
+from app.audit.logger import AuditLogger
+from app.config import AppConfig
+from app.schemas.tasks import PostBattleLearningSummary, TaskMoveUsageSummary, TaskSubmitResponse
 from app.schemas.validation_schemas import (
     EvaluationResult,
     TruthAuditResult,
@@ -36,6 +38,11 @@ from app.services.skill_usage_service import (
     review_usage_outcome,
     used_skill_ids_json,
 )
+from app.services.post_battle_learning_service import (
+    format_learning_summary_lines,
+    load_post_battle_learning_summaries,
+    maybe_run_post_battle_learning_cycle,
+)
 from app.services.xp_service import (
     compute_final_xp,
     sync_agent_growth_state_from_ledger,
@@ -44,6 +51,34 @@ from app.services.xp_service import (
 
 
 logger = logging.getLogger(__name__)
+
+
+def _learning_summary_schema(
+    summary_dict: dict[str, object] | None,
+) -> PostBattleLearningSummary | None:
+    if summary_dict is None:
+        return None
+    lines = format_learning_summary_lines(summary_dict)
+    return PostBattleLearningSummary(
+        ran=bool(summary_dict.get("cycle_ran")),
+        reason=str(summary_dict.get("cycle_reason", "")),
+        skillsmith={
+            "proposals_created": int(summary_dict.get("proposals_created", 0)),
+            "skipped": int(summary_dict.get("proposals_created", 0)) == 0,
+        },
+        governance=summary_dict.get("governance_decisions", {})
+        if isinstance(summary_dict.get("governance_decisions"), dict)
+        else {},
+        probation_review=summary_dict.get("probation_decisions", {})
+        if isinstance(summary_dict.get("probation_decisions"), dict)
+        else {},
+        errors=[
+            str(item)
+            for item in (summary_dict.get("errors") or [])
+            if isinstance(summary_dict.get("errors"), list)
+        ],
+        summary_lines=lines,
+    )
 
 
 class AgentNotFoundError(Exception):
@@ -210,10 +245,13 @@ class AgentLoopService:
         sqlite: sqlite3.Connection,
         kuzu: kuzu.Connection,
         provider_service: ProviderService,
+        *,
+        config: AppConfig | None = None,
     ) -> None:
         self._sqlite = sqlite
         self._kuzu = kuzu
         self._providers = provider_service
+        self._config = config
 
     def _get_active_agent(self) -> sqlite3.Row:
         row = self._sqlite.execute(
@@ -543,6 +581,51 @@ class AgentLoopService:
         )
         self._sqlite.commit()
 
+        learning_payload: PostBattleLearningSummary | None = None
+        try:
+            cycle = maybe_run_post_battle_learning_cycle(
+                self._sqlite,
+                self._kuzu,
+                AuditLogger(self._sqlite),
+                task_id=task_id,
+                evaluation_status=evaluation_status,
+                truth_result=truth_result
+                if isinstance(truth_result, TruthAuditResult)
+                else None,
+                xp_sync_succeeded=xp_event_id is not None,
+                enabled=self._config.post_battle_learning_enabled
+                if self._config is not None
+                else True,
+            )
+            audit_row = load_post_battle_learning_summaries(
+                self._sqlite, [task_id]
+            ).get(task_id)
+            if audit_row:
+                learning_payload = _learning_summary_schema(audit_row)
+            elif cycle.ran or cycle.reason:
+                learning_payload = PostBattleLearningSummary(
+                    ran=cycle.ran,
+                    reason=cycle.reason,
+                    skillsmith=cycle.skillsmith,
+                    governance=cycle.governance,
+                    probation_review=cycle.probation_review,
+                    errors=cycle.errors,
+                    summary_lines=format_learning_summary_lines(
+                        {
+                            "cycle_ran": cycle.ran,
+                            "proposals_created": cycle.skillsmith.get(
+                                "proposals_created", 0
+                            ),
+                            "governance_decisions": cycle.governance,
+                            "probation_decisions": cycle.probation_review,
+                        }
+                    ),
+                )
+        except Exception:
+            logger.exception(
+                "post-battle learning cycle failed task_id=%s", task_id
+            )
+
         move_usage = _move_usage_for_tasks(self._sqlite, [task_id]).get(task_id, [])
 
         return TaskSubmitResponse(
@@ -555,6 +638,7 @@ class AgentLoopService:
             selection_mode=selection_mode,
             selection_reason=selection_reason,
             move_usage=move_usage,
+            post_battle_learning=learning_payload,
         )
 
     def list_tasks(self, *, limit: int = 50, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
@@ -631,6 +715,7 @@ class AgentLoopService:
             )
 
         move_usage_by_task = _move_usage_for_tasks(self._sqlite, task_ids)
+        learning_by_task = load_post_battle_learning_summaries(self._sqlite, task_ids)
         battle_selection_meta: dict[str, dict[str, object]] = {}
         if task_ids:
             placeholders = ",".join("?" for _ in task_ids)
@@ -711,6 +796,9 @@ class AgentLoopService:
                         "selection_reason"
                     ),
                     "move_usage": move_usage_by_task.get(row["id"], []),
+                    "post_battle_learning": _learning_summary_schema(
+                        learning_by_task.get(row["id"])
+                    ),
                 }
             )
 

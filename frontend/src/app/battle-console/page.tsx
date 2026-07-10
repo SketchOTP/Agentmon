@@ -146,6 +146,7 @@ export default function BattleConsolePage() {
           selection_mode: submit.selection_mode,
           selection_reason: submit.selection_reason,
           move_usage: submit.move_usage,
+          post_battle_learning: submit.post_battle_learning ?? null,
         } satisfies TaskHistoryItem);
       setLatestResult(task);
       setExpandedId(submit.task_id);
