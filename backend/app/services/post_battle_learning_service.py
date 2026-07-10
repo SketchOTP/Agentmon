@@ -13,6 +13,7 @@ import kuzu
 
 from app.audit.logger import AuditLogger
 from app.schemas.validation_schemas import TruthAuditResult
+from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
 from app.services.probation_review_service import review_probation_moves
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
 from app.services.skillsmith_proposal_service import scan_and_propose_moves
@@ -259,3 +260,17 @@ def format_learning_summary_lines(summary: dict[str, Any]) -> list[str]:
     if not lines:
         lines.append("Cycle ran; no new move lifecycle changes this battle.")
     return lines
+
+
+def format_learning_summary_lines_with_mastery(
+    sqlite: sqlite3.Connection,
+    summary: dict[str, Any],
+    *,
+    task_id: str | None = None,
+) -> list[str]:
+    """Post-battle summary lines including read-only mastery readiness hints."""
+    lines = format_learning_summary_lines(summary)
+    if not summary.get("cycle_ran") or not task_id:
+        return lines
+    mastery_lines = mastery_readiness_summary_for_task(sqlite, task_id)
+    return lines + mastery_lines

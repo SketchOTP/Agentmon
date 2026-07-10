@@ -40,6 +40,11 @@ class MoveSkill(BaseModel):
     lifecycle_proposal_reason: str = "No battle usage yet."
     allowed_lifecycle_actions: list[str] = Field(default_factory=list)
     probation_trial: ProbationTrialSummary = Field(default_factory=ProbationTrialSummary)
+    mastery_readiness_label: str = ""
+    mastery_readiness_score: float = 0.0
+    mastery_readiness_reason: str = ""
+    mastery_blocking_reasons: list[str] = Field(default_factory=list)
+    mastery_evidence_task_ids: list[str] = Field(default_factory=list)
 
 
 class MovesResponse(BaseModel):

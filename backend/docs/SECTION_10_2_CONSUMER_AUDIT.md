@@ -61,6 +61,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/duplicate_skill_auditor_service.py`
 - `app/services/librarian_decision_service.py`
 - `app/services/probation_move_trial_service.py`
+- `app/services/move_mastery_readiness_service.py`
 - `app/services/probation_review_service.py`
 - `app/services/post_battle_learning_service.py`
 - `app/services/skillsmith_governance_service.py`
@@ -74,6 +75,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_move_lifecycle_proposal.py`
 - `tests/test_move_lifecycle_operator.py`
 - `tests/test_move_readiness.py`
+- `tests/test_move_mastery_readiness.py`
 - `tests/test_probation_review.py`
 - `tests/test_post_battle_learning.py`
 - `tests/test_autonomous_move_selector.py`
@@ -190,6 +192,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_agent_summary.py` ★ | `difficulty`, `domain`, `high_risk_domain`, `id`, `status`, `task_type`, `user_prompt` |
 | `tests/test_foundation.py` | `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_probation_review.py` | `difficulty`, `domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
+| `tests/test_move_mastery_readiness.py` | `difficulty`, `domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
 | `tests/test_post_battle_learning.py` | `difficulty`, `domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
 | `tests/test_skill_lifecycle_service.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_skills_tombstones_schema.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
@@ -275,6 +278,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_move_lifecycle_proposal.py` | `*` / COUNT / existence only |
 | `tests/test_move_lifecycle_operator.py` | `*` / COUNT / existence only |
 | `tests/test_move_readiness.py` | `*` / COUNT / existence only |
+| `tests/test_move_mastery_readiness.py` | `*` / COUNT / existence only |
 | `tests/test_post_battle_learning.py` | `*` / COUNT / existence only |
 | `tests/test_xp_ledger_triggers.py` | `xp_delta` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
@@ -315,6 +319,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_move_lifecycle_proposal.py` | `status`, `trust_level` |
 | `tests/test_move_lifecycle_operator.py` | `status`, `trust_level` |
 | `tests/test_move_readiness.py` | `status`, `trust_level` |
+| `tests/test_move_mastery_readiness.py` | `status`, `*` / COUNT / existence only |
 | `tests/test_probation_review.py` | `created_at`, `domain`, `id`, `status` |
 | `tests/test_post_battle_learning.py` | `status` |
 | `tests/test_skill_lifecycle_service.py` | `created_at`, `domain`, `id`, `last_used_at`, `pinned`, `purpose`, `status`, `trust_level`, `updated_at` |
@@ -332,9 +337,11 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 |---------------|--------------------|
 | `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
 | `app/services/probation_move_trial_service.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `irrelevant`, `score_after`, `skill_id`, `task_id` |
+| `app/services/move_mastery_readiness_service.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
 | `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
 | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
 | `tests/test_probation_review.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `selected`, `skill_id`, `task_id` |
+| `tests/test_move_mastery_readiness.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `selected`, `skill_id`, `task_id` |
 | `tests/test_post_battle_learning.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `selected`, `skill_id`, `task_id` |
 | `tests/test_autonomous_move_selector.py` | `applied`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
 

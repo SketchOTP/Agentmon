@@ -40,6 +40,7 @@ from app.services.skill_usage_service import (
 )
 from app.services.post_battle_learning_service import (
     format_learning_summary_lines,
+    format_learning_summary_lines_with_mastery,
     load_post_battle_learning_summaries,
     maybe_run_post_battle_learning_cycle,
 )
@@ -55,10 +56,18 @@ logger = logging.getLogger(__name__)
 
 def _learning_summary_schema(
     summary_dict: dict[str, object] | None,
+    *,
+    sqlite: sqlite3.Connection | None = None,
+    task_id: str | None = None,
 ) -> PostBattleLearningSummary | None:
     if summary_dict is None:
         return None
-    lines = format_learning_summary_lines(summary_dict)
+    if sqlite is not None and task_id:
+        lines = format_learning_summary_lines_with_mastery(
+            sqlite, summary_dict, task_id=task_id
+        )
+    else:
+        lines = format_learning_summary_lines(summary_dict)
     return PostBattleLearningSummary(
         ran=bool(summary_dict.get("cycle_ran")),
         reason=str(summary_dict.get("cycle_reason", "")),
@@ -601,7 +610,9 @@ class AgentLoopService:
                 self._sqlite, [task_id]
             ).get(task_id)
             if audit_row:
-                learning_payload = _learning_summary_schema(audit_row)
+                learning_payload = _learning_summary_schema(
+                    audit_row, sqlite=self._sqlite, task_id=task_id
+                )
             elif cycle.ran or cycle.reason:
                 learning_payload = PostBattleLearningSummary(
                     ran=cycle.ran,
@@ -610,7 +621,8 @@ class AgentLoopService:
                     governance=cycle.governance,
                     probation_review=cycle.probation_review,
                     errors=cycle.errors,
-                    summary_lines=format_learning_summary_lines(
+                    summary_lines=format_learning_summary_lines_with_mastery(
+                        self._sqlite,
                         {
                             "cycle_ran": cycle.ran,
                             "proposals_created": cycle.skillsmith.get(
@@ -618,7 +630,8 @@ class AgentLoopService:
                             ),
                             "governance_decisions": cycle.governance,
                             "probation_decisions": cycle.probation_review,
-                        }
+                        },
+                        task_id=task_id,
                     ),
                 )
         except Exception:
@@ -797,7 +810,9 @@ class AgentLoopService:
                     ),
                     "move_usage": move_usage_by_task.get(row["id"], []),
                     "post_battle_learning": _learning_summary_schema(
-                        learning_by_task.get(row["id"])
+                        learning_by_task.get(row["id"]),
+                        sqlite=self._sqlite,
+                        task_id=str(row["id"]),
                     ),
                 }
             )

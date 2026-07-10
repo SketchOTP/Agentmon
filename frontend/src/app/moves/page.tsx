@@ -207,6 +207,26 @@ function MoveCard({
         </span>
         <p className="move-proposal-reason">{skill.lifecycle_proposal_reason}</p>
       </div>
+      {skill.status === "active" && skill.mastery_readiness_label ? (
+        <div className="move-mastery-readiness-block">
+          <span
+            className={`move-mastery-readiness-badge move-mastery-${skill.mastery_readiness_label.replace(/_/g, "-")}`}
+            title="Mastery readiness from battle evidence — not mastered status"
+          >
+            Mastery readiness: {formatSnakeLabel(skill.mastery_readiness_label)}
+          </span>
+          {skill.mastery_readiness_reason ? (
+            <p className="move-mastery-readiness-reason">{skill.mastery_readiness_reason}</p>
+          ) : null}
+          {skill.mastery_blocking_reasons.length > 0 ? (
+            <ul className="move-mastery-blocking-list">
+              {skill.mastery_blocking_reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       {skill.status === "probation" || skill.probation_trial.trial_status ? (
         <div className="move-probation-trial-block">
           <span

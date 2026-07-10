@@ -35,6 +35,7 @@ from app.services.move_lifecycle_operator_service import (
     execute_operator_lifecycle_action,
 )
 from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
+from app.services.move_mastery_readiness_service import evaluate_mastery_readiness
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.probation_review_service import probation_review_from_metadata, review_probation_moves
 from app.services.probation_move_trial_service import evaluate_probation_trial, trial_status_label
@@ -156,6 +157,11 @@ def _row_to_move_skill(
         if sqlite is not None
         else ProbationTrialSummary()
     )
+    mastery = (
+        evaluate_mastery_readiness(sqlite, row)
+        if sqlite is not None and str(row["status"]) == "active"
+        else None
+    )
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -170,6 +176,11 @@ def _row_to_move_skill(
         lifecycle_proposal_reason=proposal.reason,
         allowed_lifecycle_actions=allowed_actions_for_proposal(proposal.label),
         probation_trial=probation_trial,
+        mastery_readiness_label=mastery.mastery_readiness_label if mastery else "",
+        mastery_readiness_score=mastery.mastery_readiness_score if mastery else 0.0,
+        mastery_readiness_reason=mastery.readiness_reason if mastery else "",
+        mastery_blocking_reasons=list(mastery.blocking_reasons) if mastery else [],
+        mastery_evidence_task_ids=list(mastery.evidence_task_ids) if mastery else [],
     )
 
 

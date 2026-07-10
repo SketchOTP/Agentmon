@@ -290,6 +290,11 @@ export type MoveSkill = {
   lifecycle_proposal_reason: string;
   allowed_lifecycle_actions: string[];
   probation_trial: ProbationTrialSummary;
+  mastery_readiness_label: string;
+  mastery_readiness_score: number;
+  mastery_readiness_reason: string;
+  mastery_blocking_reasons: string[];
+  mastery_evidence_task_ids: string[];
 };
 
 export type MovesResponse = {

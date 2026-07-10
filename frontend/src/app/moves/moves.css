@@ -170,6 +170,56 @@
   color: var(--muted);
 }
 
+.move-mastery-readiness-block {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.55rem;
+  border: 1px dashed color-mix(in srgb, #a5b4fc 35%, var(--border));
+  background: color-mix(in srgb, #a5b4fc 6%, var(--panel));
+}
+
+.move-mastery-readiness-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: #a5b4fc;
+  border-color: color-mix(in srgb, #a5b4fc 45%, var(--border));
+}
+
+.move-mastery-not-ready {
+  color: var(--muted);
+}
+
+.move-mastery-developing {
+  color: #93c5fd;
+  border-color: color-mix(in srgb, #93c5fd 45%, var(--border));
+}
+
+.move-mastery-near-mastery {
+  color: #86efac;
+  border-color: color-mix(in srgb, #86efac 45%, var(--border));
+}
+
+.move-mastery-blocked {
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #fca5a5 45%, var(--border));
+}
+
+.move-mastery-readiness-reason {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.move-mastery-blocking-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  color: #fca5a5;
+}
+
 .move-proposal-block {
   display: flex;
   flex-direction: column;

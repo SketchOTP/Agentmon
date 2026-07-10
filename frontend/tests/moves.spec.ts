@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+const defaultMasteryReadiness = {
+  mastery_readiness_label: "",
+  mastery_readiness_score: 0,
+  mastery_readiness_reason: "",
+  mastery_blocking_reasons: [] as string[],
+  mastery_evidence_task_ids: [] as string[],
+};
+
 const defaultProbationTrial = {
   trial_status: "",
   trial_evidence_count: 0,
@@ -43,6 +51,7 @@ const mockMovesWithUsage = {
         trial_evidence_count: 2,
         evidence_task_ids: ["task-abc-123", "task-abc-456"],
       },
+      ...defaultMasteryReadiness,
     },
   ],
 };
@@ -78,6 +87,7 @@ const mockMovesPromotionEligible = {
         trial_evidence_count: 7,
         evidence_task_ids: ["task-promote-1"],
       },
+      ...defaultMasteryReadiness,
     },
   ],
 };
@@ -108,6 +118,7 @@ const mockMovesEmptyUsage = {
       lifecycle_proposal_reason: "No battle usage yet.",
       allowed_lifecycle_actions: [],
       probation_trial: defaultProbationTrial,
+      ...defaultMasteryReadiness,
     },
   ],
 };
@@ -648,6 +659,11 @@ const mockMovesActiveFromProbation = {
         evidence_task_ids: ["task-active-1"],
         reviewed_at: "2026-07-10T15:00:00.000Z",
       },
+      mastery_readiness_label: "developing",
+      mastery_readiness_score: 0.62,
+      mastery_readiness_reason: "7 uses, 6 autonomous helped, 0 hurt, 0 irrelevant.",
+      mastery_blocking_reasons: [],
+      mastery_evidence_task_ids: ["task-active-1"],
     },
   ],
 };
@@ -704,6 +720,42 @@ const mockMovesRejectedProbation = {
         evidence_task_ids: ["task-rej-1"],
         reviewed_at: "2026-07-10T15:00:00.000Z",
       },
+      ...defaultMasteryReadiness,
+    },
+  ],
+};
+
+const mockMovesMasteryReadiness = {
+  agent_level: 1,
+  slot_capacity: 4,
+  total: 1,
+  skills: [
+    {
+      id: "skill-mastery",
+      name: "Mastery Candidate",
+      purpose: "Strong autonomous evidence.",
+      domain: "general",
+      status: "active",
+      trust_level: "untrusted",
+      usage: {
+        usage_count: 8,
+        helped_count: 8,
+        hurt_count: 0,
+        irrelevant_count: 0,
+        last_used_at: "2026-01-02T00:00:00Z",
+        last_task_id: "task-mastery-1",
+      },
+      readiness_label: "reliable",
+      readiness_reason: "8 uses, 7 helped, 0 hurt.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Active move — not mastery.",
+      allowed_lifecycle_actions: [],
+      probation_trial: defaultProbationTrial,
+      mastery_readiness_label: "near_mastery",
+      mastery_readiness_score: 0.84,
+      mastery_readiness_reason: "8 uses, 8 helped (8 autonomous), 0 hurt, no hallucination involvement.",
+      mastery_blocking_reasons: [],
+      mastery_evidence_task_ids: ["task-mastery-1", "task-mastery-2"],
     },
   ],
 };
@@ -775,5 +827,46 @@ test.describe("Moves page probation trial visibility", () => {
     await page.goto("/moves");
     await expect(page.getByText("Not usable — rejected from probation trial.")).toBeVisible();
     await expect(page.locator(".move-status-badge", { hasText: "rejected" })).toBeVisible();
+  });
+});
+
+test.describe("Moves page mastery readiness visibility", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposalsEmpty),
+      }),
+    );
+  });
+
+  test("shows mastery readiness label and reason for active moves", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesMasteryReadiness),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Mastery readiness: Near Mastery")).toBeVisible();
+    await expect(page.getByText(/8 uses, 8 helped/i)).toBeVisible();
+  });
+
+  test("does not show mastered status or promotion button", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesMasteryReadiness),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toHaveCount(0);
+    await expect(page.getByText(/Mastery achieved/i)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Promote to mastered/i })).toHaveCount(0);
   });
 });
