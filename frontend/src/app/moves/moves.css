@@ -170,6 +170,59 @@
   color: var(--muted);
 }
 
+.move-proposal-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.move-proposal-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: #7dd3fc;
+  border-color: color-mix(in srgb, #7dd3fc 45%, var(--border));
+}
+
+.move-proposal-keep-unproven {
+  color: var(--muted);
+}
+
+.move-proposal-continue-testing {
+  color: #93c5fd;
+}
+
+.move-proposal-candidate-for-promotion {
+  color: #86efac;
+  border-color: color-mix(in srgb, #86efac 45%, var(--border));
+}
+
+.move-proposal-needs-review {
+  color: #fde68a;
+  border-color: color-mix(in srgb, #fde68a 45%, var(--border));
+}
+
+.move-proposal-candidate-for-quarantine {
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #fca5a5 45%, var(--border));
+}
+
+.move-proposal-candidate-for-archive {
+  color: #a8a29e;
+  border-color: color-mix(in srgb, #a8a29e 45%, var(--border));
+}
+
+.move-proposal-reason {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .move-name {
   margin: 0;
   font-size: 1rem;

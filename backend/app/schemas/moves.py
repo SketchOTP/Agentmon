@@ -24,6 +24,8 @@ class MoveSkill(BaseModel):
     usage: MoveSkillUsage = Field(default_factory=MoveSkillUsage)
     readiness_label: str = "unproven"
     readiness_reason: str = "No battle usage yet."
+    lifecycle_proposal: str = "keep_unproven"
+    lifecycle_proposal_reason: str = "No battle usage yet."
 
 
 class MovesResponse(BaseModel):

@@ -73,6 +73,8 @@ const mockMovesBefore = {
       },
       readiness_label: "unproven",
       readiness_reason: "No battle usage yet.",
+      lifecycle_proposal: "keep_unproven",
+      lifecycle_proposal_reason: "No battle usage yet.",
     },
   ],
 };
@@ -99,6 +101,8 @@ const mockMovesWithDebugAndRecipe = {
       },
       readiness_label: "testing",
       readiness_reason: "1 uses, not enough evidence.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Only 1 uses; minimum evidence not met.",
     },
     {
       id: "skill-recipe",
@@ -117,6 +121,8 @@ const mockMovesWithDebugAndRecipe = {
       },
       readiness_label: "unproven",
       readiness_reason: "No battle usage yet.",
+      lifecycle_proposal: "keep_unproven",
+      lifecycle_proposal_reason: "No battle usage yet.",
     },
     {
       id: "skill-archived",
@@ -135,6 +141,8 @@ const mockMovesWithDebugAndRecipe = {
       },
       readiness_label: "unproven",
       readiness_reason: "No battle usage yet.",
+      lifecycle_proposal: "keep_unproven",
+      lifecycle_proposal_reason: "No battle usage yet.",
     },
   ],
 };
@@ -154,6 +162,8 @@ const mockMovesAfter = {
       },
       readiness_label: "testing",
       readiness_reason: "1 uses, not enough evidence.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Only 1 uses; minimum evidence not met.",
     },
   ],
 };
@@ -489,7 +499,9 @@ test.describe("Battle Console move recommendations", () => {
     await page.locator("#battle-prompt").fill("debug archived checklist issue");
 
     await expect(page.getByTestId("battle-move-suggested-skill-archived")).toHaveCount(0);
-    await expect(page.getByText("Debug Archived")).toBeVisible();
+    await expect(
+      page.getByTestId("battle-move-panel").getByText("Debug Archived", { exact: true }),
+    ).toBeVisible();
   });
 
   test("does not submit suggested move until manually checked", async ({ page }) => {

@@ -22,6 +22,8 @@ const mockMovesWithUsage = {
       },
       readiness_label: "testing",
       readiness_reason: "2 uses, not enough evidence.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Only 2 uses; minimum evidence not met.",
     },
   ],
 };
@@ -48,6 +50,8 @@ const mockMovesEmptyUsage = {
       },
       readiness_label: "unproven",
       readiness_reason: "No battle usage yet.",
+      lifecycle_proposal: "keep_unproven",
+      lifecycle_proposal_reason: "No battle usage yet.",
     },
   ],
 };
@@ -92,6 +96,29 @@ test.describe("Moves page usage telemetry", () => {
     await expect(page.getByText("Readiness: Reliable")).toBeVisible();
     await expect(page.getByText("8 uses, 7 helped, 0 hurt.")).toBeVisible();
     await expect(page.getByText(/not mastery or rank/i)).toBeVisible();
+  });
+
+  test("displays lifecycle proposal and reason from API", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockMovesWithUsage,
+          skills: [
+            {
+              ...mockMovesWithUsage.skills[0],
+              lifecycle_proposal: "candidate_for_promotion",
+              lifecycle_proposal_reason: "7 uses, 6 helped, 0 hurt.",
+            },
+          ],
+        }),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Lifecycle proposal: Candidate For Promotion")).toBeVisible();
+    await expect(page.getByText("7 uses, 6 helped, 0 hurt.")).toBeVisible();
   });
 
   test("renders empty usage state cleanly", async ({ page }) => {

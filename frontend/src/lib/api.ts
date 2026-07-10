@@ -242,6 +242,8 @@ export type MoveSkill = {
   usage: MoveSkillUsage;
   readiness_label: string;
   readiness_reason: string;
+  lifecycle_proposal: string;
+  lifecycle_proposal_reason: string;
 };
 
 export type MovesResponse = {

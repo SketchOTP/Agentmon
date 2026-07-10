@@ -42,8 +42,8 @@ export default function MovesPage() {
         <h1>Moves</h1>
         <p className="moves-lead">
           Active skill slots unlocked by level. Equipped moves load from the skills
-          table; empty slots stay open until skills are promoted. Readiness labels
-          are telemetry-based guidance only—not mastery or rank.
+          table; empty slots stay open until skills are promoted. Readiness and
+          lifecycle proposals are telemetry-based guidance only—not mastery or rank.
         </p>
       </header>
 
@@ -100,7 +100,7 @@ export default function MovesPage() {
   );
 }
 
-function formatReadinessLabel(label: string): string {
+function formatSnakeLabel(label: string): string {
   return label
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -109,6 +109,7 @@ function formatReadinessLabel(label: string): string {
 
 function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
   const readinessClass = `move-readiness-${skill.readiness_label.replace(/_/g, "-")}`;
+  const proposalClass = `move-proposal-${skill.lifecycle_proposal.replace(/_/g, "-")}`;
 
   return (
     <article className={`move-card ${active ? "move-card-active" : ""}`}>
@@ -121,12 +122,21 @@ function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
           className={`move-readiness-badge ${readinessClass}`}
           title="Lifecycle readiness from battle telemetry — not mastery"
         >
-          Readiness: {formatReadinessLabel(skill.readiness_label)}
+          Readiness: {formatSnakeLabel(skill.readiness_label)}
         </span>
       </div>
       <h2 className="move-name">{skill.name}</h2>
       <p className="move-purpose">{skill.purpose}</p>
       <p className="move-readiness-reason">{skill.readiness_reason}</p>
+      <div className="move-proposal-block">
+        <span
+          className={`move-proposal-badge ${proposalClass}`}
+          title="Governed lifecycle proposal — requires Librarian review before any change"
+        >
+          Lifecycle proposal: {formatSnakeLabel(skill.lifecycle_proposal)}
+        </span>
+        <p className="move-proposal-reason">{skill.lifecycle_proposal_reason}</p>
+      </div>
       <div className="move-usage">
         <span className="move-usage-stat">
           Uses <strong>{skill.usage.usage_count}</strong>

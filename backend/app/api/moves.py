@@ -18,6 +18,7 @@ from app.schemas.moves import (
     MovesResponse,
     PatchMoveRequest,
 )
+from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import aggregate_usage_for_skills
@@ -76,6 +77,7 @@ def _row_to_move_skill(
         last_task_id=stats.get("last_task_id"),
     )
     readiness = compute_move_readiness(usage)
+    proposal = compute_move_lifecycle_proposal(usage)
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -86,6 +88,8 @@ def _row_to_move_skill(
         usage=usage,
         readiness_label=readiness.label,
         readiness_reason=readiness.reason,
+        lifecycle_proposal=proposal.label,
+        lifecycle_proposal_reason=proposal.reason,
     )
 
 
