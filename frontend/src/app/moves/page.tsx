@@ -207,6 +207,48 @@ function MoveCard({
         </span>
         <p className="move-proposal-reason">{skill.lifecycle_proposal_reason}</p>
       </div>
+      {skill.status === "probation" || skill.probation_trial.trial_status ? (
+        <div className="move-probation-trial-block">
+          <span
+            className="move-probation-trial-badge"
+            title="Probation battle trial — active promotion is not mastery"
+          >
+            Trial: {formatSnakeLabel(skill.probation_trial.trial_status || "collecting_evidence")}
+          </span>
+          <p className="move-probation-trial-meta">
+            Evidence <strong>{skill.probation_trial.trial_evidence_count}</strong>
+            {skill.probation_trial.probation_decision ? (
+              <>
+                {" "}
+                · Decision{" "}
+                <strong>{formatSnakeLabel(skill.probation_trial.probation_decision)}</strong>
+              </>
+            ) : null}
+          </p>
+          {skill.probation_trial.probation_decision_reason ? (
+            <p className="move-probation-trial-reason">
+              {skill.probation_trial.probation_decision_reason}
+            </p>
+          ) : null}
+          {skill.probation_trial.hallucination_involvement ? (
+            <p className="move-probation-trial-warning">Hallucination flagged in trial evidence.</p>
+          ) : null}
+          {skill.probation_trial.evidence_task_ids.length > 0 ? (
+            <p className="move-probation-trial-evidence">
+              Evidence tasks:{" "}
+              {skill.probation_trial.evidence_task_ids.map((taskId) => taskId.slice(0, 8)).join(", ")}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {skill.status === "active" && skill.probation_trial.probation_decision === "promote_to_active" ? (
+        <p className="move-active-promotion-note">
+          Promoted to <strong>active</strong> from probation trial — not mastered.
+        </p>
+      ) : null}
+      {skill.status === "rejected" && skill.probation_trial.probation_decision ? (
+        <p className="move-probation-rejected-note">Not usable — rejected from probation trial.</p>
+      ) : null}
       {skill.allowed_lifecycle_actions.length > 0 ? (
         <div className="move-lifecycle-actions">
           {skill.allowed_lifecycle_actions.map((action) => (

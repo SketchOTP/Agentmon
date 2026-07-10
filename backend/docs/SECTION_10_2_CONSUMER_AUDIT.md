@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 35 files  
+**Discovered (AST):** 38 files  
 **Must-include union:** 4 files  
-**Enforced total:** 36 files  
+**Enforced total:** 39 files  
 **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
 
 ### Must-include (previously omitted)
@@ -60,6 +60,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/skill_usage_service.py`
 - `app/services/duplicate_skill_auditor_service.py`
 - `app/services/librarian_decision_service.py`
+- `app/services/probation_move_trial_service.py`
+- `app/services/probation_review_service.py`
 - `app/services/skillsmith_governance_service.py`
 - `app/services/skillsmith_proposal_service.py`
 - `app/services/xp_service.py`
@@ -71,6 +73,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_move_lifecycle_proposal.py`
 - `tests/test_move_lifecycle_operator.py`
 - `tests/test_move_readiness.py`
+- `tests/test_probation_review.py`
 - `tests/test_autonomous_move_selector.py`
 - `tests/test_origin.py`
 - `tests/test_research.py`
@@ -183,6 +186,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/agent_loop_service.py` | `completed_at`, `difficulty`, `domain`, `high_risk_domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
 | `tests/test_agent_summary.py` ★ | `difficulty`, `domain`, `high_risk_domain`, `id`, `status`, `task_type`, `user_prompt` |
 | `tests/test_foundation.py` | `id`, `started_at`, `status`, `user_prompt` |
+| `tests/test_probation_review.py` | `difficulty`, `domain`, `id`, `started_at`, `status`, `task_type`, `user_prompt` |
 | `tests/test_skill_lifecycle_service.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_skills_tombstones_schema.py` | `domain`, `id`, `started_at`, `status`, `user_prompt` |
 | `tests/test_tasks.py` | `*` / COUNT / existence only |
@@ -297,20 +301,23 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | Consumer file | Referenced columns |
 |---------------|--------------------|
 | `app/db/kuzudb.py` ★ | `avg_score_delta`, `created_at`, `domain`, `failure_count`, `id`, `inputs_schema_json`, `last_used_at`, `outputs_schema_json`, `pinned`, `procedure`, `purpose`, `safety_notes`, `status`, `success_count`, `success_rate`, `token_cost_avg`, `trust_level`, `updated_at`, `usage_count`, `version` |
+| `app/services/probation_review_service.py` | `created_at`, `id`, `inputs_schema_json`, `name`, `status` |
 | `app/services/skill_lifecycle_service.py` | `id`, `status` |
+| `app/services/skillsmith_governance_service.py` | `created_at`, `id`, `inputs_schema_json`, `name`, `status` |
 | `app/services/xp_service.py` | `*` / COUNT / existence only |
 | `tests/test_agent_summary.py` ★ | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
 | `tests/test_foundation.py` | `created_at`, `domain`, `id`, `purpose`, `updated_at` |
 | `tests/test_move_lifecycle_proposal.py` | `status`, `trust_level` |
 | `tests/test_move_lifecycle_operator.py` | `status`, `trust_level` |
 | `tests/test_move_readiness.py` | `status`, `trust_level` |
+| `tests/test_probation_review.py` | `created_at`, `domain`, `id`, `status` |
 | `tests/test_skill_lifecycle_service.py` | `created_at`, `domain`, `id`, `last_used_at`, `pinned`, `purpose`, `status`, `trust_level`, `updated_at` |
 | `tests/test_xp_service.py` | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
 
 ### `skill_usage`
 
 - **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
-- **Consumer files:** 4
+- **Consumer files:** 6
 - **Extracted column-ref hits:** 24
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -318,8 +325,10 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | Consumer file | Referenced columns |
 |---------------|--------------------|
 | `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
+| `app/services/probation_move_trial_service.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `irrelevant`, `score_after`, `skill_id`, `task_id` |
 | `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
 | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
+| `tests/test_probation_review.py` | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `selected`, `skill_id`, `task_id` |
 | `tests/test_autonomous_move_selector.py` | `applied`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
 
 ### `skill_tombstones`

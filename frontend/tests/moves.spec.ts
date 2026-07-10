@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+const defaultProbationTrial = {
+  trial_status: "",
+  trial_evidence_count: 0,
+  undetermined_count: 0,
+  hallucination_involvement: false,
+  average_task_score: null,
+  probation_decision: "",
+  probation_decision_reason: "",
+  evidence_task_ids: [] as string[],
+  reviewed_at: null,
+};
+
 const mockMovesWithUsage = {
   agent_level: 1,
   slot_capacity: 4,
@@ -25,6 +37,12 @@ const mockMovesWithUsage = {
       lifecycle_proposal: "continue_testing",
       lifecycle_proposal_reason: "Only 2 uses; minimum evidence not met.",
       allowed_lifecycle_actions: [],
+      probation_trial: {
+        ...defaultProbationTrial,
+        trial_status: "collecting_evidence",
+        trial_evidence_count: 2,
+        evidence_task_ids: ["task-abc-123", "task-abc-456"],
+      },
     },
   ],
 };
@@ -54,6 +72,12 @@ const mockMovesPromotionEligible = {
       lifecycle_proposal: "candidate_for_promotion",
       lifecycle_proposal_reason: "7 uses, 6 helped, 0 hurt.",
       allowed_lifecycle_actions: ["promote_to_active"],
+      probation_trial: {
+        ...defaultProbationTrial,
+        trial_status: "eligible_for_active_promotion",
+        trial_evidence_count: 7,
+        evidence_task_ids: ["task-promote-1"],
+      },
     },
   ],
 };
@@ -83,6 +107,7 @@ const mockMovesEmptyUsage = {
       lifecycle_proposal: "keep_unproven",
       lifecycle_proposal_reason: "No battle usage yet.",
       allowed_lifecycle_actions: [],
+      probation_trial: defaultProbationTrial,
     },
   ],
 };
@@ -110,7 +135,7 @@ test.describe("Moves page usage telemetry", () => {
     await page.goto("/moves");
     await expect(page.getByText("Checklist Move")).toBeVisible();
     await expect(page.locator(".move-usage-stat", { hasText: /^Uses/ })).toBeVisible();
-    await expect(page.locator("strong", { hasText: "2" })).toBeVisible();
+    await expect(page.locator(".move-usage-stat", { hasText: /^Uses/ }).locator("strong", { hasText: "2" })).toBeVisible();
     await expect(page.locator(".move-usage-stat", { hasText: /^Helped/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /task task-abc/ })).toBeVisible();
   });
@@ -450,7 +475,7 @@ test.describe("Moves page Skillsmith proposals", () => {
     await page.goto("/moves");
     await expect(page.getByText("Similar debugging pattern succeeded in 3 passed battles.")).toBeVisible();
     await expect(page.getByText("Duplicate risk: low")).toBeVisible();
-    await expect(page.getByText(/Evidence tasks/)).toBeVisible();
+    await expect(page.locator(".skillsmith-evidence-count")).toBeVisible();
     await expect(page.getByText("72%")).toBeVisible();
   });
 
@@ -586,5 +611,169 @@ test.describe("Moves page Skillsmith proposals", () => {
     await page.goto("/moves");
     await expect(page.getByText(/operator review is override only/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /approve proposal/i })).toHaveCount(0);
+  });
+});
+
+const mockMovesActiveFromProbation = {
+  agent_level: 1,
+  slot_capacity: 4,
+  total: 1,
+  skills: [
+    {
+      id: "skill-active",
+      name: "Promoted Move",
+      purpose: "Graduated from probation trial.",
+      domain: "general",
+      status: "active",
+      trust_level: "untrusted",
+      usage: {
+        usage_count: 7,
+        helped_count: 6,
+        hurt_count: 0,
+        irrelevant_count: 0,
+        last_used_at: "2026-01-02T00:00:00Z",
+        last_task_id: "task-active-1",
+      },
+      readiness_label: "reliable",
+      readiness_reason: "7 uses, 6 helped, 0 hurt.",
+      lifecycle_proposal: "continue_testing",
+      lifecycle_proposal_reason: "Active move — not mastery.",
+      allowed_lifecycle_actions: [],
+      probation_trial: {
+        ...defaultProbationTrial,
+        trial_status: "eligible_for_active_promotion",
+        trial_evidence_count: 7,
+        probation_decision: "promote_to_active",
+        probation_decision_reason: "7 probation uses, 6 helped, 0 hurt.",
+        evidence_task_ids: ["task-active-1"],
+        reviewed_at: "2026-07-10T15:00:00.000Z",
+      },
+    },
+  ],
+};
+
+const mockMovesContinueProbation = {
+  ...mockMovesWithUsage,
+  skills: [
+    {
+      ...mockMovesWithUsage.skills[0],
+      probation_trial: {
+        ...defaultProbationTrial,
+        trial_status: "collecting_evidence",
+        trial_evidence_count: 2,
+        probation_decision: "continue_probation",
+        probation_decision_reason: "Only 2 probation uses; minimum 5 required.",
+        evidence_task_ids: ["task-abc-123"],
+        reviewed_at: "2026-07-10T15:00:00.000Z",
+      },
+    },
+  ],
+};
+
+const mockMovesRejectedProbation = {
+  agent_level: 1,
+  slot_capacity: 4,
+  total: 1,
+  skills: [
+    {
+      id: "skill-rejected",
+      name: "Rejected Trial Move",
+      purpose: "Failed probation.",
+      domain: "general",
+      status: "rejected",
+      trust_level: "untrusted",
+      usage: {
+        usage_count: 4,
+        helped_count: 1,
+        hurt_count: 2,
+        irrelevant_count: 1,
+        last_used_at: "2026-01-02T00:00:00Z",
+        last_task_id: "task-rej-1",
+      },
+      readiness_label: "harmful",
+      readiness_reason: "Repeated hurt outcomes.",
+      lifecycle_proposal: "candidate_for_quarantine",
+      lifecycle_proposal_reason: "4 uses, 2 hurt outcomes.",
+      allowed_lifecycle_actions: [],
+      probation_trial: {
+        ...defaultProbationTrial,
+        trial_status: "harmful_trial",
+        trial_evidence_count: 4,
+        probation_decision: "quarantine_from_probation",
+        probation_decision_reason: "Repeated hurt outcomes during probation trial.",
+        evidence_task_ids: ["task-rej-1"],
+        reviewed_at: "2026-07-10T15:00:00.000Z",
+      },
+    },
+  ],
+};
+
+test.describe("Moves page probation trial visibility", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithProposalsEmpty),
+      }),
+    );
+  });
+
+  test("shows probation trial evidence on equipped move", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Trial: Collecting Evidence")).toBeVisible();
+    await expect(page.locator(".move-probation-trial-meta")).toBeVisible();
+    await expect(page.locator(".move-probation-trial-evidence")).toContainText("task-abc");
+  });
+
+  test("active promotion shown as active not mastered", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesActiveFromProbation),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.locator(".move-status-badge", { hasText: "active" })).toBeVisible();
+    await expect(page.getByText(/not mastered/i)).toBeVisible();
+    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toHaveCount(0);
+  });
+
+  test("continue probation state is visible", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesContinueProbation),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Decision Continue Probation")).toBeVisible();
+    await expect(page.getByText(/minimum 5 required/i)).toBeVisible();
+  });
+
+  test("rejected probation state is not shown as usable", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesRejectedProbation),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Not usable — rejected from probation trial.")).toBeVisible();
+    await expect(page.locator(".move-status-badge", { hasText: "rejected" })).toBeVisible();
   });
 });

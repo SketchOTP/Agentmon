@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 
 import kuzu
@@ -19,6 +20,9 @@ from app.schemas.moves import (
     MoveSkillUsage,
     MovesResponse,
     PatchMoveRequest,
+    ProbationReviewDecision,
+    ProbationReviewScanResponse,
+    ProbationTrialSummary,
     SkillsmithGovernanceDecision,
     SkillsmithGovernanceScanResponse,
     SkillsmithProposal,
@@ -32,6 +36,8 @@ from app.services.move_lifecycle_operator_service import (
 )
 from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
 from app.services.move_readiness_service import compute_move_readiness
+from app.services.probation_review_service import probation_review_from_metadata, review_probation_moves
+from app.services.probation_move_trial_service import evaluate_probation_trial, trial_status_label
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import aggregate_usage_for_skills
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
@@ -81,9 +87,58 @@ def move_slot_capacity(level: int) -> int:
     return 4
 
 
+def _load_skill_metadata(row: sqlite3.Row) -> dict:
+    try:
+        payload = json.loads(str(row["inputs_schema_json"] or "{}"))
+    except json.JSONDecodeError:
+        payload = {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _probation_trial_for_skill(
+    sqlite: sqlite3.Connection,
+    row: sqlite3.Row,
+    usage: MoveSkillUsage,
+) -> ProbationTrialSummary:
+    status = str(row["status"])
+    metadata = _load_skill_metadata(row)
+    stored = probation_review_from_metadata(metadata)
+
+    if status == "probation":
+        trial = evaluate_probation_trial(sqlite, str(row["id"]))
+        trial_status = trial_status_label(trial)
+        return ProbationTrialSummary(
+            trial_status=trial_status,
+            trial_evidence_count=trial.probation_usage_count,
+            undetermined_count=trial.undetermined_count,
+            hallucination_involvement=trial.hallucination_involvement,
+            average_task_score=trial.average_task_score,
+            probation_decision=str(stored.get("librarian_decision", "")) if stored else "",
+            probation_decision_reason=str(stored.get("librarian_reason", "")) if stored else "",
+            evidence_task_ids=list(trial.evidence_task_ids),
+            reviewed_at=stored.get("reviewed_at") if stored else None,
+        )
+
+    if stored:
+        return ProbationTrialSummary(
+            trial_status=str(stored.get("trial_status", "")),
+            trial_evidence_count=int(stored.get("probation_usage_count", 0)),
+            undetermined_count=int(stored.get("undetermined_count", 0)),
+            hallucination_involvement=bool(stored.get("hallucination_involvement", False)),
+            average_task_score=stored.get("average_task_score"),
+            probation_decision=str(stored.get("librarian_decision", "")),
+            probation_decision_reason=str(stored.get("librarian_reason", "")),
+            evidence_task_ids=list(stored.get("evidence_task_ids", [])),
+            reviewed_at=stored.get("reviewed_at"),
+        )
+    return ProbationTrialSummary()
+
+
 def _row_to_move_skill(
     row: sqlite3.Row,
     usage_stats: dict[str, dict] | None = None,
+    *,
+    sqlite: sqlite3.Connection | None = None,
 ) -> MoveSkill:
     stats = (usage_stats or {}).get(row["id"], {})
     usage = MoveSkillUsage(
@@ -96,6 +151,11 @@ def _row_to_move_skill(
     )
     readiness = compute_move_readiness(usage)
     proposal = compute_move_lifecycle_proposal(usage)
+    probation_trial = (
+        _probation_trial_for_skill(sqlite, row, usage)
+        if sqlite is not None
+        else ProbationTrialSummary()
+    )
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -109,6 +169,7 @@ def _row_to_move_skill(
         lifecycle_proposal=proposal.label,
         lifecycle_proposal_reason=proposal.reason,
         allowed_lifecycle_actions=allowed_actions_for_proposal(proposal.label),
+        probation_trial=probation_trial,
     )
 
 
@@ -156,7 +217,7 @@ def list_moves(
     skill_rows = lifecycle.list_equipped_moves(level, slot_capacity=capacity)
     skill_ids = [str(r["id"]) for r in skill_rows]
     usage_stats = aggregate_usage_for_skills(sqlite, skill_ids)
-    skills = [_row_to_move_skill(r, usage_stats) for r in skill_rows]
+    skills = [_row_to_move_skill(r, usage_stats, sqlite=sqlite) for r in skill_rows]
     return MovesResponse(
         agent_level=level,
         slot_capacity=capacity,
@@ -225,10 +286,50 @@ def run_skillsmith_governance_evaluate(
     )
 
 
+@router.post("/probation/review", response_model=ProbationReviewScanResponse)
+def run_probation_review(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> ProbationReviewScanResponse:
+    """Autonomous probation trial review — promote to active or reject from evidence."""
+    result = review_probation_moves(sqlite, kuzu_conn, audit)
+    decisions = [
+        ProbationReviewDecision(
+            skill_id=item.skill_id,
+            name=item.name,
+            previous_status=item.previous_status,
+            new_status=item.new_status,
+            trial_status=item.trial_status,
+            probation_usage_count=item.trial.probation_usage_count,
+            helped_count=item.trial.helped_count,
+            hurt_count=item.trial.hurt_count,
+            irrelevant_count=item.trial.irrelevant_count,
+            undetermined_count=item.trial.undetermined_count,
+            hallucination_involvement=item.trial.hallucination_involvement,
+            average_task_score=item.trial.average_task_score,
+            evidence_task_ids=list(item.trial.evidence_task_ids),
+            librarian_decision=item.librarian_decision.decision,
+            librarian_reason=item.librarian_decision.reason,
+            reviewed_at=item.reviewed_at,
+        )
+        for item in result.decisions
+    ]
+    return ProbationReviewScanResponse(
+        reviewed_count=result.reviewed_count,
+        promoted_to_active=result.promoted_to_active,
+        continued_probation=result.continued_probation,
+        rejected_count=result.rejected_count,
+        quarantined_count=result.quarantined_count,
+        decisions=decisions,
+    )
+
+
 @router.post("", response_model=MoveSkill, status_code=201)
 def create_move(
     body: CreateMoveRequest,
     actor: str = "operator",
+    sqlite: sqlite3.Connection = Depends(_sqlite),
     lifecycle: SkillLifecycleService = Depends(_lifecycle),
     audit: AuditLogger = Depends(_audit),
 ) -> MoveSkill:
@@ -259,7 +360,7 @@ def create_move(
         details={"name": body.name, "domain": body.domain, "status": row["status"]},
         outcome="success",
     )
-    return _row_to_move_skill(row)
+    return _row_to_move_skill(row, sqlite=sqlite)
 
 
 @router.patch("/{skill_id}", response_model=MoveSkill)
@@ -267,6 +368,7 @@ def patch_move(
     skill_id: str,
     body: PatchMoveRequest,
     actor: str = "operator",
+    sqlite: sqlite3.Connection = Depends(_sqlite),
     lifecycle: SkillLifecycleService = Depends(_lifecycle),
     audit: AuditLogger = Depends(_audit),
 ) -> MoveSkill:
@@ -313,7 +415,7 @@ def patch_move(
         },
         outcome="success",
     )
-    return _row_to_move_skill(row)
+    return _row_to_move_skill(row, sqlite=sqlite)
 
 
 @router.post("/{skill_id}/archive", response_model=ArchiveMoveResponse)

@@ -223,6 +223,52 @@
   color: var(--muted);
 }
 
+.move-probation-trial-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, #fbbf24 45%, var(--border));
+  background: color-mix(in srgb, #fbbf24 6%, transparent);
+}
+
+.move-probation-trial-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+}
+
+.move-probation-trial-meta,
+.move-probation-trial-reason,
+.move-probation-trial-evidence {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.move-probation-trial-warning {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #fca5a5;
+}
+
+.move-active-promotion-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #86efac;
+}
+
+.move-probation-rejected-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #fca5a5;
+  font-weight: 600;
+}
+
 .move-lifecycle-actions {
   display: flex;
   flex-wrap: wrap;

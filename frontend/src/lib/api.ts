@@ -252,6 +252,18 @@ export type MoveSkillUsage = {
   last_task_id: string | null;
 };
 
+export type ProbationTrialSummary = {
+  trial_status: string;
+  trial_evidence_count: number;
+  undetermined_count: number;
+  hallucination_involvement: boolean;
+  average_task_score: number | null;
+  probation_decision: string;
+  probation_decision_reason: string;
+  evidence_task_ids: string[];
+  reviewed_at: string | null;
+};
+
 export type MoveSkill = {
   id: string;
   name: string;
@@ -265,6 +277,7 @@ export type MoveSkill = {
   lifecycle_proposal: string;
   lifecycle_proposal_reason: string;
   allowed_lifecycle_actions: string[];
+  probation_trial: ProbationTrialSummary;
 };
 
 export type MovesResponse = {

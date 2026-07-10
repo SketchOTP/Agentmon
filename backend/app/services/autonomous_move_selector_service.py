@@ -23,6 +23,8 @@ LIFECYCLE_PENALTY: dict[str, int] = {
 }
 
 MIN_SELECT_SCORE = 6
+PROBATION_MIN_SELECT_SCORE = 10
+PROBATION_MAX_PER_SELECTION = 1
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,12 @@ def _score_candidate(
     readiness = skill.readiness_label.lower()
     if readiness == "harmful":
         return None
+
+    if status == "probation":
+        if skill.usage.hurt_count >= 1:
+            return None
+        if skill.usage.irrelevant_count >= 2:
+            return None
 
     prompt_tokens = set(_tokenize(prompt))
     if not prompt_tokens:
@@ -95,7 +103,9 @@ def _score_candidate(
     )
     if not has_primary_match:
         return None
-    if score < MIN_SELECT_SCORE:
+
+    min_score = PROBATION_MIN_SELECT_SCORE if status == "probation" else MIN_SELECT_SCORE
+    if score < min_score:
         return None
 
     if not reasons:
@@ -139,8 +149,35 @@ def select_moves_autonomously(
         score, reason = result
         scored.append((score, skill, reason))
 
-    scored.sort(key=lambda item: (-item[0], item[1].id))
-    selected = scored[:slot_capacity]
+    def _status_rank(skill: MoveSkill) -> int:
+        status = skill.status.lower()
+        if status in {"active", "mastered"}:
+            return 0
+        if status == "probation":
+            return 1
+        return 2
+
+    scored.sort(key=lambda item: (-item[0], _status_rank(item[1]), item[1].id))
+
+    selected: list[tuple[float, MoveSkill, str]] = []
+    probation_picked = 0
+    for entry in scored:
+        if len(selected) >= slot_capacity:
+            break
+        _, skill, _ = entry
+        if skill.status.lower() == "probation":
+            if probation_picked >= PROBATION_MAX_PER_SELECTION:
+                reviews.append(
+                    CandidateReview(
+                        skill_id=skill.id,
+                        decision="rejected",
+                        reason="Probation move cap reached; prefer active reliable moves.",
+                    )
+                )
+                continue
+            probation_picked += 1
+        selected.append(entry)
+
     selected_ids = [skill.id for _, skill, _ in selected]
 
     for _, skill, reason in selected:

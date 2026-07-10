@@ -14,6 +14,18 @@ class MoveSkillUsage(BaseModel):
     last_task_id: str | None = None
 
 
+class ProbationTrialSummary(BaseModel):
+    trial_status: str = ""
+    trial_evidence_count: int = 0
+    undetermined_count: int = 0
+    hallucination_involvement: bool = False
+    average_task_score: float | None = None
+    probation_decision: str = ""
+    probation_decision_reason: str = ""
+    evidence_task_ids: list[str] = Field(default_factory=list)
+    reviewed_at: str | None = None
+
+
 class MoveSkill(BaseModel):
     id: str
     name: str
@@ -27,6 +39,7 @@ class MoveSkill(BaseModel):
     lifecycle_proposal: str = "keep_unproven"
     lifecycle_proposal_reason: str = "No battle usage yet."
     allowed_lifecycle_actions: list[str] = Field(default_factory=list)
+    probation_trial: ProbationTrialSummary = Field(default_factory=ProbationTrialSummary)
 
 
 class MovesResponse(BaseModel):
@@ -127,3 +140,31 @@ class SkillsmithProposalScanResponse(BaseModel):
     proposals: list[SkillsmithProposal]
     skipped_duplicate: int
     skipped_insufficient_evidence: int
+
+
+class ProbationReviewDecision(BaseModel):
+    skill_id: str
+    name: str
+    previous_status: str
+    new_status: str
+    trial_status: str
+    probation_usage_count: int
+    helped_count: int
+    hurt_count: int
+    irrelevant_count: int
+    undetermined_count: int
+    hallucination_involvement: bool
+    average_task_score: float | None = None
+    evidence_task_ids: list[str] = Field(default_factory=list)
+    librarian_decision: str
+    librarian_reason: str
+    reviewed_at: str
+
+
+class ProbationReviewScanResponse(BaseModel):
+    reviewed_count: int
+    promoted_to_active: int
+    continued_probation: int
+    rejected_count: int
+    quarantined_count: int
+    decisions: list[ProbationReviewDecision]

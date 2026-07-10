@@ -1,10 +1,20 @@
-"""Librarian governance decision for Skillsmith proposals (D-060D)."""
+"""Librarian governance decision for Skillsmith proposals (D-060D) and probation review (D-061D)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from app.services.duplicate_skill_auditor_service import DuplicateAuditResult
+from app.services.probation_move_trial_service import (
+    HURT_QUARANTINE_THRESHOLD,
+    MIN_HELPED_RATIO,
+    MIN_IRRELEVANT_FOR_REJECT,
+    MIN_PROBATION_USAGE,
+    HIGH_IRRELEVANT_RATE,
+    MAX_HURT_FOR_PROMOTION,
+    MAX_IRRELEVANT_RATE_FOR_PROMOTION,
+    ProbationTrialEvidence,
+)
 from app.services.skill_evaluator_service import SkillEvaluationResult
 
 
@@ -90,4 +100,75 @@ def decide_librarian(
         decision="reject_low_value",
         new_status="rejected",
         reason=evaluation.reason or "Governance could not approve proposal.",
+    )
+
+
+def decide_probation_review(
+    trial: ProbationTrialEvidence,
+) -> LibrarianDecisionResult:
+    """Autonomous probation → active/rejected decision from battle evidence only."""
+    count = trial.probation_usage_count
+    helped = trial.helped_count
+    hurt = trial.hurt_count
+    irrelevant = trial.irrelevant_count
+
+    if trial.hallucination_involvement:
+        return LibrarianDecisionResult(
+            decision="reject_from_probation",
+            new_status="rejected",
+            reason="Hallucination flagged during probation battles; cannot promote to active.",
+        )
+
+    if hurt >= HURT_QUARANTINE_THRESHOLD:
+        return LibrarianDecisionResult(
+            decision="quarantine_from_probation",
+            new_status="rejected",
+            reason=f"Repeated hurt outcomes ({hurt} hurt) during probation trial.",
+        )
+
+    if hurt >= 1:
+        return LibrarianDecisionResult(
+            decision="reject_from_probation",
+            new_status="rejected",
+            reason=f"Hurt outcomes during probation ({hurt} hurt, {helped} helped).",
+        )
+
+    if (
+        irrelevant >= MIN_IRRELEVANT_FOR_REJECT
+        and trial.irrelevant_rate >= HIGH_IRRELEVANT_RATE
+    ):
+        return LibrarianDecisionResult(
+            decision="reject_from_probation",
+            new_status="rejected",
+            reason=f"High irrelevant usage during probation ({irrelevant}/{count}).",
+        )
+
+    if count < MIN_PROBATION_USAGE:
+        return LibrarianDecisionResult(
+            decision="continue_probation",
+            new_status=None,
+            reason=f"Only {count} probation uses; minimum {MIN_PROBATION_USAGE} required.",
+        )
+
+    if (
+        trial.helped_ratio >= MIN_HELPED_RATIO
+        and hurt == MAX_HURT_FOR_PROMOTION
+        and trial.irrelevant_rate <= MAX_IRRELEVANT_RATE_FOR_PROMOTION
+    ):
+        return LibrarianDecisionResult(
+            decision="promote_to_active",
+            new_status="active",
+            reason=(
+                f"{count} probation uses, {helped} helped, {hurt} hurt, "
+                f"{irrelevant} irrelevant — evidence supports active promotion."
+            ),
+        )
+
+    return LibrarianDecisionResult(
+        decision="continue_probation",
+        new_status=None,
+        reason=(
+            f"Mixed probation evidence ({helped} helped, {irrelevant} irrelevant "
+            f"of {count} uses); continue battle trials."
+        ),
     )
