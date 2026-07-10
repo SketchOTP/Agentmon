@@ -65,7 +65,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_foundation.py`
 - `tests/test_golden_eval.py`
 - `tests/test_move_lifecycle_proposal.py`
+- `tests/test_move_lifecycle_operator.py`
 - `tests/test_move_readiness.py`
+- `tests/test_autonomous_move_selector.py`
 - `tests/test_origin.py`
 - `tests/test_research.py`
 - `tests/test_research_evaluator_structured_output.py`
@@ -198,6 +200,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
 | `tests/test_tasks.py` | `*` / COUNT / existence only |
 | `tests/test_skill_usage_telemetry.py` | `used_skill_ids_json` |
+| `tests/test_autonomous_move_selector.py` | `evaluator_notes`, `event_type`, `evolution_stage`, `skill_id`, `status`, `task_id`, `trust_level` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
 
 ### `evaluations`
@@ -256,6 +259,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_schema_completeness.py` | `xp_delta` |
 | `tests/test_tasks.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
 | `tests/test_move_lifecycle_proposal.py` | `*` / COUNT / existence only |
+| `tests/test_move_lifecycle_operator.py` | `*` / COUNT / existence only |
 | `tests/test_move_readiness.py` | `*` / COUNT / existence only |
 | `tests/test_xp_ledger_triggers.py` | `xp_delta` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
@@ -292,6 +296,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_agent_summary.py` ★ | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
 | `tests/test_foundation.py` | `created_at`, `domain`, `id`, `purpose`, `updated_at` |
 | `tests/test_move_lifecycle_proposal.py` | `status`, `trust_level` |
+| `tests/test_move_lifecycle_operator.py` | `status`, `trust_level` |
 | `tests/test_move_readiness.py` | `status`, `trust_level` |
 | `tests/test_skill_lifecycle_service.py` | `created_at`, `domain`, `id`, `last_used_at`, `pinned`, `purpose`, `status`, `trust_level`, `updated_at` |
 | `tests/test_xp_service.py` | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
@@ -299,7 +304,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `skill_usage`
 
 - **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
-- **Consumer files:** 3
+- **Consumer files:** 4
 - **Extracted column-ref hits:** 24
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -309,6 +314,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
 | `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
 | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
+| `tests/test_autonomous_move_selector.py` | `applied`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
 
 ### `skill_tombstones`
 
@@ -363,7 +369,7 @@ _No consumer SQL references found (DDL/registry only)._
 
 | Table | Consumer files |
 |-------|----------------|
-| `audit_log` | `app/api/audit_ledger.py`, `app/audit/logger.py`, `tests/test_agent_summary.py` |
+| `audit_log` | `app/api/audit_ledger.py`, `app/audit/logger.py`, `tests/test_agent_summary.py`, `tests/test_move_lifecycle_operator.py` |
 ## Avatar / origin
 
 | `avatar_genomes` | `app/api/agent.py`, `app/services/origin_service.py`, `tests/test_origin.py` |

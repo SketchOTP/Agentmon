@@ -13,7 +13,7 @@ from typing import Any
 
 import kuzu
 
-from app.schemas.tasks import TaskSubmitResponse
+from app.schemas.tasks import TaskMoveUsageSummary, TaskSubmitResponse
 from app.schemas.validation_schemas import (
     EvaluationResult,
     TruthAuditResult,
@@ -22,9 +22,16 @@ from app.schemas.validation_schemas import (
 from app.db.kuzudb import sync_task_to_kuzu
 from app.services.provider_service import ProviderService, StructuredOutputError
 from app.services.golden_eval_service import GoldenEvalService
+from app.schemas.moves import MoveSkill, MoveSkillUsage
+from app.services.autonomous_move_selector_service import select_moves_autonomously
+from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
+from app.services.move_readiness_service import compute_move_readiness
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import (
+    aggregate_usage_for_skills,
     build_skill_system_addon,
+    build_usage_evaluator_notes,
+    parse_usage_evaluator_notes,
     resolve_selected_skills,
     review_usage_outcome,
     used_skill_ids_json,
@@ -71,6 +78,132 @@ _UNKNOWN_SYSTEM = (
 )
 
 
+def _move_slot_capacity(level: int) -> int:
+    if level >= 40:
+        return 16
+    if level >= 20:
+        return 12
+    if level >= 10:
+        return 8
+    if level >= 5:
+        return 6
+    return 4
+
+
+def _usage_outcome_label(*, helped: bool, hurt: bool, irrelevant: bool, applied: bool) -> str:
+    if not applied:
+        return "undetermined"
+    if helped:
+        return "helped"
+    if hurt:
+        return "hurt"
+    if irrelevant:
+        return "irrelevant"
+    return "undetermined"
+
+
+def _row_to_move_skill(row: sqlite3.Row, usage_stats: dict[str, dict]) -> MoveSkill:
+    stats = usage_stats.get(str(row["id"]), {})
+    usage = MoveSkillUsage(
+        usage_count=int(stats.get("usage_count", 0)),
+        helped_count=int(stats.get("helped_count", 0)),
+        hurt_count=int(stats.get("hurt_count", 0)),
+        irrelevant_count=int(stats.get("irrelevant_count", 0)),
+        last_used_at=stats.get("last_used_at"),
+        last_task_id=stats.get("last_task_id"),
+    )
+    readiness = compute_move_readiness(usage)
+    proposal = compute_move_lifecycle_proposal(usage)
+    return MoveSkill(
+        id=str(row["id"]),
+        name=str(row["name"]),
+        purpose=str(row["purpose"]),
+        domain=str(row["domain"]),
+        status=str(row["status"]),
+        trust_level=str(row["trust_level"]),
+        usage=usage,
+        readiness_label=readiness.label,
+        readiness_reason=readiness.reason,
+        lifecycle_proposal=proposal.label,
+        lifecycle_proposal_reason=proposal.reason,
+    )
+
+
+def _load_move_candidates(
+    sqlite: sqlite3.Connection,
+    lifecycle: SkillLifecycleService,
+) -> tuple[list[MoveSkill], int]:
+    row = sqlite.execute(
+        "SELECT level FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        return [], 0
+    level = int(row["level"])
+    capacity = _move_slot_capacity(level)
+    skill_rows = lifecycle.list_equipped_moves(level, slot_capacity=capacity)
+    skill_ids = [str(r["id"]) for r in skill_rows]
+    usage_stats = aggregate_usage_for_skills(sqlite, skill_ids)
+    return [_row_to_move_skill(r, usage_stats) for r in skill_rows], capacity
+
+
+def _move_usage_for_tasks(
+    sqlite: sqlite3.Connection,
+    task_ids: list[str],
+) -> dict[str, list[TaskMoveUsageSummary]]:
+    if not task_ids:
+        return {}
+    placeholders = ",".join("?" for _ in task_ids)
+    rows = sqlite.execute(
+        f"""
+        SELECT
+            su.task_id,
+            su.skill_id,
+            su.selected,
+            su.applied,
+            su.helped,
+            su.hurt,
+            su.irrelevant,
+            su.evaluator_notes,
+            s.name AS skill_name
+        FROM skill_usage su
+        JOIN skills s ON s.id = su.skill_id
+        WHERE su.task_id IN ({placeholders})
+        ORDER BY su.created_at ASC
+        """,
+        task_ids,
+    ).fetchall()
+    by_task: dict[str, list[TaskMoveUsageSummary]] = {}
+    for row in rows:
+        notes = parse_usage_evaluator_notes(str(row["evaluator_notes"] or ""))
+        applied = bool(int(row["applied"]))
+        helped = bool(int(row["helped"]))
+        hurt = bool(int(row["hurt"]))
+        irrelevant = bool(int(row["irrelevant"]))
+        by_task.setdefault(str(row["task_id"]), []).append(
+            TaskMoveUsageSummary(
+                skill_id=str(row["skill_id"]),
+                skill_name=str(row["skill_name"]),
+                selection_mode=str(notes.get("selection_mode", "unknown")),
+                selection_reason=str(
+                    notes.get("skill_decision_reason")
+                    or notes.get("selection_reason")
+                    or ""
+                ),
+                applied=applied,
+                helped=helped,
+                hurt=hurt,
+                irrelevant=irrelevant,
+                outcome=_usage_outcome_label(
+                    helped=helped,
+                    hurt=hurt,
+                    irrelevant=irrelevant,
+                    applied=applied,
+                ),
+            )
+        )
+    return by_task
+
+
 class AgentLoopService:
     def __init__(
         self,
@@ -107,7 +240,39 @@ class AgentLoopService:
     ) -> TaskSubmitResponse:
         agent = self._get_active_agent()
         provider = self._get_chat_provider()
-        selected_skills = resolve_selected_skills(self._sqlite, skill_ids)
+        lifecycle = SkillLifecycleService(self._sqlite, self._kuzu)
+
+        selection_mode = "autonomous"
+        selection_reason = ""
+        candidate_reviews: list[dict[str, str]] = []
+        resolved_skill_ids: list[str] = []
+
+        if skill_ids is None:
+            candidates, slot_capacity = _load_move_candidates(self._sqlite, lifecycle)
+            selection = select_moves_autonomously(
+                prompt=prompt,
+                task_type=task_type,
+                task_domain=domain,
+                moves=candidates,
+                slot_capacity=slot_capacity,
+            )
+            selection_mode = selection.selection_mode
+            selection_reason = selection.selection_reason
+            candidate_reviews = [
+                {
+                    "skill_id": review.skill_id,
+                    "decision": review.decision,
+                    "reason": review.reason,
+                }
+                for review in selection.candidate_reviews
+            ]
+            resolved_skill_ids = list(selection.selected_skill_ids)
+        else:
+            selection_mode = "operator_forced"
+            selection_reason = "Operator/debug override: explicit skill_ids provided."
+            resolved_skill_ids = list(skill_ids)
+
+        selected_skills = resolve_selected_skills(self._sqlite, resolved_skill_ids)
         skill_addon = build_skill_system_addon(selected_skills)
         task_id = str(uuid.uuid4())
         attempt_id = str(uuid.uuid4())
@@ -314,8 +479,11 @@ class AgentLoopService:
             )
 
         if selected_skills:
-            lifecycle = SkillLifecycleService(self._sqlite, self._kuzu)
-            for skill in selected_skills:
+            battle_metadata = {
+                "selection_reason": selection_reason,
+                "candidate_reviews": candidate_reviews,
+            }
+            for index, skill in enumerate(selected_skills):
                 outcome = review_usage_outcome(
                     selected=True,
                     applied=skill.applied,
@@ -323,6 +491,13 @@ class AgentLoopService:
                     eval_result=eval_result if isinstance(eval_result, EvaluationResult) else None,
                     truth_result=truth_result if isinstance(truth_result, TruthAuditResult) else None,
                 )
+                skill_reason = selection_reason
+                if selection_mode == "autonomous":
+                    for review in candidate_reviews:
+                        if review["skill_id"] == skill.id and review["decision"] == "selected":
+                            skill_reason = review["reason"]
+                            break
+                metadata = battle_metadata if index == 0 else None
                 lifecycle.record_usage(
                     skill_id=skill.id,
                     task_id=task_id,
@@ -333,7 +508,12 @@ class AgentLoopService:
                     irrelevant=int(outcome.irrelevant),
                     score_before=outcome.score_before,
                     score_after=outcome.score_after,
-                    evaluator_notes=outcome.evaluator_notes,
+                    evaluator_notes=build_usage_evaluator_notes(
+                        outcome.evaluator_notes,
+                        selection_mode=selection_mode,
+                        skill_decision_reason=skill_reason,
+                        battle_metadata=metadata,
+                    ),
                     created_at=completed_at,
                 )
 
@@ -363,6 +543,8 @@ class AgentLoopService:
         )
         self._sqlite.commit()
 
+        move_usage = _move_usage_for_tasks(self._sqlite, [task_id]).get(task_id, [])
+
         return TaskSubmitResponse(
             task_id=task_id,
             status=final_status,
@@ -370,6 +552,9 @@ class AgentLoopService:
             attempt_status=attempt_status,
             evaluation_status=evaluation_status,
             output=main_output,
+            selection_mode=selection_mode,
+            selection_reason=selection_reason,
+            move_usage=move_usage,
         )
 
     def list_tasks(self, *, limit: int = 50, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
@@ -445,6 +630,27 @@ class AgentLoopService:
                 }
             )
 
+        move_usage_by_task = _move_usage_for_tasks(self._sqlite, task_ids)
+        battle_selection_meta: dict[str, dict[str, object]] = {}
+        if task_ids:
+            placeholders = ",".join("?" for _ in task_ids)
+            meta_rows = self._sqlite.execute(
+                f"""
+                SELECT task_id, evaluator_notes
+                FROM skill_usage
+                WHERE task_id IN ({placeholders})
+                ORDER BY created_at ASC
+                """,
+                task_ids,
+            ).fetchall()
+            for meta_row in meta_rows:
+                task_key = str(meta_row["task_id"])
+                if task_key in battle_selection_meta:
+                    continue
+                notes = parse_usage_evaluator_notes(str(meta_row["evaluator_notes"] or ""))
+                if notes:
+                    battle_selection_meta[task_key] = notes
+
         items: list[dict[str, Any]] = []
         for row in rows:
             unsupported: list[str] = []
@@ -498,6 +704,13 @@ class AgentLoopService:
                     "truth_audit": truth_audit,
                     "unknowns": unknowns_by_task.get(row["id"], []),
                     "xp_delta": row["xp_delta"],
+                    "selection_mode": battle_selection_meta.get(row["id"], {}).get(
+                        "selection_mode"
+                    ),
+                    "selection_reason": battle_selection_meta.get(row["id"], {}).get(
+                        "selection_reason"
+                    ),
+                    "move_usage": move_usage_by_task.get(row["id"], []),
                 }
             )
 

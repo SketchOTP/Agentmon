@@ -88,6 +88,21 @@ class SkillLifecycleService:
             self._sqlite.rollback()
             raise
 
+    def operator_transition_status(self, skill_id: str, new_status: str) -> None:
+        """Operator Librarian transitions — separate from declarative patch flow."""
+        row = self._sqlite.execute(
+            "SELECT status FROM skills WHERE id = ?", (skill_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"skill {skill_id} not found")
+        self._sqlite.execute("BEGIN IMMEDIATE")
+        try:
+            kuzu_update_skill(self._sqlite, self._kuzu, skill_id, status=new_status)
+            self._sqlite.commit()
+        except Exception:
+            self._sqlite.rollback()
+            raise
+
     def transition_status(self, skill_id: str, new_status: str) -> None:
         row = self._sqlite.execute(
             "SELECT status FROM skills WHERE id = ?", (skill_id,)

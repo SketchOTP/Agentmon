@@ -26,6 +26,7 @@ class MoveSkill(BaseModel):
     readiness_reason: str = "No battle usage yet."
     lifecycle_proposal: str = "keep_unproven"
     lifecycle_proposal_reason: str = "No battle usage yet."
+    allowed_lifecycle_actions: list[str] = Field(default_factory=list)
 
 
 class MovesResponse(BaseModel):
@@ -55,3 +56,17 @@ class ArchiveMoveRequest(BaseModel):
 class ArchiveMoveResponse(BaseModel):
     skill_id: str
     tombstone_id: str
+
+
+class MoveLifecycleActionRequest(BaseModel):
+    action: str = Field(min_length=1)
+
+
+class MoveLifecycleActionResponse(BaseModel):
+    skill_id: str
+    action: str
+    previous_status: str
+    new_status: str
+    proposal_at_time: str
+    reason: str
+    tombstone_id: str | None = None

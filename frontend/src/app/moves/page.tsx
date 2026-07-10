@@ -5,9 +5,21 @@ import { useCallback, useEffect, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
-import { type MovesResponse, type MoveSkill, fetchMoves } from "@/lib/api";
+import {
+  type MovesResponse,
+  type MoveSkill,
+  applyMoveLifecycleAction,
+  fetchMoves,
+} from "@/lib/api";
 
 import "./moves.css";
+
+const ACTION_LABELS: Record<string, string> = {
+  promote_to_active: "Operator governance: promote to active",
+  archive_move: "Operator governance: archive move",
+  quarantine_move: "Operator governance: quarantine move",
+  restore_to_testing: "Operator governance: restore to testing",
+};
 
 export default function MovesPage() {
   const [data, setData] = useState<MovesResponse | null>(null);
@@ -44,6 +56,7 @@ export default function MovesPage() {
           Active skill slots unlocked by level. Equipped moves load from the skills
           table; empty slots stay open until skills are promoted. Readiness and
           lifecycle proposals are telemetry-based guidance only—not mastery or rank.
+          Operator governance actions require explicit confirmation and never run automatically.
         </p>
       </header>
 
@@ -77,7 +90,7 @@ export default function MovesPage() {
 
           <div className="moves-slot-grid">
             {skills.map((skill) => (
-              <MoveCard key={skill.id} skill={skill} active />
+              <MoveCard key={skill.id} skill={skill} active onActionComplete={() => void loadMoves()} />
             ))}
             {Array.from({ length: emptySlots }, (_, index) => (
               <div key={`empty-${index}`} className="move-card move-card-empty">
@@ -107,9 +120,34 @@ function formatSnakeLabel(label: string): string {
     .join(" ");
 }
 
-function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
+function MoveCard({
+  skill,
+  active,
+  onActionComplete,
+}: {
+  skill: MoveSkill;
+  active: boolean;
+  onActionComplete: () => void;
+}) {
   const readinessClass = `move-readiness-${skill.readiness_label.replace(/_/g, "-")}`;
   const proposalClass = `move-proposal-${skill.lifecycle_proposal.replace(/_/g, "-")}`;
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const runAction = async (action: string) => {
+    setPendingAction(action);
+    setActionError(null);
+    try {
+      await applyMoveLifecycleAction(skill.id, action);
+      setConfirmAction(null);
+      onActionComplete();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Lifecycle action failed");
+    } finally {
+      setPendingAction(null);
+    }
+  };
 
   return (
     <article className={`move-card ${active ? "move-card-active" : ""}`}>
@@ -137,6 +175,51 @@ function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
         </span>
         <p className="move-proposal-reason">{skill.lifecycle_proposal_reason}</p>
       </div>
+      {skill.allowed_lifecycle_actions.length > 0 ? (
+        <div className="move-lifecycle-actions">
+          {skill.allowed_lifecycle_actions.map((action) => (
+            <button
+              key={action}
+              type="button"
+              className="move-lifecycle-action-btn"
+              disabled={pendingAction !== null}
+              onClick={() => setConfirmAction(action)}
+            >
+              {ACTION_LABELS[action] ?? formatSnakeLabel(action)}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {confirmAction ? (
+        <div className="move-lifecycle-confirm" role="dialog" aria-label="Confirm lifecycle action">
+          <p className="move-lifecycle-confirm-text">
+            Confirm <strong>{ACTION_LABELS[confirmAction] ?? confirmAction}</strong> for{" "}
+            <strong>{skill.name}</strong>?
+          </p>
+          <p className="move-lifecycle-confirm-reason">
+            Proposal reason: {skill.lifecycle_proposal_reason}
+          </p>
+          <div className="move-lifecycle-confirm-actions">
+            <button
+              type="button"
+              className="move-lifecycle-confirm-btn move-lifecycle-confirm-cancel"
+              disabled={pendingAction !== null}
+              onClick={() => setConfirmAction(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="move-lifecycle-confirm-btn move-lifecycle-confirm-apply"
+              disabled={pendingAction !== null}
+              onClick={() => void runAction(confirmAction)}
+            >
+              {pendingAction === confirmAction ? "Applying…" : "Confirm"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {actionError ? <p className="move-lifecycle-error">{actionError}</p> : null}
       <div className="move-usage">
         <span className="move-usage-stat">
           Uses <strong>{skill.usage.usage_count}</strong>

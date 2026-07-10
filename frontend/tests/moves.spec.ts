@@ -24,6 +24,36 @@ const mockMovesWithUsage = {
       readiness_reason: "2 uses, not enough evidence.",
       lifecycle_proposal: "continue_testing",
       lifecycle_proposal_reason: "Only 2 uses; minimum evidence not met.",
+      allowed_lifecycle_actions: [],
+    },
+  ],
+};
+
+const mockMovesPromotionEligible = {
+  agent_level: 1,
+  slot_capacity: 4,
+  total: 1,
+  skills: [
+    {
+      id: "skill-promote",
+      name: "Promotion Candidate",
+      purpose: "Ready for promotion.",
+      domain: "general",
+      status: "probation",
+      trust_level: "untrusted",
+      usage: {
+        usage_count: 7,
+        helped_count: 6,
+        hurt_count: 0,
+        irrelevant_count: 0,
+        last_used_at: "2026-01-02T00:00:00Z",
+        last_task_id: "task-promote-1",
+      },
+      readiness_label: "reliable",
+      readiness_reason: "7 uses, 6 helped, 0 hurt.",
+      lifecycle_proposal: "candidate_for_promotion",
+      lifecycle_proposal_reason: "7 uses, 6 helped, 0 hurt.",
+      allowed_lifecycle_actions: ["promote_to_active"],
     },
   ],
 };
@@ -52,6 +82,7 @@ const mockMovesEmptyUsage = {
       readiness_reason: "No battle usage yet.",
       lifecycle_proposal: "keep_unproven",
       lifecycle_proposal_reason: "No battle usage yet.",
+      allowed_lifecycle_actions: [],
     },
   ],
 };
@@ -133,5 +164,141 @@ test.describe("Moves page usage telemetry", () => {
     await page.goto("/moves");
     await expect(page.getByText("Unused Move")).toBeVisible();
     await expect(page.locator(".move-usage-empty")).toHaveText("No battle usage yet");
+  });
+});
+
+test.describe("Moves page lifecycle operator actions", () => {
+  test("renders allowed action buttons for eligible proposals", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesPromotionEligible),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByRole("button", { name: "Operator governance: promote to active" })).toBeVisible();
+  });
+
+  test("confirmation is required before mutation", async ({ page }) => {
+    let actionCalls = 0;
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesPromotionEligible),
+      }),
+    );
+    await page.route("**/api/moves/*/lifecycle-action", (route) => {
+      actionCalls += 1;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          skill_id: "skill-promote",
+          action: "promote_to_active",
+          previous_status: "probation",
+          new_status: "active",
+          proposal_at_time: "candidate_for_promotion",
+          reason: "7 uses, 6 helped, 0 hurt.",
+        }),
+      });
+    });
+
+    await page.goto("/moves");
+    await page.getByRole("button", { name: "Operator governance: promote to active" }).click();
+    await expect(page.getByRole("dialog", { name: "Confirm lifecycle action" })).toBeVisible();
+    expect(actionCalls).toBe(0);
+  });
+
+  test("cancel does not mutate", async ({ page }) => {
+    let actionCalls = 0;
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesPromotionEligible),
+      }),
+    );
+    await page.route("**/api/moves/*/lifecycle-action", (route) => {
+      actionCalls += 1;
+      return route.continue();
+    });
+
+    await page.goto("/moves");
+    await page.getByRole("button", { name: "Operator governance: promote to active" }).click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("dialog", { name: "Confirm lifecycle action" })).not.toBeVisible();
+    expect(actionCalls).toBe(0);
+  });
+
+  test("confirm triggers action and refetch", async ({ page }) => {
+    let movesCalls = 0;
+    let actionCalls = 0;
+    await page.route("**/api/moves", (route) => {
+      movesCalls += 1;
+      const body =
+        movesCalls === 1
+          ? mockMovesPromotionEligible
+          : {
+              ...mockMovesPromotionEligible,
+              skills: [
+                {
+                  ...mockMovesPromotionEligible.skills[0],
+                  status: "active",
+                  lifecycle_proposal: "continue_testing",
+                  lifecycle_proposal_reason: "Only 1 uses; minimum evidence not met.",
+                  allowed_lifecycle_actions: [],
+                },
+              ],
+            };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+    });
+    await page.route("**/api/moves/*/lifecycle-action", (route) => {
+      actionCalls += 1;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          skill_id: "skill-promote",
+          action: "promote_to_active",
+          previous_status: "probation",
+          new_status: "active",
+          proposal_at_time: "candidate_for_promotion",
+          reason: "7 uses, 6 helped, 0 hurt.",
+        }),
+      });
+    });
+
+    await page.goto("/moves");
+    await page.getByRole("button", { name: "Operator governance: promote to active" }).click();
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(page.locator(".move-status-badge", { hasText: "active" })).toBeVisible();
+    expect(actionCalls).toBe(1);
+    expect(movesCalls).toBeGreaterThanOrEqual(2);
+  });
+
+  test("no automatic action on page load", async ({ page }) => {
+    let actionCalls = 0;
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesPromotionEligible),
+      }),
+    );
+    await page.route("**/api/moves/*/lifecycle-action", (route) => {
+      actionCalls += 1;
+      return route.continue();
+    });
+
+    await page.goto("/moves");
+    await expect(page.getByText("Promotion Candidate")).toBeVisible();
+    expect(actionCalls).toBe(0);
   });
 });

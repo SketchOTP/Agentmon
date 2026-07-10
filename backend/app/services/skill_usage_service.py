@@ -227,3 +227,33 @@ def aggregate_usage_for_skills(
 
 def used_skill_ids_json(skills: list[SelectedSkill]) -> str:
     return json.dumps([skill.id for skill in skills], separators=(",", ":"))
+
+
+def build_usage_evaluator_notes(
+    outcome_notes: str,
+    *,
+    selection_mode: str,
+    skill_decision_reason: str = "",
+    battle_metadata: dict[str, object] | None = None,
+) -> str:
+    """JSON telemetry blob — avoids schema migration for selection metadata."""
+    payload: dict[str, object] = {
+        "selection_mode": selection_mode,
+        "skill_decision_reason": skill_decision_reason,
+        "outcome_notes": outcome_notes,
+    }
+    if battle_metadata:
+        payload.update(battle_metadata)
+    return json.dumps(payload, separators=(",", ":"))
+
+
+def parse_usage_evaluator_notes(raw: str) -> dict[str, object]:
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return {"outcome_notes": raw}
+    if isinstance(parsed, dict):
+        return parsed
+    return {"outcome_notes": raw}

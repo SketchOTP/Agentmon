@@ -93,6 +93,18 @@ export type TaskUnknownSummary = {
   status: string;
 };
 
+export type TaskMoveUsageSummary = {
+  skill_id: string;
+  skill_name: string;
+  selection_mode: string;
+  selection_reason: string;
+  applied: boolean;
+  helped: boolean;
+  hurt: boolean;
+  irrelevant: boolean;
+  outcome: string;
+};
+
 export type TaskHistoryItem = {
   id: string;
   user_prompt: string;
@@ -106,6 +118,9 @@ export type TaskHistoryItem = {
   truth_audit: TaskTruthAuditSummary | null;
   unknowns: TaskUnknownSummary[];
   xp_delta: number | null;
+  selection_mode?: string | null;
+  selection_reason?: string | null;
+  move_usage?: TaskMoveUsageSummary[];
 };
 
 export type TaskListResponse = {
@@ -120,6 +135,11 @@ export type TaskSubmitResponse = {
   status: string;
   xp_delta: number | null;
   attempt_status: string | null;
+  evaluation_status?: string | null;
+  output?: string | null;
+  selection_mode?: string | null;
+  selection_reason?: string | null;
+  move_usage?: TaskMoveUsageSummary[];
 };
 
 export type ResearchClaimSummary = {
@@ -244,6 +264,7 @@ export type MoveSkill = {
   readiness_reason: string;
   lifecycle_proposal: string;
   lifecycle_proposal_reason: string;
+  allowed_lifecycle_actions: string[];
 };
 
 export type MovesResponse = {
@@ -263,6 +284,27 @@ export function fetchKnowledgeDex(): Promise<KnowledgeDexResponse> {
 
 export function fetchMoves(): Promise<MovesResponse> {
   return fetchJson<MovesResponse>("/api/moves");
+}
+
+export type MoveLifecycleActionResponse = {
+  skill_id: string;
+  action: string;
+  previous_status: string;
+  new_status: string;
+  proposal_at_time: string;
+  reason: string;
+  tombstone_id?: string | null;
+};
+
+export function applyMoveLifecycleAction(
+  skillId: string,
+  action: string,
+): Promise<MoveLifecycleActionResponse> {
+  return fetchJson<MoveLifecycleActionResponse>(`/api/moves/${skillId}/lifecycle-action`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
+  });
 }
 
 export type AgentProfile = {

@@ -13,7 +13,7 @@ class TaskSubmitRequest(BaseModel):
     task_type: str = "battle"
     difficulty: str = "normal"
     domain: str = "general"
-    skill_ids: list[str] = Field(default_factory=list)
+    skill_ids: list[str] | None = None
 
     @field_validator("prompt")
     @classmethod
@@ -24,6 +24,18 @@ class TaskSubmitRequest(BaseModel):
         return value
 
 
+class TaskMoveUsageSummary(BaseModel):
+    skill_id: str
+    skill_name: str
+    selection_mode: str
+    selection_reason: str
+    applied: bool
+    helped: bool
+    hurt: bool
+    irrelevant: bool
+    outcome: str
+
+
 class TaskSubmitResponse(BaseModel):
     task_id: str
     status: str
@@ -31,6 +43,9 @@ class TaskSubmitResponse(BaseModel):
     attempt_status: str | None = None
     evaluation_status: str | None = None
     output: str | None = None
+    selection_mode: str | None = None
+    selection_reason: str | None = None
+    move_usage: list[TaskMoveUsageSummary] = Field(default_factory=list)
 
 
 class TaskAttemptSummary(BaseModel):
@@ -88,6 +103,9 @@ class TaskHistoryItem(BaseModel):
     )
     unknowns: list[TaskUnknownSummary] = Field(default_factory=list)
     xp_delta: int | None = None
+    selection_mode: str | None = None
+    selection_reason: str | None = None
+    move_usage: list[TaskMoveUsageSummary] = Field(default_factory=list)
 
 
 class TaskListResponse(BaseModel):

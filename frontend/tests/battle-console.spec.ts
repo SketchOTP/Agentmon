@@ -24,15 +24,15 @@ function summaryBody(totalXp: number) {
 
 const emptyTasks = { tasks: [], limit: 50, offset: 0, total: 0 };
 
-const completedTask = {
+const completedTaskWithMoves = {
   id: "task-1",
-  user_prompt: "What is 2+2?",
+  user_prompt: "Help me debug this Python traceback",
   status: "completed",
   started_at: "2026-01-01T00:00:00Z",
   completed_at: "2026-01-01T00:01:00Z",
   difficulty: "normal",
-  domain: "general",
-  attempt: { output: "4", model_used: "mock", latency_ms: 12 },
+  domain: "coding",
+  attempt: { output: "Check imports first.", model_used: "mock", latency_ms: 12 },
   evaluation: {
     completion_score: 25,
     factuality_score: 20,
@@ -49,40 +49,27 @@ const completedTask = {
   },
   unknowns: [],
   xp_delta: 83,
-};
-
-const mockMovesBefore = {
-  agent_level: 1,
-  slot_capacity: 4,
-  total: 1,
-  skills: [
+  selection_mode: "autonomous",
+  selection_reason: 'Prompt/domain match: "debug"',
+  move_usage: [
     {
-      id: "skill-1",
-      name: "Checklist Move",
-      purpose: "Run a checklist before answering.",
-      domain: "general",
-      status: "probation",
-      trust_level: "untrusted",
-      usage: {
-        usage_count: 0,
-        helped_count: 0,
-        hurt_count: 0,
-        irrelevant_count: 0,
-        last_used_at: null,
-        last_task_id: null,
-      },
-      readiness_label: "unproven",
-      readiness_reason: "No battle usage yet.",
-      lifecycle_proposal: "keep_unproven",
-      lifecycle_proposal_reason: "No battle usage yet.",
+      skill_id: "skill-debug",
+      skill_name: "Debug Checklist",
+      selection_mode: "autonomous",
+      selection_reason: 'Prompt/domain match: "debug"',
+      applied: true,
+      helped: true,
+      hurt: false,
+      irrelevant: false,
+      outcome: "helped",
     },
   ],
 };
 
-const mockMovesWithDebugAndRecipe = {
+const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
-  total: 3,
+  total: 1,
   skills: [
     {
       id: "skill-debug",
@@ -92,26 +79,6 @@ const mockMovesWithDebugAndRecipe = {
       status: "probation",
       trust_level: "untrusted",
       usage: {
-        usage_count: 1,
-        helped_count: 1,
-        hurt_count: 0,
-        irrelevant_count: 0,
-        last_used_at: "2026-01-01T00:00:00Z",
-        last_task_id: "task-old",
-      },
-      readiness_label: "testing",
-      readiness_reason: "1 uses, not enough evidence.",
-      lifecycle_proposal: "continue_testing",
-      lifecycle_proposal_reason: "Only 1 uses; minimum evidence not met.",
-    },
-    {
-      id: "skill-recipe",
-      name: "Recipe Formatter",
-      purpose: "Format cooking steps clearly.",
-      domain: "cooking",
-      status: "probation",
-      trust_level: "untrusted",
-      usage: {
         usage_count: 0,
         helped_count: 0,
         hurt_count: 0,
@@ -123,47 +90,7 @@ const mockMovesWithDebugAndRecipe = {
       readiness_reason: "No battle usage yet.",
       lifecycle_proposal: "keep_unproven",
       lifecycle_proposal_reason: "No battle usage yet.",
-    },
-    {
-      id: "skill-archived",
-      name: "Debug Archived",
-      purpose: "debug archived checklist",
-      domain: "coding",
-      status: "archived",
-      trust_level: "untrusted",
-      usage: {
-        usage_count: 0,
-        helped_count: 0,
-        hurt_count: 0,
-        irrelevant_count: 0,
-        last_used_at: null,
-        last_task_id: null,
-      },
-      readiness_label: "unproven",
-      readiness_reason: "No battle usage yet.",
-      lifecycle_proposal: "keep_unproven",
-      lifecycle_proposal_reason: "No battle usage yet.",
-    },
-  ],
-};
-
-const mockMovesAfter = {
-  ...mockMovesBefore,
-  skills: [
-    {
-      ...mockMovesBefore.skills[0],
-      usage: {
-        usage_count: 1,
-        helped_count: 1,
-        hurt_count: 0,
-        irrelevant_count: 0,
-        last_used_at: "2026-01-02T00:00:00Z",
-        last_task_id: "task-1",
-      },
-      readiness_label: "testing",
-      readiness_reason: "1 uses, not enough evidence.",
-      lifecycle_proposal: "continue_testing",
-      lifecycle_proposal_reason: "Only 1 uses; minimum evidence not met.",
+      allowed_lifecycle_actions: [],
     },
   ],
 };
@@ -187,7 +114,7 @@ test.describe("Battle Console growth panel", () => {
         await route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify(mockMovesBefore),
+          body: JSON.stringify(mockMoves),
         });
         return;
       }
@@ -209,7 +136,7 @@ test.describe("Battle Console growth panel", () => {
           contentType: "application/json",
           body: JSON.stringify(
             battleCompleted
-              ? { tasks: [completedTask], limit: 50, offset: 0, total: 1 }
+              ? { tasks: [completedTaskWithMoves], limit: 50, offset: 0, total: 1 }
               : emptyTasks,
           ),
         });
@@ -227,7 +154,10 @@ test.describe("Battle Console growth panel", () => {
             xp_delta: 83,
             attempt_status: "completed",
             evaluation_status: "scored",
-            output: "4",
+            output: "Check imports first.",
+            selection_mode: "autonomous",
+            selection_reason: 'Prompt/domain match: "debug"',
+            move_usage: completedTaskWithMoves.move_usage,
           }),
         });
         return;
@@ -239,7 +169,7 @@ test.describe("Battle Console growth panel", () => {
     await page.goto("/battle-console");
     await expect(page.getByTestId("agent-growth-total-xp")).toHaveText("0");
 
-    await page.locator("#battle-prompt").fill("What is 2+2?");
+    await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
     await page.getByRole("button", { name: "Submit" }).click();
 
     await expect(page.getByTestId("agent-growth-total-xp")).toHaveText("83");
@@ -251,203 +181,16 @@ test.describe("Battle Console growth panel", () => {
   });
 });
 
-test.describe("Battle Console move selection", () => {
-  test("renders available moves from API", async ({ page }) => {
-    await page.route("**/api/moves", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(mockMovesBefore),
-      }),
-    );
-    await page.route("**/api/agent/summary", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(summaryBody(0)),
-      }),
-    );
-    await page.route("**/api/tasks*", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(emptyTasks),
-      }),
-    );
-
-    await page.goto("/battle-console");
-    await expect(page.getByTestId("battle-move-panel")).toBeVisible();
-    await expect(page.getByText("Checklist Move")).toBeVisible();
-    await expect(page.getByText("Run a checklist before answering.")).toBeVisible();
-    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("0 / 4 selected");
-    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 0");
-  });
-
-  test("submits without skill_ids when no moves selected", async ({ page }) => {
-    let postBody: Record<string, unknown> | null = null;
-
-    await page.route("**/api/moves", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(mockMovesBefore),
-      }),
-    );
-    await page.route("**/api/agent/summary", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(summaryBody(0)),
-      }),
-    );
-    await page.route("**/api/tasks*", async (route) => {
-      if (route.request().method() === "POST") {
-        postBody = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            task_id: "task-1",
-            status: "completed",
-            xp_delta: 10,
-            attempt_status: "completed",
-            evaluation_status: "scored",
-            output: "ok",
-          }),
-        });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
-      });
-    });
-
-    await page.goto("/battle-console");
-    await page.locator("#battle-prompt").fill("Plain battle");
-    await page.getByRole("button", { name: "Submit" }).click();
-    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
-
-    expect(postBody).not.toBeNull();
-    expect(postBody).not.toHaveProperty("skill_ids");
-  });
-
-  test("submits selected move IDs as skill_ids", async ({ page }) => {
-    let postBody: Record<string, unknown> | null = null;
-
-    await page.route("**/api/moves", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(mockMovesBefore),
-      }),
-    );
-    await page.route("**/api/agent/summary", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(summaryBody(0)),
-      }),
-    );
-    await page.route("**/api/tasks*", async (route) => {
-      if (route.request().method() === "POST") {
-        postBody = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            task_id: "task-1",
-            status: "completed",
-            xp_delta: 10,
-            attempt_status: "completed",
-            evaluation_status: "scored",
-            output: "ok",
-          }),
-        });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
-      });
-    });
-
-    await page.goto("/battle-console");
-    await page.getByTestId("battle-move-skill-1").check();
-    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("1 / 4 selected");
-    await page.locator("#battle-prompt").fill("Battle with move");
-    await page.getByRole("button", { name: "Submit" }).click();
-    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
-
-    expect(postBody).toMatchObject({ skill_ids: ["skill-1"] });
-  });
-
-  test("refetches moves usage telemetry after battle with selected move", async ({ page }) => {
-    let movesCalls = 0;
-
-    await page.route("**/api/moves", async (route) => {
-      movesCalls += 1;
-      const body = movesCalls === 1 ? mockMovesBefore : mockMovesAfter;
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(body),
-      });
-    });
-    await page.route("**/api/agent/summary", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(summaryBody(0)),
-      }),
-    );
-    await page.route("**/api/tasks*", async (route) => {
-      if (route.request().method() === "POST") {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            task_id: "task-1",
-            status: "completed",
-            xp_delta: 10,
-            attempt_status: "completed",
-            evaluation_status: "scored",
-            output: "ok",
-          }),
-        });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
-      });
-    });
-
-    await page.goto("/battle-console");
-    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 0");
-
-    await page.getByTestId("battle-move-skill-1").check();
-    await page.locator("#battle-prompt").fill("Battle with move");
-    await page.getByRole("button", { name: "Submit" }).click();
-
-    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 1");
-    expect(movesCalls).toBeGreaterThanOrEqual(2);
-  });
-});
-
-test.describe("Battle Console move recommendations", () => {
-  async function stubBattleRoutes(
+test.describe("Battle Console autonomous moves", () => {
+  async function stubRoutes(
     page: import("@playwright/test").Page,
-    movesBody: typeof mockMovesWithDebugAndRecipe,
+    options?: { capturePost?: (body: Record<string, unknown>) => void },
   ) {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(movesBody),
+        body: JSON.stringify(mockMoves),
       }),
     );
     await page.route("**/api/agent/summary", (route) =>
@@ -457,124 +200,123 @@ test.describe("Battle Console move recommendations", () => {
         body: JSON.stringify(summaryBody(0)),
       }),
     );
-    await page.route("**/api/tasks*", (route) =>
-      route.fulfill({
+    await page.route("**/api/tasks*", async (route) => {
+      if (route.request().method() === "POST") {
+        const postBody = route.request().postDataJSON() as Record<string, unknown>;
+        options?.capturePost?.(postBody);
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            task_id: "task-1",
+            status: "completed",
+            xp_delta: 10,
+            attempt_status: "completed",
+            evaluation_status: "scored",
+            output: "ok",
+            selection_mode: postBody.skill_ids ? "operator_forced" : "autonomous",
+            selection_reason: postBody.skill_ids
+              ? "Operator/debug override"
+              : 'Prompt/domain match: "debug"',
+            move_usage: postBody.skill_ids ? completedTaskWithMoves.move_usage : [],
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(emptyTasks),
-      }),
-    );
+        body: JSON.stringify({ tasks: [completedTaskWithMoves], limit: 50, offset: 0, total: 1 }),
+      });
+    });
   }
 
-  test("shows suggested move with reason for matching debug prompt", async ({ page }) => {
-    await stubBattleRoutes(page, mockMovesWithDebugAndRecipe);
+  test("defaults to autonomous move selection messaging", async ({ page }) => {
+    await stubRoutes(page);
+    await page.goto("/battle-console");
+
+    await expect(page.getByTestId("battle-autonomous-lead")).toContainText(
+      "AgentMon chooses its own moves",
+    );
+    await expect(page.getByTestId("battle-debug-override")).toBeVisible();
+    await expect(page.getByTestId("battle-move-suggestions")).toHaveCount(0);
+  });
+
+  test("manual selection is labeled debug override and collapsed by default", async ({ page }) => {
+    await stubRoutes(page);
+    await page.goto("/battle-console");
+
+    const override = page.getByTestId("battle-debug-override");
+    await expect(override).toContainText("Debug override: force moves for this battle");
+    await expect(page.getByTestId("battle-move-skill-debug")).not.toBeVisible();
+
+    await override.locator("summary").click();
+    await expect(page.getByTestId("battle-move-skill-debug")).toBeVisible();
+  });
+
+  test("submits battle without selecting moves", async ({ page }) => {
+    let postBody: Record<string, unknown> | null = null;
+    await stubRoutes(page, {
+      capturePost: (body) => {
+        postBody = body;
+      },
+    });
 
     await page.goto("/battle-console");
     await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
-
-    await expect(page.getByTestId("battle-move-suggestions")).toBeVisible();
-    await expect(page.getByTestId("battle-move-suggested-skill-debug")).toBeVisible();
-    await expect(page.getByTestId("battle-move-reasons-skill-debug")).toContainText(
-      "Matched prompt keyword",
-    );
-    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("0 / 4 selected");
-    await expect(page.getByTestId("battle-move-skill-debug")).not.toBeChecked();
-  });
-
-  test("does not suggest irrelevant move for unrelated prompt", async ({ page }) => {
-    await stubBattleRoutes(page, mockMovesWithDebugAndRecipe);
-
-    await page.goto("/battle-console");
-    await page.locator("#battle-prompt").fill("What is the capital of France?");
-
-    await expect(page.getByTestId("battle-move-suggestions")).toHaveCount(0);
-    await expect(page.getByTestId("battle-move-suggested-skill-recipe")).toHaveCount(0);
-    await expect(page.getByTestId("battle-move-suggested-skill-debug")).toHaveCount(0);
-  });
-
-  test("does not suggest archived move even when prompt matches", async ({ page }) => {
-    await stubBattleRoutes(page, mockMovesWithDebugAndRecipe);
-
-    await page.goto("/battle-console");
-    await page.locator("#battle-prompt").fill("debug archived checklist issue");
-
-    await expect(page.getByTestId("battle-move-suggested-skill-archived")).toHaveCount(0);
-    await expect(
-      page.getByTestId("battle-move-panel").getByText("Debug Archived", { exact: true }),
-    ).toBeVisible();
-  });
-
-  test("does not submit suggested move until manually checked", async ({ page }) => {
-    let postBody: Record<string, unknown> | null = null;
-
-    await stubBattleRoutes(page, mockMovesWithDebugAndRecipe);
-    await page.route("**/api/tasks*", async (route) => {
-      if (route.request().method() === "POST") {
-        postBody = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            task_id: "task-1",
-            status: "completed",
-            xp_delta: 10,
-            attempt_status: "completed",
-            evaluation_status: "scored",
-            output: "ok",
-          }),
-        });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
-      });
-    });
-
-    await page.goto("/battle-console");
-    await page.locator("#battle-prompt").fill("debug this failure");
-    await expect(page.getByTestId("battle-move-suggested-skill-debug")).toBeVisible();
     await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
 
     expect(postBody).not.toBeNull();
     expect(postBody).not.toHaveProperty("skill_ids");
-    await expect(page.getByTestId("battle-move-skill-debug")).not.toBeChecked();
   });
 
-  test("submits manually selected suggested move as skill_ids", async ({ page }) => {
-    let postBody: Record<string, unknown> | null = null;
+  test("shows AgentMon-chosen moves and reasons after battle", async ({ page }) => {
+    await stubRoutes(page);
+    await page.goto("/battle-console");
+    await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
+    await page.getByRole("button", { name: "Submit" }).click();
 
-    await stubBattleRoutes(page, mockMovesWithDebugAndRecipe);
-    await page.route("**/api/tasks*", async (route) => {
-      if (route.request().method() === "POST") {
-        postBody = route.request().postDataJSON() as Record<string, unknown>;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            task_id: "task-1",
-            status: "completed",
-            xp_delta: 10,
-            attempt_status: "completed",
-            evaluation_status: "scored",
-            output: "ok",
-          }),
-        });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
-      });
+    await expect(page.locator(".battle-result-section").getByTestId("battle-move-outcomes")).toBeVisible();
+    await expect(page.locator(".battle-result-section").getByTestId("battle-selection-mode")).toContainText("autonomous");
+    await expect(page.getByTestId("battle-move-outcome-skill-debug").first()).toContainText(
+      "Debug Checklist",
+    );
+    await expect(page.getByTestId("battle-move-outcome-skill-debug").first()).toContainText("helped");
+  });
+
+  test("debug override submits operator_forced skill_ids", async ({ page }) => {
+    let postBody: Record<string, unknown> | null = null;
+    await stubRoutes(page, {
+      capturePost: (body) => {
+        postBody = body;
+      },
     });
 
     await page.goto("/battle-console");
-    await page.locator("#battle-prompt").fill("debug this failure");
+    await page.getByTestId("battle-debug-override").locator("summary").click();
     await page.getByTestId("battle-move-skill-debug").check();
+    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("1 / 4 forced");
+
+    await page.locator("#battle-prompt").fill("debug override battle");
     await page.getByRole("button", { name: "Submit" }).click();
 
     expect(postBody).toMatchObject({ skill_ids: ["skill-debug"] });
+  });
+
+  test("does not call lifecycle-action from battle flow", async ({ page }) => {
+    const lifecycleCalls: string[] = [];
+    await stubRoutes(page);
+    await page.route("**/api/moves/*/lifecycle-action", (route) => {
+      lifecycleCalls.push(route.request().url());
+      void route.fulfill({ status: 500, body: "should not be called" });
+    });
+
+    await page.goto("/battle-console");
+    await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
+
+    expect(lifecycleCalls).toHaveLength(0);
   });
 });

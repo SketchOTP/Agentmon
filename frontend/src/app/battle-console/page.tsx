@@ -16,7 +16,6 @@ import {
   fetchJson,
   fetchMoves,
 } from "@/lib/api";
-import { recommendationMap, recommendMoves } from "@/lib/recommend-moves";
 
 import "./battle.css";
 
@@ -42,37 +41,7 @@ export default function BattleConsolePage() {
   const [selectedMoveIds, setSelectedMoveIds] = useState<string[]>([]);
 
   const selectionCap = moves?.slot_capacity ?? 4;
-  const moveRecommendations = useMemo(
-    () => recommendMoves(prompt, moves?.skills ?? []),
-    [prompt, moves?.skills],
-  );
-  const moveRecommendationReasons = useMemo(
-    () => recommendationMap(moveRecommendations),
-    [moveRecommendations],
-  );
-  const orderedSkills = useMemo(() => {
-    const skills = moves?.skills ?? [];
-    if (moveRecommendations.length === 0) {
-      return skills;
-    }
-    const rank = new Map(
-      moveRecommendations.map((item, index) => [item.skillId, index]),
-    );
-    return [...skills].sort((left, right) => {
-      const leftRank = rank.get(left.id);
-      const rightRank = rank.get(right.id);
-      if (leftRank !== undefined && rightRank !== undefined) {
-        return leftRank - rightRank;
-      }
-      if (leftRank !== undefined) {
-        return -1;
-      }
-      if (rightRank !== undefined) {
-        return 1;
-      }
-      return left.name.localeCompare(right.name);
-    });
-  }, [moves?.skills, moveRecommendations]);
+  const equippedCount = moves?.skills.length ?? 0;
 
   const loadMoves = useCallback(async () => {
     setMovesLoading(true);
@@ -158,7 +127,26 @@ export default function BattleConsolePage() {
       setTasks(history.tasks);
 
       const task =
-        history.tasks.find((item) => item.id === submit.task_id) ?? null;
+        history.tasks.find((item) => item.id === submit.task_id) ??
+        ({
+          id: submit.task_id,
+          user_prompt: trimmed,
+          status: submit.status,
+          started_at: null,
+          completed_at: null,
+          difficulty: "normal",
+          domain: "general",
+          attempt: submit.output
+            ? { output: submit.output, model_used: "", latency_ms: null }
+            : null,
+          evaluation: null,
+          truth_audit: null,
+          unknowns: [],
+          xp_delta: submit.xp_delta,
+          selection_mode: submit.selection_mode,
+          selection_reason: submit.selection_reason,
+          move_usage: submit.move_usage,
+        } satisfies TaskHistoryItem);
       setLatestResult(task);
       setExpandedId(submit.task_id);
 
@@ -168,7 +156,7 @@ export default function BattleConsolePage() {
         !task?.evaluation;
       setEvaluationFailed(failed);
 
-      if (!task && submit.task_id) {
+      if (!history.tasks.find((item) => item.id === submit.task_id) && submit.task_id) {
         setSubmitError(
           "Task completed but details could not be loaded. Check task history below.",
         );
@@ -187,8 +175,8 @@ export default function BattleConsolePage() {
       <header>
         <h1>Battle Console</h1>
         <p className="battle-console-lead">
-          Submit prompts to your AgentMon, run the evaluation pipeline, and review scores, truth
-          audits, and XP changes.
+          Submit prompts to your AgentMon. AgentMon chooses its own moves for each battle—run the
+          evaluation pipeline and review scores, truth audits, and XP changes.
         </p>
       </header>
 
@@ -217,49 +205,20 @@ export default function BattleConsolePage() {
       </form>
 
       <section
-        className="battle-moves-panel"
-        aria-label="Move selection"
+        className="battle-moves-panel battle-moves-autonomous"
+        aria-label="Autonomous move selection"
         data-testid="battle-move-panel"
       >
-        <div className="battle-moves-head">
-          <h2 className="battle-moves-title">Moves</h2>
-          <span className="battle-moves-count" data-testid="battle-move-selected-count">
-            {selectedMoveIds.length} / {selectionCap} selected
-          </span>
-        </div>
-        <p className="battle-moves-lead">
-          Select moves to equip for this battle. Suggestions are optional—check a move to equip
-          it. Usage stats are telemetry only—not mastery.
+        <h2 className="battle-moves-title">Moves</h2>
+        <p className="battle-moves-lead" data-testid="battle-autonomous-lead">
+          AgentMon chooses its own moves for each battle. Selection is deterministic autonomy from
+          prompt fit and usage telemetry—not operator gameplay.
         </p>
-        {!movesLoading && !movesError && moveRecommendations.length > 0 && (
-          <section
-            className="battle-moves-suggested"
-            aria-label="Suggested moves"
-            data-testid="battle-move-suggestions"
-          >
-            <h3 className="battle-moves-suggested-title">Suggested moves</h3>
-            <p className="battle-moves-suggested-lead">
-              Based on your prompt—not auto-selected. You still choose what to equip.
-            </p>
-            <ul className="battle-moves-suggested-list">
-              {moveRecommendations.map((item) => {
-                const skill = (moves?.skills ?? []).find((entry) => entry.id === item.skillId);
-                if (!skill) {
-                  return null;
-                }
-                return (
-                  <li key={skill.id} className="battle-move-suggestion-item">
-                    <span className="battle-move-suggestion-name">{skill.name}</span>
-                    <ul className="battle-move-suggestion-reasons">
-                      {item.reasons.map((reason) => (
-                        <li key={reason}>{reason}</li>
-                      ))}
-                    </ul>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+        {!movesLoading && !movesError && (
+          <p className="battle-moves-state" data-testid="battle-move-equipped-count">
+            {equippedCount} move{equippedCount === 1 ? "" : "s"} available · up to {selectionCap}{" "}
+            slots
+          </p>
         )}
         {movesLoading && (
           <p className="battle-moves-state" role="status">
@@ -271,31 +230,39 @@ export default function BattleConsolePage() {
             {movesError}
           </p>
         )}
-        {!movesLoading && !movesError && (moves?.skills.length ?? 0) === 0 && (
-          <p className="battle-moves-state">No moves available to equip.</p>
-        )}
-        {!movesLoading && !movesError && (moves?.skills.length ?? 0) > 0 && (
-          <>
-            <h3 className="battle-moves-available-title">Available moves</h3>
-            <ul className="battle-moves-list">
-              {orderedSkills.map((skill) => (
-                <BattleMoveOption
-                  key={skill.id}
-                  skill={skill}
-                  checked={selectedMoveIds.includes(skill.id)}
-                  suggested={moveRecommendationReasons.has(skill.id)}
-                  suggestionReasons={moveRecommendationReasons.get(skill.id) ?? []}
-                  disabled={
-                    submitting ||
-                    (!selectedMoveIds.includes(skill.id) &&
-                      selectedMoveIds.length >= selectionCap)
-                  }
-                  onToggle={() => toggleMoveSelection(skill.id)}
-                />
-              ))}
-            </ul>
-          </>
-        )}
+
+        <details className="battle-debug-override" data-testid="battle-debug-override">
+          <summary>Debug override: force moves for this battle</summary>
+          <p className="battle-debug-override-lead">
+            Operator/debug only. Forced moves are telemetry-tagged as operator_forced and do not
+            represent normal AgentMon behavior.
+          </p>
+          {!movesLoading && !movesError && (moves?.skills.length ?? 0) === 0 && (
+            <p className="battle-moves-state">No moves available to force.</p>
+          )}
+          {!movesLoading && !movesError && (moves?.skills.length ?? 0) > 0 && (
+            <>
+              <span className="battle-moves-count" data-testid="battle-move-selected-count">
+                {selectedMoveIds.length} / {selectionCap} forced
+              </span>
+              <ul className="battle-moves-list">
+                {(moves?.skills ?? []).map((skill) => (
+                  <BattleMoveOption
+                    key={skill.id}
+                    skill={skill}
+                    checked={selectedMoveIds.includes(skill.id)}
+                    disabled={
+                      submitting ||
+                      (!selectedMoveIds.includes(skill.id) &&
+                        selectedMoveIds.length >= selectionCap)
+                    }
+                    onToggle={() => toggleMoveSelection(skill.id)}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+        </details>
       </section>
 
       {submitError && (
@@ -333,22 +300,15 @@ function BattleMoveOption({
   skill,
   checked,
   disabled,
-  suggested = false,
-  suggestionReasons = [],
   onToggle,
 }: {
   skill: MoveSkill;
   checked: boolean;
   disabled: boolean;
-  suggested?: boolean;
-  suggestionReasons?: string[];
   onToggle: () => void;
 }) {
   return (
-    <li
-      className={`battle-move-item${suggested ? " battle-move-item--suggested" : ""}`}
-      data-suggested={suggested ? "true" : "false"}
-    >
+    <li className="battle-move-item">
       <label className="battle-move-label">
         <input
           type="checkbox"
@@ -358,25 +318,8 @@ function BattleMoveOption({
           data-testid={`battle-move-${skill.id}`}
         />
         <span className="battle-move-body">
-          <span className="battle-move-name">
-            {skill.name}
-            {suggested && (
-              <span className="battle-move-suggested-badge" data-testid={`battle-move-suggested-${skill.id}`}>
-                Suggested
-              </span>
-            )}
-          </span>
+          <span className="battle-move-name">{skill.name}</span>
           <span className="battle-move-purpose">{skill.purpose}</span>
-          {suggested && suggestionReasons.length > 0 && (
-            <ul
-              className="battle-move-suggestion-reasons battle-move-suggestion-reasons--inline"
-              data-testid={`battle-move-reasons-${skill.id}`}
-            >
-              {suggestionReasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          )}
           <span className="battle-move-meta">
             <span className="battle-move-domain">{skill.domain}</span>
             <span className="battle-move-status">{skill.status}</span>

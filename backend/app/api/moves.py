@@ -13,10 +13,17 @@ from app.schemas.moves import (
     ArchiveMoveRequest,
     ArchiveMoveResponse,
     CreateMoveRequest,
+    MoveLifecycleActionRequest,
+    MoveLifecycleActionResponse,
     MoveSkill,
     MoveSkillUsage,
     MovesResponse,
     PatchMoveRequest,
+)
+from app.services.move_lifecycle_operator_service import (
+    allowed_actions_for_proposal,
+    audit_details_for_action,
+    execute_operator_lifecycle_action,
 )
 from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
 from app.services.move_readiness_service import compute_move_readiness
@@ -90,6 +97,7 @@ def _row_to_move_skill(
         readiness_reason=readiness.reason,
         lifecycle_proposal=proposal.label,
         lifecycle_proposal_reason=proposal.reason,
+        allowed_lifecycle_actions=allowed_actions_for_proposal(proposal.label),
     )
 
 
@@ -256,3 +264,63 @@ def archive_move(
         outcome="success",
     )
     return ArchiveMoveResponse(skill_id=skill_id, tombstone_id=tombstone_id)
+
+
+@router.post("/{skill_id}/lifecycle-action", response_model=MoveLifecycleActionResponse)
+def apply_lifecycle_action(
+    skill_id: str,
+    body: MoveLifecycleActionRequest,
+    actor: str = "operator",
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    lifecycle: SkillLifecycleService = Depends(_lifecycle),
+    audit: AuditLogger = Depends(_audit),
+) -> MoveLifecycleActionResponse:
+    """Explicit operator Librarian action — never invoked by read/list paths."""
+    _require_modify_skills(actor)
+    try:
+        result = execute_operator_lifecycle_action(
+            lifecycle, sqlite, skill_id, body.action
+        )
+    except ValueError as exc:
+        audit.log(
+            actor=actor,
+            action="move_lifecycle_action",
+            resource=f"skill:{skill_id}",
+            details={
+                "requested_action": body.action,
+                "error": str(exc),
+                "operator_initiated": True,
+            },
+            outcome="failure",
+        )
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor=actor,
+            action="move_lifecycle_action",
+            resource=f"skill:{skill_id}",
+            details={
+                "requested_action": body.action,
+                "error": str(exc),
+                "operator_initiated": True,
+            },
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="lifecycle action failed") from exc
+
+    audit.log(
+        actor=actor,
+        action="move_lifecycle_action",
+        resource=f"skill:{skill_id}",
+        details=audit_details_for_action(result),
+        outcome="success",
+    )
+    return MoveLifecycleActionResponse(
+        skill_id=result.skill_id,
+        action=result.action,
+        previous_status=result.previous_status,
+        new_status=result.new_status,
+        proposal_at_time=result.proposal_at_time,
+        reason=result.reason,
+        tombstone_id=result.tombstone_id,
+    )

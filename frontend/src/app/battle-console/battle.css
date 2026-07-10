@@ -571,6 +571,59 @@
   padding: 0 0.85rem 0.85rem;
 }
 
+.battle-debug-override {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+.battle-debug-override summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.battle-debug-override-lead {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.battle-move-outcomes {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.battle-move-outcomes h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.battle-move-selection-meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.battle-move-outcome-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.battle-move-outcome-reason {
+  color: var(--muted);
+}
+
+.battle-move-outcome-flags {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 @media (max-width: 720px) {
   .task-row-summary {
     grid-template-columns: 1fr;
