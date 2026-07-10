@@ -2,6 +2,34 @@ import { expect, test } from "@playwright/test";
 
 const agentId = "agent-battle-1";
 
+const mockEvolutionReadiness = {
+  readiness_label: "developing",
+  readiness_score: 0.42,
+  current_stage: "Hatchling",
+  candidate_next_stage: "Trained",
+  met_requirements: ["500 XP"],
+  missing_requirements: ["1,000 XP", "20 passed tasks"],
+  blocking_reasons: [],
+  evidence_summary: {
+    total_xp: 500,
+    passed_tasks: 5,
+    excellent_tasks: 2,
+    failed_tasks: 0,
+    mastered_moves: 0,
+    active_moves: 1,
+    harmful_rejected_moves: 0,
+    hallucination_rate: 0,
+    unsupported_claim_count: 0,
+    days_alive: 1,
+    duplicate_risk_signals: 0,
+    brain_health: "missing_signal",
+    golden_eval_status: "missing_signal",
+    domain_badge_count: 0,
+  },
+  missing_signals: ["brain_health", "golden_eval_status"],
+  inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
+};
+
 function summaryBody(totalXp: number) {
   return {
     agent: {
@@ -147,6 +175,15 @@ test.describe("Battle Console growth panel", () => {
         return;
       }
 
+      if (url.includes("/api/agent/evolution-readiness")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockEvolutionReadiness),
+        });
+        return;
+      }
+
       if (url.includes("/api/tasks") && route.request().method() === "GET") {
         await route.fulfill({
           status: 200,
@@ -216,6 +253,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
       }),
     );
     await page.route("**/api/tasks*", async (route) => {
@@ -397,7 +441,9 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(page.getByRole("button", { name: /approve learning/i })).toHaveCount(0);
   });
 
-  test("mastery review summary shows mastery XP not evolution or avatar", async ({ page }) => {
+  test("mastery review summary shows mastery XP not evolve-now or avatar regeneration", async ({
+    page,
+  }) => {
     await stubRoutes(page);
     await page.goto("/battle-console");
     await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
@@ -405,9 +451,24 @@ test.describe("Battle Console autonomous moves", () => {
 
     const learning = page.getByTestId("post-battle-learning").first();
     await expect(learning).toBeVisible();
-    await expect(learning).not.toContainText(/evolution/i);
+    await expect(learning).not.toContainText(/evolve now/i);
+    await expect(learning).not.toContainText(/avatar will regenerate/i);
     await expect(learning).not.toContainText(/avatar/i);
     await expect(learning.getByText(/Mastery XP:/)).toBeVisible();
-    await expect(learning.getByText(/Mastery review:/)).not.toContainText(/evolution/i);
+    await expect(learning.getByText(/Mastery review:/)).not.toContainText(/evolve now/i);
+  });
+
+  test("shows evolution readiness inspection without evolve button", async ({ page }) => {
+    await stubRoutes(page);
+    await page.goto("/battle-console");
+
+    const panel = page.getByTestId("evolution-readiness-panel");
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-label")).toContainText("Developing");
+    await expect(page.getByTestId("evolution-readiness-next-stage")).toContainText("Trained");
+    await expect(page.getByTestId("evolution-readiness-missing")).toContainText("20 passed tasks");
+    await expect(page.getByRole("button", { name: /evolve now/i })).toHaveCount(0);
+    await expect(panel).not.toContainText(/avatar will regenerate/i);
+    await expect(panel).not.toContainText(/evolution unlocked/i);
   });
 });

@@ -6,9 +6,13 @@ import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
 import {
   type AgentSummaryResponse,
+  type EvolutionReadinessResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
+  fetchEvolutionReadiness,
 } from "@/lib/api";
+
+import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 
 import "./summary.css";
 
@@ -110,12 +114,17 @@ function formatTraitKey(key: string): string {
 
 export default function AgentSummaryPage() {
   const [data, setData] = useState<AgentSummaryResponse | null>(null);
+  const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [readinessLoading, setReadinessLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [readinessError, setReadinessError] = useState<string | null>(null);
 
   const loadSummary = useCallback(async () => {
     setLoading(true);
+    setReadinessLoading(true);
     setError(null);
+    setReadinessError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -123,6 +132,16 @@ export default function AgentSummaryPage() {
       setData(null);
     } finally {
       setLoading(false);
+    }
+    try {
+      setReadiness(await fetchEvolutionReadiness());
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to load evolution readiness",
+      );
+      setReadiness(null);
+    } finally {
+      setReadinessLoading(false);
     }
   }, []);
 
@@ -189,6 +208,14 @@ export default function AgentSummaryPage() {
               {data.agent.current_level_xp} / {data.agent.xp_to_next_level} XP to level{" "}
               {data.agent.level + 1}
             </p>
+          </article>
+
+          <article className="summary-panel summary-evolution-readiness-panel">
+            <EvolutionReadinessPanel
+              readiness={readiness}
+              loading={readinessLoading}
+              error={readinessError}
+            />
           </article>
 
           <article className="summary-panel summary-stats-panel">

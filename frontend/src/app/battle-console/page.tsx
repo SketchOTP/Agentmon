@@ -7,12 +7,14 @@ import AgentGrowthPanel from "@/components/AgentGrowthPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
+  type EvolutionReadinessResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
   type TaskListResponse,
   type TaskSubmitResponse,
   fetchAgentSummary,
+  fetchEvolutionReadiness,
   fetchJson,
   fetchMoves,
 } from "@/lib/api";
@@ -32,8 +34,11 @@ export default function BattleConsolePage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const [growth, setGrowth] = useState<AgentProfile | null>(null);
+  const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
   const [growthLoading, setGrowthLoading] = useState(true);
+  const [readinessLoading, setReadinessLoading] = useState(true);
   const [growthError, setGrowthError] = useState<string | null>(null);
+  const [readinessError, setReadinessError] = useState<string | null>(null);
 
   const [moves, setMoves] = useState<MovesResponse | null>(null);
   const [movesLoading, setMovesLoading] = useState(true);
@@ -58,7 +63,9 @@ export default function BattleConsolePage() {
 
   const loadGrowth = useCallback(async () => {
     setGrowthLoading(true);
+    setReadinessLoading(true);
     setGrowthError(null);
+    setReadinessError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -67,6 +74,16 @@ export default function BattleConsolePage() {
       setGrowth(null);
     } finally {
       setGrowthLoading(false);
+    }
+    try {
+      setReadiness(await fetchEvolutionReadiness());
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to load evolution readiness",
+      );
+      setReadiness(null);
+    } finally {
+      setReadinessLoading(false);
     }
   }, []);
 
@@ -181,7 +198,14 @@ export default function BattleConsolePage() {
         </p>
       </header>
 
-      <AgentGrowthPanel agent={growth} loading={growthLoading} error={growthError} />
+      <AgentGrowthPanel
+        agent={growth}
+        readiness={readiness}
+        readinessLoading={readinessLoading}
+        readinessError={readinessError}
+        loading={growthLoading}
+        error={growthError}
+      />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>
         <label htmlFor="battle-prompt">Prompt</label>

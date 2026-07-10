@@ -23,7 +23,9 @@ from app.schemas.agent import (
 from app.schemas.genomes import BirthCertificate
 from app.audit.logger import AuditLogger
 from app.permissions.models import PermissionScope, check_permission
+from app.schemas.evolution_readiness import EvolutionReadinessResponse
 from app.services.birth_certificate_service import BirthCertificateService
+from app.services.evolution_readiness_service import evaluate_evolution_readiness
 from app.services.skill_lifecycle_service import count_non_archived_skills
 from app.services.xp_service import recompute_agent_level_from_ledger, xp_required_for_next_level
 
@@ -265,3 +267,23 @@ def agent_summary(
         stats=AgentStats(total_tasks=total_tasks, total_skills=total_skills),
         neighborhood=neighborhood,
     )
+
+
+@router.get("/evolution-readiness", response_model=EvolutionReadinessResponse)
+def evolution_readiness(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> EvolutionReadinessResponse:
+    """Read-only evolution readiness inspection — does not trigger evolution."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        payload = evaluate_evolution_readiness(sqlite, kuzu_conn, agent_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return EvolutionReadinessResponse(**payload)

@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 40 files  
+**Discovered (AST):** 42 files  
 **Must-include union:** 4 files  
-**Enforced total:** 41 files  
+**Enforced total:** 43 files  
 **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
 
 ### Must-include (previously omitted)
@@ -59,6 +59,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/skill_lifecycle_service.py`
 - `app/services/skill_usage_service.py`
 - `app/services/duplicate_skill_auditor_service.py`
+- `app/services/evolution_readiness_service.py`
 - `app/services/librarian_decision_service.py`
 - `app/services/probation_move_trial_service.py`
 - `app/services/move_mastery_readiness_service.py`
@@ -82,6 +83,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_probation_review.py`
 - `tests/test_post_battle_learning.py`
 - `tests/test_autonomous_move_selector.py`
+- `tests/test_evolution_readiness.py`
 - `tests/test_origin.py`
 - `tests/test_research.py`
 - `tests/test_research_evaluator_structured_output.py`
@@ -168,6 +170,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/origin_service.py` | `created_at`, `current_avatar_genome_id`, `current_level_xp`, `evolution_stage`, `id`, `level`, `personality_genome_json`, `species_name`, `total_xp`, `updated_at` |
 | `app/services/research_service.py` | `current_level_xp`, `level`, `total_xp`, `updated_at` |
 | `app/services/xp_service.py` | `current_level_xp`, `evolution_stage`, `level`, `total_xp`, `updated_at` |
+| `app/services/evolution_readiness_service.py` | `created_at`, `evolution_stage`, `id`, `level`, `total_xp` |
 | `tests/schema_foundation_helpers.py` | `created_at`, `id`, `updated_at` |
 | `tests/test_agent_summary.py` ★ | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 | `tests/test_foundation.py` | `created_at`, `id`, `updated_at` |
@@ -179,6 +182,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_tasks.py` | `created_at`, `id`, `updated_at` |
 | `tests/test_post_battle_learning.py` | `current_avatar_genome_id`, `evolution_stage` |
 | `tests/test_mastery_xp.py` | `current_avatar_genome_id`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
+| `tests/test_evolution_readiness.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `level`, `total_xp` |
 | `tests/test_xp_service.py` | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 
 ### `tasks` **CORE**

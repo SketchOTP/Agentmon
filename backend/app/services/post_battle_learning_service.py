@@ -15,6 +15,7 @@ from app.audit.logger import AuditLogger
 from app.schemas.validation_schemas import TruthAuditResult
 from app.services.move_mastery_governance_service import review_mastery_moves
 from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
+from app.services.evolution_readiness_service import evolution_readiness_summary_line
 from app.services.probation_review_service import review_probation_moves
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
 from app.services.skillsmith_proposal_service import scan_and_propose_moves
@@ -357,12 +358,15 @@ def format_learning_summary_lines_with_mastery(
     summary: dict[str, Any],
     *,
     task_id: str | None = None,
+    kuzu_conn: kuzu.Connection | None = None,
+    agent_id: str | None = None,
 ) -> list[str]:
     """Post-battle summary lines including mastery governance when cycle ran."""
     lines = format_learning_summary_lines(summary)
-    if not summary.get("cycle_ran") or not task_id:
-        return lines
-    if summary.get("mastery_decisions"):
-        return lines
-    mastery_lines = mastery_readiness_summary_for_task(sqlite, task_id)
-    return lines + mastery_lines
+    if summary.get("cycle_ran") and task_id and not summary.get("mastery_decisions"):
+        lines = lines + mastery_readiness_summary_for_task(sqlite, task_id)
+    if kuzu_conn is not None and agent_id:
+        readiness_line = evolution_readiness_summary_line(sqlite, kuzu_conn, agent_id)
+        if readiness_line:
+            lines = lines + [readiness_line]
+    return lines

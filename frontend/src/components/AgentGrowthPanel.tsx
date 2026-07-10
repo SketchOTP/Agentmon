@@ -1,13 +1,20 @@
-import type { AgentProfile } from "@/lib/api";
+import type { AgentProfile, EvolutionReadinessResponse } from "@/lib/api";
+import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 
 type AgentGrowthPanelProps = {
   agent: AgentProfile | null;
+  readiness?: EvolutionReadinessResponse | null;
+  readinessLoading?: boolean;
+  readinessError?: string | null;
   loading?: boolean;
   error?: string | null;
 };
 
 export default function AgentGrowthPanel({
   agent,
+  readiness = null,
+  readinessLoading = false,
+  readinessError = null,
   loading = false,
   error = null,
 }: AgentGrowthPanelProps) {
@@ -66,6 +73,12 @@ export default function AgentGrowthPanel({
       <p className="battle-growth-xp-caption">
         {agent.current_level_xp} / {agent.xp_to_next_level} XP to level {agent.level + 1}
       </p>
+      <EvolutionReadinessPanel
+        readiness={readiness}
+        loading={readinessLoading}
+        error={readinessError}
+        compact
+      />
     </section>
   );
 }

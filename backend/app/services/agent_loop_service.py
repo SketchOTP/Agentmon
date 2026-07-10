@@ -59,13 +59,19 @@ def _learning_summary_schema(
     summary_dict: dict[str, object] | None,
     *,
     sqlite: sqlite3.Connection | None = None,
+    kuzu_conn: kuzu.Connection | None = None,
+    agent_id: str | None = None,
     task_id: str | None = None,
 ) -> PostBattleLearningSummary | None:
     if summary_dict is None:
         return None
     if sqlite is not None and task_id:
         lines = format_learning_summary_lines_with_mastery(
-            sqlite, summary_dict, task_id=task_id
+            sqlite,
+            summary_dict,
+            task_id=task_id,
+            kuzu_conn=kuzu_conn,
+            agent_id=agent_id,
         )
     else:
         lines = format_learning_summary_lines(summary_dict)
@@ -615,7 +621,11 @@ class AgentLoopService:
             ).get(task_id)
             if audit_row:
                 learning_payload = _learning_summary_schema(
-                    audit_row, sqlite=self._sqlite, task_id=task_id
+                    audit_row,
+                    sqlite=self._sqlite,
+                    kuzu_conn=self._kuzu,
+                    agent_id=agent["id"],
+                    task_id=task_id,
                 )
             elif cycle.ran or cycle.reason:
                 learning_payload = PostBattleLearningSummary(
@@ -637,6 +647,8 @@ class AgentLoopService:
                             "mastery_decisions": cycle.mastery_review,
                         },
                         task_id=task_id,
+                        kuzu_conn=self._kuzu,
+                        agent_id=agent["id"],
                     ),
                 )
         except Exception:
@@ -734,6 +746,10 @@ class AgentLoopService:
 
         move_usage_by_task = _move_usage_for_tasks(self._sqlite, task_ids)
         learning_by_task = load_post_battle_learning_summaries(self._sqlite, task_ids)
+        agent_row = self._sqlite.execute(
+            "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+        ).fetchone()
+        agent_id = str(agent_row["id"]) if agent_row else None
         battle_selection_meta: dict[str, dict[str, object]] = {}
         if task_ids:
             placeholders = ",".join("?" for _ in task_ids)
@@ -817,6 +833,8 @@ class AgentLoopService:
                     "post_battle_learning": _learning_summary_schema(
                         learning_by_task.get(row["id"]),
                         sqlite=self._sqlite,
+                        kuzu_conn=self._kuzu,
+                        agent_id=agent_id,
                         task_id=str(row["id"]),
                     ),
                 }

@@ -103,6 +103,67 @@
   color: var(--muted);
 }
 
+.evolution-readiness-panel {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.evolution-readiness-panel--compact .evolution-readiness-title {
+  font-size: 0.9rem;
+}
+
+.evolution-readiness-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.evolution-readiness-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.evolution-readiness-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: #93c5fd;
+}
+
+.evolution-readiness-next,
+.evolution-readiness-met,
+.evolution-readiness-missing,
+.evolution-readiness-blocked,
+.evolution-readiness-signals,
+.evolution-readiness-note,
+.evolution-readiness-loading,
+.evolution-readiness-error {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.evolution-readiness-missing {
+  color: #fcd34d;
+}
+
+.evolution-readiness-blocked {
+  color: #fca5a5;
+}
+
+.evolution-readiness-note {
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.summary-evolution-readiness-panel {
+  grid-column: 1 / -1;
+}
+
 .battle-moves-panel {
   background: var(--panel);
   border: 1px solid var(--border);

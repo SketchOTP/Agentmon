@@ -477,6 +477,40 @@ export function fetchAgentSummary(): Promise<AgentSummaryResponse> {
   return fetchJson<AgentSummaryResponse>("/api/agent/summary");
 }
 
+export type EvolutionReadinessEvidenceSummary = {
+  total_xp: number;
+  passed_tasks: number;
+  excellent_tasks: number;
+  failed_tasks: number;
+  mastered_moves: number;
+  active_moves: number;
+  harmful_rejected_moves: number;
+  hallucination_rate: number;
+  unsupported_claim_count: number;
+  days_alive?: number | null;
+  duplicate_risk_signals?: number | null;
+  brain_health?: string | null;
+  golden_eval_status?: string | null;
+  domain_badge_count?: number | null;
+};
+
+export type EvolutionReadinessResponse = {
+  readiness_label: string;
+  readiness_score: number;
+  current_stage: string;
+  candidate_next_stage: string | null;
+  met_requirements: string[];
+  missing_requirements: string[];
+  blocking_reasons: string[];
+  evidence_summary: EvolutionReadinessEvidenceSummary;
+  missing_signals: string[];
+  inspection_note: string;
+};
+
+export function fetchEvolutionReadiness(): Promise<EvolutionReadinessResponse> {
+  return fetchJson<EvolutionReadinessResponse>("/api/agent/evolution-readiness");
+}
+
 export type BrainMapNode = {
   id: string;
   label: string;
