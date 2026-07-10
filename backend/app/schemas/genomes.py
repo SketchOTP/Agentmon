@@ -55,6 +55,7 @@ class AvatarMutableTraits(BaseModel):
     mark_complexity: str = "simple"
     skill_symbols: list[str] = Field(default_factory=list)
     badge_symbols: list[str] = Field(default_factory=list)
+    evolution_features: list[str] = Field(default_factory=list)
 
 
 class AvatarGenome(BaseModel):

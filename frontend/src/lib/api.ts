@@ -538,6 +538,40 @@ export function runEvolutionReview(): Promise<EvolutionReviewResponse> {
   });
 }
 
+export type AvatarConsistencyReview = {
+  passed: boolean;
+  locked_traits_preserved: boolean;
+  derived_from_prior: boolean;
+  matches_evolution_stage: boolean;
+  no_visual_drift: boolean;
+  no_banned_content: boolean;
+  reasons: string[];
+};
+
+export type AvatarEvolutionGenomeReviewResponse = {
+  decision: string;
+  reason: string;
+  mutated: boolean;
+  idempotent: boolean;
+  agent_id: string;
+  evolution_event_id: string | null;
+  previous_genome_id: string | null;
+  new_genome_id: string | null;
+  previous_stage: string | null;
+  new_stage: string | null;
+  genome_version: number | null;
+  consistency: AvatarConsistencyReview | null;
+  image_generation_note: string;
+  inspection_note: string;
+};
+
+export function runAvatarEvolutionGenomeReview(): Promise<AvatarEvolutionGenomeReviewResponse> {
+  return fetchJson<AvatarEvolutionGenomeReviewResponse>(
+    "/api/agent/avatar/evolution-genome-review",
+    { method: "POST" },
+  );
+}
+
 export type BrainMapNode = {
   id: string;
   label: string;

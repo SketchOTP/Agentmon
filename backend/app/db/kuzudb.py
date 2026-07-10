@@ -483,6 +483,20 @@ CREATE REL TABLE IF NOT EXISTS AVATAR_GENOME_DERIVED_FROM(
 );
 """
 
+EVOLUTION_MUTATED_AVATAR_GENOME_DDL = """
+CREATE REL TABLE IF NOT EXISTS EVOLUTION_MUTATED_AVATAR_GENOME(
+    FROM EvolutionEvent TO AvatarGenome,
+    mutated_at STRING
+);
+"""
+
+AVATAR_GENOME_EVOLVED_FROM_DDL = """
+CREATE REL TABLE IF NOT EXISTS AVATAR_GENOME_EVOLVED_FROM(
+    FROM AvatarGenome TO AvatarGenome,
+    evolved_at STRING
+);
+"""
+
 PROVIDER_RUNS_MODEL_DDL = """
 CREATE REL TABLE IF NOT EXISTS PROVIDER_RUNS_MODEL(
     FROM Provider TO Model,
@@ -664,6 +678,8 @@ KUZU_EXTRA_REL_DDL: tuple[str, ...] = (
     AGENT_HAS_AVATAR_DDL,
     AGENT_EARNED_BADGE_DDL,
     KNOWLEDGE_SUPPORTED_BY_SOURCE_DDL,
+    EVOLUTION_MUTATED_AVATAR_GENOME_DDL,
+    AVATAR_GENOME_EVOLVED_FROM_DDL,
 )
 
 CORE_REL_DDL: tuple[str, ...] = (
@@ -1414,6 +1430,87 @@ def sync_avatar_genome_derived_from_to_kuzu(
         CREATE (g)-[:AVATAR_GENOME_DERIVED_FROM {derived_at: $derived_at}]->(a)
         """,
         {"genome_id": avatar_genome_id, "agent_id": agent_id, "derived_at": derived_at},
+    )
+
+
+def sync_avatar_genome_node_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    avatar_genome_id: str,
+    agent_id: str,
+    base_species: str,
+    primary_color: str,
+    signature_mark: str,
+    style_lock: str,
+    avatar_prompt: str,
+    created_at: str,
+) -> None:
+    """Insert AvatarGenome node fields used by graph inspection."""
+    connection.execute(
+        """
+        CREATE (g:AvatarGenome {
+            id: $id,
+            agent_id: $agent_id,
+            base_species: $base_species,
+            primary_color: $primary_color,
+            signature_mark: $signature_mark,
+            style_lock: $style_lock,
+            avatar_prompt: $prompt,
+            created_at: $created_at
+        })
+        """,
+        {
+            "id": avatar_genome_id,
+            "agent_id": agent_id,
+            "base_species": base_species,
+            "primary_color": primary_color,
+            "signature_mark": signature_mark,
+            "style_lock": style_lock,
+            "prompt": avatar_prompt,
+            "created_at": created_at,
+        },
+    )
+
+
+def sync_evolution_mutated_avatar_genome_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    evolution_event_id: str,
+    avatar_genome_id: str,
+    mutated_at: str,
+) -> None:
+    """Link EvolutionEvent to mutated AvatarGenome."""
+    connection.execute(
+        """
+        MATCH (e:EvolutionEvent {id: $event_id}), (g:AvatarGenome {id: $genome_id})
+        CREATE (e)-[:EVOLUTION_MUTATED_AVATAR_GENOME {mutated_at: $mutated_at}]->(g)
+        """,
+        {
+            "event_id": evolution_event_id,
+            "genome_id": avatar_genome_id,
+            "mutated_at": mutated_at,
+        },
+    )
+
+
+def sync_avatar_genome_evolved_from_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    new_genome_id: str,
+    prior_genome_id: str,
+    evolved_at: str,
+) -> None:
+    """Link new AvatarGenome lineage to prior AvatarGenome."""
+    connection.execute(
+        """
+        MATCH (new:AvatarGenome {id: $new_id}), (prior:AvatarGenome {id: $prior_id})
+        CREATE (new)-[:AVATAR_GENOME_EVOLVED_FROM {evolved_at: $evolved_at}]->(prior)
+        """,
+        {
+            "new_id": new_genome_id,
+            "prior_id": prior_genome_id,
+            "evolved_at": evolved_at,
+        },
     )
 
 

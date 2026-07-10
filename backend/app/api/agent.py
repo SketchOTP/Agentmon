@@ -23,8 +23,13 @@ from app.schemas.agent import (
 from app.schemas.genomes import BirthCertificate
 from app.audit.logger import AuditLogger
 from app.permissions.models import PermissionScope, check_permission
+from app.schemas.avatar_evolution import AvatarEvolutionGenomeReviewResponse
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
 from app.schemas.evolution_review import EvolutionReviewResponse
+from app.services.avatar_evolution_service import (
+    avatar_evolution_genome_to_response,
+    review_avatar_evolution_genome,
+)
 from app.services.birth_certificate_service import BirthCertificateService
 from app.services.evolution_governance_service import (
     evolution_review_to_response,
@@ -323,3 +328,34 @@ def evolution_review(
         raise HTTPException(status_code=500, detail="evolution review failed") from exc
 
     return EvolutionReviewResponse(**evolution_review_to_response(record))
+
+
+@router.post("/avatar/evolution-genome-review", response_model=AvatarEvolutionGenomeReviewResponse)
+def avatar_evolution_genome_review(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> AvatarEvolutionGenomeReviewResponse:
+    """Governed avatar genome mutation from completed EvolutionEvent — no image generation."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        record = review_avatar_evolution_genome(sqlite, kuzu_conn, audit, agent_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor="avatar_evolution_governance",
+            action="avatar_evolution_genome_review",
+            resource=f"agent:{agent_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="avatar evolution genome review failed") from exc
+
+    return AvatarEvolutionGenomeReviewResponse(**avatar_evolution_genome_to_response(record))

@@ -299,3 +299,50 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.avatar-evolution-genome-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.avatar-evolution-genome-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.avatar-evolution-genome-updated,
+.avatar-evolution-genome-pending,
+.avatar-evolution-genome-stage,
+.avatar-evolution-genome-version,
+.avatar-evolution-genome-note,
+.avatar-evolution-genome-loading,
+.avatar-evolution-genome-error {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  color: var(--muted, #94a3b8);
+}
+
+.avatar-evolution-genome-updated {
+  color: var(--accent, #38bdf8);
+}
+
+.avatar-evolution-genome-pending {
+  font-style: italic;
+}
+
+.avatar-evolution-genome-review-btn {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.9rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.6);
+  color: inherit;
+  cursor: pointer;
+}
+
+.avatar-evolution-genome-review-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

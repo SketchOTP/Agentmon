@@ -522,4 +522,49 @@ test.describe("Battle Console autonomous moves", () => {
     );
     await expect(page.getByTestId("evolution-governance-panel")).not.toContainText(/XP reward/i);
   });
+
+  test("shows avatar genome update pending image generation without regenerate claim", async ({
+    page,
+  }) => {
+    await stubRoutes(page);
+    await page.route("**/api/agent/avatar/evolution-genome-review", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          decision: "mutated",
+          reason: "Avatar genome mutated for evolution Hatchling → Trained.",
+          mutated: true,
+          idempotent: false,
+          agent_id: agentId,
+          evolution_event_id: "evt-1",
+          previous_genome_id: "genome-1",
+          new_genome_id: "genome-2",
+          previous_stage: "Hatchling",
+          new_stage: "Trained",
+          genome_version: 2,
+          consistency: null,
+          image_generation_note: "Image regeneration pending future directive.",
+          inspection_note:
+            "Avatar genome updated from evolution. Image regeneration pending future directive.",
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("avatar-evolution-genome-panel")).toBeVisible();
+    await expect(page.getByTestId("avatar-evolution-genome-pending")).toContainText(
+      "Image regeneration pending future directive.",
+    );
+    await page.getByTestId("avatar-evolution-genome-review-btn").click();
+    await expect(page.getByTestId("avatar-evolution-genome-updated")).toContainText(
+      "Avatar genome updated from evolution.",
+    );
+    await expect(page.getByTestId("avatar-evolution-genome-panel")).not.toContainText(
+      /avatar will regenerate/i,
+    );
+    await expect(page.getByTestId("avatar-evolution-genome-panel")).not.toContainText(
+      /generated avatar/i,
+    );
+    await expect(page.getByRole("img", { name: /avatar/i })).toHaveCount(0);
+  });
 });

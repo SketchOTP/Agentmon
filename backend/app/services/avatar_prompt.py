@@ -56,6 +56,11 @@ def build_avatar_prompt(genome: AvatarGenome) -> str:
     if mutable.badge_symbols:
         segments.append(f"Badge symbols: {', '.join(sorted(mutable.badge_symbols))}.")
 
+    if mutable.evolution_features:
+        segments.append(
+            f"Evolution features: {', '.join(sorted(mutable.evolution_features))}."
+        )
+
     if locked.forbidden_traits:
         segments.append(f"Avoid: {', '.join(sorted(locked.forbidden_traits))}.")
 

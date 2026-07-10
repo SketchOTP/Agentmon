@@ -1,0 +1,38 @@
+"""Avatar evolution genome review API models (D-069)."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class AvatarConsistencyReview(BaseModel):
+    passed: bool
+    locked_traits_preserved: bool
+    derived_from_prior: bool
+    matches_evolution_stage: bool
+    no_visual_drift: bool
+    no_banned_content: bool
+    reasons: list[str] = Field(default_factory=list)
+
+
+class AvatarEvolutionGenomeReviewResponse(BaseModel):
+    decision: str = Field(
+        description=(
+            "mutated | already_mutated | blocked | needs_evolution_event | validation_failed"
+        ),
+    )
+    reason: str
+    mutated: bool = False
+    idempotent: bool = False
+    agent_id: str
+    evolution_event_id: str | None = None
+    previous_genome_id: str | None = None
+    new_genome_id: str | None = None
+    previous_stage: str | None = None
+    new_stage: str | None = None
+    genome_version: int | None = None
+    consistency: AvatarConsistencyReview | None = None
+    image_generation_note: str = "Image regeneration pending future directive."
+    inspection_note: str = Field(
+        default="Avatar genome updated from evolution. Image regeneration pending future directive.",
+    )

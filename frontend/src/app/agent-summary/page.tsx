@@ -6,14 +6,17 @@ import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
 import {
   type AgentSummaryResponse,
+  type AvatarEvolutionGenomeReviewResponse,
   type EvolutionReadinessResponse,
   type EvolutionReviewResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchEvolutionReadiness,
+  runAvatarEvolutionGenomeReview,
   runEvolutionReview,
 } from "@/lib/api";
 
+import AvatarEvolutionGenomePanel from "@/components/AvatarEvolutionGenomePanel";
 import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 
@@ -119,9 +122,12 @@ export default function AgentSummaryPage() {
   const [data, setData] = useState<AgentSummaryResponse | null>(null);
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
+  const [avatarGenomeReview, setAvatarGenomeReview] =
+    useState<AvatarEvolutionGenomeReviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
+  const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
 
@@ -165,6 +171,20 @@ export default function AgentSummaryPage() {
       );
     } finally {
       setEvolutionReviewing(false);
+    }
+  }, []);
+
+  const handleAvatarGenomeReview = useCallback(async () => {
+    setAvatarGenomeReviewing(true);
+    try {
+      const review = await runAvatarEvolutionGenomeReview();
+      setAvatarGenomeReview(review);
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to review avatar genome evolution",
+      );
+    } finally {
+      setAvatarGenomeReviewing(false);
     }
   }, []);
 
@@ -246,6 +266,11 @@ export default function AgentSummaryPage() {
               readiness={readiness}
               loading={readinessLoading}
               error={readinessError}
+            />
+            <AvatarEvolutionGenomePanel
+              review={avatarGenomeReview}
+              onReview={() => void handleAvatarGenomeReview()}
+              reviewing={avatarGenomeReviewing}
             />
           </article>
 
