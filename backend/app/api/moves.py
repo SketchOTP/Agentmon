@@ -19,6 +19,8 @@ from app.schemas.moves import (
     MoveSkillUsage,
     MovesResponse,
     PatchMoveRequest,
+    SkillsmithGovernanceDecision,
+    SkillsmithGovernanceScanResponse,
     SkillsmithProposal,
     SkillsmithProposalScanResponse,
     SkillsmithProposalsResponse,
@@ -32,6 +34,7 @@ from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import aggregate_usage_for_skills
+from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
 from app.services.skillsmith_proposal_service import (
     SkillProposalRecord,
     list_skillsmith_proposals,
@@ -123,6 +126,15 @@ def _proposal_to_schema(record: SkillProposalRecord) -> SkillsmithProposal:
         proposal_reason=record.proposal_reason,
         duplicate_risk=record.duplicate_risk,
         safety_notes=record.safety_notes,
+        duplicate_verdict=record.duplicate_verdict,
+        evaluation_verdict=record.evaluation_verdict,
+        librarian_decision=record.librarian_decision,
+        librarian_reason=record.librarian_reason,
+        governance_evaluated_at=record.governance_evaluated_at or None,
+        usefulness_score=record.usefulness_score,
+        safety_score=record.safety_score,
+        repeatability_score=record.repeatability_score,
+        scope_score=record.scope_score,
     )
 
 
@@ -175,6 +187,41 @@ def run_skillsmith_proposal_scan(
         proposals=proposals,
         skipped_duplicate=result.skipped_duplicate,
         skipped_insufficient_evidence=result.skipped_insufficient_evidence,
+    )
+
+
+@router.post(
+    "/skillsmith-proposals/evaluate",
+    response_model=SkillsmithGovernanceScanResponse,
+)
+def run_skillsmith_governance_evaluate(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> SkillsmithGovernanceScanResponse:
+    """Autonomous governance scan — auditor, evaluator, librarian; no operator approval."""
+    result = evaluate_skillsmith_proposals(sqlite, kuzu_conn, audit)
+    decisions = [
+        SkillsmithGovernanceDecision(
+            skill_id=item.skill_id,
+            name=item.name,
+            previous_status=item.previous_status,
+            new_status=item.new_status,
+            duplicate_verdict=item.duplicate_audit.duplicate_verdict,
+            duplicate_risk=item.duplicate_audit.duplicate_risk,
+            evaluation_verdict=item.evaluation.evaluation_verdict,
+            librarian_decision=item.librarian_decision.decision,
+            librarian_reason=item.librarian_decision.reason,
+            evaluated_at=item.evaluated_at,
+        )
+        for item in result.decisions
+    ]
+    return SkillsmithGovernanceScanResponse(
+        evaluated_count=result.evaluated_count,
+        promoted_to_probation=result.promoted_to_probation,
+        rejected_count=result.rejected_count,
+        needs_revision_count=result.needs_revision_count,
+        decisions=decisions,
     )
 
 

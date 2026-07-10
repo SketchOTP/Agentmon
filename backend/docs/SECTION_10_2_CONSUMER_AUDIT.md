@@ -58,6 +58,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/search_service.py`
 - `app/services/skill_lifecycle_service.py`
 - `app/services/skill_usage_service.py`
+- `app/services/duplicate_skill_auditor_service.py`
+- `app/services/librarian_decision_service.py`
+- `app/services/skillsmith_governance_service.py`
 - `app/services/skillsmith_proposal_service.py`
 - `app/services/xp_service.py`
 - `tests/schema_foundation_helpers.py`
@@ -76,6 +79,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_skill_lifecycle_service.py`
 - `tests/test_skill_usage_telemetry.py`
 - `tests/test_skillsmith_proposal.py`
+- `tests/test_skillsmith_governance.py`
 - `tests/test_skills_tombstones_schema.py`
 - `tests/test_sqlite_consumer_column_audit.py`
 - `tests/test_tasks.py`

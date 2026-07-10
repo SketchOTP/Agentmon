@@ -340,6 +340,61 @@ const mockSkillsmithProposals = {
       proposal_reason: "Similar debugging pattern succeeded in 3 passed battles.",
       duplicate_risk: "low",
       safety_notes: "Declarative procedure only; no shell execution permission.",
+      duplicate_verdict: "",
+      evaluation_verdict: "",
+      librarian_decision: "",
+      librarian_reason: "",
+      governance_evaluated_at: null,
+    },
+  ],
+  total: 1,
+};
+
+const mockSkillsmithGovernedProbation = {
+  proposals: [
+    {
+      id: "proposal-probation",
+      name: "Debug failing pytest with focused traceback triage",
+      purpose: "Reusable procedure for diagnosing pytest failures from tracebacks.",
+      domain: "Debugging",
+      procedure: "1. Identify failing test. 2. Read assertion/error.",
+      status: "probation",
+      evidence_task_ids: ["task-a", "task-b"],
+      evidence_task_count: 2,
+      confidence: 0.72,
+      proposal_reason: "Similar debugging pattern succeeded in 2 passed battles.",
+      duplicate_risk: "low",
+      safety_notes: "Declarative procedure only; no shell execution permission.",
+      duplicate_verdict: "none",
+      evaluation_verdict: "approve_for_probation",
+      librarian_decision: "promote_to_probation",
+      librarian_reason: "Procedure is repeatable, evidence-backed, and declarative.",
+      governance_evaluated_at: "2026-07-10T14:00:00.000Z",
+    },
+  ],
+  total: 1,
+};
+
+const mockSkillsmithRejected = {
+  proposals: [
+    {
+      id: "proposal-rejected",
+      name: "Duplicate debug move",
+      purpose: "Reusable debugging procedure.",
+      domain: "Debugging",
+      procedure: "1. Debug.",
+      status: "rejected",
+      evidence_task_ids: ["task-a", "task-b"],
+      evidence_task_count: 2,
+      confidence: 0.6,
+      proposal_reason: "Learned pattern.",
+      duplicate_risk: "high",
+      safety_notes: "Declarative only.",
+      duplicate_verdict: "likely_duplicate",
+      evaluation_verdict: "approve_for_probation",
+      librarian_decision: "reject_duplicate",
+      librarian_reason: "Exact name match with existing move.",
+      governance_evaluated_at: "2026-07-10T14:05:00.000Z",
     },
   ],
   total: 1,
@@ -424,5 +479,112 @@ test.describe("Moves page Skillsmith proposals", () => {
     await expect(proposalCard.getByText("proposed")).toBeVisible();
     await expect(proposalCard.getByText("active")).not.toBeVisible();
     await expect(proposalCard.getByText("mastered")).not.toBeVisible();
+  });
+
+  test("shows governance result fields after autonomous scan", async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithGovernedProbation),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    await expect(page.getByText("Duplicate audit:")).toBeVisible();
+    await expect(page.getByText("Evaluator:")).toBeVisible();
+    await expect(page.getByText("Librarian:")).toBeVisible();
+    await expect(
+      page.getByText("Procedure is repeatable, evidence-backed, and declarative."),
+    ).toBeVisible();
+    await expect(page.getByText(/Governed/)).toBeVisible();
+  });
+
+  test("probation proposal is visually distinct from active equipped move", async ({
+    page,
+  }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithGovernedProbation),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    await expect(page.locator(".skillsmith-proposal-probation")).toBeVisible();
+    await expect(page.locator(".skillsmith-status-probation")).toBeVisible();
+  });
+
+  test("rejected proposal is not shown as usable move", async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithRejected),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    await expect(page.getByText("Not usable — rejected by governance.")).toBeVisible();
+    await expect(page.locator(".skillsmith-proposal-rejected")).toBeVisible();
+  });
+
+  test("governance UI does not require operator approval button", async ({ page }) => {
+    await page.route("**/api/moves/skillsmith-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillsmithGovernedProbation),
+      }),
+    );
+    await page.route("**/api/moves", (route) => {
+      const url = route.request().url();
+      if (url.includes("/skillsmith-proposals")) {
+        return route.continue();
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMovesWithUsage),
+      });
+    });
+
+    await page.goto("/moves");
+    await expect(page.getByText(/operator review is override only/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /approve proposal/i })).toHaveCount(0);
   });
 });

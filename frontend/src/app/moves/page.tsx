@@ -118,8 +118,9 @@ export default function MovesPage() {
             <header className="skillsmith-proposals-header">
               <h2 id="skillsmith-proposals-heading">Skillsmith proposals</h2>
               <p className="skillsmith-proposals-lead">
-                Candidate moves learned from repeated successful battles. Governance review
-                required before activation — never auto-equipped or auto-approved.
+                Candidate moves learned from repeated successful battles. Runtime governance
+                (duplicate auditor, skill evaluator, librarian) autonomously promotes safe
+                moves to probation or rejects duplicates — operator review is override only.
               </p>
             </header>
             {proposals.length === 0 ? (
@@ -180,7 +181,13 @@ function MoveCard({
         <span className={`move-slot-badge ${active ? "move-slot-active" : "move-slot-inactive"}`}>
           {active ? "active" : "inactive"}
         </span>
-        <span className="move-status-badge">{skill.status}</span>
+        <span
+          className={`move-status-badge${
+            skill.status === "probation" ? " move-status-probation" : ""
+          }`}
+        >
+          {skill.status}
+        </span>
         <span
           className={`move-readiness-badge ${readinessClass}`}
           title="Lifecycle readiness from battle telemetry — not mastery"
@@ -285,10 +292,18 @@ function MoveCard({
 
 function SkillsmithProposalCard({ proposal }: { proposal: SkillsmithProposal }) {
   const duplicateClass = `skillsmith-duplicate-${proposal.duplicate_risk.replace(/_/g, "-")}`;
+  const statusClass = `skillsmith-status-${proposal.status.replace(/_/g, "-")}`;
+  const hasGovernance = Boolean(
+    proposal.librarian_decision || proposal.duplicate_verdict || proposal.evaluation_verdict,
+  );
   return (
-    <article className="skillsmith-proposal-card">
+    <article
+      className={`skillsmith-proposal-card${
+        proposal.status === "rejected" ? " skillsmith-proposal-rejected" : ""
+      }${proposal.status === "probation" ? " skillsmith-proposal-probation" : ""}`}
+    >
       <div className="skillsmith-proposal-head">
-        <span className="skillsmith-proposal-status">{proposal.status}</span>
+        <span className={`skillsmith-proposal-status ${statusClass}`}>{proposal.status}</span>
         <span className={`skillsmith-duplicate-badge ${duplicateClass}`}>
           Duplicate risk: {proposal.duplicate_risk}
         </span>
@@ -296,6 +311,40 @@ function SkillsmithProposalCard({ proposal }: { proposal: SkillsmithProposal }) 
       <h3 className="skillsmith-proposal-name">{proposal.name}</h3>
       <p className="skillsmith-proposal-purpose">{proposal.purpose}</p>
       <p className="skillsmith-proposal-reason">{proposal.proposal_reason}</p>
+      {hasGovernance ? (
+        <div className="skillsmith-governance-block">
+          {proposal.duplicate_verdict ? (
+            <p className="skillsmith-governance-row">
+              <span className="skillsmith-governance-label">Duplicate audit:</span>{" "}
+              {formatSnakeLabel(proposal.duplicate_verdict)}
+            </p>
+          ) : null}
+          {proposal.evaluation_verdict ? (
+            <p className="skillsmith-governance-row">
+              <span className="skillsmith-governance-label">Evaluator:</span>{" "}
+              {formatSnakeLabel(proposal.evaluation_verdict)}
+            </p>
+          ) : null}
+          {proposal.librarian_decision ? (
+            <p className="skillsmith-governance-row">
+              <span className="skillsmith-governance-label">Librarian:</span>{" "}
+              {formatSnakeLabel(proposal.librarian_decision)}
+            </p>
+          ) : null}
+          {proposal.librarian_reason ? (
+            <p className="skillsmith-governance-reason">{proposal.librarian_reason}</p>
+          ) : null}
+          {proposal.governance_evaluated_at ? (
+            <p className="skillsmith-governance-timestamp">
+              Governed {new Date(proposal.governance_evaluated_at).toLocaleString()}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p className="skillsmith-governance-pending">
+          Awaiting autonomous governance scan — no operator approval required.
+        </p>
+      )}
       <div className="skillsmith-proposal-meta">
         <span className="move-domain-badge">{proposal.domain}</span>
         <span className="skillsmith-confidence">
@@ -312,6 +361,9 @@ function SkillsmithProposalCard({ proposal }: { proposal: SkillsmithProposal }) 
         </p>
       ) : null}
       <p className="skillsmith-safety-notes">{proposal.safety_notes}</p>
+      {proposal.status === "rejected" ? (
+        <p className="skillsmith-not-usable">Not usable — rejected by governance.</p>
+      ) : null}
     </article>
   );
 }

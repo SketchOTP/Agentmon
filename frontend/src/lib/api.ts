@@ -320,6 +320,34 @@ export type SkillsmithProposal = {
   proposal_reason: string;
   duplicate_risk: string;
   safety_notes: string;
+  duplicate_verdict?: string;
+  evaluation_verdict?: string;
+  librarian_decision?: string;
+  librarian_reason?: string;
+  governance_evaluated_at?: string | null;
+  usefulness_score?: number;
+  safety_score?: number;
+  repeatability_score?: number;
+  scope_score?: number;
+};
+
+export type SkillsmithGovernanceScanResponse = {
+  evaluated_count: number;
+  promoted_to_probation: number;
+  rejected_count: number;
+  needs_revision_count: number;
+  decisions: Array<{
+    skill_id: string;
+    name: string;
+    previous_status: string;
+    new_status: string;
+    duplicate_verdict: string;
+    duplicate_risk: string;
+    evaluation_verdict: string;
+    librarian_decision: string;
+    librarian_reason: string;
+    evaluated_at: string;
+  }>;
 };
 
 export type SkillsmithProposalsResponse = {
@@ -329,6 +357,13 @@ export type SkillsmithProposalsResponse = {
 
 export function fetchSkillsmithProposals(): Promise<SkillsmithProposalsResponse> {
   return fetchJson<SkillsmithProposalsResponse>("/api/moves/skillsmith-proposals");
+}
+
+export function runSkillsmithGovernanceEvaluate(): Promise<SkillsmithGovernanceScanResponse> {
+  return fetchJson<SkillsmithGovernanceScanResponse>(
+    "/api/moves/skillsmith-proposals/evaluate",
+    { method: "POST" },
+  );
 }
 
 export type AgentProfile = {

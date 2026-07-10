@@ -82,6 +82,15 @@ class SkillProposalRecord:
     proposal_reason: str
     duplicate_risk: str
     safety_notes: str
+    duplicate_verdict: str = ""
+    evaluation_verdict: str = ""
+    librarian_decision: str = ""
+    librarian_reason: str = ""
+    governance_evaluated_at: str = ""
+    usefulness_score: int = 0
+    safety_score: int = 0
+    repeatability_score: int = 0
+    scope_score: int = 0
 
 
 @dataclass(frozen=True)
@@ -291,6 +300,15 @@ def _row_to_proposal_record(row: sqlite3.Row) -> SkillProposalRecord:
     evidence = payload.get("evidence_task_ids", [])
     if not isinstance(evidence, list):
         evidence = []
+    governance = payload.get("governance", {})
+    if not isinstance(governance, dict):
+        governance = {}
+    dup = governance.get("duplicate_audit", {})
+    ev = governance.get("evaluation", {})
+    if not isinstance(dup, dict):
+        dup = {}
+    if not isinstance(ev, dict):
+        ev = {}
     return SkillProposalRecord(
         id=str(row["id"]),
         name=str(row["name"]),
@@ -301,8 +319,17 @@ def _row_to_proposal_record(row: sqlite3.Row) -> SkillProposalRecord:
         evidence_task_ids=[str(item) for item in evidence],
         confidence=float(payload.get("confidence", 0.0)),
         proposal_reason=str(payload.get("proposal_reason", "")),
-        duplicate_risk=str(payload.get("duplicate_risk", "low")),
+        duplicate_risk=str(dup.get("duplicate_risk", payload.get("duplicate_risk", "low"))),
         safety_notes=str(row["safety_notes"]),
+        duplicate_verdict=str(dup.get("duplicate_verdict", "")),
+        evaluation_verdict=str(ev.get("evaluation_verdict", "")),
+        librarian_decision=str(governance.get("librarian_decision", "")),
+        librarian_reason=str(governance.get("librarian_reason", "")),
+        governance_evaluated_at=str(governance.get("evaluated_at", "")),
+        usefulness_score=int(ev.get("usefulness_score", 0)),
+        safety_score=int(ev.get("safety_score", 0)),
+        repeatability_score=int(ev.get("repeatability_score", 0)),
+        scope_score=int(ev.get("scope_score", 0)),
     )
 
 
@@ -311,11 +338,20 @@ def list_skillsmith_proposals(sqlite: sqlite3.Connection) -> list[SkillProposalR
         """
         SELECT *
         FROM skills
-        WHERE status = 'proposed'
+        WHERE status IN ('proposed', 'probation', 'rejected')
         ORDER BY created_at DESC
         """
     ).fetchall()
-    return [_row_to_proposal_record(row) for row in rows]
+    records: list[SkillProposalRecord] = []
+    for row in rows:
+        try:
+            payload = json.loads(str(row["inputs_schema_json"] or "{}"))
+        except json.JSONDecodeError:
+            payload = {}
+        if not payload.get("skillsmith"):
+            continue
+        records.append(_row_to_proposal_record(row))
+    return records
 
 
 def scan_and_propose_moves(

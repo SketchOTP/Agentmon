@@ -85,6 +85,36 @@ class SkillsmithProposal(BaseModel):
     proposal_reason: str = ""
     duplicate_risk: str = "low"
     safety_notes: str = ""
+    duplicate_verdict: str = ""
+    evaluation_verdict: str = ""
+    librarian_decision: str = ""
+    librarian_reason: str = ""
+    governance_evaluated_at: str | None = None
+    usefulness_score: int = 0
+    safety_score: int = 0
+    repeatability_score: int = 0
+    scope_score: int = 0
+
+
+class SkillsmithGovernanceDecision(BaseModel):
+    skill_id: str
+    name: str
+    previous_status: str
+    new_status: str
+    duplicate_verdict: str
+    duplicate_risk: str
+    evaluation_verdict: str
+    librarian_decision: str
+    librarian_reason: str
+    evaluated_at: str
+
+
+class SkillsmithGovernanceScanResponse(BaseModel):
+    evaluated_count: int
+    promoted_to_probation: int
+    rejected_count: int
+    needs_revision_count: int
+    decisions: list[SkillsmithGovernanceDecision]
 
 
 class SkillsmithProposalsResponse(BaseModel):

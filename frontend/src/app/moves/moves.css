@@ -468,3 +468,58 @@
 .skillsmith-evidence-count strong {
   color: var(--text);
 }
+
+.move-status-probation {
+  color: #fde68a;
+  border-color: color-mix(in srgb, #fde68a 45%, var(--border));
+}
+
+.skillsmith-status-probation {
+  color: #fde68a;
+  border-color: color-mix(in srgb, #fde68a 45%, var(--border));
+}
+
+.skillsmith-status-rejected {
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #fca5a5 45%, var(--border));
+}
+
+.skillsmith-proposal-rejected {
+  opacity: 0.75;
+  border-style: solid;
+  border-color: color-mix(in srgb, #fca5a5 35%, var(--border));
+}
+
+.skillsmith-proposal-probation {
+  border-style: solid;
+  border-color: color-mix(in srgb, #fde68a 35%, var(--border));
+}
+
+.skillsmith-governance-block {
+  margin: 0.5rem 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, #a78bfa 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, #a78bfa 20%, var(--border));
+}
+
+.skillsmith-governance-row,
+.skillsmith-governance-reason,
+.skillsmith-governance-timestamp,
+.skillsmith-governance-pending,
+.skillsmith-not-usable {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.skillsmith-governance-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.skillsmith-not-usable {
+  color: #fca5a5;
+  font-weight: 500;
+}
