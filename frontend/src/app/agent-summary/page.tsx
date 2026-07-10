@@ -7,12 +7,15 @@ import LoadingState from "@/components/LoadingState";
 import {
   type AgentSummaryResponse,
   type EvolutionReadinessResponse,
+  type EvolutionReviewResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchEvolutionReadiness,
+  runEvolutionReview,
 } from "@/lib/api";
 
 import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
+import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 
 import "./summary.css";
 
@@ -115,8 +118,10 @@ function formatTraitKey(key: string): string {
 export default function AgentSummaryPage() {
   const [data, setData] = useState<AgentSummaryResponse | null>(null);
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
+  const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
+  const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
 
@@ -142,6 +147,24 @@ export default function AgentSummaryPage() {
       setReadiness(null);
     } finally {
       setReadinessLoading(false);
+    }
+  }, []);
+
+  const handleEvolutionReview = useCallback(async () => {
+    setEvolutionReviewing(true);
+    try {
+      const review = await runEvolutionReview();
+      setEvolutionReview(review);
+      if (review.evolved) {
+        setData(await fetchAgentSummary());
+      }
+      setReadiness(await fetchEvolutionReadiness());
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to run evolution review",
+      );
+    } finally {
+      setEvolutionReviewing(false);
     }
   }, []);
 
@@ -211,6 +234,14 @@ export default function AgentSummaryPage() {
           </article>
 
           <article className="summary-panel summary-evolution-readiness-panel">
+            <EvolutionGovernancePanel
+              readiness={readiness}
+              review={evolutionReview}
+              loading={readinessLoading}
+              error={readinessError}
+              onReview={() => void handleEvolutionReview()}
+              reviewing={evolutionReviewing}
+            />
             <EvolutionReadinessPanel
               readiness={readiness}
               loading={readinessLoading}

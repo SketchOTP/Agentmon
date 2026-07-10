@@ -511,6 +511,33 @@ export function fetchEvolutionReadiness(): Promise<EvolutionReadinessResponse> {
   return fetchJson<EvolutionReadinessResponse>("/api/agent/evolution-readiness");
 }
 
+export type EvolutionReviewResponse = {
+  decision: string;
+  reason: string;
+  evolved: boolean;
+  previous_stage: string;
+  new_stage: string | null;
+  current_stage: string;
+  candidate_next_stage: string | null;
+  readiness_label: string;
+  readiness_score: number;
+  met_requirements: string[];
+  missing_requirements: string[];
+  blocking_reasons: string[];
+  missing_signals: string[];
+  evidence_summary: EvolutionReadinessEvidenceSummary;
+  evolution_event_id: string | null;
+  governance_actor: string;
+  avatar_update_note: string | null;
+  inspection_note: string;
+};
+
+export function runEvolutionReview(): Promise<EvolutionReviewResponse> {
+  return fetchJson<EvolutionReviewResponse>("/api/agent/evolution/review", {
+    method: "POST",
+  });
+}
+
 export type BrainMapNode = {
   id: string;
   label: string;

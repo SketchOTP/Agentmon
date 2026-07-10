@@ -8,6 +8,7 @@ import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
   type EvolutionReadinessResponse,
+  type EvolutionReviewResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -17,6 +18,7 @@ import {
   fetchEvolutionReadiness,
   fetchJson,
   fetchMoves,
+  runEvolutionReview,
 } from "@/lib/api";
 
 import "./battle.css";
@@ -35,8 +37,10 @@ export default function BattleConsolePage() {
 
   const [growth, setGrowth] = useState<AgentProfile | null>(null);
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
+  const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [growthLoading, setGrowthLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
+  const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [growthError, setGrowthError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
 
@@ -84,6 +88,25 @@ export default function BattleConsolePage() {
       setReadiness(null);
     } finally {
       setReadinessLoading(false);
+    }
+  }, []);
+
+  const handleEvolutionReview = useCallback(async () => {
+    setEvolutionReviewing(true);
+    try {
+      const review = await runEvolutionReview();
+      setEvolutionReview(review);
+      if (review.evolved) {
+        const summary = await fetchAgentSummary();
+        setGrowth(summary.agent);
+      }
+      setReadiness(await fetchEvolutionReadiness());
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to run evolution review",
+      );
+    } finally {
+      setEvolutionReviewing(false);
     }
   }, []);
 
@@ -201,8 +224,11 @@ export default function BattleConsolePage() {
       <AgentGrowthPanel
         agent={growth}
         readiness={readiness}
+        evolutionReview={evolutionReview}
         readinessLoading={readinessLoading}
         readinessError={readinessError}
+        onEvolutionReview={() => void handleEvolutionReview()}
+        evolutionReviewing={evolutionReviewing}
         loading={growthLoading}
         error={growthError}
       />

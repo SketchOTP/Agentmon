@@ -24,7 +24,12 @@ from app.schemas.genomes import BirthCertificate
 from app.audit.logger import AuditLogger
 from app.permissions.models import PermissionScope, check_permission
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
+from app.schemas.evolution_review import EvolutionReviewResponse
 from app.services.birth_certificate_service import BirthCertificateService
+from app.services.evolution_governance_service import (
+    evolution_review_to_response,
+    review_agent_evolution,
+)
 from app.services.evolution_readiness_service import evaluate_evolution_readiness
 from app.services.skill_lifecycle_service import count_non_archived_skills
 from app.services.xp_service import recompute_agent_level_from_ledger, xp_required_for_next_level
@@ -287,3 +292,34 @@ def evolution_readiness(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return EvolutionReadinessResponse(**payload)
+
+
+@router.post("/evolution/review", response_model=EvolutionReviewResponse)
+def evolution_review(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> EvolutionReviewResponse:
+    """Governed evolution review — persists EvolutionEvent and updates stage when eligible."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        record = review_agent_evolution(sqlite, kuzu_conn, audit, agent_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor="evolution_governance",
+            action="evolution_review_evaluate",
+            resource=f"agent:{agent_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="evolution review failed") from exc
+
+    return EvolutionReviewResponse(**evolution_review_to_response(record))

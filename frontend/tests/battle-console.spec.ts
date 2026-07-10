@@ -462,6 +462,12 @@ test.describe("Battle Console autonomous moves", () => {
     await stubRoutes(page);
     await page.goto("/battle-console");
 
+    const govPanel = page.getByTestId("evolution-governance-panel");
+    await expect(govPanel).toBeVisible();
+    await expect(page.getByTestId("evolution-governance-status")).toContainText("Needs more evidence");
+    await expect(page.getByTestId("evolution-governance-current-stage")).toContainText("Hatchling");
+    await expect(page.getByTestId("evolution-governance-next-stage")).toContainText("Trained");
+
     const panel = page.getByTestId("evolution-readiness-panel");
     await expect(panel).toBeVisible();
     await expect(page.getByTestId("evolution-readiness-label")).toContainText("Developing");
@@ -470,5 +476,50 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(page.getByRole("button", { name: /evolve now/i })).toHaveCount(0);
     await expect(panel).not.toContainText(/avatar will regenerate/i);
     await expect(panel).not.toContainText(/evolution unlocked/i);
+  });
+
+  test("shows evolution governance review result with deferred avatar note", async ({ page }) => {
+    await stubRoutes(page);
+    await page.route("**/api/agent/evolution/review", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          decision: "evolve",
+          reason: "Governed evolution approved: Hatchling → Trained.",
+          evolved: true,
+          previous_stage: "Hatchling",
+          new_stage: "Trained",
+          current_stage: "Trained",
+          candidate_next_stage: "Specialist",
+          readiness_label: "near_evolution",
+          readiness_score: 0.92,
+          met_requirements: ["1,200 XP", "20 passed tasks"],
+          missing_requirements: [],
+          blocking_reasons: [],
+          missing_signals: ["brain_health", "golden_eval_status"],
+          evidence_summary: mockEvolutionReadiness.evidence_summary,
+          evolution_event_id: "evt-1",
+          governance_actor: "evolution_governance",
+          avatar_update_note: "Avatar update pending future directive.",
+          inspection_note:
+            "Evolution achieved: Hatchling → Trained. Avatar update pending future directive.",
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-governance-review-btn")).toBeVisible();
+    await page.getByTestId("evolution-governance-review-btn").click();
+
+    await expect(page.getByTestId("evolution-governance-achieved")).toContainText(
+      "Hatchling → Trained",
+    );
+    await expect(page.getByTestId("evolution-governance-avatar-note")).toContainText(
+      "Avatar update pending future directive.",
+    );
+    await expect(page.getByTestId("evolution-governance-panel")).not.toContainText(
+      /avatar will regenerate/i,
+    );
+    await expect(page.getByTestId("evolution-governance-panel")).not.toContainText(/XP reward/i);
   });
 });

@@ -243,3 +243,59 @@
     grid-column: span 1;
   }
 }
+
+.summary-evolution-readiness-panel {
+  grid-column: 1 / -1;
+}
+
+.evolution-governance-panel {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.evolution-governance-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.evolution-governance-status,
+.evolution-governance-stage,
+.evolution-governance-next,
+.evolution-governance-achieved,
+.evolution-governance-avatar-note,
+.evolution-governance-note,
+.evolution-governance-readiness-label,
+.evolution-governance-loading,
+.evolution-governance-error {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.evolution-governance-achieved {
+  color: #86efac;
+  font-weight: 600;
+}
+
+.evolution-governance-avatar-note {
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.evolution-governance-review-btn {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.evolution-governance-review-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
