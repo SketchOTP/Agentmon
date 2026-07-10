@@ -56,6 +56,34 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _mastery_reviewed_for_post_battle_task(
+    sqlite: sqlite3.Connection,
+    skill_id: str,
+    post_battle_task_id: str,
+) -> bool:
+    """Idempotency: one mastery decision per skill per post-battle cycle."""
+    rows = sqlite.execute(
+        """
+        SELECT details_json FROM audit_log
+        WHERE action = 'mastery_review_evaluate' AND resource = ?
+        ORDER BY created_at DESC
+        LIMIT 20
+        """,
+        (f"skill:{skill_id}",),
+    ).fetchall()
+    for row in rows:
+        try:
+            details = json.loads(str(row["details_json"] or "{}"))
+        except json.JSONDecodeError:
+            continue
+        if (
+            isinstance(details, dict)
+            and details.get("post_battle_task_id") == post_battle_task_id
+        ):
+            return True
+    return False
+
+
 def _load_metadata(row: sqlite3.Row) -> dict:
     try:
         payload = json.loads(str(row["inputs_schema_json"] or "{}"))
@@ -155,8 +183,12 @@ def review_mastery_moves(
     sqlite: sqlite3.Connection,
     kuzu_conn: kuzu.Connection,
     audit: AuditLogger,
+    *,
+    post_battle_task_id: str | None = None,
+    max_reviews: int | None = None,
 ) -> MasteryReviewScanResult:
     """Scan active moves, evaluate readiness, promote eligible moves to mastered."""
+    review_limit = max_reviews if max_reviews is not None else _MAX_REVIEWS_PER_SCAN
     rows = sqlite.execute(
         """
         SELECT *
@@ -171,10 +203,15 @@ def review_mastery_moves(
     promoted = continued = blocked = needs_more = 0
 
     for row in rows:
-        if len(decisions) >= _MAX_REVIEWS_PER_SCAN:
+        if len(decisions) >= review_limit:
             break
 
         skill_id = str(row["id"])
+        if post_battle_task_id and _mastery_reviewed_for_post_battle_task(
+            sqlite, skill_id, post_battle_task_id
+        ):
+            continue
+
         readiness = evaluate_mastery_readiness(sqlite, row)
         if readiness is None:
             continue
@@ -206,35 +243,41 @@ def review_mastery_moves(
             sqlite.commit()
         except Exception:
             sqlite.rollback()
+            failure_details: dict = {
+                "error": "transaction failed",
+                "decision": governance.decision,
+            }
+            if post_battle_task_id:
+                failure_details["post_battle_task_id"] = post_battle_task_id
             audit.log(
                 actor=_MASTERY_GOVERNANCE_ACTOR,
                 action="mastery_review_evaluate",
                 resource=f"skill:{skill_id}",
-                details={
-                    "error": "transaction failed",
-                    "decision": governance.decision,
-                },
+                details=failure_details,
                 outcome="failure",
             )
             raise
 
+        audit_details: dict = {
+            "skill_id": skill_id,
+            "previous_status": previous_status,
+            "new_status": new_status,
+            "decision": governance.decision,
+            "readiness_label": readiness.mastery_readiness_label,
+            "readiness_score": readiness.mastery_readiness_score,
+            "evidence_task_ids": list(readiness.evidence_task_ids),
+            "blocking_reasons": list(readiness.blocking_reasons),
+            "reason": governance.reason,
+            "created_at": reviewed_at,
+            "autonomous": True,
+        }
+        if post_battle_task_id:
+            audit_details["post_battle_task_id"] = post_battle_task_id
         audit.log(
             actor=_MASTERY_GOVERNANCE_ACTOR,
             action="mastery_review_evaluate",
             resource=f"skill:{skill_id}",
-            details={
-                "skill_id": skill_id,
-                "previous_status": previous_status,
-                "new_status": new_status,
-                "decision": governance.decision,
-                "readiness_label": readiness.mastery_readiness_label,
-                "readiness_score": readiness.mastery_readiness_score,
-                "evidence_task_ids": list(readiness.evidence_task_ids),
-                "blocking_reasons": list(readiness.blocking_reasons),
-                "reason": governance.reason,
-                "created_at": reviewed_at,
-                "autonomous": True,
-            },
+            details=audit_details,
             outcome="success",
         )
 

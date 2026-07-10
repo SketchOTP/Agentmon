@@ -13,6 +13,7 @@ import kuzu
 
 from app.audit.logger import AuditLogger
 from app.schemas.validation_schemas import TruthAuditResult
+from app.services.move_mastery_governance_service import review_mastery_moves
 from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
 from app.services.probation_review_service import review_probation_moves
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
@@ -26,6 +27,7 @@ _CYCLE_ACTION = "post_battle_learning_cycle"
 _MAX_PROPOSALS_PER_CYCLE = 5
 _MAX_GOVERNANCE_EVALS_PER_CYCLE = 10
 _MAX_PROBATION_REVIEWS_PER_CYCLE = 20
+_MAX_MASTERY_REVIEWS_PER_CYCLE = 20
 
 _cycle_depth = 0
 
@@ -52,6 +54,15 @@ class PostBattleLearningSummary:
             "rejected": 0,
         }
     )
+    mastery_review: dict[str, Any] = field(
+        default_factory=lambda: {
+            "reviewed": 0,
+            "promoted": 0,
+            "blocked": 0,
+            "continued": 0,
+            "needs_more_evidence": 0,
+        }
+    )
     errors: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -61,6 +72,7 @@ class PostBattleLearningSummary:
             "skillsmith": dict(self.skillsmith),
             "governance": dict(self.governance),
             "probation_review": dict(self.probation_review),
+            "mastery_review": dict(self.mastery_review),
             "errors": list(self.errors),
         }
 
@@ -102,6 +114,16 @@ def _audit_cycle(
         "proposals_created": summary.skillsmith.get("proposals_created", 0),
         "governance_decisions": dict(summary.governance),
         "probation_decisions": dict(summary.probation_review),
+        "mastery_reviewed": summary.mastery_review.get("reviewed", 0),
+        "mastery_promoted": summary.mastery_review.get("promoted", 0),
+        "mastery_blocked": summary.mastery_review.get("blocked", 0),
+        "mastery_continued": summary.mastery_review.get("continued", 0),
+        "mastery_errors": [
+            err
+            for err in summary.errors
+            if err.startswith("mastery_review:")
+        ],
+        "mastery_decisions": dict(summary.mastery_review),
         "skipped_reason": skipped_reason,
         "errors": list(summary.errors),
         "created_at": _utc_now(),
@@ -193,6 +215,25 @@ def maybe_run_post_battle_learning_cycle(
         except Exception as exc:
             logger.exception("post-battle probation review failed task_id=%s", task_id)
             summary.errors.append(f"probation_review: {exc}")
+
+        try:
+            mastery = review_mastery_moves(
+                sqlite,
+                kuzu_conn,
+                audit,
+                post_battle_task_id=task_id,
+                max_reviews=_MAX_MASTERY_REVIEWS_PER_CYCLE,
+            )
+            summary.mastery_review = {
+                "reviewed": min(mastery.reviewed_count, _MAX_MASTERY_REVIEWS_PER_CYCLE),
+                "promoted": mastery.promoted_to_mastered,
+                "blocked": mastery.blocked_count,
+                "continued": mastery.continued_active,
+                "needs_more_evidence": mastery.needs_more_evidence_count,
+            }
+        except Exception as exc:
+            logger.exception("post-battle mastery review failed task_id=%s", task_id)
+            summary.errors.append(f"mastery_review: {exc}")
     finally:
         _cycle_depth -= 1
 
@@ -257,6 +298,22 @@ def format_learning_summary_lines(summary: dict[str, Any]) -> list[str]:
         noun = "move" if promoted_active == 1 else "moves"
         lines.append(f"{promoted_active} probation {noun} promoted to active")
 
+    mastery = summary.get("mastery_decisions") or {}
+    promoted_mastered = int(mastery.get("promoted", 0))
+    if promoted_mastered:
+        noun = "move" if promoted_mastered == 1 else "moves"
+        lines.append(
+            f"Mastery review: {promoted_mastered} active {noun} promoted to mastered."
+        )
+    needs_more = int(mastery.get("needs_more_evidence", 0))
+    if needs_more:
+        noun = "move" if needs_more == 1 else "moves"
+        lines.append(f"Mastery review: {needs_more} active {noun} need more evidence.")
+    blocked = int(mastery.get("blocked", 0))
+    if blocked:
+        noun = "move" if blocked == 1 else "moves"
+        lines.append(f"Mastery review: {blocked} active {noun} blocked from mastery.")
+
     if not lines:
         lines.append("Cycle ran; no new move lifecycle changes this battle.")
     return lines
@@ -268,9 +325,11 @@ def format_learning_summary_lines_with_mastery(
     *,
     task_id: str | None = None,
 ) -> list[str]:
-    """Post-battle summary lines including read-only mastery readiness hints."""
+    """Post-battle summary lines including mastery governance when cycle ran."""
     lines = format_learning_summary_lines(summary)
     if not summary.get("cycle_ran") or not task_id:
+        return lines
+    if summary.get("mastery_decisions"):
         return lines
     mastery_lines = mastery_readiness_summary_for_task(sqlite, task_id)
     return lines + mastery_lines

@@ -1,4 +1,4 @@
-"""Post-battle autonomous learning cycle tests (D-062)."""
+"""Post-battle autonomous learning cycle tests (D-062, D-065)."""
 
 from __future__ import annotations
 
@@ -16,11 +16,13 @@ from app.services.post_battle_learning_service import (
     maybe_run_post_battle_learning_cycle,
 )
 from tests.conftest import complete_origin, mock_task_http
+from tests.test_move_mastery_readiness import _create_active_skill, _seed_active_usage
 from tests.test_skillsmith_proposal import (
     _agent_row,
     _seed_pytest_pattern_battles,
     _xp_ledger_count,
 )
+from tests.test_tasks import _evolution_event_count
 
 
 def _submit(client: TestClient, prompt: str = "Help me debug this pytest traceback failure") -> dict:
@@ -30,6 +32,40 @@ def _submit(client: TestClient, prompt: str = "Help me debug this pytest traceba
     )
     assert response.status_code == 200, response.text
     return response.json()
+
+
+def _mastery_audit_count(sqlite, skill_id: str, task_id: str | None = None) -> int:
+    rows = sqlite.execute(
+        """
+        SELECT details_json FROM audit_log
+        WHERE action = 'mastery_review_evaluate' AND resource = ?
+        """,
+        (f"skill:{skill_id}",),
+    ).fetchall()
+    if task_id is None:
+        return len(rows)
+    count = 0
+    for row in rows:
+        try:
+            details = json.loads(str(row["details_json"] or "{}"))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(details, dict) and details.get("post_battle_task_id") == task_id:
+            count += 1
+    return count
+
+
+def _cycle_audit_details(sqlite, task_id: str) -> dict:
+    audit = sqlite.execute(
+        """
+        SELECT details_json FROM audit_log
+        WHERE action = 'post_battle_learning_cycle' AND resource = ?
+        ORDER BY created_at DESC LIMIT 1
+        """,
+        (f"task:{task_id}",),
+    ).fetchone()
+    assert audit is not None
+    return json.loads(audit["details_json"])
 
 
 def _audit_cycle_count(sqlite, task_id: str) -> int:
@@ -214,10 +250,13 @@ def test_duplicate_task_cycle_replay_does_not_duplicate_audit(client: TestClient
     kuzu = client.app.state.kuzu
     audit = AuditLogger(sqlite)
     agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="Mastery idempotency probe")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
     _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
     payload = _submit(client)
     task_id = payload["task_id"]
     assert _audit_cycle_count(sqlite, task_id) == 1
+    mastery_audits_before = _mastery_audit_count(sqlite, skill_id, task_id)
 
     before_proposals = sqlite.execute(
         "SELECT COUNT(*) AS n FROM skills WHERE status = 'proposed'"
@@ -236,6 +275,7 @@ def test_duplicate_task_cycle_replay_does_not_duplicate_audit(client: TestClient
     ).fetchone()["n"]
     assert after_proposals == before_proposals
     assert _audit_cycle_count(sqlite, task_id) == 1
+    assert _mastery_audit_count(sqlite, skill_id, task_id) == mastery_audits_before
 
 
 def test_learning_cycle_failure_logs_error_without_deleting_task(client: TestClient) -> None:
@@ -311,7 +351,9 @@ def test_learning_cycle_does_not_create_mastered_moves(client: TestClient) -> No
     assert int(row["n"]) == 0
 
 
-def test_manual_skillsmith_and_probation_endpoints_still_work(client: TestClient) -> None:
+def test_manual_skillsmith_probation_and_mastery_endpoints_still_work(
+    client: TestClient,
+) -> None:
     complete_origin(client)
     sqlite = client.app.state.sqlite
     agent = _agent_row(sqlite)
@@ -323,6 +365,8 @@ def test_manual_skillsmith_and_probation_endpoints_still_work(client: TestClient
     assert evaluate.status_code == 200
     review = client.post("/api/moves/probation/review")
     assert review.status_code == 200
+    mastery = client.post("/api/moves/mastery/review")
+    assert mastery.status_code == 200
 
 
 def test_disabled_config_skips_cycle(app_config: AppConfig) -> None:
@@ -348,3 +392,134 @@ def test_cycle_already_ran_helper(client: TestClient) -> None:
     payload = _submit(client)
     sqlite = client.app.state.sqlite
     assert cycle_already_ran(sqlite, payload["task_id"]) is True
+
+
+def test_scored_battle_triggers_mastery_review_in_learning_cycle(client: TestClient) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="Post-battle mastery probe")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+
+    payload = _submit(client)
+    task_id = payload["task_id"]
+    details = _cycle_audit_details(sqlite, task_id)
+    assert details["cycle_ran"] is True
+    assert details["mastery_reviewed"] >= 1
+    assert _mastery_audit_count(sqlite, skill_id, task_id) >= 1
+
+
+def test_eligible_active_move_becomes_mastered_through_post_battle_cycle(
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="Eligible mastery target")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+
+    payload = _submit(client)
+    row = sqlite.execute("SELECT status FROM skills WHERE id = ?", (skill_id,)).fetchone()
+    assert row["status"] == "mastered"
+    details = _cycle_audit_details(sqlite, payload["task_id"])
+    assert details["mastery_promoted"] >= 1
+    learning = payload.get("post_battle_learning") or {}
+    summary_lines = learning.get("summary_lines") or []
+    assert any("promoted to mastered" in line for line in summary_lines)
+
+
+def test_ineligible_active_move_remains_active_through_post_battle_cycle(
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="Low evidence active")
+    _seed_active_usage(sqlite, skill_id, usage_count=2, helped_count=2)
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+
+    _submit(client)
+    row = sqlite.execute("SELECT status FROM skills WHERE id = ?", (skill_id,)).fetchone()
+    assert row["status"] == "active"
+
+
+def test_already_mastered_move_not_re_promoted_through_post_battle_cycle(
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="Already mastered")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    review = client.post("/api/moves/mastery/review")
+    assert review.status_code == 200
+    assert review.json()["promoted_to_mastered"] >= 1
+    row = sqlite.execute("SELECT status FROM skills WHERE id = ?", (skill_id,)).fetchone()
+    assert row["status"] == "mastered"
+    audits_before = _mastery_audit_count(sqlite, skill_id)
+
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+    _submit(client)
+
+    row = sqlite.execute("SELECT status FROM skills WHERE id = ?", (skill_id,)).fetchone()
+    assert row["status"] == "mastered"
+    assert _mastery_audit_count(sqlite, skill_id) == audits_before
+
+
+def test_mastery_review_in_cycle_writes_no_xp_ledger_rows(client: TestClient) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="No XP mastery")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+    before = _xp_ledger_count(sqlite)
+
+    _submit(client)
+
+    assert _xp_ledger_count(sqlite) == before + 1
+
+
+def test_mastery_review_in_cycle_does_not_change_evolution_or_avatar(
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="No evolution mastery")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    before = sqlite.execute(
+        "SELECT evolution_stage, current_avatar_genome_id FROM agents WHERE id = ?",
+        (agent["id"],),
+    ).fetchone()
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+
+    _submit(client)
+
+    after = sqlite.execute(
+        "SELECT evolution_stage, current_avatar_genome_id FROM agents WHERE id = ?",
+        (agent["id"],),
+    ).fetchone()
+    assert str(after["evolution_stage"]) == str(before["evolution_stage"])
+    assert after["current_avatar_genome_id"] == before["current_avatar_genome_id"]
+    row = sqlite.execute("SELECT status FROM skills WHERE id = ?", (skill_id,)).fetchone()
+    assert row["status"] == "mastered"
+
+
+def test_mastery_review_in_cycle_does_not_create_evolution_event(
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    kuzu = client.app.state.kuzu
+    agent = _agent_row(sqlite)
+    skill_id = _create_active_skill(client, name="No evolution event")
+    _seed_active_usage(sqlite, skill_id, usage_count=8, helped_count=8)
+    before = _evolution_event_count(kuzu)
+    _seed_pytest_pattern_battles(sqlite, str(agent["id"]), count=2)
+
+    _submit(client)
+
+    assert _evolution_event_count(kuzu) == before
