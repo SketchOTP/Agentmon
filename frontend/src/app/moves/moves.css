@@ -122,6 +122,54 @@
   color: #fde68a;
 }
 
+.move-readiness-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: #c4b5fd;
+  border-color: color-mix(in srgb, #c4b5fd 45%, var(--border));
+}
+
+.move-readiness-unproven {
+  color: var(--muted);
+}
+
+.move-readiness-testing {
+  color: #93c5fd;
+  border-color: color-mix(in srgb, #93c5fd 45%, var(--border));
+}
+
+.move-readiness-reliable {
+  color: #86efac;
+  border-color: color-mix(in srgb, #86efac 45%, var(--border));
+}
+
+.move-readiness-needs-review {
+  color: #fde68a;
+  border-color: color-mix(in srgb, #fde68a 45%, var(--border));
+}
+
+.move-readiness-harmful {
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #fca5a5 45%, var(--border));
+}
+
+.move-readiness-dormant {
+  color: #a8a29e;
+  border-color: color-mix(in srgb, #a8a29e 45%, var(--border));
+}
+
+.move-readiness-reason {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .move-name {
   margin: 0;
   font-size: 1rem;

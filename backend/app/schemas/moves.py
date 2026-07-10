@@ -22,6 +22,8 @@ class MoveSkill(BaseModel):
     status: str = "candidate"
     trust_level: str = "untrusted"
     usage: MoveSkillUsage = Field(default_factory=MoveSkillUsage)
+    readiness_label: str = "unproven"
+    readiness_reason: str = "No battle usage yet."
 
 
 class MovesResponse(BaseModel):

@@ -64,6 +64,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_agent_summary.py` **(must-include)**
 - `tests/test_foundation.py`
 - `tests/test_golden_eval.py`
+- `tests/test_move_readiness.py`
 - `tests/test_origin.py`
 - `tests/test_research.py`
 - `tests/test_research_evaluator_structured_output.py`
@@ -235,7 +236,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `xp_ledger`
 
 - **Spec columns (9):** `id`, `agent_id`, `task_id`, `related_skill_id`, `event_type`, `xp_delta`, `reason`, `source_evaluation_id`, `created_at`
-- **Consumer files:** 13
+- **Consumer files:** 14
 - **Extracted column-ref hits:** 111
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -253,6 +254,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_research.py` | `event_type`, `xp_delta` |
 | `tests/test_schema_completeness.py` | `xp_delta` |
 | `tests/test_tasks.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
+| `tests/test_move_readiness.py` | `*` / COUNT / existence only |
 | `tests/test_xp_ledger_triggers.py` | `xp_delta` |
 | `tests/test_xp_service.py` | `agent_id`, `created_at`, `event_type`, `id`, `reason`, `xp_delta` |
 
@@ -275,7 +277,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 ### `skills` **CORE**
 
 - **Spec columns (21):** `id`, `name`, `purpose`, `domain`, `version`, `status`, `trust_level`, `procedure`, `inputs_schema_json`, `outputs_schema_json`, `safety_notes`, `pinned`, `usage_count`, `success_count`, `failure_count`, `success_rate`, `avg_score_delta`, `token_cost_avg`, `created_at`, `updated_at`, `last_used_at`
-- **Consumer files:** 7
+- **Consumer files:** 8
 - **Extracted column-ref hits:** 53
 - **Mismatch count:** 0
 - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
@@ -287,6 +289,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/xp_service.py` | `*` / COUNT / existence only |
 | `tests/test_agent_summary.py` ★ | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
 | `tests/test_foundation.py` | `created_at`, `domain`, `id`, `purpose`, `updated_at` |
+| `tests/test_move_readiness.py` | `status`, `trust_level` |
 | `tests/test_skill_lifecycle_service.py` | `created_at`, `domain`, `id`, `last_used_at`, `pinned`, `purpose`, `status`, `trust_level`, `updated_at` |
 | `tests/test_xp_service.py` | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |
 

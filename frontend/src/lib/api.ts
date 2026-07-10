@@ -240,6 +240,8 @@ export type MoveSkill = {
   status: string;
   trust_level: string;
   usage: MoveSkillUsage;
+  readiness_label: string;
+  readiness_reason: string;
 };
 
 export type MovesResponse = {

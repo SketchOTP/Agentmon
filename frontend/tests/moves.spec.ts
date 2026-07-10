@@ -20,6 +20,8 @@ const mockMovesWithUsage = {
         last_used_at: "2026-01-02T00:00:00Z",
         last_task_id: "task-abc-123",
       },
+      readiness_label: "testing",
+      readiness_reason: "2 uses, not enough evidence.",
     },
   ],
 };
@@ -44,6 +46,8 @@ const mockMovesEmptyUsage = {
         last_used_at: null,
         last_task_id: null,
       },
+      readiness_label: "unproven",
+      readiness_reason: "No battle usage yet.",
     },
   ],
 };
@@ -60,10 +64,34 @@ test.describe("Moves page usage telemetry", () => {
 
     await page.goto("/moves");
     await expect(page.getByText("Checklist Move")).toBeVisible();
-    await expect(page.getByText("Uses")).toBeVisible();
+    await expect(page.locator(".move-usage-stat", { hasText: /^Uses/ })).toBeVisible();
     await expect(page.locator("strong", { hasText: "2" })).toBeVisible();
-    await expect(page.getByText("Helped")).toBeVisible();
+    await expect(page.locator(".move-usage-stat", { hasText: /^Helped/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /task task-abc/ })).toBeVisible();
+  });
+
+  test("displays readiness label and reason from API", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockMovesWithUsage,
+          skills: [
+            {
+              ...mockMovesWithUsage.skills[0],
+              readiness_label: "reliable",
+              readiness_reason: "8 uses, 7 helped, 0 hurt.",
+            },
+          ],
+        }),
+      }),
+    );
+
+    await page.goto("/moves");
+    await expect(page.getByText("Readiness: Reliable")).toBeVisible();
+    await expect(page.getByText("8 uses, 7 helped, 0 hurt.")).toBeVisible();
+    await expect(page.getByText(/not mastery or rank/i)).toBeVisible();
   });
 
   test("renders empty usage state cleanly", async ({ page }) => {
@@ -77,6 +105,6 @@ test.describe("Moves page usage telemetry", () => {
 
     await page.goto("/moves");
     await expect(page.getByText("Unused Move")).toBeVisible();
-    await expect(page.getByText("No battle usage yet")).toBeVisible();
+    await expect(page.locator(".move-usage-empty")).toHaveText("No battle usage yet");
   });
 });

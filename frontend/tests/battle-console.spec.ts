@@ -71,6 +71,8 @@ const mockMovesBefore = {
         last_used_at: null,
         last_task_id: null,
       },
+      readiness_label: "unproven",
+      readiness_reason: "No battle usage yet.",
     },
   ],
 };
@@ -95,6 +97,8 @@ const mockMovesWithDebugAndRecipe = {
         last_used_at: "2026-01-01T00:00:00Z",
         last_task_id: "task-old",
       },
+      readiness_label: "testing",
+      readiness_reason: "1 uses, not enough evidence.",
     },
     {
       id: "skill-recipe",
@@ -111,6 +115,8 @@ const mockMovesWithDebugAndRecipe = {
         last_used_at: null,
         last_task_id: null,
       },
+      readiness_label: "unproven",
+      readiness_reason: "No battle usage yet.",
     },
     {
       id: "skill-archived",
@@ -127,6 +133,8 @@ const mockMovesWithDebugAndRecipe = {
         last_used_at: null,
         last_task_id: null,
       },
+      readiness_label: "unproven",
+      readiness_reason: "No battle usage yet.",
     },
   ],
 };
@@ -144,6 +152,8 @@ const mockMovesAfter = {
         last_used_at: "2026-01-02T00:00:00Z",
         last_task_id: "task-1",
       },
+      readiness_label: "testing",
+      readiness_reason: "1 uses, not enough evidence.",
     },
   ],
 };

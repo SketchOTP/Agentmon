@@ -18,6 +18,7 @@ from app.schemas.moves import (
     MovesResponse,
     PatchMoveRequest,
 )
+from app.services.move_readiness_service import compute_move_readiness
 from app.services.skill_lifecycle_service import SkillLifecycleService
 from app.services.skill_usage_service import aggregate_usage_for_skills
 
@@ -66,6 +67,15 @@ def _row_to_move_skill(
     usage_stats: dict[str, dict] | None = None,
 ) -> MoveSkill:
     stats = (usage_stats or {}).get(row["id"], {})
+    usage = MoveSkillUsage(
+        usage_count=int(stats.get("usage_count", 0)),
+        helped_count=int(stats.get("helped_count", 0)),
+        hurt_count=int(stats.get("hurt_count", 0)),
+        irrelevant_count=int(stats.get("irrelevant_count", 0)),
+        last_used_at=stats.get("last_used_at"),
+        last_task_id=stats.get("last_task_id"),
+    )
+    readiness = compute_move_readiness(usage)
     return MoveSkill(
         id=row["id"],
         name=row["name"],
@@ -73,14 +83,9 @@ def _row_to_move_skill(
         domain=row["domain"],
         status=row["status"],
         trust_level=row["trust_level"],
-        usage=MoveSkillUsage(
-            usage_count=int(stats.get("usage_count", 0)),
-            helped_count=int(stats.get("helped_count", 0)),
-            hurt_count=int(stats.get("hurt_count", 0)),
-            irrelevant_count=int(stats.get("irrelevant_count", 0)),
-            last_used_at=stats.get("last_used_at"),
-            last_task_id=stats.get("last_task_id"),
-        ),
+        usage=usage,
+        readiness_label=readiness.label,
+        readiness_reason=readiness.reason,
     )
 
 
