@@ -15,6 +15,31 @@ class AvatarConsistencyReview(BaseModel):
     reasons: list[str] = Field(default_factory=list)
 
 
+class AvatarEvolutionImageReviewResponse(BaseModel):
+    decision: str = Field(
+        description=(
+            "generated | prompt_ready | already_generated | blocked | "
+            "needs_evolution_event | needs_evolved_genome"
+        ),
+    )
+    reason: str
+    generated: bool = False
+    idempotent: bool = False
+    mode: str | None = Field(default=None, description="prompt_only | provider")
+    status: str | None = Field(default=None, description="pending_manual_image | generated")
+    agent_id: str
+    evolution_event_id: str | None = None
+    avatar_genome_id: str | None = None
+    genome_version: int | None = None
+    avatar_image_id: str | None = None
+    image_path: str | None = None
+    avatar_prompt: str | None = None
+    prompt_metadata: dict[str, object] | None = None
+    provider_id: str | None = None
+    provider_model: str | None = None
+    inspection_note: str = ""
+
+
 class AvatarEvolutionGenomeReviewResponse(BaseModel):
     decision: str = Field(
         description=(

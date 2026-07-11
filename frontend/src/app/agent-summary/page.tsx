@@ -7,16 +7,19 @@ import LoadingState from "@/components/LoadingState";
 import {
   type AgentSummaryResponse,
   type AvatarEvolutionGenomeReviewResponse,
+  type AvatarEvolutionImageReviewResponse,
   type EvolutionReadinessResponse,
   type EvolutionReviewResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchEvolutionReadiness,
   runAvatarEvolutionGenomeReview,
+  runAvatarEvolutionImageReview,
   runEvolutionReview,
 } from "@/lib/api";
 
 import AvatarEvolutionGenomePanel from "@/components/AvatarEvolutionGenomePanel";
+import AvatarEvolutionImagePanel from "@/components/AvatarEvolutionImagePanel";
 import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 
@@ -124,10 +127,13 @@ export default function AgentSummaryPage() {
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
+  const [avatarImageReview, setAvatarImageReview] =
+    useState<AvatarEvolutionImageReviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
+  const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
 
@@ -185,6 +191,20 @@ export default function AgentSummaryPage() {
       );
     } finally {
       setAvatarGenomeReviewing(false);
+    }
+  }, []);
+
+  const handleAvatarImageReview = useCallback(async () => {
+    setAvatarImageReviewing(true);
+    try {
+      const review = await runAvatarEvolutionImageReview();
+      setAvatarImageReview(review);
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to review avatar evolution image",
+      );
+    } finally {
+      setAvatarImageReviewing(false);
     }
   }, []);
 
@@ -271,6 +291,11 @@ export default function AgentSummaryPage() {
               review={avatarGenomeReview}
               onReview={() => void handleAvatarGenomeReview()}
               reviewing={avatarGenomeReviewing}
+            />
+            <AvatarEvolutionImagePanel
+              review={avatarImageReview}
+              onReview={() => void handleAvatarImageReview()}
+              reviewing={avatarImageReviewing}
             />
           </article>
 

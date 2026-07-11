@@ -8,6 +8,7 @@ import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
   type AvatarEvolutionGenomeReviewResponse,
+  type AvatarEvolutionImageReviewResponse,
   type EvolutionReadinessResponse,
   type EvolutionReviewResponse,
   type MoveSkill,
@@ -20,6 +21,7 @@ import {
   fetchJson,
   fetchMoves,
   runAvatarEvolutionGenomeReview,
+  runAvatarEvolutionImageReview,
   runEvolutionReview,
 } from "@/lib/api";
 
@@ -42,10 +44,13 @@ export default function BattleConsolePage() {
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
+  const [avatarImageReview, setAvatarImageReview] =
+    useState<AvatarEvolutionImageReviewResponse | null>(null);
   const [growthLoading, setGrowthLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
+  const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
   const [growthError, setGrowthError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
 
@@ -126,6 +131,20 @@ export default function BattleConsolePage() {
       );
     } finally {
       setAvatarGenomeReviewing(false);
+    }
+  }, []);
+
+  const handleAvatarImageReview = useCallback(async () => {
+    setAvatarImageReviewing(true);
+    try {
+      const review = await runAvatarEvolutionImageReview();
+      setAvatarImageReview(review);
+    } catch (err) {
+      setReadinessError(
+        err instanceof Error ? err.message : "Failed to review avatar evolution image",
+      );
+    } finally {
+      setAvatarImageReviewing(false);
     }
   }, []);
 
@@ -245,12 +264,15 @@ export default function BattleConsolePage() {
         readiness={readiness}
         evolutionReview={evolutionReview}
         avatarGenomeReview={avatarGenomeReview}
+        avatarImageReview={avatarImageReview}
         readinessLoading={readinessLoading}
         readinessError={readinessError}
         onEvolutionReview={() => void handleEvolutionReview()}
         onAvatarGenomeReview={() => void handleAvatarGenomeReview()}
+        onAvatarImageReview={() => void handleAvatarImageReview()}
         evolutionReviewing={evolutionReviewing}
         avatarGenomeReviewing={avatarGenomeReviewing}
+        avatarImageReviewing={avatarImageReviewing}
         loading={growthLoading}
         error={growthError}
       />

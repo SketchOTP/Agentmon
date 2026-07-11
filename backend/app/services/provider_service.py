@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import sqlite3
 import time
@@ -488,6 +489,41 @@ class ProviderService:
             notes=report.error or "",
         )
         return report
+
+    def generate_image(self, provider: dict[str, Any], prompt: str) -> bytes:
+        """Generate image bytes via configured image provider only (never chat/completion)."""
+        if provider.get("provider_role") != "image":
+            raise ValueError("provider must have role image")
+        if provider["provider_type"] == "prompt_only":
+            raise ValueError("prompt_only image provider cannot generate images")
+
+        base = provider["base_url"].rstrip("/")
+        model = provider["default_model"] or "dall-e-2"
+        timeout = float(provider["timeout_seconds"])
+        status, body = self._http_post(
+            f"{base}/images/generations",
+            self._headers(provider),
+            json.dumps(
+                {
+                    "model": model,
+                    "prompt": prompt,
+                    "n": 1,
+                    "size": "256x256",
+                    "response_format": "b64_json",
+                }
+            ).encode(),
+            timeout,
+        )
+        if status != 200:
+            raise RuntimeError(f"image generation failed: HTTP {status}")
+        parsed = json.loads(body)
+        data = parsed.get("data") or []
+        if not data:
+            raise RuntimeError("image generation response missing data")
+        b64_payload = data[0].get("b64_json")
+        if not isinstance(b64_payload, str) or not b64_payload:
+            raise RuntimeError("image generation response missing b64_json")
+        return base64.b64decode(b64_payload)
 
     def run_startup_probes(self, config: AppConfig) -> list[ProviderCapabilityReport]:
         self.seed_defaults(config)

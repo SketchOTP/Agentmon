@@ -567,4 +567,81 @@ test.describe("Battle Console autonomous moves", () => {
     );
     await expect(page.getByRole("img", { name: /avatar/i })).toHaveCount(0);
   });
+
+  test("shows avatar evolution image prompt-ready state without genome mutation claim", async ({
+    page,
+  }) => {
+    await stubRoutes(page);
+    await page.route("**/api/agent/avatar/evolution-image-review", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          decision: "prompt_ready",
+          reason: "Evolved avatar prompt ready for manual image generation.",
+          generated: true,
+          idempotent: false,
+          mode: "prompt_only",
+          status: "pending_manual_image",
+          agent_id: agentId,
+          evolution_event_id: "evt-1",
+          avatar_genome_id: "genome-2",
+          genome_version: 2,
+          avatar_image_id: "img-2",
+          image_path: "pending_manual_image/genome-2",
+          avatar_prompt: "Base species: fox.",
+          prompt_metadata: { locked_traits_preserved: true },
+          provider_id: "default_image",
+          provider_model: "",
+          inspection_note: "Evolved avatar prompt ready for manual image generation.",
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("avatar-evolution-image-panel")).toBeVisible();
+    await page.getByTestId("avatar-evolution-image-review-btn").click();
+    await expect(page.getByTestId("avatar-evolution-image-prompt-ready")).toContainText(
+      "Evolved avatar prompt ready for manual image generation.",
+    );
+    await expect(page.getByTestId("avatar-evolution-image-panel")).not.toContainText(
+      /genome updated/i,
+    );
+    await expect(page.getByTestId("avatar-evolution-image-panel")).not.toContainText(
+      /genome mutated/i,
+    );
+  });
+
+  test("shows evolved avatar image generated state", async ({ page }) => {
+    await stubRoutes(page);
+    await page.route("**/api/agent/avatar/evolution-image-review", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          decision: "generated",
+          reason: "Evolved avatar image generated.",
+          generated: true,
+          idempotent: false,
+          mode: "provider",
+          status: "generated",
+          agent_id: agentId,
+          evolution_event_id: "evt-1",
+          avatar_genome_id: "genome-2",
+          genome_version: 2,
+          avatar_image_id: "img-2",
+          image_path: "/avatars/genome-2.png",
+          avatar_prompt: "Base species: fox.",
+          prompt_metadata: { locked_traits_preserved: true },
+          provider_id: "default_image",
+          provider_model: "dall-e-2",
+          inspection_note: "Evolved avatar image generated.",
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await page.getByTestId("avatar-evolution-image-review-btn").click();
+    await expect(page.getByTestId("avatar-evolution-image-generated")).toContainText(
+      "Evolved avatar image generated.",
+    );
+  });
 });

@@ -62,6 +62,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/evolution_readiness_service.py`
 - `app/services/evolution_governance_service.py`
 - `app/services/avatar_evolution_service.py`
+- `app/services/avatar_image_regeneration_service.py`
 - `app/services/librarian_decision_service.py`
 - `app/services/probation_move_trial_service.py`
 - `app/services/move_mastery_readiness_service.py`
@@ -88,6 +89,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evolution_readiness.py`
 - `tests/test_evolution_governance.py`
 - `tests/test_avatar_evolution_genome.py`
+- `tests/test_avatar_evolution_image.py`
 - `tests/test_origin.py`
 - `tests/test_research.py`
 - `tests/test_research_evaluator_structured_output.py`
@@ -177,6 +179,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/evolution_readiness_service.py` | `created_at`, `evolution_stage`, `id`, `level`, `total_xp` |
 | `app/services/evolution_governance_service.py` | `evolution_stage`, `id`, `updated_at` |
 | `app/services/avatar_evolution_service.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `updated_at` |
+| `app/services/avatar_image_regeneration_service.py` | `current_avatar_genome_id`, `id` |
 | `tests/schema_foundation_helpers.py` | `created_at`, `id`, `updated_at` |
 | `tests/test_agent_summary.py` ★ | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 | `tests/test_foundation.py` | `created_at`, `id`, `updated_at` |
@@ -191,6 +194,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_evolution_readiness.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `level`, `total_xp` |
 | `tests/test_evolution_governance.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `total_xp` |
 | `tests/test_avatar_evolution_genome.py` | `current_avatar_genome_id`, `id` |
+| `tests/test_avatar_evolution_image.py` | `current_avatar_genome_id`, `id` |
 | `tests/test_xp_service.py` | `created_at`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 
 ### `tasks` **CORE**
@@ -420,8 +424,8 @@ _No consumer SQL references found (DDL/registry only)._
 | `audit_log` | `app/api/audit_ledger.py`, `app/audit/logger.py`, `tests/test_agent_summary.py`, `tests/test_move_lifecycle_operator.py` |
 ## Avatar / origin
 
-| `avatar_genomes` | `app/api/agent.py`, `app/services/avatar_evolution_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_origin.py` |
-| `avatar_images` | `app/services/origin_service.py`, `tests/test_origin.py` |
+| `avatar_genomes` | `app/api/agent.py`, `app/services/avatar_evolution_service.py`, `app/services/avatar_image_regeneration_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_avatar_evolution_image.py`, `tests/test_origin.py` |
+| `avatar_images` | `app/services/avatar_image_regeneration_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_avatar_evolution_image.py`, `tests/test_origin.py` |
 | `birth_certificates` | `app/api/agent.py`, `app/services/birth_certificate_service.py`, `tests/test_origin.py` |
 | `golden_eval_runs` | `app/services/golden_eval_service.py` |
 | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |

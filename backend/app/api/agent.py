@@ -23,7 +23,14 @@ from app.schemas.agent import (
 from app.schemas.genomes import BirthCertificate
 from app.audit.logger import AuditLogger
 from app.permissions.models import PermissionScope, check_permission
-from app.schemas.avatar_evolution import AvatarEvolutionGenomeReviewResponse
+from app.schemas.avatar_evolution import (
+    AvatarEvolutionGenomeReviewResponse,
+    AvatarEvolutionImageReviewResponse,
+)
+from app.services.avatar_image_regeneration_service import (
+    avatar_evolution_image_to_response,
+    review_avatar_evolution_image,
+)
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
 from app.schemas.evolution_review import EvolutionReviewResponse
 from app.services.avatar_evolution_service import (
@@ -359,3 +366,44 @@ def avatar_evolution_genome_review(
         raise HTTPException(status_code=500, detail="avatar evolution genome review failed") from exc
 
     return AvatarEvolutionGenomeReviewResponse(**avatar_evolution_genome_to_response(record))
+
+
+@router.post("/avatar/evolution-image-review", response_model=AvatarEvolutionImageReviewResponse)
+def avatar_evolution_image_review(
+    request: Request,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> AvatarEvolutionImageReviewResponse:
+    """Regenerate avatar image/prompt from approved evolved AvatarGenome — no genome mutation."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    provider_service = request.app.state.provider_service
+    data_dir = request.app.state.config.data_dir
+    try:
+        record = review_avatar_evolution_image(
+            sqlite,
+            kuzu_conn,
+            audit,
+            provider_service,
+            data_dir,
+            agent_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        audit.log(
+            actor="avatar_evolution_image",
+            action="avatar_evolution_image_review",
+            resource=f"agent:{agent_id}",
+            details={"error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="avatar evolution image review failed") from exc
+
+    return AvatarEvolutionImageReviewResponse(**avatar_evolution_image_to_response(record))

@@ -1,10 +1,12 @@
 import type {
   AgentProfile,
   AvatarEvolutionGenomeReviewResponse,
+  AvatarEvolutionImageReviewResponse,
   EvolutionReadinessResponse,
   EvolutionReviewResponse,
 } from "@/lib/api";
 import AvatarEvolutionGenomePanel from "@/components/AvatarEvolutionGenomePanel";
+import AvatarEvolutionImagePanel from "@/components/AvatarEvolutionImagePanel";
 import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 
@@ -13,12 +15,15 @@ type AgentGrowthPanelProps = {
   readiness?: EvolutionReadinessResponse | null;
   evolutionReview?: EvolutionReviewResponse | null;
   avatarGenomeReview?: AvatarEvolutionGenomeReviewResponse | null;
+  avatarImageReview?: AvatarEvolutionImageReviewResponse | null;
   readinessLoading?: boolean;
   readinessError?: string | null;
   onEvolutionReview?: () => void;
   onAvatarGenomeReview?: () => void;
+  onAvatarImageReview?: () => void;
   evolutionReviewing?: boolean;
   avatarGenomeReviewing?: boolean;
+  avatarImageReviewing?: boolean;
   loading?: boolean;
   error?: string | null;
 };
@@ -28,12 +33,15 @@ export default function AgentGrowthPanel({
   readiness = null,
   evolutionReview = null,
   avatarGenomeReview = null,
+  avatarImageReview = null,
   readinessLoading = false,
   readinessError = null,
   onEvolutionReview,
   onAvatarGenomeReview,
+  onAvatarImageReview,
   evolutionReviewing = false,
   avatarGenomeReviewing = false,
+  avatarImageReviewing = false,
   loading = false,
   error = null,
 }: AgentGrowthPanelProps) {
@@ -111,6 +119,12 @@ export default function AgentGrowthPanel({
         review={avatarGenomeReview}
         onReview={onAvatarGenomeReview}
         reviewing={avatarGenomeReviewing}
+        compact
+      />
+      <AvatarEvolutionImagePanel
+        review={avatarImageReview}
+        onReview={onAvatarImageReview}
+        reviewing={avatarImageReviewing}
         compact
       />
     </section>

@@ -572,6 +572,33 @@ export function runAvatarEvolutionGenomeReview(): Promise<AvatarEvolutionGenomeR
   );
 }
 
+export type AvatarEvolutionImageReviewResponse = {
+  decision: string;
+  reason: string;
+  generated: boolean;
+  idempotent: boolean;
+  mode: string | null;
+  status: string | null;
+  agent_id: string;
+  evolution_event_id: string | null;
+  avatar_genome_id: string | null;
+  genome_version: number | null;
+  avatar_image_id: string | null;
+  image_path: string | null;
+  avatar_prompt: string | null;
+  prompt_metadata: Record<string, unknown> | null;
+  provider_id: string | null;
+  provider_model: string | null;
+  inspection_note: string;
+};
+
+export function runAvatarEvolutionImageReview(): Promise<AvatarEvolutionImageReviewResponse> {
+  return fetchJson<AvatarEvolutionImageReviewResponse>(
+    "/api/agent/avatar/evolution-image-review",
+    { method: "POST" },
+  );
+}
+
 export type BrainMapNode = {
   id: string;
   label: string;
