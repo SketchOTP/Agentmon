@@ -243,9 +243,12 @@ def review_agent_evolution(
     kuzu_conn: kuzu.Connection,
     audit: AuditLogger,
     agent_id: str,
+    *,
+    readiness: dict[str, Any] | None = None,
 ) -> EvolutionReviewRecord:
     """Compute readiness, run governance, persist EvolutionEvent and stage when eligible."""
-    readiness = evaluate_evolution_readiness(sqlite, kuzu_conn, agent_id)
+    if readiness is None:
+        readiness = evaluate_evolution_readiness(sqlite, kuzu_conn, agent_id)
     previous_stage = str(readiness["current_stage"])
     candidate_next = readiness.get("candidate_next_stage")
     reviewed_at = _utc_now()

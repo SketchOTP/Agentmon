@@ -7,16 +7,33 @@ import logging
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import kuzu
 
 from app.audit.logger import AuditLogger
 from app.schemas.validation_schemas import TruthAuditResult
+from app.services.avatar_evolution_service import (
+    avatar_evolution_genome_to_response,
+    review_avatar_evolution_genome,
+)
+from app.services.avatar_image_regeneration_service import (
+    avatar_evolution_image_to_response,
+    review_avatar_evolution_image,
+)
+from app.services.evolution_governance_service import (
+    evolution_review_to_response,
+    review_agent_evolution,
+)
+from app.services.evolution_readiness_service import (
+    evaluate_evolution_readiness,
+    evolution_readiness_summary_line,
+)
 from app.services.move_mastery_governance_service import review_mastery_moves
 from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
-from app.services.evolution_readiness_service import evolution_readiness_summary_line
 from app.services.probation_review_service import review_probation_moves
+from app.services.provider_service import ProviderService
 from app.services.skillsmith_governance_service import evaluate_skillsmith_proposals
 from app.services.skillsmith_proposal_service import scan_and_propose_moves
 from app.services.xp_service import MASTERY_XP_REWARD
@@ -30,6 +47,7 @@ _MAX_PROPOSALS_PER_CYCLE = 5
 _MAX_GOVERNANCE_EVALS_PER_CYCLE = 10
 _MAX_PROBATION_REVIEWS_PER_CYCLE = 20
 _MAX_MASTERY_REVIEWS_PER_CYCLE = 20
+_MAX_EVOLUTION_REVIEWS_PER_CYCLE = 1
 
 _cycle_depth = 0
 
@@ -68,6 +86,9 @@ class PostBattleLearningSummary:
             "xp_awards": [],
         }
     )
+    evolution_review: dict[str, Any] = field(default_factory=dict)
+    avatar_genome_review: dict[str, Any] = field(default_factory=dict)
+    avatar_image_review: dict[str, Any] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -78,6 +99,9 @@ class PostBattleLearningSummary:
             "governance": dict(self.governance),
             "probation_review": dict(self.probation_review),
             "mastery_review": dict(self.mastery_review),
+            "evolution_review": dict(self.evolution_review),
+            "avatar_genome_review": dict(self.avatar_genome_review),
+            "avatar_image_review": dict(self.avatar_image_review),
             "errors": list(self.errors),
         }
 
@@ -90,6 +114,73 @@ def _severe_hallucination(truth: TruthAuditResult | None) -> bool:
     if truth is None:
         return False
     return bool(truth.hallucination_detected or truth.fake_source_detected)
+
+
+def _should_run_evolution_review(
+    sqlite: sqlite3.Connection,
+    kuzu_conn: kuzu.Connection,
+    agent_id: str,
+) -> tuple[bool, str]:
+    """Skip autonomous evolution when terminal stage or readiness is clearly blocked."""
+    try:
+        readiness = evaluate_evolution_readiness(sqlite, kuzu_conn, agent_id)
+    except ValueError:
+        return False, "agent_not_found"
+
+    if readiness.get("candidate_next_stage") is None:
+        return False, "final_evolution_stage"
+
+    blocking = list(readiness.get("blocking_reasons") or [])
+    if blocking:
+        return False, "readiness_blocked"
+
+    if str(readiness.get("readiness_label")) == "blocked":
+        return False, "readiness_blocked"
+
+    return True, ""
+
+
+def _genome_mutation_succeeded(genome: dict[str, Any]) -> bool:
+    return str(genome.get("decision")) in {"mutated", "already_mutated"}
+
+
+def _format_autonomous_evolution_summary_lines(summary: dict[str, Any]) -> list[str]:
+    if not summary.get("cycle_ran"):
+        return []
+
+    evolution = summary.get("evolution_review")
+    if not isinstance(evolution, dict) or not evolution:
+        return []
+
+    lines: list[str] = []
+    if evolution.get("evolved"):
+        previous_stage = evolution.get("previous_stage")
+        new_stage = evolution.get("new_stage")
+        lines.append(
+            f"Evolution review: AgentMon evolved from {previous_stage} to {new_stage}."
+        )
+    elif evolution.get("decision") == "needs_more_evidence":
+        lines.append("Evolution review: needs more evidence.")
+    elif evolution.get("decision") == "blocked":
+        lines.append("Evolution review: blocked.")
+
+    genome = summary.get("avatar_genome_review")
+    if isinstance(genome, dict) and _genome_mutation_succeeded(genome):
+        lines.append("Avatar genome updated for new stage.")
+
+    image = summary.get("avatar_image_review")
+    if isinstance(image, dict) and image:
+        status = str(image.get("status") or "")
+        decision = str(image.get("decision") or "")
+        mode = str(image.get("mode") or "")
+        if status == "pending_manual_image" or (
+            decision == "prompt_ready" and mode == "prompt_only"
+        ):
+            lines.append("Avatar prompt ready for manual image generation.")
+        elif decision in {"generated", "already_generated"} and image.get("generated"):
+            lines.append("Avatar image generated.")
+
+    return lines
 
 
 def cycle_already_ran(sqlite: sqlite3.Connection, task_id: str) -> bool:
@@ -132,6 +223,9 @@ def _audit_cycle(
             if err.startswith("mastery_review:")
         ],
         "mastery_decisions": dict(summary.mastery_review),
+        "evolution_review": dict(summary.evolution_review),
+        "avatar_genome_review": dict(summary.avatar_genome_review),
+        "avatar_image_review": dict(summary.avatar_image_review),
         "skipped_reason": skipped_reason,
         "errors": list(summary.errors),
         "created_at": _utc_now(),
@@ -156,6 +250,9 @@ def maybe_run_post_battle_learning_cycle(
     xp_sync_succeeded: bool,
     enabled: bool = True,
     mastery_xp_reward: int = MASTERY_XP_REWARD,
+    agent_id: str | None = None,
+    provider_service: ProviderService | None = None,
+    data_dir: Path | None = None,
 ) -> PostBattleLearningSummary:
     """Run bounded learning cycle once per task after scored battle completion."""
     global _cycle_depth
@@ -189,6 +286,20 @@ def maybe_run_post_battle_learning_cycle(
         return summary
 
     summary = PostBattleLearningSummary(ran=True, reason="scored_battle_completed")
+    evolution_readiness_snapshot: dict[str, Any] | None = None
+    if agent_id:
+        should_run_evolution, evolution_skip_reason = _should_run_evolution_review(
+            sqlite, kuzu_conn, agent_id
+        )
+        if should_run_evolution:
+            evolution_readiness_snapshot = evaluate_evolution_readiness(
+                sqlite, kuzu_conn, agent_id
+            )
+        elif evolution_skip_reason:
+            summary.evolution_review = {
+                "skipped": True,
+                "reason": evolution_skip_reason,
+            }
     _cycle_depth += 1
     try:
         try:
@@ -256,6 +367,74 @@ def maybe_run_post_battle_learning_cycle(
         except Exception as exc:
             logger.exception("post-battle mastery review failed task_id=%s", task_id)
             summary.errors.append(f"mastery_review: {exc}")
+
+        if evolution_readiness_snapshot is not None:
+            try:
+                evolution_record = review_agent_evolution(
+                    sqlite,
+                    kuzu_conn,
+                    audit,
+                    agent_id,
+                    readiness=evolution_readiness_snapshot,
+                )
+                summary.evolution_review = evolution_review_to_response(
+                    evolution_record
+                )
+
+                if (
+                    evolution_record.evolved
+                    and evolution_record.evolution_event_id
+                ):
+                    try:
+                        genome_record = review_avatar_evolution_genome(
+                            sqlite,
+                            kuzu_conn,
+                            audit,
+                            agent_id,
+                            evolution_event_id=evolution_record.evolution_event_id,
+                        )
+                        summary.avatar_genome_review = (
+                            avatar_evolution_genome_to_response(genome_record)
+                        )
+
+                        if _genome_mutation_succeeded(summary.avatar_genome_review):
+                            if provider_service is not None and data_dir is not None:
+                                try:
+                                    image_record = review_avatar_evolution_image(
+                                        sqlite,
+                                        kuzu_conn,
+                                        audit,
+                                        provider_service,
+                                        data_dir,
+                                        agent_id,
+                                        evolution_event_id=evolution_record.evolution_event_id,
+                                    )
+                                    summary.avatar_image_review = (
+                                        avatar_evolution_image_to_response(
+                                            image_record
+                                        )
+                                    )
+                                except Exception as exc:
+                                    logger.exception(
+                                        "post-battle avatar image regen failed task_id=%s",
+                                        task_id,
+                                    )
+                                    summary.errors.append(f"avatar_image: {exc}")
+                            else:
+                                summary.errors.append(
+                                    "avatar_image: provider_service or data_dir missing"
+                                )
+                    except Exception as exc:
+                        logger.exception(
+                            "post-battle avatar genome mutation failed task_id=%s",
+                            task_id,
+                        )
+                        summary.errors.append(f"avatar_genome: {exc}")
+            except Exception as exc:
+                logger.exception(
+                    "post-battle evolution review failed task_id=%s", task_id
+                )
+                summary.errors.append(f"evolution_review: {exc}")
     finally:
         _cycle_depth -= 1
 
@@ -365,7 +544,11 @@ def format_learning_summary_lines_with_mastery(
     lines = format_learning_summary_lines(summary)
     if summary.get("cycle_ran") and task_id and not summary.get("mastery_decisions"):
         lines = lines + mastery_readiness_summary_for_task(sqlite, task_id)
-    if kuzu_conn is not None and agent_id:
+
+    evolution_lines = _format_autonomous_evolution_summary_lines(summary)
+    if evolution_lines:
+        lines = lines + evolution_lines
+    elif kuzu_conn is not None and agent_id:
         readiness_line = evolution_readiness_summary_line(sqlite, kuzu_conn, agent_id)
         if readiness_line:
             lines = lines + [readiness_line]

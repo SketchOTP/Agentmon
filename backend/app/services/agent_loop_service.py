@@ -615,6 +615,9 @@ class AgentLoopService:
                 mastery_xp_reward=self._config.mastery_xp_reward
                 if self._config is not None
                 else MASTERY_XP_REWARD,
+                agent_id=agent["id"],
+                provider_service=self._providers,
+                data_dir=self._config.data_dir if self._config is not None else None,
             )
             audit_row = load_post_battle_learning_summaries(
                 self._sqlite, [task_id]
@@ -645,6 +648,9 @@ class AgentLoopService:
                             "governance_decisions": cycle.governance,
                             "probation_decisions": cycle.probation_review,
                             "mastery_decisions": cycle.mastery_review,
+                            "evolution_review": cycle.evolution_review,
+                            "avatar_genome_review": cycle.avatar_genome_review,
+                            "avatar_image_review": cycle.avatar_image_review,
                         },
                         task_id=task_id,
                         kuzu_conn=self._kuzu,

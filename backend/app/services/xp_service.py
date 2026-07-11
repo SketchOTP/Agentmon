@@ -269,12 +269,17 @@ def sync_agent_growth_state_from_ledger(
     sqlite: sqlite3.Connection,
     kuzu_conn: kuzu.Connection,
     agent_id: str,
+    *,
+    update_evolution_stage: bool = False,
 ) -> dict[str, Any]:
-    """Replay xp_ledger and project level/XP/evolution onto SQLite agents + Kuzu Agent.
+    """Replay xp_ledger and project level/XP onto SQLite agents + Kuzu Agent.
 
     Does not start or commit a transaction — callers own transaction boundaries.
     Evolution stage uses :func:`compute_hallucination_rate` (truth-audited attempts
     only) via :func:`collect_evolution_metrics`.
+
+    ``update_evolution_stage`` defaults to False so governed evolution remains the
+    automatic stage writer; explicit recompute passes True.
     """
     agent = sqlite.execute("SELECT * FROM agents WHERE id = ?", (agent_id,)).fetchone()
     if agent is None:
@@ -305,6 +310,9 @@ def sync_agent_growth_state_from_ledger(
         hallucination_rate=float(metrics["hallucination_rate"]),
         days_alive=int(metrics["days_alive"]),
     )
+    persisted_stage = str(agent["evolution_stage"])
+    if not update_evolution_stage:
+        evolution_stage = persisted_stage
     now = datetime.now(timezone.utc).isoformat()
 
     sqlite.execute(
@@ -555,7 +563,9 @@ def recompute_agent_level_from_ledger(
             "evolution_stage": str(agent["evolution_stage"]),
         }
 
-        growth = sync_agent_growth_state_from_ledger(sqlite, kuzu_conn, agent_id)
+        growth = sync_agent_growth_state_from_ledger(
+            sqlite, kuzu_conn, agent_id, update_evolution_stage=True
+        )
         after = {
             "level": growth["level"],
             "total_xp": growth["total_xp"],

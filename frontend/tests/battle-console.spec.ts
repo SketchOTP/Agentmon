@@ -52,6 +52,20 @@ function summaryBody(totalXp: number) {
 
 const emptyTasks = { tasks: [], limit: 50, offset: 0, total: 0 };
 
+const mockPostBattleEvolutionLearning = {
+  ran: true,
+  reason: "scored_battle_completed",
+  skillsmith: { proposals_created: 0, skipped: true },
+  governance: { evaluated: 0, promoted_to_probation: 0, rejected: 0 },
+  probation_review: { reviewed: 0, promoted_to_active: 0, continued: 0, rejected: 0 },
+  errors: [],
+  summary_lines: [
+    "Evolution review: AgentMon evolved from Hatchling to Trained.",
+    "Avatar genome updated for new stage.",
+    "Avatar prompt ready for manual image generation.",
+  ],
+};
+
 const mockPostBattleLearning = {
   ran: true,
   reason: "scored_battle_completed",
@@ -239,7 +253,10 @@ test.describe("Battle Console growth panel", () => {
 test.describe("Battle Console autonomous moves", () => {
   async function stubRoutes(
     page: import("@playwright/test").Page,
-    options?: { capturePost?: (body: Record<string, unknown>) => void },
+    options?: {
+      capturePost?: (body: Record<string, unknown>) => void;
+      postBattleLearning?: typeof mockPostBattleLearning;
+    },
   ) {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
@@ -281,7 +298,7 @@ test.describe("Battle Console autonomous moves", () => {
               ? "Operator/debug override"
               : 'Prompt/domain match: "debug"',
             move_usage: postBody.skill_ids ? completedTaskWithMoves.move_usage : [],
-            post_battle_learning: mockPostBattleLearning,
+            post_battle_learning: options?.postBattleLearning ?? mockPostBattleLearning,
           }),
         });
         return;
@@ -289,7 +306,16 @@ test.describe("Battle Console autonomous moves", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ tasks: [completedTaskWithMoves], limit: 50, offset: 0, total: 1 }),
+        body: JSON.stringify({
+          tasks: [
+            options?.postBattleLearning
+              ? { ...completedTaskWithMoves, post_battle_learning: options.postBattleLearning }
+              : completedTaskWithMoves,
+          ],
+          limit: 50,
+          offset: 0,
+          total: 1,
+        }),
       });
     });
   }
@@ -521,6 +547,21 @@ test.describe("Battle Console autonomous moves", () => {
       /avatar will regenerate/i,
     );
     await expect(page.getByTestId("evolution-governance-panel")).not.toContainText(/XP reward/i);
+  });
+
+  test("shows autonomous evolution summary without manual operator action", async ({ page }) => {
+    await stubRoutes(page, { postBattleLearning: mockPostBattleEvolutionLearning });
+    await page.goto("/battle-console");
+    await page.locator("#battle-prompt").fill("Help me debug this Python traceback");
+    await page.getByRole("button", { name: "Submit" }).click();
+
+    const learning = page.getByTestId("post-battle-learning").first();
+    await expect(learning).toBeVisible();
+    await expect(learning.getByText(/Evolution review: AgentMon evolved from Hatchling to Trained/i)).toBeVisible();
+    await expect(learning.getByText(/Avatar genome updated for new stage/i)).toBeVisible();
+    await expect(learning.getByText(/Avatar prompt ready for manual image generation/i)).toBeVisible();
+    await expect(learning).not.toContainText(/evolve now/i);
+    await expect(page.getByRole("button", { name: /approve evolution/i })).toHaveCount(0);
   });
 
   test("shows avatar genome update pending image generation without regenerate claim", async ({

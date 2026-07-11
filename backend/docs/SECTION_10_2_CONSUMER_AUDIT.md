@@ -85,6 +85,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_mastery_xp.py`
 - `tests/test_probation_review.py`
 - `tests/test_post_battle_learning.py`
+- `tests/test_post_battle_evolution.py`
 - `tests/test_autonomous_move_selector.py`
 - `tests/test_evolution_readiness.py`
 - `tests/test_evolution_governance.py`
