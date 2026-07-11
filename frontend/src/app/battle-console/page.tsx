@@ -7,6 +7,7 @@ import AgentGrowthPanel from "@/components/AgentGrowthPanel";
 import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
 import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
+import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -18,6 +19,7 @@ import {
   type BrainHealthResponse,
   type BrainRepairExecutionResponse,
   type BrainRepairProposalsResponse,
+  type BrainDedupeProposalsResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -26,6 +28,7 @@ import {
   fetchAgentSummary,
   fetchBrainHealth,
   fetchBrainRepairProposals,
+  fetchBrainDedupeProposals,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
   fetchLivingState,
@@ -56,6 +59,8 @@ export default function BattleConsolePage() {
   const [brainHealth, setBrainHealth] = useState<BrainHealthResponse | null>(null);
   const [brainRepairProposals, setBrainRepairProposals] =
     useState<BrainRepairProposalsResponse | null>(null);
+  const [brainDedupeProposals, setBrainDedupeProposals] =
+    useState<BrainDedupeProposalsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -66,6 +71,7 @@ export default function BattleConsolePage() {
   const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
+  const [brainDedupeProposalsLoading, setBrainDedupeProposalsLoading] = useState(true);
   const [brainRepairExecutingId, setBrainRepairExecutingId] = useState<string | null>(null);
   const [brainRepairLastExecution, setBrainRepairLastExecution] =
     useState<BrainRepairExecutionResponse | null>(null);
@@ -77,6 +83,7 @@ export default function BattleConsolePage() {
   const [livingStateError, setLivingStateError] = useState<string | null>(null);
   const [brainHealthError, setBrainHealthError] = useState<string | null>(null);
   const [brainRepairProposalsError, setBrainRepairProposalsError] = useState<string | null>(null);
+  const [brainDedupeProposalsError, setBrainDedupeProposalsError] = useState<string | null>(null);
 
   const [moves, setMoves] = useState<MovesResponse | null>(null);
   const [movesLoading, setMovesLoading] = useState(true);
@@ -105,11 +112,13 @@ export default function BattleConsolePage() {
     setLivingStateLoading(true);
     setBrainHealthLoading(true);
     setBrainRepairProposalsLoading(true);
+    setBrainDedupeProposalsLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
     setBrainHealthError(null);
     setBrainRepairProposalsError(null);
+    setBrainDedupeProposalsError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -158,6 +167,16 @@ export default function BattleConsolePage() {
       setBrainRepairProposals(null);
     } finally {
       setBrainRepairProposalsLoading(false);
+    }
+    try {
+      setBrainDedupeProposals(await fetchBrainDedupeProposals());
+    } catch (err) {
+      setBrainDedupeProposalsError(
+        err instanceof Error ? err.message : "Failed to load Brain Dedupe Proposals",
+      );
+      setBrainDedupeProposals(null);
+    } finally {
+      setBrainDedupeProposalsLoading(false);
     }
   }, []);
 
@@ -375,6 +394,13 @@ export default function BattleConsolePage() {
         executingProposalId={brainRepairExecutingId}
         lastExecution={brainRepairLastExecution}
         onExecuteSyncGap={(proposalId) => void handleBrainRepairSyncGap(proposalId)}
+      />
+
+      <BrainDedupeProposalsPanel
+        data={brainDedupeProposals}
+        loading={brainDedupeProposalsLoading}
+        error={brainDedupeProposalsError}
+        compact
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>

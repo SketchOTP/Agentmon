@@ -432,6 +432,44 @@ function mockBrainRepairProposals(options?: {
   };
 }
 
+function mockBrainDedupeProposals() {
+  return {
+    overall_status: "watch",
+    proposals: [
+      {
+        proposal_id: "bdp_test_duplicate_skills",
+        proposal_type: "duplicate_skills",
+        severity: "high",
+        status: "proposed",
+        candidate_a: { type: "skill", id: "skill-a", label: "Debug Checklist" },
+        candidate_b: { type: "skill", id: "skill-b", label: "Debug-Checklist" },
+        similarity: {
+          exact_name: false,
+          normalized_name: true,
+          embedding_similarity: null,
+          procedure_similarity: 0.88,
+          schema_similarity: 0.72,
+          usage_context_similarity: 0.65,
+          tombstone_similarity: null,
+        },
+        reasons: ["Normalized names match", "Procedure text is highly similar"],
+        recommended_action: "Review for future governed merge or tombstone-safe archive.",
+        execution_supported: false,
+      },
+    ],
+    unsupported_metrics: [
+      {
+        metric: "embedding_similarity",
+        status: "missing_signal",
+        reason: "Embedding similarity helpers and comparable metadata are not available",
+      },
+    ],
+    missing_signals: ["embedding_similarity"],
+    bounds: { max_proposals: 20, max_skill_records: 80, max_unknown_records: 50, max_kuzu_node_records: 50 },
+    inspection_note: "Read-only Brain Dedupe Proposals. No merge or mutation triggered.",
+  };
+}
+
 const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
@@ -520,6 +558,15 @@ test.describe("Battle Console growth panel", () => {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify(mockBrainHealth({ degraded: true })),
+        });
+        return;
+      }
+
+      if (url.includes("/api/agent/brain-dedupe-proposals")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockBrainDedupeProposals()),
         });
         return;
       }
@@ -633,6 +680,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
     await page.route("**/api/tasks*", async (route) => {
@@ -1087,6 +1141,13 @@ test.describe("Living State panel", () => {
         body: JSON.stringify(mockBrainRepairProposals()),
       }),
     );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -1143,6 +1204,13 @@ test.describe("Living State panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
     await page.route("**/api/tasks*", (route) =>
@@ -1209,6 +1277,13 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockBrainRepairProposals()),
       }),
     );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -1266,6 +1341,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
     await page.route("**/api/tasks*", (route) =>
@@ -1329,11 +1411,25 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockBrainRepairProposals()),
       }),
     );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
     await page.route("**/api/agent/brain-repair-proposals", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
     await page.route("**/api/tasks*", (route) =>
@@ -1398,11 +1494,25 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockBrainRepairProposals()),
       }),
     );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
     await page.route("**/api/agent/brain-repair-proposals", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
     await page.route("**/api/tasks*", (route) =>
@@ -1467,6 +1577,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainRepairProposals({ withSyncGap: true })),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
     await page.route("**/api/tasks*", (route) =>
@@ -1535,6 +1652,13 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockBrainRepairProposals({ withSyncGap: true, withEmbeddingMissing: false })),
       }),
     );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
     await page.route("**/api/agent/brain-repair-proposals/brp_test_sync_gap/execute", (route) =>
       route.fulfill({
         status: 200,
@@ -1567,5 +1691,90 @@ test.describe("Brain Health panel", () => {
       "Last repair: execute_repair",
     );
     await expect(page.getByTestId("brain-repair-execution-result")).toContainText("repaired 1");
+  });
+});
+
+test.describe("Brain Dedupe Proposals panel", () => {
+  test("renders candidate pair, reasons, and missing embedding signal without execution controls", async ({
+    page,
+  }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-dedupe-proposals-panel");
+    await expect(panel).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Brain Dedupe Proposals" })).toBeVisible();
+    await expect(panel.getByTestId("brain-dedupe-candidate-pair")).toContainText("Debug Checklist");
+    await expect(panel.getByTestId("brain-dedupe-reasons")).toContainText("Normalized names match");
+    await expect(panel.getByTestId("brain-dedupe-embedding-similarity")).toContainText(
+      "missing_signal",
+    );
+    await expect(panel.getByTestId("brain-dedupe-unsupported-embedding_similarity")).toContainText(
+      "missing_signal",
+    );
+    await expect(panel.getByTestId("brain-dedupe-execution-supported")).toContainText(
+      "execution_supported: false",
+    );
+    await expect(panel).not.toContainText(/merge now/i);
+    await expect(panel).not.toContainText(/auto merge/i);
+    await expect(panel).not.toContainText(/delete duplicate/i);
+    await expect(panel).not.toContainText(/archive duplicate/i);
+    await expect(panel).not.toContainText(/dedupe now/i);
+    await expect(panel.getByRole("button")).toHaveCount(0);
   });
 });

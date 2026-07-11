@@ -14,10 +14,12 @@ import {
   type BrainHealthResponse,
   type BrainRepairExecutionResponse,
   type BrainRepairProposalsResponse,
+  type BrainDedupeProposalsResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
   fetchBrainRepairProposals,
+  fetchBrainDedupeProposals,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
   fetchLivingState,
@@ -33,6 +35,7 @@ import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
 import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
+import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 
 import "./summary.css";
 
@@ -139,6 +142,8 @@ export default function AgentSummaryPage() {
   const [brainHealth, setBrainHealth] = useState<BrainHealthResponse | null>(null);
   const [brainRepairProposals, setBrainRepairProposals] =
     useState<BrainRepairProposalsResponse | null>(null);
+  const [brainDedupeProposals, setBrainDedupeProposals] =
+    useState<BrainDedupeProposalsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -149,6 +154,7 @@ export default function AgentSummaryPage() {
   const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
+  const [brainDedupeProposalsLoading, setBrainDedupeProposalsLoading] = useState(true);
   const [brainRepairExecutingId, setBrainRepairExecutingId] = useState<string | null>(null);
   const [brainRepairLastExecution, setBrainRepairLastExecution] =
     useState<BrainRepairExecutionResponse | null>(null);
@@ -160,6 +166,7 @@ export default function AgentSummaryPage() {
   const [livingStateError, setLivingStateError] = useState<string | null>(null);
   const [brainHealthError, setBrainHealthError] = useState<string | null>(null);
   const [brainRepairProposalsError, setBrainRepairProposalsError] = useState<string | null>(null);
+  const [brainDedupeProposalsError, setBrainDedupeProposalsError] = useState<string | null>(null);
 
   const loadSummary = useCallback(async () => {
     setLoading(true);
@@ -167,11 +174,13 @@ export default function AgentSummaryPage() {
     setLivingStateLoading(true);
     setBrainHealthLoading(true);
     setBrainRepairProposalsLoading(true);
+    setBrainDedupeProposalsLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
     setBrainHealthError(null);
     setBrainRepairProposalsError(null);
+    setBrainDedupeProposalsError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -219,6 +228,16 @@ export default function AgentSummaryPage() {
       setBrainRepairProposals(null);
     } finally {
       setBrainRepairProposalsLoading(false);
+    }
+    try {
+      setBrainDedupeProposals(await fetchBrainDedupeProposals());
+    } catch (err) {
+      setBrainDedupeProposalsError(
+        err instanceof Error ? err.message : "Failed to load Brain Dedupe Proposals",
+      );
+      setBrainDedupeProposals(null);
+    } finally {
+      setBrainDedupeProposalsLoading(false);
     }
   }, []);
 
@@ -339,6 +358,14 @@ export default function AgentSummaryPage() {
               executingProposalId={brainRepairExecutingId}
               lastExecution={brainRepairLastExecution}
               onExecuteSyncGap={(proposalId) => void handleBrainRepairSyncGap(proposalId)}
+            />
+          </article>
+
+          <article className="summary-panel summary-brain-dedupe-panel">
+            <BrainDedupeProposalsPanel
+              data={brainDedupeProposals}
+              loading={brainDedupeProposalsLoading}
+              error={brainDedupeProposalsError}
             />
           </article>
 

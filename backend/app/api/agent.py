@@ -36,6 +36,7 @@ from app.schemas.evolution_review import EvolutionReviewResponse
 from app.schemas.brain_health import BrainHealthResponse
 from app.schemas.brain_repair_proposal import BrainRepairProposalsResponse
 from app.schemas.brain_repair_execution import BrainRepairExecutionResponse
+from app.schemas.brain_dedupe_proposal import BrainDedupeProposalsResponse
 from app.services.brain_repair_execution_service import (
     execute_brain_repair_proposal,
     is_proposal_executable,
@@ -44,6 +45,7 @@ from app.services.brain_repair_execution_service import (
 from app.schemas.living_state import LivingStateResponse
 from app.services.brain_health_service import build_brain_health
 from app.services.brain_repair_proposal_service import build_brain_repair_proposals
+from app.services.brain_deduper_proposal_service import build_brain_dedupe_proposals
 from app.services.avatar_evolution_service import (
     avatar_evolution_genome_to_response,
     review_avatar_evolution_genome,
@@ -396,6 +398,26 @@ def brain_repair_proposals(
         "Brain Repair Proposals with governed execution for repair_sqlite_kuzu_sync_gap only."
     )
     return BrainRepairProposalsResponse(**payload)
+
+
+@router.get("/brain-dedupe-proposals", response_model=BrainDedupeProposalsResponse)
+def brain_dedupe_proposals(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> BrainDedupeProposalsResponse:
+    """Read-only Brain Dedupe Proposals — duplicate candidates only, no execution."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        payload = build_brain_dedupe_proposals(sqlite, kuzu_conn, agent_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return BrainDedupeProposalsResponse(**payload)
 
 
 @router.post(

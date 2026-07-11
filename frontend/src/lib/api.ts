@@ -770,6 +770,59 @@ export function executeBrainRepairProposal(
   );
 }
 
+export type BrainDedupeSimilarityEvidence = {
+  exact_name: boolean;
+  normalized_name: boolean;
+  embedding_similarity: number | null;
+  procedure_similarity: number | null;
+  schema_similarity: number | null;
+  usage_context_similarity: number | null;
+  tombstone_similarity: number | null;
+};
+
+export type BrainDedupeCandidateRef = {
+  type: string;
+  id: string;
+  label: string;
+};
+
+export type BrainDedupeUnsupportedMetric = {
+  metric: string;
+  status: "missing_signal" | "unsupported_metric" | "limited";
+  reason: string;
+};
+
+export type BrainDedupeProposal = {
+  proposal_id: string;
+  proposal_type:
+    | "duplicate_skills"
+    | "duplicate_unknowns"
+    | "duplicate_knowledge_claims"
+    | "duplicate_kuzu_nodes"
+    | "duplicate_tombstone_resurrection_risk";
+  severity: "low" | "medium" | "high" | "blocked";
+  status: "proposed";
+  candidate_a: BrainDedupeCandidateRef;
+  candidate_b: BrainDedupeCandidateRef;
+  similarity: BrainDedupeSimilarityEvidence;
+  reasons: string[];
+  recommended_action: string;
+  execution_supported: false;
+};
+
+export type BrainDedupeProposalsResponse = {
+  overall_status: string;
+  proposals: BrainDedupeProposal[];
+  unsupported_metrics: BrainDedupeUnsupportedMetric[];
+  missing_signals: string[];
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchBrainDedupeProposals(): Promise<BrainDedupeProposalsResponse> {
+  return fetchJson<BrainDedupeProposalsResponse>("/api/agent/brain-dedupe-proposals");
+}
+
 export type EvolutionReviewResponse = {
   decision: string;
   reason: string;

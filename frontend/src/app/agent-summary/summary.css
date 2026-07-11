@@ -512,6 +512,105 @@
   grid-column: 1 / -1;
 }
 
+.summary-brain-dedupe-panel {
+  grid-column: 1 / -1;
+}
+
+.brain-dedupe-panel {
+  margin-top: 0.85rem;
+}
+
+.brain-dedupe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.brain-dedupe-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.brain-dedupe-status {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.brain-dedupe-note,
+.brain-dedupe-muted,
+.brain-dedupe-loading,
+.brain-dedupe-error,
+.brain-dedupe-pair,
+.brain-dedupe-action {
+  margin: 0.35rem 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.brain-dedupe-list,
+.brain-dedupe-unsupported-list,
+.brain-dedupe-reasons {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.brain-dedupe-item {
+  margin-bottom: 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.brain-dedupe-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.brain-dedupe-severity {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.brain-dedupe-severity--low {
+  color: #94a3b8;
+}
+
+.brain-dedupe-severity--medium {
+  color: #fbbf24;
+}
+
+.brain-dedupe-severity--high {
+  color: #f87171;
+}
+
+.brain-dedupe-severity--blocked {
+  color: #fb7185;
+}
+
+.brain-dedupe-similarity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.35rem 0.75rem;
+  margin: 0.5rem 0;
+  font-size: 0.78rem;
+}
+
+.brain-dedupe-similarity dt {
+  color: var(--muted);
+}
+
+.brain-dedupe-similarity dd {
+  margin: 0;
+  color: #cbd5e1;
+}
+
 .evolution-governance-panel {
   margin-bottom: 0.85rem;
   padding-bottom: 0.85rem;
