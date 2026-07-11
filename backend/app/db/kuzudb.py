@@ -820,6 +820,79 @@ def sync_task_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqli
         )
 
 
+def sync_xp_event_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqlite3.Row) -> None:
+    """Upsert XPEvent node and edges from a SQLite xp_ledger row."""
+    xp_id = str(_field(row, "id"))
+    agent_id = str(_field(row, "agent_id"))
+    task_id = _field(row, "task_id")
+    skill_id = _field(row, "related_skill_id")
+    created_at = str(_field(row, "created_at", _utc_now()))
+    params = {
+        "id": xp_id,
+        "agent_id": agent_id,
+        "delta": int(_field(row, "xp_delta", 0)),
+        "event_type": str(_field(row, "event_type", "")),
+        "ts": created_at,
+    }
+    if _kuzu_node_exists(connection, "XPEvent", xp_id):
+        connection.execute(
+            """
+            MATCH (x:XPEvent {id: $id})
+            SET x.agent_id = $agent_id,
+                x.xp_delta = $delta,
+                x.event_type = $event_type,
+                x.created_at = $ts
+            """,
+            params,
+        )
+    else:
+        connection.execute(
+            """
+            CREATE (x:XPEvent {
+                id: $id, agent_id: $agent_id, xp_delta: $delta,
+                event_type: $event_type, created_at: $ts
+            })
+            """,
+            params,
+        )
+    if task_id:
+        existing = connection.execute(
+            """
+            MATCH (t:Task {id: $task_id})-[r:TASK_EARNED_XP]->(x:XPEvent {id: $xp_id})
+            RETURN r.recorded_at
+            """,
+            {"task_id": str(task_id), "xp_id": xp_id},
+        )
+        if not existing.has_next():
+            connection.execute(
+                """
+                MATCH (t:Task {id: $task_id}), (x:XPEvent {id: $xp_id})
+                CREATE (t)-[:TASK_EARNED_XP {recorded_at: $ts}]->(x)
+                """,
+                {"task_id": str(task_id), "xp_id": xp_id, "ts": created_at},
+            )
+    if skill_id:
+        try:
+            existing = connection.execute(
+                """
+                MATCH (s:Skill {id: $skill_id})-[r:SKILL_EARNED_XP]->(x:XPEvent {id: $xp_id})
+                RETURN r.recorded_at
+                """,
+                {"skill_id": str(skill_id), "xp_id": xp_id},
+            )
+            if not existing.has_next():
+                connection.execute(
+                    """
+                    MATCH (s:Skill {id: $skill_id}), (x:XPEvent {id: $xp_id})
+                    CREATE (s)-[:SKILL_EARNED_XP {recorded_at: $ts}]->(x)
+                    """,
+                    {"skill_id": str(skill_id), "xp_id": xp_id, "ts": created_at},
+                )
+        except RuntimeError:
+            # ponytail: SKILL_EARNED_XP rel may be absent on older Kuzu DBs; XPEvent still recorded
+            pass
+
+
 def sync_skill_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqlite3.Row) -> None:
     """Upsert Skill node from a SQLite skills row with correct Kuzu types."""
     skill_id = str(_field(row, "id"))

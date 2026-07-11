@@ -712,6 +712,15 @@ export type BrainRepairProposalAffectedRef = {
   id: string;
 };
 
+export type BrainRepairProposalExecutionStatus = {
+  executable: boolean;
+  last_repair_decision: string | null;
+  repaired_refs_count: number;
+  blocked_refs_count: number;
+  reason: string | null;
+  last_executed_at: string | null;
+};
+
 export type BrainRepairProposal = {
   proposal_id: string;
   proposal_type: string;
@@ -725,6 +734,7 @@ export type BrainRepairProposal = {
   requires_operator_review: boolean;
   requires_governance_service: boolean;
   created_from_health_report_at: string;
+  execution?: BrainRepairProposalExecutionStatus | null;
 };
 
 export type BrainRepairProposalsResponse = {
@@ -736,6 +746,28 @@ export type BrainRepairProposalsResponse = {
 
 export function fetchBrainRepairProposals(): Promise<BrainRepairProposalsResponse> {
   return fetchJson<BrainRepairProposalsResponse>("/api/agent/brain-repair-proposals");
+}
+
+export type BrainRepairExecutionResponse = {
+  proposal_id: string;
+  proposal_type: string;
+  decision: string;
+  actor: string;
+  affected_refs: BrainRepairProposalAffectedRef[];
+  repaired_refs: BrainRepairProposalAffectedRef[];
+  skipped_refs: BrainRepairProposalAffectedRef[];
+  blocked_refs: BrainRepairProposalAffectedRef[];
+  reason: string | null;
+  created_at: string;
+};
+
+export function executeBrainRepairProposal(
+  proposalId: string,
+): Promise<BrainRepairExecutionResponse> {
+  return fetchJson<BrainRepairExecutionResponse>(
+    `/api/agent/brain-repair-proposals/${encodeURIComponent(proposalId)}/execute`,
+    { method: "POST" },
+  );
 }
 
 export type EvolutionReviewResponse = {

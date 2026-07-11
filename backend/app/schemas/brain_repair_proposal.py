@@ -28,6 +28,15 @@ class AffectedRef(BaseModel):
     id: str
 
 
+class BrainRepairProposalExecutionStatus(BaseModel):
+    executable: bool = False
+    last_repair_decision: str | None = None
+    repaired_refs_count: int = 0
+    blocked_refs_count: int = 0
+    reason: str | None = None
+    last_executed_at: str | None = None
+
+
 class BrainRepairProposal(BaseModel):
     proposal_id: str
     proposal_type: ProposalType
@@ -41,6 +50,7 @@ class BrainRepairProposal(BaseModel):
     requires_operator_review: bool = False
     requires_governance_service: bool = True
     created_from_health_report_at: str
+    execution: BrainRepairProposalExecutionStatus | None = None
 
 
 class BrainRepairProposalsResponse(BaseModel):

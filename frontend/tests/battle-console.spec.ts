@@ -370,31 +370,65 @@ function mockBrainHealth(options?: { degraded?: boolean; withMissing?: boolean }
   };
 }
 
-function mockBrainRepairProposals(options?: { withEmbeddingMissing?: boolean }) {
-  const proposals = options?.withEmbeddingMissing !== false
-    ? [
-        {
-          proposal_id: "brp_test_embedding_missing",
-          proposal_type: "review_embedding_missing_signal",
-          severity: "low",
-          status: "proposed",
-          source_health_category: "embedding_health",
-          source_signal: "stale_embedding_count",
-          summary: "Embedding signal 'stale_embedding_count' is not available; investigation recommended.",
-          recommended_action:
-            "Investigate embedding coverage when signal instrumentation exists; governed embedding workflow must run before any embedding maintenance.",
-          affected_refs: [{ type: "signal", id: "stale_embedding_count" }],
-          requires_operator_review: false,
-          requires_governance_service: true,
-          created_from_health_report_at: "2026-01-01T00:00:00Z",
-        },
-      ]
-    : [];
+function mockBrainRepairProposals(options?: {
+  withEmbeddingMissing?: boolean;
+  withSyncGap?: boolean;
+}) {
+  const proposals: Array<Record<string, unknown>> = [];
+  if (options?.withEmbeddingMissing !== false) {
+    proposals.push({
+      proposal_id: "brp_test_embedding_missing",
+      proposal_type: "review_embedding_missing_signal",
+      severity: "low",
+      status: "proposed",
+      source_health_category: "embedding_health",
+      source_signal: "stale_embedding_count",
+      summary: "Embedding signal 'stale_embedding_count' is not available; investigation recommended.",
+      recommended_action:
+        "Investigate embedding coverage when signal instrumentation exists; governed embedding workflow must run before any embedding maintenance.",
+      affected_refs: [{ type: "signal", id: "stale_embedding_count" }],
+      requires_operator_review: false,
+      requires_governance_service: true,
+      created_from_health_report_at: "2026-01-01T00:00:00Z",
+      execution: {
+        executable: false,
+        last_repair_decision: null,
+        repaired_refs_count: 0,
+        blocked_refs_count: 0,
+        reason: null,
+        last_executed_at: null,
+      },
+    });
+  }
+  if (options?.withSyncGap) {
+    proposals.push({
+      proposal_id: "brp_test_sync_gap",
+      proposal_type: "repair_sqlite_kuzu_sync_gap",
+      severity: "high",
+      status: "proposed",
+      source_health_category: "sync_health",
+      source_signal: "sqlite_kuzu_task_count_delta",
+      summary: "SQLite/Kuzu sync gap detected: task delta 1, xp delta 0.",
+      recommended_action: "Repair Kuzu projection from SQLite through governed Graph Curator review.",
+      affected_refs: [{ type: "graph", id: "sqlite_kuzu_sync" }],
+      requires_operator_review: true,
+      requires_governance_service: true,
+      created_from_health_report_at: "2026-01-01T00:00:00Z",
+      execution: {
+        executable: true,
+        last_repair_decision: null,
+        repaired_refs_count: 0,
+        blocked_refs_count: 0,
+        reason: null,
+        last_executed_at: null,
+      },
+    });
+  }
   return {
     overall_status: "watch",
     proposals,
     bounds: { max_proposals: 20, max_affected_refs_per_proposal: 10 },
-    inspection_note: "Read-only Brain Repair Proposals. No repair or mutation triggered.",
+    inspection_note: "Brain Repair Proposals with governed execution for repair_sqlite_kuzu_sync_gap only.",
   };
 }
 
@@ -1382,11 +1416,156 @@ test.describe("Brain Health panel", () => {
     await page.goto("/battle-console");
     const panel = page.getByTestId("brain-repair-proposals-panel");
     await expect(panel).toBeVisible();
-    await expect(panel).not.toContainText(/repair now/i);
+    await expect(panel).not.toContainText(/repair all/i);
     await expect(panel).not.toContainText(/auto-fix/i);
     await expect(panel).not.toContainText(/prune now/i);
     await expect(panel).not.toContainText(/merge now/i);
     await expect(panel).not.toContainText(/reindex now/i);
     await expect(panel.getByRole("button")).toHaveCount(0);
+  });
+
+  test("Brain Repair panel shows executable sync-gap proposal and scoped repair button", async ({
+    page,
+  }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals({ withSyncGap: true })),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-repair-proposals-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByTestId("brain-repair-executable-repair_sqlite_kuzu_sync_gap")).toContainText(
+      "executable: yes",
+    );
+    await expect(panel.getByTestId("brain-repair-executable-review_embedding_missing_signal")).toContainText(
+      "executable: no",
+    );
+    await expect(panel.getByTestId("brain-repair-kuzu-projection-btn")).toHaveText(
+      "Repair Kuzu projection",
+    );
+    await expect(panel.getByRole("button")).toHaveCount(1);
+  });
+
+  test("Brain Repair execution result renders after scoped repair", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals({ withSyncGap: true, withEmbeddingMissing: false })),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals/brp_test_sync_gap/execute", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          proposal_id: "brp_test_sync_gap",
+          proposal_type: "repair_sqlite_kuzu_sync_gap",
+          decision: "execute_repair",
+          actor: "graph_curator_governance",
+          affected_refs: [{ type: "graph", id: "sqlite_kuzu_sync" }],
+          repaired_refs: [{ type: "task", id: "task-1" }],
+          skipped_refs: [],
+          blocked_refs: [],
+          reason: null,
+          created_at: "2026-01-01T00:00:00Z",
+        }),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    await page.getByTestId("brain-repair-kuzu-projection-btn").click();
+    await expect(page.getByTestId("brain-repair-execution-result")).toContainText(
+      "Last repair: execute_repair",
+    );
+    await expect(page.getByTestId("brain-repair-execution-result")).toContainText("repaired 1");
   });
 });

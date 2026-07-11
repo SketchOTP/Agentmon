@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 42 files  
+**Discovered (AST):** 44 files  
 **Must-include union:** 4 files  
-**Enforced total:** 43 files  
+**Enforced total:** 45 files  
 **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
 
 ### Must-include (previously omitted)
@@ -63,6 +63,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/living_state_service.py`
 - `app/services/brain_health_service.py`
 - `app/services/brain_repair_proposal_service.py`
+- `app/services/brain_repair_execution_service.py`
 - `app/services/evolution_governance_service.py`
 - `app/services/avatar_evolution_service.py`
 - `app/services/avatar_image_regeneration_service.py`
@@ -94,6 +95,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_living_state.py`
 - `tests/test_brain_health.py`
 - `tests/test_brain_repair_proposals.py`
+- `tests/test_brain_repair_execution.py`
 - `tests/test_evolution_governance.py`
 - `tests/test_avatar_evolution_genome.py`
 - `tests/test_avatar_evolution_image.py`

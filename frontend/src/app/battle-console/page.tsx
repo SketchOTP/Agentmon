@@ -16,6 +16,7 @@ import {
   type EvolutionReviewResponse,
   type LivingStateResponse,
   type BrainHealthResponse,
+  type BrainRepairExecutionResponse,
   type BrainRepairProposalsResponse,
   type MoveSkill,
   type MovesResponse,
@@ -25,6 +26,7 @@ import {
   fetchAgentSummary,
   fetchBrainHealth,
   fetchBrainRepairProposals,
+  executeBrainRepairProposal,
   fetchEvolutionReadiness,
   fetchLivingState,
   fetchJson,
@@ -64,6 +66,9 @@ export default function BattleConsolePage() {
   const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
+  const [brainRepairExecutingId, setBrainRepairExecutingId] = useState<string | null>(null);
+  const [brainRepairLastExecution, setBrainRepairLastExecution] =
+    useState<BrainRepairExecutionResponse | null>(null);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
@@ -153,6 +158,22 @@ export default function BattleConsolePage() {
       setBrainRepairProposals(null);
     } finally {
       setBrainRepairProposalsLoading(false);
+    }
+  }, []);
+
+  const handleBrainRepairSyncGap = useCallback(async (proposalId: string) => {
+    setBrainRepairExecutingId(proposalId);
+    try {
+      const result = await executeBrainRepairProposal(proposalId);
+      setBrainRepairLastExecution(result);
+      setBrainRepairProposals(await fetchBrainRepairProposals());
+      setBrainHealth(await fetchBrainHealth());
+    } catch (err) {
+      setBrainRepairProposalsError(
+        err instanceof Error ? err.message : "Failed to execute Brain repair",
+      );
+    } finally {
+      setBrainRepairExecutingId(null);
     }
   }, []);
 
@@ -351,6 +372,9 @@ export default function BattleConsolePage() {
         loading={brainRepairProposalsLoading}
         error={brainRepairProposalsError}
         compact
+        executingProposalId={brainRepairExecutingId}
+        lastExecution={brainRepairLastExecution}
+        onExecuteSyncGap={(proposalId) => void handleBrainRepairSyncGap(proposalId)}
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>
