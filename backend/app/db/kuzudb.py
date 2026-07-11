@@ -448,6 +448,24 @@ CREATE REL TABLE IF NOT EXISTS SKILL_HAS_TOMBSTONE(
 );
 """
 
+SKILL_DUPLICATES_SKILL_DDL = """
+CREATE REL TABLE IF NOT EXISTS SKILL_DUPLICATES_SKILL(
+    FROM Skill TO Skill,
+    linked_at STRING,
+    proposal_id STRING,
+    link_source STRING
+);
+"""
+
+UNKNOWN_DUPLICATES_UNKNOWN_DDL = """
+CREATE REL TABLE IF NOT EXISTS UNKNOWN_DUPLICATES_UNKNOWN(
+    FROM Unknown TO Unknown,
+    linked_at STRING,
+    proposal_id STRING,
+    link_source STRING
+);
+"""
+
 TRUTH_AUDIT_FLAGGED_CLAIM_DDL = """
 CREATE REL TABLE IF NOT EXISTS TRUTH_AUDIT_FLAGGED_CLAIM(
     FROM TruthAudit TO KnowledgeClaim,
@@ -680,6 +698,8 @@ KUZU_EXTRA_REL_DDL: tuple[str, ...] = (
     KNOWLEDGE_SUPPORTED_BY_SOURCE_DDL,
     EVOLUTION_MUTATED_AVATAR_GENOME_DDL,
     AVATAR_GENOME_EVOLVED_FROM_DDL,
+    SKILL_DUPLICATES_SKILL_DDL,
+    UNKNOWN_DUPLICATES_UNKNOWN_DDL,
 )
 
 CORE_REL_DDL: tuple[str, ...] = (
@@ -1084,6 +1104,148 @@ def sync_skill_has_tombstone_to_kuzu(
         """,
         {"skill_id": skill_id, "tombstone_id": tombstone_id, "linked_at": linked_at},
     )
+
+
+def sync_unknown_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqlite3.Row) -> None:
+    """Upsert Unknown node from a SQLite unknowns row — projection only."""
+    unknown_id = str(_field(row, "id"))
+    params = {
+        "id": unknown_id,
+        "task_id": str(_field(row, "task_id", "")),
+        "description": str(_field(row, "description", "")),
+        "unknown_type": str(_field(row, "unknown_type", "")),
+        "status": str(_field(row, "status", "")),
+        "created_at": str(_field(row, "created_at", _utc_now())),
+    }
+    if _kuzu_node_exists(connection, "Unknown", unknown_id):
+        connection.execute(
+            """
+            MATCH (u:Unknown {id: $id})
+            SET u.task_id = $task_id,
+                u.description = $description,
+                u.unknown_type = $unknown_type,
+                u.status = $status,
+                u.created_at = $created_at
+            """,
+            params,
+        )
+    else:
+        connection.execute(
+            """
+            CREATE (u:Unknown {
+                id: $id,
+                task_id: $task_id,
+                description: $description,
+                unknown_type: $unknown_type,
+                status: $status,
+                created_at: $created_at
+            })
+            """,
+            params,
+        )
+
+
+def _ordered_pair(left_id: str, right_id: str) -> tuple[str, str]:
+    return (left_id, right_id) if left_id <= right_id else (right_id, left_id)
+
+
+def _kuzu_rel_exists(
+    connection: kuzu.Connection,
+    *,
+    rel_type: str,
+    from_label: str,
+    from_id: str,
+    to_label: str,
+    to_id: str,
+) -> bool:
+    result = connection.execute(
+        f"""
+        MATCH (a:{from_label} {{id: $from_id}})-[r:{rel_type}]->(b:{to_label} {{id: $to_id}})
+        RETURN r
+        """,
+        {"from_id": from_id, "to_id": to_id},
+    )
+    return result.has_next()
+
+
+def sync_skill_duplicates_skill_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    skill_id_a: str,
+    skill_id_b: str,
+    linked_at: str,
+    proposal_id: str,
+    link_source: str = "graph_deduper_governance",
+) -> bool:
+    """Ensure canonical SKILL_DUPLICATES_SKILL edge exists. Returns True if newly created."""
+    from_id, to_id = _ordered_pair(skill_id_a, skill_id_b)
+    if _kuzu_rel_exists(
+        connection,
+        rel_type="SKILL_DUPLICATES_SKILL",
+        from_label="Skill",
+        from_id=from_id,
+        to_label="Skill",
+        to_id=to_id,
+    ):
+        return False
+    connection.execute(
+        """
+        MATCH (a:Skill {id: $from_id}), (b:Skill {id: $to_id})
+        CREATE (a)-[:SKILL_DUPLICATES_SKILL {
+            linked_at: $linked_at,
+            proposal_id: $proposal_id,
+            link_source: $link_source
+        }]->(b)
+        """,
+        {
+            "from_id": from_id,
+            "to_id": to_id,
+            "linked_at": linked_at,
+            "proposal_id": proposal_id,
+            "link_source": link_source,
+        },
+    )
+    return True
+
+
+def sync_unknown_duplicates_unknown_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    unknown_id_a: str,
+    unknown_id_b: str,
+    linked_at: str,
+    proposal_id: str,
+    link_source: str = "graph_deduper_governance",
+) -> bool:
+    """Ensure canonical UNKNOWN_DUPLICATES_UNKNOWN edge exists. Returns True if newly created."""
+    from_id, to_id = _ordered_pair(unknown_id_a, unknown_id_b)
+    if _kuzu_rel_exists(
+        connection,
+        rel_type="UNKNOWN_DUPLICATES_UNKNOWN",
+        from_label="Unknown",
+        from_id=from_id,
+        to_label="Unknown",
+        to_id=to_id,
+    ):
+        return False
+    connection.execute(
+        """
+        MATCH (a:Unknown {id: $from_id}), (b:Unknown {id: $to_id})
+        CREATE (a)-[:UNKNOWN_DUPLICATES_UNKNOWN {
+            linked_at: $linked_at,
+            proposal_id: $proposal_id,
+            link_source: $link_source
+        }]->(b)
+        """,
+        {
+            "from_id": from_id,
+            "to_id": to_id,
+            "linked_at": linked_at,
+            "proposal_id": proposal_id,
+            "link_source": link_source,
+        },
+    )
+    return True
 
 
 def create_skill(

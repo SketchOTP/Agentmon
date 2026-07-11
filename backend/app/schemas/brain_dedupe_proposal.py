@@ -40,6 +40,14 @@ class UnsupportedMetric(BaseModel):
     reason: str
 
 
+class BrainDedupeProposalExecutionStatus(BaseModel):
+    executable: bool
+    last_decision: str | None = None
+    linked_refs_count: int = 0
+    blocked_reason: str | None = None
+    last_executed_at: str | None = None
+
+
 class BrainDedupeProposal(BaseModel):
     proposal_id: str
     proposal_type: DedupeProposalType
@@ -51,6 +59,7 @@ class BrainDedupeProposal(BaseModel):
     reasons: list[str] = Field(default_factory=list)
     recommended_action: str
     execution_supported: bool = False
+    execution: BrainDedupeProposalExecutionStatus | None = None
 
 
 class BrainDedupeProposalsResponse(BaseModel):

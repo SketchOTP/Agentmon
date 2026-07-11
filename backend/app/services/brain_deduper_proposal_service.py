@@ -159,7 +159,12 @@ def _make_pair_proposal(
         "similarity": similarity,
         "reasons": reasons,
         "recommended_action": RECOMMENDED_ACTION,
-        "execution_supported": False,
+        "execution_supported": proposal_type
+        in {
+            "duplicate_skills",
+            "duplicate_unknowns",
+            "duplicate_tombstone_resurrection_risk",
+        },
     }
 
 

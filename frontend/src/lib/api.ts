@@ -792,6 +792,14 @@ export type BrainDedupeUnsupportedMetric = {
   reason: string;
 };
 
+export type BrainDedupeProposalExecutionStatus = {
+  executable: boolean;
+  last_decision?: string | null;
+  linked_refs_count?: number;
+  blocked_reason?: string | null;
+  last_executed_at?: string | null;
+};
+
 export type BrainDedupeProposal = {
   proposal_id: string;
   proposal_type:
@@ -807,7 +815,8 @@ export type BrainDedupeProposal = {
   similarity: BrainDedupeSimilarityEvidence;
   reasons: string[];
   recommended_action: string;
-  execution_supported: false;
+  execution_supported: boolean;
+  execution?: BrainDedupeProposalExecutionStatus | null;
 };
 
 export type BrainDedupeProposalsResponse = {
@@ -821,6 +830,29 @@ export type BrainDedupeProposalsResponse = {
 
 export function fetchBrainDedupeProposals(): Promise<BrainDedupeProposalsResponse> {
   return fetchJson<BrainDedupeProposalsResponse>("/api/agent/brain-dedupe-proposals");
+}
+
+export type BrainDedupeExecutionResponse = {
+  proposal_id: string;
+  proposal_type: string;
+  decision: string;
+  actor: string;
+  candidate_refs: BrainDedupeCandidateRef[];
+  linked_refs: BrainDedupeCandidateRef[];
+  skipped_refs: BrainDedupeCandidateRef[];
+  blocked_refs: BrainDedupeCandidateRef[];
+  reason: string | null;
+  warning: boolean;
+  created_at: string;
+};
+
+export function executeBrainDedupeProposal(
+  proposalId: string,
+): Promise<BrainDedupeExecutionResponse> {
+  return fetchJson<BrainDedupeExecutionResponse>(
+    `/api/agent/brain-dedupe-proposals/${encodeURIComponent(proposalId)}/execute`,
+    { method: "POST" },
+  );
 }
 
 export type EvolutionReviewResponse = {

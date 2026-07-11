@@ -432,31 +432,69 @@ function mockBrainRepairProposals(options?: {
   };
 }
 
-function mockBrainDedupeProposals() {
+function mockBrainDedupeProposals(options?: {
+  includeUnsupported?: boolean;
+  executionLinked?: boolean;
+}) {
+  const skillProposal = {
+    proposal_id: "bdp_test_duplicate_skills",
+    proposal_type: "duplicate_skills",
+    severity: "high",
+    status: "proposed",
+    candidate_a: { type: "skill", id: "skill-a", label: "Debug Checklist" },
+    candidate_b: { type: "skill", id: "skill-b", label: "Debug-Checklist" },
+    similarity: {
+      exact_name: false,
+      normalized_name: true,
+      embedding_similarity: null,
+      procedure_similarity: 0.88,
+      schema_similarity: 0.72,
+      usage_context_similarity: 0.65,
+      tombstone_similarity: null,
+    },
+    reasons: ["Normalized names match", "Procedure text is highly similar"],
+    recommended_action: "Review for future governed merge or tombstone-safe archive.",
+    execution_supported: true,
+    execution: {
+      executable: true,
+      last_decision: options?.executionLinked ? "execute_link" : null,
+      linked_refs_count: options?.executionLinked ? 2 : 0,
+      blocked_reason: null,
+      last_executed_at: options?.executionLinked ? "2026-07-11T12:00:00Z" : null,
+    },
+  };
+  const unsupportedProposal = {
+    proposal_id: "bdp_test_knowledge_claims",
+    proposal_type: "duplicate_knowledge_claims",
+    severity: "medium",
+    status: "proposed",
+    candidate_a: { type: "knowledge_claim", id: "kc-a", label: "Claim A" },
+    candidate_b: { type: "knowledge_claim", id: "kc-b", label: "Claim B" },
+    similarity: {
+      exact_name: true,
+      normalized_name: false,
+      embedding_similarity: null,
+      procedure_similarity: null,
+      schema_similarity: null,
+      usage_context_similarity: null,
+      tombstone_similarity: null,
+    },
+    reasons: ["Exact knowledge claim text matches"],
+    recommended_action: "Review for future governed merge or tombstone-safe archive.",
+    execution_supported: false,
+    execution: {
+      executable: false,
+      last_decision: null,
+      linked_refs_count: 0,
+      blocked_reason: null,
+      last_executed_at: null,
+    },
+  };
   return {
     overall_status: "watch",
-    proposals: [
-      {
-        proposal_id: "bdp_test_duplicate_skills",
-        proposal_type: "duplicate_skills",
-        severity: "high",
-        status: "proposed",
-        candidate_a: { type: "skill", id: "skill-a", label: "Debug Checklist" },
-        candidate_b: { type: "skill", id: "skill-b", label: "Debug-Checklist" },
-        similarity: {
-          exact_name: false,
-          normalized_name: true,
-          embedding_similarity: null,
-          procedure_similarity: 0.88,
-          schema_similarity: 0.72,
-          usage_context_similarity: 0.65,
-          tombstone_similarity: null,
-        },
-        reasons: ["Normalized names match", "Procedure text is highly similar"],
-        recommended_action: "Review for future governed merge or tombstone-safe archive.",
-        execution_supported: false,
-      },
-    ],
+    proposals: options?.includeUnsupported
+      ? [skillProposal, unsupportedProposal]
+      : [skillProposal],
     unsupported_metrics: [
       {
         metric: "embedding_similarity",
@@ -466,7 +504,8 @@ function mockBrainDedupeProposals() {
     ],
     missing_signals: ["embedding_similarity"],
     bounds: { max_proposals: 20, max_skill_records: 80, max_unknown_records: 50, max_kuzu_node_records: 50 },
-    inspection_note: "Read-only Brain Dedupe Proposals. No merge or mutation triggered.",
+    inspection_note:
+      "Brain Dedupe Proposals with governed link execution for duplicate skills, unknowns, and tombstone resurrection risk only.",
   };
 }
 
@@ -1695,9 +1734,93 @@ test.describe("Brain Health panel", () => {
 });
 
 test.describe("Brain Dedupe Proposals panel", () => {
-  test("renders candidate pair, reasons, and missing embedding signal without execution controls", async ({
+  test("renders candidate pair, executable status, and link button for supported proposals", async ({
     page,
   }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals({ includeUnsupported: true })),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-dedupe-proposals-panel");
+    await expect(panel).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Brain Dedupe Proposals" })).toBeVisible();
+    const skillItem = panel.getByTestId("brain-dedupe-proposal-duplicate_skills");
+    await expect(skillItem.getByTestId("brain-dedupe-candidate-pair")).toContainText("Debug Checklist");
+    await expect(skillItem.getByTestId("brain-dedupe-reasons")).toContainText("Normalized names match");
+    await expect(skillItem.getByTestId("brain-dedupe-embedding-similarity")).toContainText(
+      "missing_signal",
+    );
+    await expect(panel.getByTestId("brain-dedupe-executable-duplicate_skills")).toContainText(
+      "executable: yes",
+    );
+    await expect(panel.getByTestId("brain-dedupe-executable-duplicate_knowledge_claims")).toContainText(
+      "executable: no",
+    );
+    await expect(skillItem.getByTestId("brain-dedupe-link-evidence-btn")).toHaveText(
+      "Link duplicate evidence",
+    );
+    await expect(panel).not.toContainText(/merge now/i);
+    await expect(panel).not.toContainText(/auto merge/i);
+    await expect(panel).not.toContainText(/delete duplicate/i);
+    await expect(panel).not.toContainText(/archive duplicate/i);
+    await expect(panel).not.toContainText(/dedupe now/i);
+  });
+
+  test("executes link and renders execution result", async ({ page }) => {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
         status: 200,
@@ -1747,6 +1870,31 @@ test.describe("Brain Dedupe Proposals panel", () => {
         body: JSON.stringify(mockBrainDedupeProposals()),
       }),
     );
+    await page.route("**/api/agent/brain-dedupe-proposals/bdp_test_duplicate_skills/execute", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          proposal_id: "bdp_test_duplicate_skills",
+          proposal_type: "duplicate_skills",
+          decision: "execute_link",
+          actor: "graph_deduper_governance",
+          candidate_refs: [
+            { type: "skill", id: "skill-a" },
+            { type: "skill", id: "skill-b" },
+          ],
+          linked_refs: [
+            { type: "skill", id: "skill-a" },
+            { type: "skill", id: "skill-b" },
+          ],
+          skipped_refs: [],
+          blocked_refs: [],
+          reason: "governance_approved_non_destructive_duplicate_link",
+          warning: false,
+          created_at: "2026-07-11T12:00:00Z",
+        }),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -1756,25 +1904,10 @@ test.describe("Brain Dedupe Proposals panel", () => {
     );
 
     await page.goto("/battle-console");
-    const panel = page.getByTestId("brain-dedupe-proposals-panel");
-    await expect(panel).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Brain Dedupe Proposals" })).toBeVisible();
-    await expect(panel.getByTestId("brain-dedupe-candidate-pair")).toContainText("Debug Checklist");
-    await expect(panel.getByTestId("brain-dedupe-reasons")).toContainText("Normalized names match");
-    await expect(panel.getByTestId("brain-dedupe-embedding-similarity")).toContainText(
-      "missing_signal",
+    await page.getByTestId("brain-dedupe-link-evidence-btn").click();
+    await expect(page.getByTestId("brain-dedupe-execution-result")).toContainText(
+      "Last link: execute_link",
     );
-    await expect(panel.getByTestId("brain-dedupe-unsupported-embedding_similarity")).toContainText(
-      "missing_signal",
-    );
-    await expect(panel.getByTestId("brain-dedupe-execution-supported")).toContainText(
-      "execution_supported: false",
-    );
-    await expect(panel).not.toContainText(/merge now/i);
-    await expect(panel).not.toContainText(/auto merge/i);
-    await expect(panel).not.toContainText(/delete duplicate/i);
-    await expect(panel).not.toContainText(/archive duplicate/i);
-    await expect(panel).not.toContainText(/dedupe now/i);
-    await expect(panel.getByRole("button")).toHaveCount(0);
+    await expect(page.getByTestId("brain-dedupe-execution-result")).toContainText("linked 2");
   });
 });

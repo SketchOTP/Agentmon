@@ -19,6 +19,7 @@ import {
   type BrainHealthResponse,
   type BrainRepairExecutionResponse,
   type BrainRepairProposalsResponse,
+  type BrainDedupeExecutionResponse,
   type BrainDedupeProposalsResponse,
   type MoveSkill,
   type MovesResponse,
@@ -29,6 +30,7 @@ import {
   fetchBrainHealth,
   fetchBrainRepairProposals,
   fetchBrainDedupeProposals,
+  executeBrainDedupeProposal,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
   fetchLivingState,
@@ -72,6 +74,9 @@ export default function BattleConsolePage() {
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
   const [brainDedupeProposalsLoading, setBrainDedupeProposalsLoading] = useState(true);
+  const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
+  const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
+    useState<BrainDedupeExecutionResponse | null>(null);
   const [brainRepairExecutingId, setBrainRepairExecutingId] = useState<string | null>(null);
   const [brainRepairLastExecution, setBrainRepairLastExecution] =
     useState<BrainRepairExecutionResponse | null>(null);
@@ -177,6 +182,21 @@ export default function BattleConsolePage() {
       setBrainDedupeProposals(null);
     } finally {
       setBrainDedupeProposalsLoading(false);
+    }
+  }, []);
+
+  const handleBrainDedupeLink = useCallback(async (proposalId: string) => {
+    setBrainDedupeExecutingId(proposalId);
+    try {
+      const result = await executeBrainDedupeProposal(proposalId);
+      setBrainDedupeLastExecution(result);
+      setBrainDedupeProposals(await fetchBrainDedupeProposals());
+    } catch (err) {
+      setBrainDedupeProposalsError(
+        err instanceof Error ? err.message : "Failed to execute Brain dedupe link",
+      );
+    } finally {
+      setBrainDedupeExecutingId(null);
     }
   }, []);
 
@@ -401,6 +421,9 @@ export default function BattleConsolePage() {
         loading={brainDedupeProposalsLoading}
         error={brainDedupeProposalsError}
         compact
+        executingProposalId={brainDedupeExecutingId}
+        lastExecution={brainDedupeLastExecution}
+        onExecuteLink={(proposalId) => void handleBrainDedupeLink(proposalId)}
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>

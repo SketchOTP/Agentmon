@@ -1,10 +1,16 @@
-import type { BrainDedupeProposalsResponse } from "@/lib/api";
+import type {
+  BrainDedupeExecutionResponse,
+  BrainDedupeProposalsResponse,
+} from "@/lib/api";
 
 type BrainDedupeProposalsPanelProps = {
   data: BrainDedupeProposalsResponse | null;
   loading?: boolean;
   error?: string | null;
   compact?: boolean;
+  executingProposalId?: string | null;
+  lastExecution?: BrainDedupeExecutionResponse | null;
+  onExecuteLink?: (proposalId: string) => void;
 };
 
 function severityClass(severity: string): string {
@@ -25,11 +31,20 @@ function formatSimilarityValue(value: boolean | number | null | undefined): stri
   return value.toFixed(2);
 }
 
+const EXECUTABLE_DEDUPE_TYPES = new Set([
+  "duplicate_skills",
+  "duplicate_unknowns",
+  "duplicate_tombstone_resurrection_risk",
+]);
+
 export default function BrainDedupeProposalsPanel({
   data,
   loading = false,
   error = null,
   compact = false,
+  executingProposalId = null,
+  lastExecution = null,
+  onExecuteLink,
 }: BrainDedupeProposalsPanelProps) {
   if (loading) {
     return (
@@ -78,6 +93,20 @@ export default function BrainDedupeProposalsPanel({
       </header>
       <p className="brain-dedupe-note">{data.inspection_note}</p>
 
+      {lastExecution ? (
+        <p
+          className="brain-dedupe-summary"
+          data-testid="brain-dedupe-execution-result"
+          role="status"
+        >
+          Last link: {lastExecution.decision}
+          {lastExecution.linked_refs.length > 0
+            ? ` · linked ${lastExecution.linked_refs.length}`
+            : ""}
+          {lastExecution.warning ? " · warning" : ""}
+        </p>
+      ) : null}
+
       {data.missing_signals.length > 0 ? (
         <p className="brain-dedupe-muted" data-testid="brain-dedupe-missing-signals">
           missing signals: {data.missing_signals.join(", ")}
@@ -101,66 +130,95 @@ export default function BrainDedupeProposalsPanel({
         </p>
       ) : (
         <ul className="brain-dedupe-list">
-          {data.proposals.map((proposal) => (
-            <li
-              key={proposal.proposal_id}
-              className="brain-dedupe-item"
-              data-testid={`brain-dedupe-proposal-${proposal.proposal_type}`}
-            >
-              <div className="brain-dedupe-item-head">
-                <span className={severityClass(proposal.severity)}>{proposal.severity}</span>
-                <span className="brain-dedupe-type">{formatProposalType(proposal.proposal_type)}</span>
-                <span className="brain-dedupe-item-status">{proposal.status}</span>
-              </div>
-              <p className="brain-dedupe-pair" data-testid="brain-dedupe-candidate-pair">
-                {proposal.candidate_a.label} ({proposal.candidate_a.type}) ↔{" "}
-                {proposal.candidate_b.label} ({proposal.candidate_b.type})
-              </p>
-              <ul className="brain-dedupe-reasons" data-testid="brain-dedupe-reasons">
-                {proposal.reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-              <dl className="brain-dedupe-similarity" data-testid="brain-dedupe-similarity">
-                <div>
-                  <dt>exact name</dt>
-                  <dd>{formatSimilarityValue(proposal.similarity.exact_name)}</dd>
+          {data.proposals.map((proposal) => {
+            const executable = proposal.execution?.executable ?? proposal.execution_supported;
+            const isLinkable = EXECUTABLE_DEDUPE_TYPES.has(proposal.proposal_type);
+            return (
+              <li
+                key={proposal.proposal_id}
+                className="brain-dedupe-item"
+                data-testid={`brain-dedupe-proposal-${proposal.proposal_type}`}
+              >
+                <div className="brain-dedupe-item-head">
+                  <span className={severityClass(proposal.severity)}>{proposal.severity}</span>
+                  <span className="brain-dedupe-type">{formatProposalType(proposal.proposal_type)}</span>
+                  <span className="brain-dedupe-item-status">{proposal.status}</span>
                 </div>
-                <div>
-                  <dt>normalized name</dt>
-                  <dd>{formatSimilarityValue(proposal.similarity.normalized_name)}</dd>
-                </div>
-                <div>
-                  <dt>embedding</dt>
-                  <dd data-testid="brain-dedupe-embedding-similarity">
-                    {formatSimilarityValue(proposal.similarity.embedding_similarity)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>procedure</dt>
-                  <dd>{formatSimilarityValue(proposal.similarity.procedure_similarity)}</dd>
-                </div>
-                <div>
-                  <dt>schema</dt>
-                  <dd>{formatSimilarityValue(proposal.similarity.schema_similarity)}</dd>
-                </div>
-                <div>
-                  <dt>usage context</dt>
-                  <dd>{formatSimilarityValue(proposal.similarity.usage_context_similarity)}</dd>
-                </div>
-                <div>
-                  <dt>tombstone</dt>
-                  <dd>{formatSimilarityValue(proposal.similarity.tombstone_similarity)}</dd>
-                </div>
-              </dl>
-              <p className="brain-dedupe-action" data-testid="brain-dedupe-recommended-action">
-                {proposal.recommended_action}
-              </p>
-              <p className="brain-dedupe-muted" data-testid="brain-dedupe-execution-supported">
-                execution_supported: {proposal.execution_supported ? "true" : "false"}
-              </p>
-            </li>
-          ))}
+                <p className="brain-dedupe-pair" data-testid="brain-dedupe-candidate-pair">
+                  {proposal.candidate_a.label} ({proposal.candidate_a.type}) ↔{" "}
+                  {proposal.candidate_b.label} ({proposal.candidate_b.type})
+                </p>
+                <ul className="brain-dedupe-reasons" data-testid="brain-dedupe-reasons">
+                  {proposal.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+                <dl className="brain-dedupe-similarity" data-testid="brain-dedupe-similarity">
+                  <div>
+                    <dt>exact name</dt>
+                    <dd>{formatSimilarityValue(proposal.similarity.exact_name)}</dd>
+                  </div>
+                  <div>
+                    <dt>normalized name</dt>
+                    <dd>{formatSimilarityValue(proposal.similarity.normalized_name)}</dd>
+                  </div>
+                  <div>
+                    <dt>embedding</dt>
+                    <dd data-testid="brain-dedupe-embedding-similarity">
+                      {formatSimilarityValue(proposal.similarity.embedding_similarity)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>procedure</dt>
+                    <dd>{formatSimilarityValue(proposal.similarity.procedure_similarity)}</dd>
+                  </div>
+                  <div>
+                    <dt>schema</dt>
+                    <dd>{formatSimilarityValue(proposal.similarity.schema_similarity)}</dd>
+                  </div>
+                  <div>
+                    <dt>usage context</dt>
+                    <dd>{formatSimilarityValue(proposal.similarity.usage_context_similarity)}</dd>
+                  </div>
+                  <div>
+                    <dt>tombstone</dt>
+                    <dd>{formatSimilarityValue(proposal.similarity.tombstone_similarity)}</dd>
+                  </div>
+                </dl>
+                <p className="brain-dedupe-action" data-testid="brain-dedupe-recommended-action">
+                  {proposal.recommended_action}
+                </p>
+                <p
+                  className="brain-dedupe-muted"
+                  data-testid={`brain-dedupe-executable-${proposal.proposal_type}`}
+                >
+                  executable: {executable ? "yes" : "no"}
+                  {proposal.execution?.last_decision
+                    ? ` · last decision: ${proposal.execution.last_decision}`
+                    : ""}
+                  {typeof proposal.execution?.linked_refs_count === "number"
+                    ? ` · linked refs: ${proposal.execution.linked_refs_count}`
+                    : ""}
+                  {proposal.execution?.blocked_reason
+                    ? ` · blocked: ${proposal.execution.blocked_reason}`
+                    : ""}
+                </p>
+                {isLinkable && onExecuteLink ? (
+                  <button
+                    type="button"
+                    className="btn-secondary brain-dedupe-execute-btn"
+                    data-testid="brain-dedupe-link-evidence-btn"
+                    disabled={!executable || executingProposalId === proposal.proposal_id}
+                    onClick={() => onExecuteLink(proposal.proposal_id)}
+                  >
+                    {executingProposalId === proposal.proposal_id
+                      ? "Linking duplicate evidence…"
+                      : "Link duplicate evidence"}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

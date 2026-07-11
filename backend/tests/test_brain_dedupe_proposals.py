@@ -69,7 +69,7 @@ def test_exact_duplicate_skill_names_produce_high_severity_proposal(client: Test
     assert proposal["severity"] == "high"
     assert proposal["similarity"]["exact_name"] is True
     assert "Exact names match" in proposal["reasons"]
-    assert proposal["execution_supported"] is False
+    assert proposal["execution_supported"] is True
 
 
 def test_normalized_duplicate_skill_names_produce_high_proposal(client: TestClient) -> None:

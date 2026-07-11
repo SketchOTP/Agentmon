@@ -36,6 +36,7 @@ from app.schemas.evolution_review import EvolutionReviewResponse
 from app.schemas.brain_health import BrainHealthResponse
 from app.schemas.brain_repair_proposal import BrainRepairProposalsResponse
 from app.schemas.brain_repair_execution import BrainRepairExecutionResponse
+from app.schemas.brain_dedupe_execution import BrainDedupeExecutionResponse
 from app.schemas.brain_dedupe_proposal import BrainDedupeProposalsResponse
 from app.services.brain_repair_execution_service import (
     execute_brain_repair_proposal,
@@ -45,6 +46,11 @@ from app.services.brain_repair_execution_service import (
 from app.schemas.living_state import LivingStateResponse
 from app.services.brain_health_service import build_brain_health
 from app.services.brain_repair_proposal_service import build_brain_repair_proposals
+from app.services.brain_dedupe_execution_service import (
+    execute_brain_dedupe_proposal,
+    is_proposal_executable as is_dedupe_proposal_executable,
+    latest_dedupe_status_for_proposal,
+)
 from app.services.brain_deduper_proposal_service import build_brain_dedupe_proposals
 from app.services.avatar_evolution_service import (
     avatar_evolution_genome_to_response,
@@ -417,7 +423,62 @@ def brain_dedupe_proposals(
         payload = build_brain_dedupe_proposals(sqlite, kuzu_conn, agent_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    enriched_proposals = []
+    for proposal in payload.get("proposals") or []:
+        proposal_id = str(proposal.get("proposal_id") or "")
+        proposal_type = str(proposal.get("proposal_type") or "")
+        status = latest_dedupe_status_for_proposal(sqlite, proposal_id)
+        execution = {
+            "executable": is_dedupe_proposal_executable(proposal_type),
+            "last_decision": status.get("last_decision") if status else None,
+            "linked_refs_count": int(status.get("linked_refs_count") or 0) if status else 0,
+            "blocked_reason": status.get("blocked_reason") if status else None,
+            "last_executed_at": status.get("created_at") if status else None,
+        }
+        enriched_proposals.append({**proposal, "execution": execution})
+
+    payload["proposals"] = enriched_proposals
+    payload["inspection_note"] = (
+        "Brain Dedupe Proposals with governed link execution for duplicate "
+        "skills, unknowns, and tombstone resurrection risk only."
+    )
     return BrainDedupeProposalsResponse(**payload)
+
+
+@router.post(
+    "/brain-dedupe-proposals/{proposal_id}/execute",
+    response_model=BrainDedupeExecutionResponse,
+)
+def execute_brain_dedupe_proposal_endpoint(
+    proposal_id: str,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> BrainDedupeExecutionResponse:
+    """Governed Brain dedupe execution — non-destructive duplicate link only."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        result = execute_brain_dedupe_proposal(
+            sqlite, kuzu_conn, audit, agent_id, proposal_id
+        )
+    except Exception as exc:
+        audit.log(
+            actor="graph_deduper_governance",
+            action="brain_dedupe_execute",
+            resource=f"proposal:{proposal_id}",
+            details={"proposal_id": proposal_id, "error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="brain dedupe execution failed") from exc
+
+    return BrainDedupeExecutionResponse(**result)
 
 
 @router.post(
