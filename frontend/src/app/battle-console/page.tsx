@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import ResultCard from "@/components/ResultCard";
 import AgentGrowthPanel from "@/components/AgentGrowthPanel";
+import LivingStatePanel from "@/components/LivingStatePanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -11,6 +12,7 @@ import {
   type AvatarEvolutionImageReviewResponse,
   type EvolutionReadinessResponse,
   type EvolutionReviewResponse,
+  type LivingStateResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -18,6 +20,7 @@ import {
   type TaskSubmitResponse,
   fetchAgentSummary,
   fetchEvolutionReadiness,
+  fetchLivingState,
   fetchJson,
   fetchMoves,
   runAvatarEvolutionGenomeReview,
@@ -41,6 +44,7 @@ export default function BattleConsolePage() {
 
   const [growth, setGrowth] = useState<AgentProfile | null>(null);
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
+  const [livingState, setLivingState] = useState<LivingStateResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -48,11 +52,13 @@ export default function BattleConsolePage() {
     useState<AvatarEvolutionImageReviewResponse | null>(null);
   const [growthLoading, setGrowthLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
+  const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
   const [growthError, setGrowthError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
+  const [livingStateError, setLivingStateError] = useState<string | null>(null);
 
   const [moves, setMoves] = useState<MovesResponse | null>(null);
   const [movesLoading, setMovesLoading] = useState(true);
@@ -78,8 +84,10 @@ export default function BattleConsolePage() {
   const loadGrowth = useCallback(async () => {
     setGrowthLoading(true);
     setReadinessLoading(true);
+    setLivingStateLoading(true);
     setGrowthError(null);
     setReadinessError(null);
+    setLivingStateError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -98,6 +106,16 @@ export default function BattleConsolePage() {
       setReadiness(null);
     } finally {
       setReadinessLoading(false);
+    }
+    try {
+      setLivingState(await fetchLivingState());
+    } catch (err) {
+      setLivingStateError(
+        err instanceof Error ? err.message : "Failed to load living state",
+      );
+      setLivingState(null);
+    } finally {
+      setLivingStateLoading(false);
     }
   }, []);
 
@@ -275,6 +293,13 @@ export default function BattleConsolePage() {
         avatarImageReviewing={avatarImageReviewing}
         loading={growthLoading}
         error={growthError}
+      />
+
+      <LivingStatePanel
+        state={livingState}
+        loading={livingStateLoading}
+        error={livingStateError}
+        compact
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>

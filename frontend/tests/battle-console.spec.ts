@@ -125,6 +125,139 @@ const completedTaskWithMoves = {
   post_battle_learning: mockPostBattleLearning,
 };
 
+function mockLivingState(totalXp: number, options?: { withRisk?: boolean }) {
+  return {
+    identity: {
+      agent_id: agentId,
+      name: "TestMon",
+      species_name: "TestMon",
+      evolution_stage: "Hatchling",
+      created_at: "2026-01-01T00:00:00Z",
+    },
+    growth: {
+      level: 1,
+      total_xp: totalXp,
+      current_level_xp: totalXp,
+      xp_to_next_level: 100,
+    },
+    current_form: {
+      evolution_stage: "Hatchling",
+      avatar_genome_id: "genome-1",
+      avatar_genome_version: 1,
+      avatar_prompt_ready: true,
+      avatar_image_status: "generated",
+      avatar_image_path: "avatars/genome-1.png",
+    },
+    recent_battles:
+      totalXp > 0
+        ? [
+            {
+              task_id: completedTaskWithMoves.id,
+              user_prompt: completedTaskWithMoves.user_prompt,
+              status: completedTaskWithMoves.status,
+              verdict: completedTaskWithMoves.evaluation?.verdict ?? null,
+              xp_delta: completedTaskWithMoves.xp_delta,
+              completed_at: completedTaskWithMoves.completed_at,
+              timestamp_source: "completed_at",
+            },
+          ]
+        : [],
+    recent_xp_events:
+      totalXp > 0
+        ? [
+            {
+              xp_id: "xp-1",
+              event_type: "task_reward",
+              xp_delta: totalXp,
+              reason: "battle reward",
+              task_id: "task-1",
+              created_at: "2026-01-01T00:01:00Z",
+            },
+          ]
+        : [],
+    move_growth: {
+      counts: {
+        proposed: 0,
+        probation: 1,
+        active: 0,
+        mastered: 0,
+        rejected: 0,
+        candidate: 0,
+      },
+      recent_proposed: [],
+      recent_probation: [
+        {
+          skill_id: "skill-debug",
+          name: "Debug Checklist",
+          status: "probation",
+          updated_at: null,
+        },
+      ],
+      recent_active: [],
+      recent_mastered: [],
+    },
+    recent_learning_cycles: [
+      {
+        task_id: "task-1",
+        ran: true,
+        reason: "scored_battle_completed",
+        summary_lines: mockPostBattleLearning.summary_lines,
+        errors: [],
+        created_at: "2026-01-01T00:01:05Z",
+      },
+    ],
+    evolution_trail: [],
+    avatar_events: [
+      {
+        genome_id: "genome-1",
+        event_kind: "avatar_genome_created",
+        created_at: "2026-01-01T00:00:00Z",
+        image_path: null,
+        status: null,
+      },
+    ],
+    risks_blockers: options?.withRisk
+      ? [
+          {
+            kind: "missing_signal",
+            label: "Missing signal: brain health",
+            detail: "Signal not implemented; not synthesized.",
+            resource_id: null,
+          },
+        ]
+      : [],
+    timeline: [
+      {
+        kind: "battle_completed",
+        label: "Battle completed",
+        detail: "Help me debug this Python traceback",
+        timestamp: "2026-01-01T00:01:00Z",
+        timestamp_inferred: false,
+        resource_id: "task-1",
+        metadata: {},
+      },
+      {
+        kind: "xp_gained",
+        label: "XP gained",
+        detail: "+83 — battle reward",
+        timestamp: "2026-01-01T00:01:00Z",
+        timestamp_inferred: false,
+        resource_id: "xp-1",
+        metadata: {},
+      },
+    ],
+    bounds: {
+      recent_battles_limit: 10,
+      recent_xp_events_limit: 15,
+      recent_moves_limit: 5,
+      recent_evolution_events_limit: 5,
+      recent_learning_cycles_limit: 10,
+      timeline_limit: 25,
+    },
+    inspection_note: "Read-only living state inspection. No mutations triggered.",
+  };
+}
+
 const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
@@ -194,6 +327,16 @@ test.describe("Battle Console growth panel", () => {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify(mockEvolutionReadiness),
+        });
+        return;
+      }
+
+      if (url.includes("/api/agent/living-state")) {
+        const totalXp = battleCompleted ? 83 : 0;
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockLivingState(totalXp, { withRisk: true })),
         });
         return;
       }
@@ -277,6 +420,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0, { withRisk: true })),
       }),
     );
     await page.route("**/api/tasks*", async (route) => {
@@ -684,5 +834,99 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(page.getByTestId("avatar-evolution-image-generated")).toContainText(
       "Evolved avatar image generated.",
     );
+  });
+});
+
+test.describe("Living State panel", () => {
+  test("renders living state panel with timeline on battle console", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(83)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(83, { withRisk: true })),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ tasks: [completedTaskWithMoves], limit: 50, offset: 0, total: 1 }),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("living-state-panel")).toBeVisible();
+    await expect(page.getByText("AgentMon Living State")).toBeVisible();
+    await expect(page.getByTestId("living-state-timeline")).toBeVisible();
+    await expect(page.getByTestId("living-state-timeline")).toContainText("Battle completed");
+  });
+
+  test("renders risk signals when present and has no mutation controls", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0, { withRisk: true })),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("living-state-risks")).toContainText("Missing signal");
+    await expect(page.getByTestId("living-state-panel")).not.toContainText(/evolve now/i);
+    await expect(page.getByTestId("living-state-panel")).not.toContainText(/force.*move/i);
+    await expect(
+      page.getByTestId("living-state-panel").getByRole("button", { name: /generate.*avatar/i }),
+    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /approve.*move/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /force mastery/i })).toHaveCount(0);
   });
 });

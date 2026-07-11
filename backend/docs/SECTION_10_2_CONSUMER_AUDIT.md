@@ -60,6 +60,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/skill_usage_service.py`
 - `app/services/duplicate_skill_auditor_service.py`
 - `app/services/evolution_readiness_service.py`
+- `app/services/living_state_service.py`
 - `app/services/evolution_governance_service.py`
 - `app/services/avatar_evolution_service.py`
 - `app/services/avatar_image_regeneration_service.py`
@@ -88,6 +89,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_post_battle_evolution.py`
 - `tests/test_autonomous_move_selector.py`
 - `tests/test_evolution_readiness.py`
+- `tests/test_living_state.py`
 - `tests/test_evolution_governance.py`
 - `tests/test_avatar_evolution_genome.py`
 - `tests/test_avatar_evolution_image.py`
@@ -178,6 +180,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/research_service.py` | `current_level_xp`, `level`, `total_xp`, `updated_at` |
 | `app/services/xp_service.py` | `current_level_xp`, `evolution_stage`, `level`, `total_xp`, `updated_at` |
 | `app/services/evolution_readiness_service.py` | `created_at`, `evolution_stage`, `id`, `level`, `total_xp` |
+| `app/services/living_state_service.py` | `created_at`, `current_avatar_genome_id`, `current_level_xp`, `evolution_stage`, `id`, `level`, `name`, `species_name`, `total_xp` |
 | `app/services/evolution_governance_service.py` | `evolution_stage`, `id`, `updated_at` |
 | `app/services/avatar_evolution_service.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `updated_at` |
 | `app/services/avatar_image_regeneration_service.py` | `current_avatar_genome_id`, `id` |
@@ -193,6 +196,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `tests/test_post_battle_learning.py` | `current_avatar_genome_id`, `evolution_stage` |
 | `tests/test_mastery_xp.py` | `current_avatar_genome_id`, `current_level_xp`, `evolution_stage`, `level`, `total_xp` |
 | `tests/test_evolution_readiness.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `level`, `total_xp` |
+| `tests/test_living_state.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `level`, `status`, `total_xp` |
 | `tests/test_evolution_governance.py` | `current_avatar_genome_id`, `evolution_stage`, `id`, `total_xp` |
 | `tests/test_avatar_evolution_genome.py` | `current_avatar_genome_id`, `id` |
 | `tests/test_avatar_evolution_image.py` | `current_avatar_genome_id`, `id` |
@@ -335,6 +339,7 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
 | `app/services/probation_review_service.py` | `created_at`, `id`, `inputs_schema_json`, `name`, `status` |
 | `app/services/move_mastery_governance_service.py` | `created_at`, `id`, `inputs_schema_json`, `name`, `status` |
 | `app/services/skill_lifecycle_service.py` | `id`, `status` |
+| `app/services/living_state_service.py` | `created_at`, `failure_count`, `id`, `name`, `status`, `updated_at` |
 | `app/services/skillsmith_governance_service.py` | `created_at`, `id`, `inputs_schema_json`, `name`, `status` |
 | `app/services/xp_service.py` | `*` / COUNT / existence only |
 | `tests/test_agent_summary.py` ★ | `created_at`, `domain`, `id`, `purpose`, `status`, `updated_at` |

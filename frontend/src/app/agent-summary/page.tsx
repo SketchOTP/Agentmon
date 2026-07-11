@@ -10,9 +10,11 @@ import {
   type AvatarEvolutionImageReviewResponse,
   type EvolutionReadinessResponse,
   type EvolutionReviewResponse,
+  type LivingStateResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchEvolutionReadiness,
+  fetchLivingState,
   runAvatarEvolutionGenomeReview,
   runAvatarEvolutionImageReview,
   runEvolutionReview,
@@ -22,6 +24,7 @@ import AvatarEvolutionGenomePanel from "@/components/AvatarEvolutionGenomePanel"
 import AvatarEvolutionImagePanel from "@/components/AvatarEvolutionImagePanel";
 import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
+import LivingStatePanel from "@/components/LivingStatePanel";
 
 import "./summary.css";
 
@@ -124,6 +127,7 @@ function formatTraitKey(key: string): string {
 export default function AgentSummaryPage() {
   const [data, setData] = useState<AgentSummaryResponse | null>(null);
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
+  const [livingState, setLivingState] = useState<LivingStateResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -131,17 +135,21 @@ export default function AgentSummaryPage() {
     useState<AvatarEvolutionImageReviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
+  const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
+  const [livingStateError, setLivingStateError] = useState<string | null>(null);
 
   const loadSummary = useCallback(async () => {
     setLoading(true);
     setReadinessLoading(true);
+    setLivingStateLoading(true);
     setError(null);
     setReadinessError(null);
+    setLivingStateError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -159,6 +167,16 @@ export default function AgentSummaryPage() {
       setReadiness(null);
     } finally {
       setReadinessLoading(false);
+    }
+    try {
+      setLivingState(await fetchLivingState());
+    } catch (err) {
+      setLivingStateError(
+        err instanceof Error ? err.message : "Failed to load living state",
+      );
+      setLivingState(null);
+    } finally {
+      setLivingStateLoading(false);
     }
   }, []);
 
@@ -239,6 +257,14 @@ export default function AgentSummaryPage() {
 
       {!loading && !error && data && (
         <div className="summary-grid">
+          <article className="summary-panel summary-living-state-panel">
+            <LivingStatePanel
+              state={livingState}
+              loading={livingStateLoading}
+              error={livingStateError}
+            />
+          </article>
+
           <article className="summary-panel summary-profile-card">
             <div className="summary-profile-badge">{data.agent.evolution_stage}</div>
             <h2>{data.agent.name}</h2>

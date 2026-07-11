@@ -511,6 +511,108 @@ export function fetchEvolutionReadiness(): Promise<EvolutionReadinessResponse> {
   return fetchJson<EvolutionReadinessResponse>("/api/agent/evolution-readiness");
 }
 
+export type LivingStateTimelineEvent = {
+  kind: string;
+  label: string;
+  detail: string;
+  timestamp: string | null;
+  timestamp_inferred: boolean;
+  resource_id: string | null;
+  metadata: Record<string, unknown>;
+};
+
+export type LivingStateRiskSignal = {
+  kind: string;
+  label: string;
+  detail: string;
+  resource_id: string | null;
+};
+
+export type LivingStateResponse = {
+  identity: {
+    agent_id: string;
+    name: string;
+    species_name: string;
+    evolution_stage: string;
+    created_at: string;
+  };
+  growth: {
+    level: number;
+    total_xp: number;
+    current_level_xp: number;
+    xp_to_next_level: number;
+  };
+  current_form: {
+    evolution_stage: string;
+    avatar_genome_id: string | null;
+    avatar_genome_version: number | null;
+    avatar_prompt_ready: boolean;
+    avatar_image_status: string | null;
+    avatar_image_path: string | null;
+  };
+  recent_battles: Array<{
+    task_id: string;
+    user_prompt: string;
+    status: string;
+    verdict: string | null;
+    xp_delta: number | null;
+    completed_at: string | null;
+    timestamp_source: string;
+  }>;
+  recent_xp_events: Array<{
+    xp_id: string;
+    event_type: string;
+    xp_delta: number;
+    reason: string;
+    task_id: string | null;
+    created_at: string;
+  }>;
+  move_growth: {
+    counts: Record<string, number>;
+    recent_proposed: Array<{ skill_id: string; name: string; status: string; updated_at: string | null }>;
+    recent_probation: Array<{ skill_id: string; name: string; status: string; updated_at: string | null }>;
+    recent_active: Array<{ skill_id: string; name: string; status: string; updated_at: string | null }>;
+    recent_mastered: Array<{ skill_id: string; name: string; status: string; updated_at: string | null }>;
+  };
+  recent_learning_cycles: Array<{
+    task_id: string;
+    ran: boolean;
+    reason: string;
+    summary_lines: string[];
+    errors: string[];
+    created_at: string | null;
+  }>;
+  evolution_trail: Array<{
+    evolution_event_id: string;
+    from_stage: string;
+    to_stage: string;
+    created_at: string | null;
+    timestamp_source: string;
+  }>;
+  avatar_events: Array<{
+    genome_id: string;
+    event_kind: string;
+    created_at: string | null;
+    image_path: string | null;
+    status: string | null;
+  }>;
+  risks_blockers: LivingStateRiskSignal[];
+  timeline: LivingStateTimelineEvent[];
+  bounds: {
+    recent_battles_limit: number;
+    recent_xp_events_limit: number;
+    recent_moves_limit: number;
+    recent_evolution_events_limit: number;
+    recent_learning_cycles_limit: number;
+    timeline_limit: number;
+  };
+  inspection_note: string;
+};
+
+export function fetchLivingState(): Promise<LivingStateResponse> {
+  return fetchJson<LivingStateResponse>("/api/agent/living-state");
+}
+
 export type EvolutionReviewResponse = {
   decision: string;
   reason: string;

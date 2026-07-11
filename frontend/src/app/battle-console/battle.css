@@ -103,6 +103,87 @@
   color: var(--muted);
 }
 
+.living-state-panel {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.living-state-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.living-state-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.living-state-stage {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--accent-strong);
+}
+
+.living-state-note,
+.living-state-muted,
+.living-state-loading,
+.living-state-error {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.living-state-section h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.living-state-list,
+.living-state-timeline {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.living-state-list-primary {
+  display: block;
+}
+
+.living-state-counts {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.living-state-risks strong {
+  color: #fbbf24;
+}
+
+.living-state-timeline-time {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.living-state-panel--compact .living-state-section:nth-child(n + 6):not([data-testid="living-state-risks"]):not([data-testid="living-state-timeline"]) {
+  display: none;
+}
+
 .evolution-readiness-panel {
   margin-top: 0.85rem;
   padding-top: 0.85rem;
