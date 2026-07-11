@@ -61,6 +61,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/duplicate_skill_auditor_service.py`
 - `app/services/evolution_readiness_service.py`
 - `app/services/living_state_service.py`
+- `app/services/brain_health_service.py`
 - `app/services/evolution_governance_service.py`
 - `app/services/avatar_evolution_service.py`
 - `app/services/avatar_image_regeneration_service.py`
@@ -90,6 +91,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_autonomous_move_selector.py`
 - `tests/test_evolution_readiness.py`
 - `tests/test_living_state.py`
+- `tests/test_brain_health.py`
 - `tests/test_evolution_governance.py`
 - `tests/test_avatar_evolution_genome.py`
 - `tests/test_avatar_evolution_image.py`

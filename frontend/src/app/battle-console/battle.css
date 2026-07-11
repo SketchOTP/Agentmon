@@ -184,6 +184,86 @@
   display: none;
 }
 
+.brain-health-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.brain-health-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brain-health-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.brain-health-status {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.brain-health-status--healthy {
+  color: #4ade80;
+}
+
+.brain-health-status--watch {
+  color: #fbbf24;
+}
+
+.brain-health-status--degraded {
+  color: #fb923c;
+}
+
+.brain-health-status--blocked {
+  color: #f87171;
+}
+
+.brain-health-status--missing-signal {
+  color: var(--muted);
+}
+
+.brain-health-note,
+.brain-health-muted,
+.brain-health-loading,
+.brain-health-error,
+.brain-health-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.brain-health-section h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.brain-health-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+}
+
+.brain-health-risks strong {
+  color: #fbbf24;
+}
+
+.brain-health-panel--compact .brain-health-section:nth-child(n + 6):not([data-testid="brain-health-risks"]):not([data-testid="brain-health-missing-signals"]) {
+  display: none;
+}
+
 .evolution-readiness-panel {
   margin-top: 0.85rem;
   padding-top: 0.85rem;

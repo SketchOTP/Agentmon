@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import ResultCard from "@/components/ResultCard";
 import AgentGrowthPanel from "@/components/AgentGrowthPanel";
 import LivingStatePanel from "@/components/LivingStatePanel";
+import BrainHealthPanel from "@/components/BrainHealthPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -13,12 +14,14 @@ import {
   type EvolutionReadinessResponse,
   type EvolutionReviewResponse,
   type LivingStateResponse,
+  type BrainHealthResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
   type TaskListResponse,
   type TaskSubmitResponse,
   fetchAgentSummary,
+  fetchBrainHealth,
   fetchEvolutionReadiness,
   fetchLivingState,
   fetchJson,
@@ -45,6 +48,7 @@ export default function BattleConsolePage() {
   const [growth, setGrowth] = useState<AgentProfile | null>(null);
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
   const [livingState, setLivingState] = useState<LivingStateResponse | null>(null);
+  const [brainHealth, setBrainHealth] = useState<BrainHealthResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -53,12 +57,14 @@ export default function BattleConsolePage() {
   const [growthLoading, setGrowthLoading] = useState(true);
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [livingStateLoading, setLivingStateLoading] = useState(true);
+  const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
   const [growthError, setGrowthError] = useState<string | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const [livingStateError, setLivingStateError] = useState<string | null>(null);
+  const [brainHealthError, setBrainHealthError] = useState<string | null>(null);
 
   const [moves, setMoves] = useState<MovesResponse | null>(null);
   const [movesLoading, setMovesLoading] = useState(true);
@@ -85,9 +91,11 @@ export default function BattleConsolePage() {
     setGrowthLoading(true);
     setReadinessLoading(true);
     setLivingStateLoading(true);
+    setBrainHealthLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
+    setBrainHealthError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -116,6 +124,16 @@ export default function BattleConsolePage() {
       setLivingState(null);
     } finally {
       setLivingStateLoading(false);
+    }
+    try {
+      setBrainHealth(await fetchBrainHealth());
+    } catch (err) {
+      setBrainHealthError(
+        err instanceof Error ? err.message : "Failed to load Brain Health",
+      );
+      setBrainHealth(null);
+    } finally {
+      setBrainHealthLoading(false);
     }
   }, []);
 
@@ -299,6 +317,13 @@ export default function BattleConsolePage() {
         state={livingState}
         loading={livingStateLoading}
         error={livingStateError}
+        compact
+      />
+
+      <BrainHealthPanel
+        health={brainHealth}
+        loading={brainHealthLoading}
+        error={brainHealthError}
         compact
       />
 

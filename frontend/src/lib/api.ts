@@ -613,6 +613,100 @@ export function fetchLivingState(): Promise<LivingStateResponse> {
   return fetchJson<LivingStateResponse>("/api/agent/living-state");
 }
 
+export type BrainHealthMetric = {
+  value: number | boolean | string | null;
+  status: string;
+  reason?: string | null;
+};
+
+export type BrainHealthSqliteCategory = {
+  status: string;
+  xp_ledger_event_count: BrainHealthMetric;
+  recent_xp_event_count: BrainHealthMetric;
+  append_only_trigger_present: BrainHealthMetric;
+  orphan_task_attempt_count: BrainHealthMetric;
+  tasks_without_attempts_count: BrainHealthMetric;
+  attempts_without_evaluation_count: BrainHealthMetric;
+  attempts_without_truth_audit_count: BrainHealthMetric;
+  agent_growth_projection_available: BrainHealthMetric;
+};
+
+export type BrainHealthSkillCategory = {
+  status: string;
+  total_moves: BrainHealthMetric;
+  proposed_count: BrainHealthMetric;
+  probation_count: BrainHealthMetric;
+  active_count: BrainHealthMetric;
+  mastered_count: BrainHealthMetric;
+  rejected_count: BrainHealthMetric;
+  harmful_count: BrainHealthMetric;
+  high_irrelevant_usage_count: BrainHealthMetric;
+  duplicate_risk_count: BrainHealthMetric;
+  stale_or_dormant_count: BrainHealthMetric;
+};
+
+export type BrainHealthUnknownCategory = {
+  status: string;
+  open_unknown_count: BrainHealthMetric;
+  resolved_unknown_count: BrainHealthMetric;
+  stale_unknown_count: BrainHealthMetric;
+  research_pending_count: BrainHealthMetric;
+  knowledge_claim_count: BrainHealthMetric;
+  conflict_count: BrainHealthMetric;
+  missing_signal?: string[];
+};
+
+export type BrainHealthKuzuCategory = {
+  status: string;
+  kuzu_available: BrainHealthMetric;
+  agent_node_present: BrainHealthMetric;
+  recent_task_nodes_count: BrainHealthMetric;
+  recent_xp_nodes_count: BrainHealthMetric;
+  task_attempt_nodes_count: BrainHealthMetric;
+  known_sync_warnings: string[];
+  sqlite_kuzu_task_count_delta: BrainHealthMetric;
+  sqlite_kuzu_xp_count_delta: BrainHealthMetric;
+};
+
+export type BrainHealthEmbeddingCategory = {
+  status: string;
+  embedding_provider_configured: BrainHealthMetric;
+  embedding_provider_status: BrainHealthMetric;
+  embedded_node_count: BrainHealthMetric;
+  stale_embedding_count: BrainHealthMetric;
+  failed_embedding_count: BrainHealthMetric;
+  embedding_model_mismatch_detected: BrainHealthMetric;
+  missing_signal?: string[];
+};
+
+export type BrainHealthRisk = {
+  kind: string;
+  label: string;
+  detail: string;
+  severity: string;
+};
+
+export type BrainHealthResponse = {
+  overall_status: string;
+  key_risks: BrainHealthRisk[];
+  missing_signals: string[];
+  sqlite_health: BrainHealthSqliteCategory;
+  kuzu_health: BrainHealthKuzuCategory;
+  sync_health: BrainHealthKuzuCategory;
+  skill_health: BrainHealthSkillCategory;
+  knowledge_health: BrainHealthUnknownCategory;
+  unknown_health: BrainHealthUnknownCategory;
+  embedding_health: BrainHealthEmbeddingCategory;
+  audit_health: { status: string; [key: string]: BrainHealthMetric | string | undefined };
+  learning_health: { status: string; [key: string]: BrainHealthMetric | string | undefined };
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchBrainHealth(): Promise<BrainHealthResponse> {
+  return fetchJson<BrainHealthResponse>("/api/agent/brain-health");
+}
+
 export type EvolutionReviewResponse = {
   decision: string;
   reason: string;

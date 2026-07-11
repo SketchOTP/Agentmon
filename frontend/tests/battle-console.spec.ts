@@ -258,6 +258,118 @@ function mockLivingState(totalXp: number, options?: { withRisk?: boolean }) {
   };
 }
 
+function mockBrainHealth(options?: { degraded?: boolean; withMissing?: boolean }) {
+  const overall = options?.degraded ? "degraded" : "watch";
+  const missing = options?.withMissing !== false
+    ? ["conflict_count", "stale_embedding_count", "failed_embedding_count"]
+    : [];
+  const metric = (value: unknown, status = "healthy") => ({ value, status, reason: null });
+  const missingMetric = (reason: string) => ({
+    value: null,
+    status: "missing_signal",
+    reason,
+  });
+  return {
+    overall_status: overall,
+    key_risks: options?.degraded
+      ? [
+          {
+            kind: "embedding_degraded",
+            label: "Semantic search degraded",
+            detail: "Embedding provider offline; keyword-only search mode.",
+            severity: "degraded",
+          },
+        ]
+      : [],
+    missing_signals: missing,
+    sqlite_health: {
+      status: "healthy",
+      xp_ledger_event_count: metric(1),
+      recent_xp_event_count: metric(1),
+      append_only_trigger_present: metric(true),
+      orphan_task_attempt_count: metric(0),
+      tasks_without_attempts_count: metric(0),
+      attempts_without_evaluation_count: metric(0),
+      attempts_without_truth_audit_count: metric(0),
+      agent_growth_projection_available: metric(true),
+    },
+    kuzu_health: {
+      status: "healthy",
+      kuzu_available: metric(true),
+      agent_node_present: metric(true),
+      recent_task_nodes_count: metric(1),
+      recent_xp_nodes_count: metric(1),
+      task_attempt_nodes_count: metric(1),
+      known_sync_warnings: [],
+      sqlite_kuzu_task_count_delta: metric(0),
+      sqlite_kuzu_xp_count_delta: metric(0),
+    },
+    sync_health: {
+      status: "healthy",
+      known_sync_warnings: [],
+      sqlite_kuzu_task_count_delta: metric(0),
+      sqlite_kuzu_xp_count_delta: metric(0),
+    },
+    skill_health: {
+      status: "healthy",
+      total_moves: metric(1),
+      proposed_count: metric(0),
+      probation_count: metric(1),
+      active_count: metric(0),
+      mastered_count: metric(0),
+      rejected_count: metric(0),
+      harmful_count: metric(0),
+      high_irrelevant_usage_count: metric(0),
+      duplicate_risk_count: metric(0),
+      stale_or_dormant_count: metric(0),
+    },
+    knowledge_health: {
+      status: "healthy",
+      open_unknown_count: metric(0),
+      resolved_unknown_count: metric(0),
+      stale_unknown_count: metric(0),
+      research_pending_count: metric(0),
+      knowledge_claim_count: metric(0),
+      conflict_count: missingMetric("conflict_count not implemented"),
+      missing_signal: ["conflict_count"],
+    },
+    unknown_health: {
+      status: "healthy",
+      open_unknown_count: metric(0),
+      resolved_unknown_count: metric(0),
+      stale_unknown_count: metric(0),
+      research_pending_count: metric(0),
+      knowledge_claim_count: metric(0),
+      conflict_count: missingMetric("conflict_count not implemented"),
+      missing_signal: ["conflict_count"],
+    },
+    embedding_health: {
+      status: options?.degraded ? "watch" : "healthy",
+      embedding_provider_configured: metric(true),
+      embedding_provider_status: metric(options?.degraded ? "keyword_only" : "semantic"),
+      embedded_node_count: metric(0),
+      stale_embedding_count: missingMetric("stale_embedding_count not implemented"),
+      failed_embedding_count: missingMetric("failed_embedding_count not implemented"),
+      embedding_model_mismatch_detected: metric(false),
+      missing_signal: ["stale_embedding_count", "failed_embedding_count"],
+    },
+    audit_health: {
+      status: "healthy",
+      audit_log_event_count: metric(0),
+      recent_audit_failure_count: metric(0),
+      truth_audit_coverage_rate: metric(0),
+    },
+    learning_health: {
+      status: "healthy",
+      learning_cycle_count: metric(0),
+      learning_cycle_failure_count: metric(0),
+      recent_learning_failure_count: metric(0),
+    },
+    bounds: { recent_days: 7, stale_unknown_days: 30, max_kuzu_count_cap: 10000 },
+    inspection_note: "Read-only Brain Health inspection. No repair or mutation triggered.",
+  };
+}
+
 const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
@@ -337,6 +449,15 @@ test.describe("Battle Console growth panel", () => {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify(mockLivingState(totalXp, { withRisk: true })),
+        });
+        return;
+      }
+
+      if (url.includes("/api/agent/brain-health")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockBrainHealth({ degraded: true })),
         });
         return;
       }
@@ -427,6 +548,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockLivingState(0, { withRisk: true })),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth({ degraded: true })),
       }),
     );
     await page.route("**/api/tasks*", async (route) => {
@@ -867,6 +995,13 @@ test.describe("Living State panel", () => {
         body: JSON.stringify(mockLivingState(83, { withRisk: true })),
       }),
     );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -911,6 +1046,13 @@ test.describe("Living State panel", () => {
         body: JSON.stringify(mockLivingState(0, { withRisk: true })),
       }),
     );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth({ degraded: true })),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -928,5 +1070,113 @@ test.describe("Living State panel", () => {
     ).toHaveCount(0);
     await expect(page.getByRole("button", { name: /approve.*move/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /force mastery/i })).toHaveCount(0);
+  });
+});
+
+test.describe("Brain Health panel", () => {
+  test("renders Brain Health panel with missing signals and degraded status", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0, { withRisk: true })),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth({ degraded: true })),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("brain-health-panel")).toBeVisible();
+    await expect(page.getByText("Brain Health")).toBeVisible();
+    await expect(page.getByTestId("brain-health-overall")).toContainText("degraded");
+    await expect(page.getByTestId("brain-health-missing-signals")).toContainText("conflict_count");
+    await expect(page.getByTestId("brain-health-risks")).toContainText("Semantic search degraded");
+  });
+
+  test("Brain Health panel has no repair or mutation controls", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-health-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).not.toContainText(/repair.*brain/i);
+    await expect(panel).not.toContainText(/prune.*graph/i);
+    await expect(panel).not.toContainText(/merge.*duplicate/i);
+    await expect(panel).not.toContainText(/reindex.*embedding/i);
+    await expect(panel.getByRole("button")).toHaveCount(0);
   });
 });

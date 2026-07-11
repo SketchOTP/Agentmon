@@ -33,7 +33,9 @@ from app.services.avatar_image_regeneration_service import (
 )
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
 from app.schemas.evolution_review import EvolutionReviewResponse
+from app.schemas.brain_health import BrainHealthResponse
 from app.schemas.living_state import LivingStateResponse
+from app.services.brain_health_service import build_brain_health
 from app.services.avatar_evolution_service import (
     avatar_evolution_genome_to_response,
     review_avatar_evolution_genome,
@@ -326,6 +328,26 @@ def living_state(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return LivingStateResponse(**payload)
+
+
+@router.get("/brain-health", response_model=BrainHealthResponse)
+def brain_health(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> BrainHealthResponse:
+    """Read-only Brain Health readiness — aggregates existing data only."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        payload = build_brain_health(sqlite, kuzu_conn, agent_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return BrainHealthResponse(**payload)
 
 
 @router.post("/evolution/review", response_model=EvolutionReviewResponse)
