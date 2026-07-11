@@ -707,6 +707,37 @@ export function fetchBrainHealth(): Promise<BrainHealthResponse> {
   return fetchJson<BrainHealthResponse>("/api/agent/brain-health");
 }
 
+export type BrainRepairProposalAffectedRef = {
+  type: string;
+  id: string;
+};
+
+export type BrainRepairProposal = {
+  proposal_id: string;
+  proposal_type: string;
+  severity: string;
+  status: string;
+  source_health_category: string;
+  source_signal: string;
+  summary: string;
+  recommended_action: string;
+  affected_refs: BrainRepairProposalAffectedRef[];
+  requires_operator_review: boolean;
+  requires_governance_service: boolean;
+  created_from_health_report_at: string;
+};
+
+export type BrainRepairProposalsResponse = {
+  overall_status: string;
+  proposals: BrainRepairProposal[];
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchBrainRepairProposals(): Promise<BrainRepairProposalsResponse> {
+  return fetchJson<BrainRepairProposalsResponse>("/api/agent/brain-repair-proposals");
+}
+
 export type EvolutionReviewResponse = {
   decision: string;
   reason: string;

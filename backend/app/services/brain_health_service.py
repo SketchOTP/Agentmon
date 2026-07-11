@@ -302,7 +302,7 @@ def _high_irrelevant_count(sqlite: sqlite3.Connection) -> int:
         JOIN skill_usage su ON su.skill_id = s.id
         WHERE s.status IN ('active', 'probation', 'mastered')
         GROUP BY s.id
-        HAVING usage_count >= ?
+        HAVING COUNT(*) >= ?
         """,
         (IRRELEVANT_MIN_USAGE,),
     ).fetchall()

@@ -6,6 +6,7 @@ import ResultCard from "@/components/ResultCard";
 import AgentGrowthPanel from "@/components/AgentGrowthPanel";
 import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
+import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -15,6 +16,7 @@ import {
   type EvolutionReviewResponse,
   type LivingStateResponse,
   type BrainHealthResponse,
+  type BrainRepairProposalsResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -22,6 +24,7 @@ import {
   type TaskSubmitResponse,
   fetchAgentSummary,
   fetchBrainHealth,
+  fetchBrainRepairProposals,
   fetchEvolutionReadiness,
   fetchLivingState,
   fetchJson,
@@ -49,6 +52,8 @@ export default function BattleConsolePage() {
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
   const [livingState, setLivingState] = useState<LivingStateResponse | null>(null);
   const [brainHealth, setBrainHealth] = useState<BrainHealthResponse | null>(null);
+  const [brainRepairProposals, setBrainRepairProposals] =
+    useState<BrainRepairProposalsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -58,6 +63,7 @@ export default function BattleConsolePage() {
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
+  const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
@@ -65,6 +71,7 @@ export default function BattleConsolePage() {
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const [livingStateError, setLivingStateError] = useState<string | null>(null);
   const [brainHealthError, setBrainHealthError] = useState<string | null>(null);
+  const [brainRepairProposalsError, setBrainRepairProposalsError] = useState<string | null>(null);
 
   const [moves, setMoves] = useState<MovesResponse | null>(null);
   const [movesLoading, setMovesLoading] = useState(true);
@@ -92,10 +99,12 @@ export default function BattleConsolePage() {
     setReadinessLoading(true);
     setLivingStateLoading(true);
     setBrainHealthLoading(true);
+    setBrainRepairProposalsLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
     setBrainHealthError(null);
+    setBrainRepairProposalsError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -134,6 +143,16 @@ export default function BattleConsolePage() {
       setBrainHealth(null);
     } finally {
       setBrainHealthLoading(false);
+    }
+    try {
+      setBrainRepairProposals(await fetchBrainRepairProposals());
+    } catch (err) {
+      setBrainRepairProposalsError(
+        err instanceof Error ? err.message : "Failed to load Brain Repair Proposals",
+      );
+      setBrainRepairProposals(null);
+    } finally {
+      setBrainRepairProposalsLoading(false);
     }
   }, []);
 
@@ -324,6 +343,13 @@ export default function BattleConsolePage() {
         health={brainHealth}
         loading={brainHealthLoading}
         error={brainHealthError}
+        compact
+      />
+
+      <BrainRepairProposalsPanel
+        data={brainRepairProposals}
+        loading={brainRepairProposalsLoading}
+        error={brainRepairProposalsError}
         compact
       />
 

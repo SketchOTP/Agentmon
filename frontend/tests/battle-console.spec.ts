@@ -370,6 +370,34 @@ function mockBrainHealth(options?: { degraded?: boolean; withMissing?: boolean }
   };
 }
 
+function mockBrainRepairProposals(options?: { withEmbeddingMissing?: boolean }) {
+  const proposals = options?.withEmbeddingMissing !== false
+    ? [
+        {
+          proposal_id: "brp_test_embedding_missing",
+          proposal_type: "review_embedding_missing_signal",
+          severity: "low",
+          status: "proposed",
+          source_health_category: "embedding_health",
+          source_signal: "stale_embedding_count",
+          summary: "Embedding signal 'stale_embedding_count' is not available; investigation recommended.",
+          recommended_action:
+            "Investigate embedding coverage when signal instrumentation exists; governed embedding workflow must run before any embedding maintenance.",
+          affected_refs: [{ type: "signal", id: "stale_embedding_count" }],
+          requires_operator_review: false,
+          requires_governance_service: true,
+          created_from_health_report_at: "2026-01-01T00:00:00Z",
+        },
+      ]
+    : [];
+  return {
+    overall_status: "watch",
+    proposals,
+    bounds: { max_proposals: 20, max_affected_refs_per_proposal: 10 },
+    inspection_note: "Read-only Brain Repair Proposals. No repair or mutation triggered.",
+  };
+}
+
 const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
@@ -458,6 +486,15 @@ test.describe("Battle Console growth panel", () => {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify(mockBrainHealth({ degraded: true })),
+        });
+        return;
+      }
+
+      if (url.includes("/api/agent/brain-repair-proposals")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockBrainRepairProposals()),
         });
         return;
       }
@@ -555,6 +592,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainHealth({ degraded: true })),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
       }),
     );
     await page.route("**/api/tasks*", async (route) => {
@@ -1002,6 +1046,13 @@ test.describe("Living State panel", () => {
         body: JSON.stringify(mockBrainHealth()),
       }),
     );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -1051,6 +1102,13 @@ test.describe("Living State panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainHealth({ degraded: true })),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
       }),
     );
     await page.route("**/api/tasks*", (route) =>
@@ -1110,6 +1168,13 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockBrainHealth({ degraded: true })),
       }),
     );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -1162,6 +1227,13 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockBrainHealth()),
       }),
     );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -1177,6 +1249,144 @@ test.describe("Brain Health panel", () => {
     await expect(panel).not.toContainText(/prune.*graph/i);
     await expect(panel).not.toContainText(/merge.*duplicate/i);
     await expect(panel).not.toContainText(/reindex.*embedding/i);
+    await expect(panel.getByRole("button")).toHaveCount(0);
+  });
+
+  test("Brain Repair Proposals panel renders recommendations", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-repair-proposals-panel");
+    await expect(panel).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Brain Repair Proposals" })).toBeVisible();
+    await expect(panel.getByTestId("brain-repair-recommended-action")).toContainText(
+      "Investigate embedding coverage",
+    );
+    await expect(panel.getByText("low", { exact: true })).toBeVisible();
+    await expect(panel.getByText("proposed", { exact: true })).toBeVisible();
+  });
+
+  test("Brain Repair Proposals panel has no repair controls", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-repair-proposals-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).not.toContainText(/repair now/i);
+    await expect(panel).not.toContainText(/auto-fix/i);
+    await expect(panel).not.toContainText(/prune now/i);
+    await expect(panel).not.toContainText(/merge now/i);
+    await expect(panel).not.toContainText(/reindex now/i);
     await expect(panel.getByRole("button")).toHaveCount(0);
   });
 });

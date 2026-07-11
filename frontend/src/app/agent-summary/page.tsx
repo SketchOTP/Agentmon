@@ -12,9 +12,11 @@ import {
   type EvolutionReviewResponse,
   type LivingStateResponse,
   type BrainHealthResponse,
+  type BrainRepairProposalsResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
+  fetchBrainRepairProposals,
   fetchEvolutionReadiness,
   fetchLivingState,
   runAvatarEvolutionGenomeReview,
@@ -28,6 +30,7 @@ import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
+import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 
 import "./summary.css";
 
@@ -132,6 +135,8 @@ export default function AgentSummaryPage() {
   const [readiness, setReadiness] = useState<EvolutionReadinessResponse | null>(null);
   const [livingState, setLivingState] = useState<LivingStateResponse | null>(null);
   const [brainHealth, setBrainHealth] = useState<BrainHealthResponse | null>(null);
+  const [brainRepairProposals, setBrainRepairProposals] =
+    useState<BrainRepairProposalsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -141,6 +146,7 @@ export default function AgentSummaryPage() {
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [livingStateLoading, setLivingStateLoading] = useState(true);
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
+  const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
   const [evolutionReviewing, setEvolutionReviewing] = useState(false);
   const [avatarGenomeReviewing, setAvatarGenomeReviewing] = useState(false);
   const [avatarImageReviewing, setAvatarImageReviewing] = useState(false);
@@ -148,16 +154,19 @@ export default function AgentSummaryPage() {
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const [livingStateError, setLivingStateError] = useState<string | null>(null);
   const [brainHealthError, setBrainHealthError] = useState<string | null>(null);
+  const [brainRepairProposalsError, setBrainRepairProposalsError] = useState<string | null>(null);
 
   const loadSummary = useCallback(async () => {
     setLoading(true);
     setReadinessLoading(true);
     setLivingStateLoading(true);
     setBrainHealthLoading(true);
+    setBrainRepairProposalsLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
     setBrainHealthError(null);
+    setBrainRepairProposalsError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -195,6 +204,16 @@ export default function AgentSummaryPage() {
       setBrainHealth(null);
     } finally {
       setBrainHealthLoading(false);
+    }
+    try {
+      setBrainRepairProposals(await fetchBrainRepairProposals());
+    } catch (err) {
+      setBrainRepairProposalsError(
+        err instanceof Error ? err.message : "Failed to load Brain Repair Proposals",
+      );
+      setBrainRepairProposals(null);
+    } finally {
+      setBrainRepairProposalsLoading(false);
     }
   }, []);
 
@@ -288,6 +307,14 @@ export default function AgentSummaryPage() {
               health={brainHealth}
               loading={brainHealthLoading}
               error={brainHealthError}
+            />
+          </article>
+
+          <article className="summary-panel summary-brain-repair-panel">
+            <BrainRepairProposalsPanel
+              data={brainRepairProposals}
+              loading={brainRepairProposalsLoading}
+              error={brainRepairProposalsError}
             />
           </article>
 
