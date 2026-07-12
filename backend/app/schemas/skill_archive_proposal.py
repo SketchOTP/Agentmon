@@ -1,10 +1,12 @@
-"""Skill Archive Proposal API models (D-080) — proposal-only, no execution."""
+"""Skill Archive Proposal API models (D-080/D-081)."""
 
 from __future__ import annotations
 
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+
+from app.schemas.skill_archive_execution import SkillArchiveProposalExecutionStatus
 
 SkillArchiveProposalType = Literal[
     "archive_duplicate_skill_candidate",
@@ -44,6 +46,7 @@ class SkillArchiveProposal(BaseModel):
     evidence: SkillArchiveEvidence
     recommended_action: str
     execution_supported: bool = False
+    execution: SkillArchiveProposalExecutionStatus | None = None
 
 
 class SkillArchiveProposalsResponse(BaseModel):
@@ -53,7 +56,7 @@ class SkillArchiveProposalsResponse(BaseModel):
     bounds: dict[str, int] = Field(default_factory=dict)
     inspection_note: str = Field(
         default=(
-            "Read-only Skill Archive Proposals. Future Librarian review only; "
-            "no archive, quarantine, tombstone, or lifecycle mutation triggered."
+            "Skill Archive Proposals with governed execution for "
+            "archive_duplicate_skill_candidate only."
         ),
     )

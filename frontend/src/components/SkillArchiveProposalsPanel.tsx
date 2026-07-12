@@ -1,10 +1,18 @@
-import type { SkillArchiveProposalsResponse } from "@/lib/api";
+"use client";
+
+import { useState } from "react";
+
+import type {
+  SkillArchiveExecutionResponse,
+  SkillArchiveProposalsResponse,
+} from "@/lib/api";
 
 type SkillArchiveProposalsPanelProps = {
   data: SkillArchiveProposalsResponse | null;
   loading?: boolean;
   error?: string | null;
   compact?: boolean;
+  onExecuteArchive?: (proposalId: string) => Promise<SkillArchiveExecutionResponse>;
 };
 
 function severityClass(severity: string): string {
@@ -20,7 +28,26 @@ export default function SkillArchiveProposalsPanel({
   loading = false,
   error = null,
   compact = false,
+  onExecuteArchive,
 }: SkillArchiveProposalsPanelProps) {
+  const [executingProposalId, setExecutingProposalId] = useState<string | null>(null);
+  const [executionResults, setExecutionResults] = useState<
+    Record<string, SkillArchiveExecutionResponse>
+  >({});
+
+  async function handleExecute(proposalId: string) {
+    if (!onExecuteArchive) {
+      return;
+    }
+    setExecutingProposalId(proposalId);
+    try {
+      const result = await onExecuteArchive(proposalId);
+      setExecutionResults((prev) => ({ ...prev, [proposalId]: result }));
+    } finally {
+      setExecutingProposalId(null);
+    }
+  }
+
   if (loading) {
     return (
       <section
@@ -67,8 +94,8 @@ export default function SkillArchiveProposalsPanel({
         </span>
       </header>
       <p className="skill-archive-note" data-testid="skill-archive-proposals-note">
-        Proposal-only layer: future Librarian review may recommend archive. No archive, delete,
-        merge, or quarantine execution in this layer.
+        Governed archive execution for duplicate weaker skills only. No delete, merge, or
+        quarantine in this layer.
       </p>
 
       {data.missing_signals.length > 0 ? (
@@ -83,56 +110,108 @@ export default function SkillArchiveProposalsPanel({
         </p>
       ) : (
         <ul className="skill-archive-list">
-          {data.proposals.map((proposal) => (
-            <li
-              key={proposal.proposal_id}
-              className="skill-archive-item"
-              data-testid={`skill-archive-proposal-${proposal.proposal_type}`}
-            >
-              <div className="skill-archive-item-head">
-                <span className="skill-archive-type">
-                  {formatProposalType(proposal.proposal_type)}
-                </span>
-                <span className={severityClass(proposal.severity)} data-testid="skill-archive-severity">
-                  {proposal.severity}
-                </span>
-                <span
-                  className="skill-archive-execution"
-                  data-testid="skill-archive-execution-supported"
+          {data.proposals.map((proposal) => {
+            const executable =
+              proposal.proposal_type === "archive_duplicate_skill_candidate" &&
+              (proposal.execution?.executable ?? proposal.execution_supported);
+            const executionResult = executionResults[proposal.proposal_id];
+            const lastDecision =
+              executionResult?.decision ?? proposal.execution?.last_decision ?? null;
+
+            return (
+              <li
+                key={proposal.proposal_id}
+                className="skill-archive-item"
+                data-testid={`skill-archive-proposal-${proposal.proposal_type}`}
+              >
+                <div className="skill-archive-item-head">
+                  <span className="skill-archive-type">
+                    {formatProposalType(proposal.proposal_type)}
+                  </span>
+                  <span className={severityClass(proposal.severity)} data-testid="skill-archive-severity">
+                    {proposal.severity}
+                  </span>
+                  <span
+                    className="skill-archive-execution"
+                    data-testid="skill-archive-execution-supported"
+                  >
+                    Executable: {executable ? "yes" : "no"}
+                  </span>
+                </div>
+
+                <p className="skill-archive-pair" data-testid="skill-archive-candidate-retain">
+                  candidate: {proposal.candidate_skill.name} ({proposal.candidate_skill.id}) → retain:{" "}
+                  {proposal.retain_skill.name} ({proposal.retain_skill.id})
+                </p>
+
+                <p
+                  className="skill-archive-muted"
+                  data-testid={`skill-archive-execution-status-${proposal.proposal_type}`}
                 >
-                  execution_supported: {String(proposal.execution_supported)}
-                </span>
-              </div>
+                  {lastDecision ? `Last decision: ${lastDecision}` : "Last decision: none"}
+                  {executionResult?.tombstone_id
+                    ? ` · Tombstone created: ${executionResult.tombstone_id}`
+                    : proposal.execution?.tombstone_id
+                      ? ` · Tombstone: ${proposal.execution.tombstone_id}`
+                      : ""}
+                  {proposal.execution?.blocked_reason
+                    ? ` · Blocked reason: ${proposal.execution.blocked_reason}`
+                    : executionResult?.reason
+                      ? ` · Blocked reason: ${executionResult.reason}`
+                      : ""}
+                </p>
 
-              <p className="skill-archive-pair" data-testid="skill-archive-candidate-retain">
-                candidate: {proposal.candidate_skill.name} ({proposal.candidate_skill.id}) → retain:{" "}
-                {proposal.retain_skill.name} ({proposal.retain_skill.id})
-              </p>
+                {proposal.reasons.length > 0 ? (
+                  <ul className="skill-archive-reasons" data-testid="skill-archive-reasons">
+                    {proposal.reasons.map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                ) : null}
 
-              {proposal.reasons.length > 0 ? (
-                <ul className="skill-archive-reasons" data-testid="skill-archive-reasons">
-                  {proposal.reasons.map((reason) => (
-                    <li key={reason}>{reason}</li>
-                  ))}
-                </ul>
-              ) : null}
+                {proposal.blocking_reasons.length > 0 ? (
+                  <ul
+                    className="skill-archive-blocking"
+                    data-testid="skill-archive-blocking-reasons"
+                  >
+                    {proposal.blocking_reasons.map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                ) : null}
 
-              {proposal.blocking_reasons.length > 0 ? (
-                <ul
-                  className="skill-archive-blocking"
-                  data-testid="skill-archive-blocking-reasons"
-                >
-                  {proposal.blocking_reasons.map((reason) => (
-                    <li key={reason}>{reason}</li>
-                  ))}
-                </ul>
-              ) : null}
+                <p className="skill-archive-action" data-testid="skill-archive-recommended-action">
+                  {proposal.recommended_action}
+                </p>
 
-              <p className="skill-archive-action" data-testid="skill-archive-recommended-action">
-                {proposal.recommended_action}
-              </p>
-            </li>
-          ))}
+                {executionResult ? (
+                  <p
+                    className="skill-archive-muted"
+                    data-testid="skill-archive-execution-result"
+                  >
+                    Execution result: {executionResult.decision}
+                    {executionResult.tombstone_id
+                      ? ` · archived candidate · tombstone ${executionResult.tombstone_id}`
+                      : ""}
+                  </p>
+                ) : null}
+
+                {executable && onExecuteArchive ? (
+                  <button
+                    type="button"
+                    className="btn-secondary skill-archive-execute-btn"
+                    data-testid="skill-archive-duplicate-btn"
+                    disabled={executingProposalId === proposal.proposal_id}
+                    onClick={() => handleExecute(proposal.proposal_id)}
+                  >
+                    {executingProposalId === proposal.proposal_id
+                      ? "Archiving duplicate skill…"
+                      : "Archive duplicate skill"}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

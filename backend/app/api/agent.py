@@ -41,6 +41,7 @@ from app.schemas.brain_dedupe_proposal import BrainDedupeProposalsResponse
 from app.schemas.dedupe_link_influence_readiness import (
     DedupeLinkInfluenceReadinessResponse,
 )
+from app.schemas.skill_archive_execution import SkillArchiveExecutionResponse
 from app.schemas.skill_archive_proposal import SkillArchiveProposalsResponse
 from app.services.brain_repair_execution_service import (
     execute_brain_repair_proposal,
@@ -60,6 +61,11 @@ from app.services.dedupe_link_influence_readiness_service import (
     build_dedupe_link_influence_readiness,
 )
 from app.services.skill_archive_proposal_service import build_skill_archive_proposals
+from app.services.skill_archive_execution_service import (
+    execute_skill_archive_proposal,
+    is_proposal_executable as is_archive_proposal_executable,
+    latest_archive_status_for_proposal,
+)
 from app.services.avatar_evolution_service import (
     avatar_evolution_genome_to_response,
     review_avatar_evolution_genome,
@@ -482,7 +488,7 @@ def skill_archive_proposals(
     sqlite: sqlite3.Connection = Depends(_sqlite),
     kuzu_conn: kuzu.Connection = Depends(_kuzu),
 ) -> SkillArchiveProposalsResponse:
-    """Read-only skill archive proposals from duplicate evidence — no execution."""
+    """Skill archive proposals from duplicate evidence with governed execution status."""
     row = sqlite.execute(
         "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
     ).fetchone()
@@ -494,7 +500,63 @@ def skill_archive_proposals(
         payload = build_skill_archive_proposals(sqlite, kuzu_conn, agent_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    enriched_proposals = []
+    for proposal in payload.get("proposals") or []:
+        proposal_id = str(proposal.get("proposal_id") or "")
+        proposal_type = str(proposal.get("proposal_type") or "")
+        status = latest_archive_status_for_proposal(sqlite, proposal_id)
+        execution = {
+            "executable": is_archive_proposal_executable(proposal_type),
+            "last_decision": status.get("last_decision") if status else None,
+            "archived_candidate_id": status.get("archived_candidate_id") if status else None,
+            "tombstone_id": status.get("tombstone_id") if status else None,
+            "blocked_reason": status.get("blocked_reason") if status else None,
+            "last_executed_at": status.get("created_at") if status else None,
+        }
+        enriched_proposals.append({**proposal, "execution": execution})
+
+    payload["proposals"] = enriched_proposals
+    payload["inspection_note"] = (
+        "Skill Archive Proposals with governed execution for "
+        "archive_duplicate_skill_candidate only."
+    )
     return SkillArchiveProposalsResponse(**payload)
+
+
+@router.post(
+    "/skill-archive-proposals/{proposal_id}/execute",
+    response_model=SkillArchiveExecutionResponse,
+)
+def execute_skill_archive_proposal_endpoint(
+    proposal_id: str,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+    audit: AuditLogger = Depends(_audit),
+) -> SkillArchiveExecutionResponse:
+    """Governed skill archive execution — weaker duplicate archive only."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        result = execute_skill_archive_proposal(
+            sqlite, kuzu_conn, audit, agent_id, proposal_id
+        )
+    except Exception as exc:
+        audit.log(
+            actor="librarian_archive_governance",
+            action="skill_archive_execute",
+            resource=f"proposal:{proposal_id}",
+            details={"proposal_id": proposal_id, "error": str(exc)},
+            outcome="failure",
+        )
+        raise HTTPException(status_code=500, detail="skill archive execution failed") from exc
+
+    return SkillArchiveExecutionResponse(**result)
 
 
 @router.post(

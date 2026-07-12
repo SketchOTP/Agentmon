@@ -606,7 +606,15 @@ function mockSkillArchiveProposals() {
         },
         recommended_action:
           "Future Librarian review may archive the weaker duplicate skill while retaining the stronger skill.",
-        execution_supported: false,
+        execution_supported: true,
+        execution: {
+          executable: true,
+          last_decision: null,
+          archived_candidate_id: null,
+          tombstone_id: null,
+          blocked_reason: null,
+          last_executed_at: null,
+        },
       },
       {
         proposal_id: "sap_test_blocked_pinned",
@@ -2380,10 +2388,27 @@ test.describe("Skill Archive Proposals panel", () => {
     );
   }
 
-  test("renders proposal-only archive recommendations without forbidden controls", async ({
+  test("renders governed archive proposals with scoped execution control", async ({
     page,
   }) => {
     await stubArchiveRoutes(page);
+    await page.route("**/api/agent/skill-archive-proposals/sap_test_archive_candidate/execute", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          proposal_id: "sap_test_archive_candidate",
+          proposal_type: "archive_duplicate_skill_candidate",
+          decision: "archive_skill",
+          actor: "librarian_archive_governance",
+          candidate_skill: { type: "skill", id: "skill-b", name: "Pytest Failure Triage" },
+          retain_skill: { type: "skill", id: "skill-a", name: "Focused Pytest Triage" },
+          tombstone_id: "tomb_sap_test",
+          reason: "governance_approved_non_destructive_archive",
+          created_at: "2026-07-12T10:00:00Z",
+        }),
+      }),
+    );
     await page.goto("/battle-console");
 
     const panel = page.getByTestId("skill-archive-proposals-panel");
@@ -2395,19 +2420,30 @@ test.describe("Skill Archive Proposals panel", () => {
     await expect(archiveItem.getByTestId("skill-archive-candidate-retain")).toContainText("Pytest Failure Triage");
     await expect(archiveItem.getByTestId("skill-archive-candidate-retain")).toContainText("Focused Pytest Triage");
     await expect(archiveItem.getByTestId("skill-archive-execution-supported")).toContainText(
-      "execution_supported: false",
+      "Executable: yes",
     );
-    await expect(page.getByTestId("skill-archive-proposals-note")).toContainText("Proposal-only layer");
+    await expect(page.getByTestId("skill-archive-proposals-note")).toContainText("Governed archive execution");
 
     const blocked = page.getByTestId("skill-archive-proposal-blocked_due_to_pinned_or_mastered_skill");
     await expect(blocked).toBeVisible();
     await expect(blocked.getByTestId("skill-archive-blocking-reasons")).toContainText("Skill is pinned");
+    await expect(blocked.getByTestId("skill-archive-execution-supported")).toContainText(
+      "Executable: no",
+    );
 
-    await expect(panel.getByRole("button")).toHaveCount(0);
-    await expect(panel).not.toContainText(/archive now/i);
+    const archiveBtn = archiveItem.getByTestId("skill-archive-duplicate-btn");
+    await expect(archiveBtn).toBeVisible();
+    await expect(archiveBtn).toHaveText("Archive duplicate skill");
+    await archiveBtn.click();
+    await expect(archiveItem.getByTestId("skill-archive-execution-result")).toContainText(
+      "archive_skill",
+    );
+
+    await expect(blocked.getByTestId("skill-archive-duplicate-btn")).toHaveCount(0);
     await expect(panel).not.toContainText(/delete skill/i);
     await expect(panel).not.toContainText(/merge skill/i);
     await expect(panel).not.toContainText(/auto archive/i);
+    await expect(panel).not.toContainText(/archive all/i);
     await expect(panel).not.toContainText(/quarantine now/i);
     await expect(panel).not.toContainText(/forget move/i);
   });

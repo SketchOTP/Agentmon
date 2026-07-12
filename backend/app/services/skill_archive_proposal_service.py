@@ -261,7 +261,7 @@ def _make_proposal(
         "blocking_reasons": blocking_reasons,
         "evidence": evidence,
         "recommended_action": recommended_action,
-        "execution_supported": False,
+        "execution_supported": proposal_type == "archive_duplicate_skill_candidate",
     }
 
 

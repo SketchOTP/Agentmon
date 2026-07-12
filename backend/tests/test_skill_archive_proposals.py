@@ -82,7 +82,7 @@ def test_mature_duplicate_produces_archive_candidate_proposal(client: TestClient
     ]
     assert len(matches) == 1
     proposal = matches[0]
-    assert proposal["execution_supported"] is False
+    assert proposal["execution_supported"] is True
     assert proposal["evidence"]["dedupe_readiness_id"]
     assert proposal["evidence"]["dedupe_link_type"] == "SKILL_DUPLICATES_SKILL"
 

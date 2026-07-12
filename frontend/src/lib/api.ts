@@ -957,6 +957,15 @@ export type SkillArchiveEvidence = {
   lifecycle_signals: Record<string, unknown>;
 };
 
+export type SkillArchiveProposalExecutionStatus = {
+  executable: boolean;
+  last_decision?: string | null;
+  archived_candidate_id?: string | null;
+  tombstone_id?: string | null;
+  blocked_reason?: string | null;
+  last_executed_at?: string | null;
+};
+
 export type SkillArchiveProposal = {
   proposal_id: string;
   proposal_type: SkillArchiveProposalType;
@@ -969,6 +978,19 @@ export type SkillArchiveProposal = {
   evidence: SkillArchiveEvidence;
   recommended_action: string;
   execution_supported: boolean;
+  execution?: SkillArchiveProposalExecutionStatus | null;
+};
+
+export type SkillArchiveExecutionResponse = {
+  proposal_id: string;
+  proposal_type: string;
+  decision: string;
+  actor: string;
+  candidate_skill: { type: string; id: string; name?: string | null } | null;
+  retain_skill: { type: string; id: string; name?: string | null } | null;
+  tombstone_id: string | null;
+  reason: string | null;
+  created_at: string;
 };
 
 export type SkillArchiveProposalsResponse = {
@@ -981,6 +1003,15 @@ export type SkillArchiveProposalsResponse = {
 
 export function fetchSkillArchiveProposals(): Promise<SkillArchiveProposalsResponse> {
   return fetchJson<SkillArchiveProposalsResponse>("/api/agent/skill-archive-proposals");
+}
+
+export function executeSkillArchiveProposal(
+  proposalId: string,
+): Promise<SkillArchiveExecutionResponse> {
+  return fetchJson<SkillArchiveExecutionResponse>(
+    `/api/agent/skill-archive-proposals/${encodeURIComponent(proposalId)}/execute`,
+    { method: "POST" },
+  );
 }
 
 export type EvolutionReviewResponse = {

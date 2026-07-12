@@ -38,6 +38,7 @@ import {
   fetchSkillArchiveProposals,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
+  executeSkillArchiveProposal,
   fetchEvolutionReadiness,
   fetchLivingState,
   fetchJson,
@@ -236,6 +237,12 @@ export default function BattleConsolePage() {
     } finally {
       setBrainDedupeExecutingId(null);
     }
+  }, []);
+
+  const handleSkillArchiveExecute = useCallback(async (proposalId: string) => {
+    const result = await executeSkillArchiveProposal(proposalId);
+    setSkillArchiveProposals(await fetchSkillArchiveProposals());
+    return result;
   }, []);
 
   const handleBrainRepairSyncGap = useCallback(async (proposalId: string) => {
@@ -476,6 +483,7 @@ export default function BattleConsolePage() {
         loading={skillArchiveProposalsLoading}
         error={skillArchiveProposalsError}
         compact
+        onExecuteArchive={(proposalId) => handleSkillArchiveExecute(proposalId)}
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>

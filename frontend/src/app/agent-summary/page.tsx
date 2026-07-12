@@ -25,6 +25,7 @@ import {
   fetchBrainDedupeProposals,
   fetchDedupeLinkInfluenceReadiness,
   fetchSkillArchiveProposals,
+  executeSkillArchiveProposal,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
@@ -315,6 +316,12 @@ export default function AgentSummaryPage() {
     }
   }, []);
 
+  const handleSkillArchiveExecute = useCallback(async (proposalId: string) => {
+    const result = await executeSkillArchiveProposal(proposalId);
+    setSkillArchiveProposals(await fetchSkillArchiveProposals());
+    return result;
+  }, []);
+
   const handleEvolutionReview = useCallback(async () => {
     setEvolutionReviewing(true);
     try {
@@ -443,6 +450,7 @@ export default function AgentSummaryPage() {
               data={skillArchiveProposals}
               loading={skillArchiveProposalsLoading}
               error={skillArchiveProposalsError}
+              onExecuteArchive={(proposalId) => handleSkillArchiveExecute(proposalId)}
             />
           </article>
 
