@@ -30,6 +30,251 @@ const mockEvolutionReadiness = {
   inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
 };
 
+function mockEvolutionSignalIntegrationAudit(overrides?: {
+  goldenClassification?: string;
+  brainClassification?: string;
+}) {
+  const brainClass = overrides?.brainClassification ?? "missing";
+  const goldenClass = overrides?.goldenClassification ?? "missing";
+  return {
+    audit_id: "esia_test_mock",
+    readiness_snapshot_id: "ers_test_mock",
+    current_stage: "Hatchling",
+    target_stage: "Trained",
+    overall_status: "degraded",
+    readiness_decision: "developing",
+    signals: [
+      {
+        signal: "brain_health",
+        classification: brainClass,
+        intended_role: "blocking_gate",
+        observed_role: "not_connected",
+        source: {
+          service: "brain_health_service",
+          available: true,
+          table_or_graph: "sqlite+kuzu aggregates",
+          record_ids: [],
+          aggregation_id: "brain_health_test",
+          value: "watch",
+          generated_at: "2026-01-01T00:00:00Z",
+          freshness_window_days: null,
+          authoritative: true,
+        },
+        readiness_input: {
+          field: "evidence_summary.brain_health",
+          value: "missing_signal",
+          blocker_references: [],
+          requirement_references: [],
+        },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["Brain Health exists but readiness marks brain_health as missing_signal."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "golden_eval",
+        classification: goldenClass,
+        intended_role: "supporting_signal",
+        observed_role: "not_connected",
+        source: {
+          service: "golden_eval_service",
+          available: false,
+          table_or_graph: "golden_eval_runs",
+          record_ids: [],
+          aggregation_id: "golden_eval_none",
+          value: null,
+          generated_at: null,
+          freshness_window_days: 30,
+          authoritative: true,
+        },
+        readiness_input: {
+          field: "evidence_summary.golden_eval_status",
+          value: "missing_signal",
+          blocker_references: [],
+          requirement_references: [],
+        },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["No golden_eval_runs records exist."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "domain_badge",
+        classification: "missing",
+        intended_role: "required_gate",
+        observed_role: "not_connected",
+        source: {
+          service: "xp_service.count_agent_badges",
+          available: true,
+          table_or_graph: "kuzu:Badge+AGENT_EARNED_BADGE",
+          record_ids: [],
+          aggregation_id: "badges_test",
+          value: 0,
+          generated_at: null,
+          freshness_window_days: null,
+          authoritative: true,
+        },
+        readiness_input: {
+          field: "evidence_summary.domain_badge_count",
+          value: 0,
+          blocker_references: [],
+          requirement_references: [],
+        },
+        provenance_present: true,
+        fresh: null,
+        reasons: ["No domain badge subsystem evidence."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "hallucination_truth_audit",
+        classification: "missing",
+        intended_role: "blocking_gate",
+        observed_role: "not_connected",
+        source: {
+          service: "xp_service.compute_hallucination_rate",
+          available: false,
+          table_or_graph: "truth_audits",
+          record_ids: [],
+          aggregation_id: "truth_test",
+          value: { audited_attempts: 0, hallucination_count: 0, hallucination_rate: null },
+          generated_at: null,
+          freshness_window_days: null,
+          authoritative: false,
+        },
+        readiness_input: {
+          field: "evidence_summary.hallucination_rate",
+          value: 0,
+          blocker_references: [],
+          requirement_references: [],
+        },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["No truth_audits records; hallucination rate is not authoritative."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "task_performance",
+        classification: "partial",
+        intended_role: "required_gate",
+        observed_role: "supporting_signal",
+        source: {
+          service: "evolution_readiness_service.collect_evolution_evidence",
+          available: false,
+          table_or_graph: "evaluations+task_attempts",
+          record_ids: [],
+          aggregation_id: "task_perf_test",
+          value: { passed_tasks: 5, evaluated_tasks: 0, excellent_tasks: 2, failed_tasks: 0 },
+          generated_at: null,
+          freshness_window_days: null,
+          authoritative: false,
+        },
+        readiness_input: {
+          field: "evidence_summary.passed_tasks",
+          value: 5,
+          blocker_references: [],
+          requirement_references: ["20 passed tasks"],
+        },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["No independently evaluated task performance records."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "skill_mastery",
+        classification: "not_applicable",
+        intended_role: "required_gate",
+        observed_role: "not_connected",
+        source: {
+          service: "skills",
+          available: true,
+          table_or_graph: "skills",
+          record_ids: [],
+          aggregation_id: "mastery_test",
+          value: { mastered_moves: 0, active_moves: 1, harmful_rejected_moves: 0, operator_dominated_mastered: 0 },
+          generated_at: null,
+          freshness_window_days: null,
+          authoritative: false,
+        },
+        readiness_input: {
+          field: "evidence_summary.mastered_moves",
+          value: 0,
+          blocker_references: [],
+          requirement_references: [],
+        },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["No mastered skills required or present for current stage gate."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "xp_level",
+        classification: "partial",
+        intended_role: "required_gate",
+        observed_role: "required_gate",
+        source: {
+          service: "xp_service.replay_agent_xp_from_ledger",
+          available: false,
+          table_or_graph: "xp_ledger",
+          record_ids: [],
+          aggregation_id: "xp_test",
+          value: { ledger_total_xp: 500, stored_total_xp: 500, ledger_derived: true },
+          generated_at: null,
+          freshness_window_days: null,
+          authoritative: false,
+        },
+        readiness_input: {
+          field: "evidence_summary.total_xp",
+          value: 500,
+          blocker_references: [],
+          requirement_references: ["1,000 XP"],
+        },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["XP present but does not alone satisfy readiness."],
+        mutation_allowed: false,
+      },
+      {
+        signal: "provider_evaluator_confidence",
+        classification: "missing",
+        intended_role: "supporting_signal",
+        observed_role: "not_connected",
+        source: {
+          service: "evaluations",
+          available: false,
+          table_or_graph: "evaluations",
+          record_ids: [],
+          aggregation_id: "eval_conf_test",
+          value: { evaluation_count: 0, evaluator_confidence_persisted: false },
+          generated_at: null,
+          freshness_window_days: null,
+          authoritative: false,
+        },
+        readiness_input: { field: null, value: null, blocker_references: [], requirement_references: [] },
+        provenance_present: false,
+        fresh: null,
+        reasons: ["Evaluator confidence is not persisted on evaluations records."],
+        mutation_allowed: false,
+      },
+    ],
+    integrated_count: 0,
+    partial_count: 2,
+    missing_count: 4,
+    stale_count: goldenClass === "stale" ? 1 : 0,
+    inconsistent_count: 0,
+    critical_gaps: [
+      "Evolution readiness does not consume current brain health.",
+      "Evolution readiness does not consume current golden eval.",
+    ],
+    recommended_next_integration: "brain_health",
+    recommended_next_integration_reason:
+      "A current Brain Health result exists, but evolution readiness does not consume it or expose provenance.",
+    execution_supported: false,
+    bounds: { max_signals: 8, golden_eval_freshness_days: 30, stage_gate_min_xp: 1000 },
+    inspection_note:
+      "Read-only Evolution Signal Integration audit. Compares authoritative subsystem evidence with evolution readiness inputs.",
+  };
+}
+
 function summaryBody(totalXp: number) {
   return {
     agent: {
@@ -808,6 +1053,15 @@ test.describe("Battle Console growth panel", () => {
         return;
       }
 
+      if (url.includes("/api/agent/evolution-signal-integration-audit")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+        });
+        return;
+      }
+
       if (url.includes("/api/agent/living-state")) {
         const totalXp = battleCompleted ? 83 : 0;
         await route.fulfill({
@@ -933,6 +1187,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -1401,6 +1662,13 @@ test.describe("Living State panel", () => {
         body: JSON.stringify(mockEvolutionReadiness),
       }),
     );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+      }),
+    );
     await page.route("**/api/agent/living-state", (route) =>
       route.fulfill({
         status: 200,
@@ -1464,6 +1732,13 @@ test.describe("Living State panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -1537,6 +1812,13 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockEvolutionReadiness),
       }),
     );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+      }),
+    );
     await page.route("**/api/agent/living-state", (route) =>
       route.fulfill({
         status: 200,
@@ -1601,6 +1883,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -1669,6 +1958,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -1744,6 +2040,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -1827,6 +2130,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -1914,6 +2224,13 @@ test.describe("Brain Health panel", () => {
         body: JSON.stringify(mockEvolutionReadiness),
       }),
     );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+      }),
+    );
     await page.route("**/api/agent/living-state", (route) =>
       route.fulfill({
         status: 200,
@@ -1985,6 +2302,13 @@ test.describe("Brain Health panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -2075,6 +2399,13 @@ test.describe("Brain Dedupe Proposals panel", () => {
         body: JSON.stringify(mockEvolutionReadiness),
       }),
     );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+      }),
+    );
     await page.route("**/api/agent/living-state", (route) =>
       route.fulfill({
         status: 200,
@@ -2159,6 +2490,13 @@ test.describe("Brain Dedupe Proposals panel", () => {
         body: JSON.stringify(mockEvolutionReadiness),
       }),
     );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+      }),
+    );
     await page.route("**/api/agent/living-state", (route) =>
       route.fulfill({
         status: 200,
@@ -2227,6 +2565,13 @@ test.describe("Brain Dedupe Proposals panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -2320,6 +2665,13 @@ test.describe("Dedupe Link Readiness panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -2426,6 +2778,13 @@ test.describe("Skill Archive Proposals panel", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
       }),
     );
     await page.route("**/api/agent/living-state", (route) =>
@@ -2622,5 +2981,151 @@ test.describe("Skill Archive Proposals panel", () => {
 
     await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("limited");
     await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("SKILL_ARCHIVED_AS: unsupported");
+  });
+});
+
+test.describe("Evolution Signal Integration panel", () => {
+  async function stubSignalAuditRoutes(page: import("@playwright/test").Page) {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionSignalIntegrationAudit()),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/agent/dedupe-link-influence-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockDedupeLinkReadiness()),
+      }),
+    );
+    await page.route("**/api/agent/skill-archive-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveProposals()),
+      }),
+    );
+    await page.route("**/api/agent/skill-archive-outcome-reviews**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveOutcomeReviews()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+  }
+
+  test("renders evolution signal integration panel without action controls", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/battle-console");
+
+    const panel = page.getByTestId("evolution-signal-integration-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("heading", { name: "Evolution Signal Integration" })).toBeVisible();
+    await expect(page.getByTestId("evolution-signal-current-stage")).toContainText("Hatchling");
+    await expect(page.getByTestId("evolution-signal-target-stage")).toContainText("Trained");
+    await expect(page.getByTestId("evolution-signal-readiness-decision")).toContainText("developing");
+    await expect(page.getByTestId("evolution-signal-overall-status")).toContainText("degraded");
+    await expect(page.getByTestId("evolution-signal-classification-brain_health")).toContainText(
+      "missing",
+    );
+    await expect(page.getByTestId("evolution-signal-classification-golden_eval")).toContainText(
+      "missing",
+    );
+    await expect(page.getByTestId("evolution-signal-classification-domain_badge")).toBeVisible();
+    await expect(
+      page.getByTestId("evolution-signal-classification-hallucination_truth_audit"),
+    ).toBeVisible();
+    await expect(page.getByTestId("evolution-signal-classification-skill_mastery")).toBeVisible();
+    await expect(page.getByTestId("evolution-signal-classification-xp_level")).toBeVisible();
+    await expect(page.getByTestId("evolution-signal-roles-brain_health")).toContainText(
+      "intended: blocking_gate",
+    );
+    await expect(page.getByTestId("evolution-signal-roles-brain_health")).toContainText(
+      "observed: not_connected",
+    );
+    await expect(page.getByTestId("evolution-signal-critical-gaps")).toBeVisible();
+    await expect(page.getByTestId("evolution-signal-recommendation")).toContainText(
+      "Recommended next integration: brain health",
+    );
+    await expect(panel).not.toContainText(/apply signal/i);
+    await expect(panel).not.toContainText(/evolve now/i);
+    await expect(panel).not.toContainText(/force evolution/i);
+    await expect(panel).not.toContainText(/grant badge/i);
+    await expect(panel).not.toContainText(/fix all signals/i);
+  });
+
+  test("renders stale and untrusted golden eval classifications", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-signal-integration-audit**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(
+          mockEvolutionSignalIntegrationAudit({ goldenClassification: "stale" }),
+        ),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-signal-classification-golden_eval")).toContainText(
+      "stale",
+    );
   });
 });

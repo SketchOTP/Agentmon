@@ -9,7 +9,11 @@ from typing import Any
 
 import kuzu
 
-from app.services.xp_service import (
+from app.services.brain_health_service import build_brain_health
+from app.services.evolution_brain_health_gate_service import (
+    build_evolution_brain_health_gate,
+    readiness_brain_health_block,
+)
     EVOLUTION_STAGES,
     compute_days_alive,
     compute_hallucination_rate,

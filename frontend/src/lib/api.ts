@@ -511,6 +511,80 @@ export function fetchEvolutionReadiness(): Promise<EvolutionReadinessResponse> {
   return fetchJson<EvolutionReadinessResponse>("/api/agent/evolution-readiness");
 }
 
+export type EvolutionSignalSourceSnapshot = {
+  service: string;
+  available: boolean;
+  table_or_graph?: string | null;
+  record_ids: string[];
+  aggregation_id?: string | null;
+  value?: unknown;
+  generated_at?: string | null;
+  freshness_window_days?: number | null;
+  authoritative: boolean;
+};
+
+export type EvolutionSignalReadinessInput = {
+  field?: string | null;
+  value?: unknown;
+  blocker_references: string[];
+  requirement_references: string[];
+};
+
+export type EvolutionSignalAuditItem = {
+  signal: string;
+  classification: string;
+  intended_role: string;
+  observed_role: string;
+  source: EvolutionSignalSourceSnapshot;
+  readiness_input: EvolutionSignalReadinessInput;
+  provenance_present: boolean;
+  fresh?: boolean | null;
+  reasons: string[];
+  mutation_allowed: boolean;
+};
+
+export type EvolutionSignalIntegrationAuditResponse = {
+  audit_id: string;
+  readiness_snapshot_id: string;
+  current_stage: string;
+  target_stage: string | null;
+  overall_status: string;
+  readiness_decision: string;
+  signals: EvolutionSignalAuditItem[];
+  integrated_count: number;
+  partial_count: number;
+  missing_count: number;
+  stale_count: number;
+  inconsistent_count: number;
+  critical_gaps: string[];
+  recommended_next_integration: string | null;
+  recommended_next_integration_reason?: string | null;
+  execution_supported: boolean;
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchEvolutionSignalIntegrationAudit(params?: {
+  target_stage?: string;
+  signal?: string;
+  classification?: string;
+}): Promise<EvolutionSignalIntegrationAuditResponse> {
+  const search = new URLSearchParams();
+  if (params?.target_stage) {
+    search.set("target_stage", params.target_stage);
+  }
+  if (params?.signal) {
+    search.set("signal", params.signal);
+  }
+  if (params?.classification) {
+    search.set("classification", params.classification);
+  }
+  const query = search.toString();
+  return fetchJson<EvolutionSignalIntegrationAuditResponse>(
+    `/api/agent/evolution-signal-integration-audit${query ? `?${query}` : ""}`,
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

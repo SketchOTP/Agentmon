@@ -19,6 +19,7 @@ import {
   type DedupeLinkInfluenceReadinessResponse,
   type SkillArchiveProposalsResponse,
   type SkillArchiveOutcomeReviewsResponse,
+  type EvolutionSignalIntegrationAuditResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
@@ -31,6 +32,7 @@ import {
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
+  fetchEvolutionSignalIntegrationAudit,
   fetchLivingState,
   runAvatarEvolutionGenomeReview,
   runAvatarEvolutionImageReview,
@@ -48,6 +50,7 @@ import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel";
 import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
+import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegrationPanel";
 
 import "./summary.css";
 
@@ -162,6 +165,8 @@ export default function AgentSummaryPage() {
     useState<SkillArchiveProposalsResponse | null>(null);
   const [archiveOutcomeReviews, setArchiveOutcomeReviews] =
     useState<SkillArchiveOutcomeReviewsResponse | null>(null);
+  const [signalIntegrationAudit, setSignalIntegrationAudit] =
+    useState<EvolutionSignalIntegrationAuditResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -179,6 +184,8 @@ export default function AgentSummaryPage() {
   const [skillArchiveProposalsError, setSkillArchiveProposalsError] = useState<string | null>(null);
   const [archiveOutcomeReviewsLoading, setArchiveOutcomeReviewsLoading] = useState(true);
   const [archiveOutcomeReviewsError, setArchiveOutcomeReviewsError] = useState<string | null>(null);
+  const [signalIntegrationAuditLoading, setSignalIntegrationAuditLoading] = useState(true);
+  const [signalIntegrationAuditError, setSignalIntegrationAuditError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -205,6 +212,7 @@ export default function AgentSummaryPage() {
     setDedupeLinkReadinessLoading(true);
     setSkillArchiveProposalsLoading(true);
     setArchiveOutcomeReviewsLoading(true);
+    setSignalIntegrationAuditLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -214,6 +222,7 @@ export default function AgentSummaryPage() {
     setDedupeLinkReadinessError(null);
     setSkillArchiveProposalsError(null);
     setArchiveOutcomeReviewsError(null);
+    setSignalIntegrationAuditError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -301,6 +310,16 @@ export default function AgentSummaryPage() {
       setArchiveOutcomeReviews(null);
     } finally {
       setArchiveOutcomeReviewsLoading(false);
+    }
+    try {
+      setSignalIntegrationAudit(await fetchEvolutionSignalIntegrationAudit());
+    } catch (err) {
+      setSignalIntegrationAuditError(
+        err instanceof Error ? err.message : "Failed to load Evolution Signal Integration audit",
+      );
+      setSignalIntegrationAudit(null);
+    } finally {
+      setSignalIntegrationAuditLoading(false);
     }
   }, []);
 
@@ -529,6 +548,11 @@ export default function AgentSummaryPage() {
               readiness={readiness}
               loading={readinessLoading}
               error={readinessError}
+            />
+            <EvolutionSignalIntegrationPanel
+              data={signalIntegrationAudit}
+              loading={signalIntegrationAuditLoading}
+              error={signalIntegrationAuditError}
             />
             <AvatarEvolutionGenomePanel
               review={avatarGenomeReview}

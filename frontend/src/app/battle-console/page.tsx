@@ -11,6 +11,7 @@ import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel";
 import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
+import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegrationPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -27,6 +28,7 @@ import {
   type DedupeLinkInfluenceReadinessResponse,
   type SkillArchiveProposalsResponse,
   type SkillArchiveOutcomeReviewsResponse,
+  type EvolutionSignalIntegrationAuditResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -43,6 +45,7 @@ import {
   executeBrainRepairProposal,
   executeSkillArchiveProposal,
   fetchEvolutionReadiness,
+  fetchEvolutionSignalIntegrationAudit,
   fetchLivingState,
   fetchJson,
   fetchMoves,
@@ -79,6 +82,8 @@ export default function BattleConsolePage() {
     useState<SkillArchiveProposalsResponse | null>(null);
   const [archiveOutcomeReviews, setArchiveOutcomeReviews] =
     useState<SkillArchiveOutcomeReviewsResponse | null>(null);
+  const [signalIntegrationAudit, setSignalIntegrationAudit] =
+    useState<EvolutionSignalIntegrationAuditResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -96,6 +101,8 @@ export default function BattleConsolePage() {
   const [skillArchiveProposalsError, setSkillArchiveProposalsError] = useState<string | null>(null);
   const [archiveOutcomeReviewsLoading, setArchiveOutcomeReviewsLoading] = useState(true);
   const [archiveOutcomeReviewsError, setArchiveOutcomeReviewsError] = useState<string | null>(null);
+  const [signalIntegrationAuditLoading, setSignalIntegrationAuditLoading] = useState(true);
+  const [signalIntegrationAuditError, setSignalIntegrationAuditError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -143,6 +150,7 @@ export default function BattleConsolePage() {
     setDedupeLinkReadinessLoading(true);
     setSkillArchiveProposalsLoading(true);
     setArchiveOutcomeReviewsLoading(true);
+    setSignalIntegrationAuditLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -152,6 +160,7 @@ export default function BattleConsolePage() {
     setDedupeLinkReadinessError(null);
     setSkillArchiveProposalsError(null);
     setArchiveOutcomeReviewsError(null);
+    setSignalIntegrationAuditError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -240,6 +249,16 @@ export default function BattleConsolePage() {
       setArchiveOutcomeReviews(null);
     } finally {
       setArchiveOutcomeReviewsLoading(false);
+    }
+    try {
+      setSignalIntegrationAudit(await fetchEvolutionSignalIntegrationAudit());
+    } catch (err) {
+      setSignalIntegrationAuditError(
+        err instanceof Error ? err.message : "Failed to load Evolution Signal Integration audit",
+      );
+      setSignalIntegrationAudit(null);
+    } finally {
+      setSignalIntegrationAuditLoading(false);
     }
   }, []);
 
@@ -510,6 +529,13 @@ export default function BattleConsolePage() {
         data={archiveOutcomeReviews}
         loading={archiveOutcomeReviewsLoading}
         error={archiveOutcomeReviewsError}
+        compact
+      />
+
+      <EvolutionSignalIntegrationPanel
+        data={signalIntegrationAudit}
+        loading={signalIntegrationAuditLoading}
+        error={signalIntegrationAuditError}
         compact
       />
 

@@ -32,6 +32,9 @@ from app.services.avatar_image_regeneration_service import (
     review_avatar_evolution_image,
 )
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
+from app.schemas.evolution_signal_integration_audit import (
+    EvolutionSignalIntegrationAuditResponse,
+)
 from app.schemas.evolution_review import EvolutionReviewResponse
 from app.schemas.brain_health import BrainHealthResponse
 from app.schemas.brain_repair_proposal import BrainRepairProposalsResponse
@@ -83,6 +86,9 @@ from app.services.evolution_governance_service import (
     review_agent_evolution,
 )
 from app.services.evolution_readiness_service import evaluate_evolution_readiness
+from app.services.evolution_signal_integration_audit_service import (
+    build_evolution_signal_integration_audit,
+)
 from app.services.living_state_service import build_living_state
 from app.services.skill_lifecycle_service import count_non_archived_skills
 from app.services.xp_service import recompute_agent_level_from_ledger, xp_required_for_next_level
@@ -345,6 +351,39 @@ def evolution_readiness(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return EvolutionReadinessResponse(**payload)
+
+
+@router.get(
+    "/evolution-signal-integration-audit",
+    response_model=EvolutionSignalIntegrationAuditResponse,
+)
+def evolution_signal_integration_audit(
+    target_stage: str | None = None,
+    signal: str | None = None,
+    classification: str | None = None,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> EvolutionSignalIntegrationAuditResponse:
+    """Read-only evolution signal integration audit — no writes or provider calls."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        payload = build_evolution_signal_integration_audit(
+            sqlite,
+            kuzu_conn,
+            agent_id,
+            target_stage=target_stage,
+            signal_filter=signal,
+            classification_filter=classification,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return EvolutionSignalIntegrationAuditResponse(**payload)
 
 
 @router.get("/living-state", response_model=LivingStateResponse)
