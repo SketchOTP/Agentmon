@@ -9,6 +9,10 @@ from typing import Any
 import kuzu
 
 from app.schemas.moves import MoveSkillUsage
+from app.services.dedupe_link_influence_service import (
+    build_dedupe_link_health_from_readiness,
+    load_readiness_for_influence,
+)
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.search_service import get_search_mode
 from app.services.skill_usage_service import aggregate_usage_for_skills
@@ -649,6 +653,7 @@ def _derive_risks(
     embedding_health: dict[str, Any],
     audit_health: dict[str, Any],
     learning_health: dict[str, Any],
+    dedupe_link_health: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     risks: list[dict[str, Any]] = []
 
@@ -723,6 +728,38 @@ def _derive_risks(
             }
         )
 
+    if dedupe_link_health:
+        blocked_count = int(dedupe_link_health.get("blocked_duplicate_link_count", {}).get("value") or 0)
+        if blocked_count > 0:
+            risks.append(
+                {
+                    "kind": "duplicate_link_blocked",
+                    "label": "Blocked duplicate evidence links",
+                    "detail": (
+                        f"{blocked_count} governed duplicate link(s) blocked from lifecycle influence. "
+                        "Visibility-only readiness influence applied."
+                    ),
+                    "severity": "blocked",
+                }
+            )
+        for summary in dedupe_link_health.get("duplicate_evidence_risk_summary") or []:
+            label = str(summary.get("readiness_label") or "")
+            if label not in {"watch", "ready_for_proposal_influence"}:
+                continue
+            severity = "watch" if label == "watch" else "watch"
+            if label == "ready_for_proposal_influence":
+                severity = "watch"
+            risks.append(
+                {
+                    "kind": "duplicate_evidence_readiness",
+                    "label": f"Duplicate evidence ({summary.get('link_type')})",
+                    "detail": str(summary.get("summary") or ""),
+                    "severity": severity,
+                    "readiness_id": summary.get("readiness_id"),
+                    "readiness_label": label,
+                }
+            )
+
     return risks[:15]
 
 
@@ -764,6 +801,9 @@ def build_brain_health(
     audit_health = _build_audit_health(sqlite)
     learning_health = _build_learning_health(sqlite)
 
+    readiness = load_readiness_for_influence(sqlite, kuzu_conn, agent_id)
+    dedupe_link_health = build_dedupe_link_health_from_readiness(readiness)
+
     risks = _derive_risks(
         sqlite_health=sqlite_health,
         kuzu_health=kuzu_health,
@@ -772,6 +812,7 @@ def build_brain_health(
         embedding_health=embedding_health,
         audit_health=audit_health,
         learning_health=learning_health,
+        dedupe_link_health=dedupe_link_health,
     )
 
     missing_signals: list[str] = []
@@ -797,6 +838,7 @@ def build_brain_health(
         embedding_health["status"],
         audit_health["status"],
         learning_health["status"],
+        dedupe_link_health["status"],
     ]
     overall = _overall_status(categories, risks)
 
@@ -813,10 +855,14 @@ def build_brain_health(
         "embedding_health": embedding_health,
         "audit_health": audit_health,
         "learning_health": learning_health,
+        "dedupe_link_health": dedupe_link_health,
         "bounds": {
             "recent_days": RECENT_DAYS,
             "stale_unknown_days": STALE_UNKNOWN_DAYS,
             "max_kuzu_count_cap": MAX_KUZU_COUNT,
         },
-        "inspection_note": "Read-only Brain Health inspection. No repair or mutation triggered.",
+        "inspection_note": (
+            "Read-only Brain Health inspection. Dedupe link readiness may adjust "
+            "duplicate-link visibility only; no repair or mutation triggered."
+        ),
     }

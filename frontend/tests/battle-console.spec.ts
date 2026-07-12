@@ -365,8 +365,32 @@ function mockBrainHealth(options?: { degraded?: boolean; withMissing?: boolean }
       learning_cycle_failure_count: metric(0),
       recent_learning_failure_count: metric(0),
     },
+    dedupe_link_health: {
+      status: "watch",
+      duplicate_link_count: metric(1),
+      ready_duplicate_link_count: metric(1),
+      blocked_duplicate_link_count: metric(0),
+      duplicate_link_health_status: metric("watch", "watch"),
+      dedupe_link_missing_signal_count: metric(1, "missing_signal"),
+      duplicate_evidence_risk_summary: [
+        {
+          readiness_id: "dlr_test_skill_dup",
+          link_type: "SKILL_DUPLICATES_SKILL",
+          readiness_label: "ready_for_health_influence",
+          confidence: 0.95,
+          summary: "Governed SKILL_DUPLICATES_SKILL link is ready for health influence.",
+          allowed_influence: ["brain_health_scoring", "proposal_severity"],
+          forbidden_influence: ["move_selection", "automatic_archive"],
+          explanation:
+            "Influenced by readiness item dlr_test_skill_dup. Behavior mutation is forbidden.",
+        },
+      ],
+      readiness_influence_note:
+        "Readiness influence: visible only. Allowed future influence: Brain Health scoring / proposal severity. Forbidden current influence: move selection / archive / merge / lifecycle mutation.",
+    },
     bounds: { recent_days: 7, stale_unknown_days: 30, max_kuzu_count_cap: 10000 },
-    inspection_note: "Read-only Brain Health inspection. No repair or mutation triggered.",
+    inspection_note:
+      "Read-only Brain Health inspection. Dedupe link readiness may adjust duplicate-link visibility only.",
   };
 }
 
@@ -455,6 +479,17 @@ function mockBrainDedupeProposals(options?: {
     reasons: ["Normalized names match", "Procedure text is highly similar"],
     recommended_action: "Review for future governed merge or tombstone-safe archive.",
     execution_supported: true,
+    readiness_influence: {
+      readiness_id: "dlr_test_skill_dup",
+      readiness_label: "ready_for_proposal_influence",
+      link_type: "SKILL_DUPLICATES_SKILL",
+      base_severity: "medium",
+      adjusted_severity: "high",
+      allowed_influence: ["proposal_severity", "explanation"],
+      forbidden_influence: ["move_selection", "automatic_archive"],
+      explanation:
+        "This proposal severity is high because a governed duplicate link is ready for proposal influence. Behavior mutation is forbidden.",
+    },
     execution: {
       executable: true,
       last_decision: options?.executionLinked ? "execute_link" : null,
@@ -1459,6 +1494,81 @@ test.describe("Brain Health panel", () => {
     await expect(panel.getByRole("button")).toHaveCount(0);
   });
 
+  test("renders dedupe-link influence as visibility-only in Brain Health", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/agent/dedupe-link-influence-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockDedupeLinkReadiness()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const section = page.getByTestId("brain-health-dedupe-links");
+    await expect(section).toBeVisible();
+    await expect(page.getByTestId("brain-health-dedupe-influence-note")).toContainText(
+      "Readiness influence: visible only",
+    );
+    await expect(section).not.toContainText(/apply influence/i);
+    await expect(section).not.toContainText(/use in selector/i);
+  });
+
   test("Brain Repair Proposals panel renders recommendations", async ({ page }) => {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
@@ -1872,6 +1982,76 @@ test.describe("Brain Dedupe Proposals panel", () => {
     await expect(panel).not.toContainText(/dedupe now/i);
   });
 
+  test("renders readiness-derived explanation on dedupe proposals", async ({ page }) => {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("brain-dedupe-proposals-panel");
+    await expect(panel.getByTestId("brain-dedupe-readiness-influence")).toContainText(
+      "Readiness influence: visible only",
+    );
+    await expect(panel.getByTestId("brain-dedupe-readiness-influence")).toContainText(
+      "ready_for_proposal_influence",
+    );
+    await expect(panel).not.toContainText(/apply influence/i);
+    await expect(panel).not.toContainText(/auto-dedupe/i);
+  });
+
   test("executes link and renders execution result", async ({ page }) => {
     await page.route("**/api/moves", (route) =>
       route.fulfill({
@@ -2052,6 +2232,9 @@ test.describe("Dedupe Link Readiness panel", () => {
     const future = page.getByTestId("dedupe-link-readiness-allowed-future");
     await expect(future).toContainText("future-only");
     await expect(future).toContainText("brain_health_scoring");
+    await expect(page.getByTestId("dedupe-link-readiness-influence-note")).toContainText(
+      "Readiness influence: visible only",
+    );
     await expect(page.getByTestId("dedupe-link-readiness-candidate-refs")).toContainText(
       "Focused Pytest Triage",
     );

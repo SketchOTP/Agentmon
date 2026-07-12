@@ -628,6 +628,7 @@ def build_brain_dedupe_proposals(
     agent_id: str,
 ) -> dict[str, Any]:
     """Derive bounded duplicate candidate proposals — read-only, no mutations."""
+    scoped_agent_id = agent_id
     del agent_id  # reserved for future agent-scoped filters
 
     unsupported_metrics: list[dict[str, str]] = []
@@ -675,9 +676,16 @@ def build_brain_dedupe_proposals(
         missing_signals.append("kuzu_duplicate_scan")
 
     ranked = _dedupe_and_rank(proposals)
+    from app.services.dedupe_link_influence_service import (
+        apply_readiness_influence_to_proposals,
+        load_readiness_for_influence,
+    )
+
+    readiness = load_readiness_for_influence(sqlite, kuzu_conn, scoped_agent_id)
+    influenced = apply_readiness_influence_to_proposals(ranked, readiness.get("items") or [])
     return {
-        "overall_status": _overall_status(ranked),
-        "proposals": ranked,
+        "overall_status": _overall_status(influenced),
+        "proposals": influenced,
         "unsupported_metrics": unsupported_metrics,
         "missing_signals": sorted(set(missing_signals)),
         "bounds": {
@@ -686,5 +694,8 @@ def build_brain_dedupe_proposals(
             "max_unknown_records": MAX_UNKNOWN_RECORDS,
             "max_kuzu_node_records": MAX_KUZU_NODE_RECORDS,
         },
-        "inspection_note": "Read-only Brain Dedupe Proposals. No merge or mutation triggered.",
+        "inspection_note": (
+            "Read-only Brain Dedupe Proposals. Dedupe link readiness may adjust "
+            "severity and explanation only; no merge or mutation triggered."
+        ),
     }

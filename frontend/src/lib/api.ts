@@ -684,6 +684,30 @@ export type BrainHealthRisk = {
   label: string;
   detail: string;
   severity: string;
+  readiness_id?: string;
+  readiness_label?: string;
+};
+
+export type DedupeLinkRiskSummary = {
+  readiness_id: string;
+  link_type: string;
+  readiness_label: string;
+  confidence?: number | null;
+  summary: string;
+  allowed_influence: string[];
+  forbidden_influence: string[];
+  explanation: string;
+};
+
+export type BrainHealthDedupeLinkCategory = {
+  status: string;
+  duplicate_link_count: BrainHealthMetric;
+  ready_duplicate_link_count: BrainHealthMetric;
+  blocked_duplicate_link_count: BrainHealthMetric;
+  duplicate_link_health_status: BrainHealthMetric;
+  dedupe_link_missing_signal_count: BrainHealthMetric;
+  duplicate_evidence_risk_summary: DedupeLinkRiskSummary[];
+  readiness_influence_note: string;
 };
 
 export type BrainHealthResponse = {
@@ -699,6 +723,7 @@ export type BrainHealthResponse = {
   embedding_health: BrainHealthEmbeddingCategory;
   audit_health: { status: string; [key: string]: BrainHealthMetric | string | undefined };
   learning_health: { status: string; [key: string]: BrainHealthMetric | string | undefined };
+  dedupe_link_health: BrainHealthDedupeLinkCategory;
   bounds: Record<string, number>;
   inspection_note: string;
 };
@@ -800,6 +825,17 @@ export type BrainDedupeProposalExecutionStatus = {
   last_executed_at?: string | null;
 };
 
+export type BrainDedupeReadinessInfluence = {
+  readiness_id: string;
+  readiness_label: string;
+  link_type: string;
+  base_severity: string;
+  adjusted_severity: string;
+  allowed_influence: string[];
+  forbidden_influence: string[];
+  explanation: string;
+};
+
 export type BrainDedupeProposal = {
   proposal_id: string;
   proposal_type:
@@ -817,6 +853,7 @@ export type BrainDedupeProposal = {
   recommended_action: string;
   execution_supported: boolean;
   execution?: BrainDedupeProposalExecutionStatus | null;
+  readiness_influence?: BrainDedupeReadinessInfluence | null;
 };
 
 export type BrainDedupeProposalsResponse = {

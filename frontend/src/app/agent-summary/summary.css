@@ -407,7 +407,7 @@
   color: #fbbf24;
 }
 
-.brain-health-panel--compact .brain-health-section:nth-child(n + 6):not([data-testid="brain-health-risks"]):not([data-testid="brain-health-missing-signals"]) {
+.brain-health-panel--compact .brain-health-section:nth-child(n + 6):not([data-testid="brain-health-risks"]):not([data-testid="brain-health-missing-signals"]):not([data-testid="brain-health-dedupe-links"]) {
   display: none;
 }
 

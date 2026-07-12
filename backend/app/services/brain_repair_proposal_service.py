@@ -181,6 +181,7 @@ def _proposals_from_health(
     unknown_health = health["unknown_health"]
     embedding_health = health["embedding_health"]
     learning_health = health["learning_health"]
+    dedupe_link_health = health.get("dedupe_link_health") or {}
     missing_signals = set(health.get("missing_signals") or [])
 
     task_delta = _metric_int(sync_health.get("sqlite_kuzu_task_count_delta"))
@@ -373,6 +374,39 @@ def _proposals_from_health(
                     "Review learning cycle failures through audit logs and governed post-battle learning controls."
                 ),
                 affected_refs=[{"type": "audit", "id": "learning_cycle"}],
+                created_at=created_at,
+            )
+        )
+
+    for summary in dedupe_link_health.get("duplicate_evidence_risk_summary") or []:
+        label = str(summary.get("readiness_label") or "")
+        if label not in {
+            "watch",
+            "blocked",
+            "ready_for_proposal_influence",
+            "ready_for_health_influence",
+        }:
+            continue
+        readiness_id = str(summary.get("readiness_id") or "unknown")
+        if label == "ready_for_proposal_influence":
+            severity = "high"
+        elif label == "blocked":
+            severity = "blocked"
+        else:
+            severity = "medium"
+        proposals.append(
+            _make_proposal(
+                proposal_type="review_duplicate_evidence",
+                severity=severity,
+                source_health_category="dedupe_link_health",
+                source_signal=readiness_id,
+                summary=str(summary.get("summary") or "Duplicate evidence readiness signal."),
+                recommended_action=(
+                    "Recommended governance review of candidate duplicate evidence; "
+                    "readiness influences visibility only — no merge, archive, or lifecycle mutation."
+                ),
+                affected_refs=[{"type": "dedupe_link", "id": readiness_id}],
+                requires_operator_review=True,
                 created_at=created_at,
             )
         )

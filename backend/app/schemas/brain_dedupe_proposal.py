@@ -48,6 +48,17 @@ class BrainDedupeProposalExecutionStatus(BaseModel):
     last_executed_at: str | None = None
 
 
+class BrainDedupeReadinessInfluence(BaseModel):
+    readiness_id: str
+    readiness_label: str
+    link_type: str
+    base_severity: str
+    adjusted_severity: str
+    allowed_influence: list[str] = Field(default_factory=list)
+    forbidden_influence: list[str] = Field(default_factory=list)
+    explanation: str
+
+
 class BrainDedupeProposal(BaseModel):
     proposal_id: str
     proposal_type: DedupeProposalType
@@ -60,6 +71,7 @@ class BrainDedupeProposal(BaseModel):
     recommended_action: str
     execution_supported: bool = False
     execution: BrainDedupeProposalExecutionStatus | None = None
+    readiness_influence: BrainDedupeReadinessInfluence | None = None
 
 
 class BrainDedupeProposalsResponse(BaseModel):

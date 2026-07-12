@@ -188,6 +188,16 @@ export default function BrainDedupeProposalsPanel({
                 <p className="brain-dedupe-action" data-testid="brain-dedupe-recommended-action">
                   {proposal.recommended_action}
                 </p>
+                {proposal.readiness_influence ? (
+                  <p
+                    className="brain-dedupe-muted"
+                    data-testid="brain-dedupe-readiness-influence"
+                  >
+                    Readiness influence: visible only · label{" "}
+                    {proposal.readiness_influence.readiness_label} ·{" "}
+                    {proposal.readiness_influence.explanation}
+                  </p>
+                ) : null}
                 <p
                   className="brain-dedupe-muted"
                   data-testid={`brain-dedupe-executable-${proposal.proposal_type}`}

@@ -65,6 +65,7 @@ export default function BrainHealthPanel({
   const skills = health.skill_health;
   const unknowns = health.unknown_health;
   const embeddings = health.embedding_health;
+  const dedupeLinks = health.dedupe_link_health;
 
   return (
     <section
@@ -161,6 +162,33 @@ export default function BrainHealthPanel({
           {formatMetric(embeddings.embedded_node_count.value)}
         </p>
       </div>
+
+      {dedupeLinks ? (
+        <div className="brain-health-section" data-testid="brain-health-dedupe-links">
+          <h4>Dedupe Link Influence</h4>
+          <p className="brain-health-summary" data-testid="brain-health-dedupe-influence-note">
+            {dedupeLinks.readiness_influence_note}
+          </p>
+          <p className="brain-health-summary">
+            links {formatMetric(dedupeLinks.duplicate_link_count.value)} · ready{" "}
+            {formatMetric(dedupeLinks.ready_duplicate_link_count.value)} · blocked{" "}
+            {formatMetric(dedupeLinks.blocked_duplicate_link_count.value)} · status{" "}
+            {formatMetric(dedupeLinks.duplicate_link_health_status.value)}
+          </p>
+          {dedupeLinks.duplicate_evidence_risk_summary.length > 0 ? (
+            <ul className="brain-health-list" data-testid="brain-health-dedupe-risk-summary">
+              {dedupeLinks.duplicate_evidence_risk_summary.map((item) => (
+                <li key={item.readiness_id}>
+                  <strong>{item.link_type}</strong>
+                  <span className="brain-health-muted"> — {item.summary}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="brain-health-muted">No governed duplicate links influencing health.</p>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

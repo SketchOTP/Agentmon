@@ -102,6 +102,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_brain_dedupe_proposals.py`
 - `tests/test_brain_dedupe_execution.py`
 - `tests/test_dedupe_link_influence_readiness.py`
+- `tests/test_dedupe_link_influence.py`
 - `tests/test_evolution_governance.py`
 - `tests/test_avatar_evolution_genome.py`
 - `tests/test_avatar_evolution_image.py`

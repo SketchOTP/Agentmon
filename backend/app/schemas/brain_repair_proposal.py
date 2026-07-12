@@ -17,6 +17,7 @@ ProposalType = Literal[
     "review_embedding_missing_signal",
     "review_kuzu_limited_signal",
     "review_learning_cycle_failures",
+    "review_duplicate_evidence",
 ]
 
 ProposalSeverity = Literal["low", "medium", "high", "blocked"]

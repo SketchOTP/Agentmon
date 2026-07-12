@@ -66,9 +66,10 @@ export default function DedupeLinkReadinessPanel({
           {data.overall_status}
         </span>
       </header>
-      <p className="dedupe-readiness-note">
-        Inspection only. Readiness describes whether existing duplicate links could
-        influence future decisions later — no influence is applied here.
+      <p className="dedupe-readiness-note" data-testid="dedupe-link-readiness-influence-note">
+        Readiness influence: visible only. Allowed future influence: Brain Health scoring /
+        proposal severity. Forbidden current influence: move selection / archive / merge /
+        lifecycle mutation.
       </p>
 
       {data.missing_signals.length > 0 ? (

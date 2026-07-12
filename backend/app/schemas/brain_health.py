@@ -105,6 +105,28 @@ class LearningHealthCategory(BaseModel):
     recent_learning_failure_count: HealthMetric
 
 
+class DedupeLinkRiskSummary(BaseModel):
+    readiness_id: str
+    link_type: str
+    readiness_label: str
+    confidence: float | None = None
+    summary: str
+    allowed_influence: list[str] = Field(default_factory=list)
+    forbidden_influence: list[str] = Field(default_factory=list)
+    explanation: str
+
+
+class DedupeLinkHealthCategory(BaseModel):
+    status: OverallHealthStatus
+    duplicate_link_count: HealthMetric
+    ready_duplicate_link_count: HealthMetric
+    blocked_duplicate_link_count: HealthMetric
+    duplicate_link_health_status: HealthMetric
+    dedupe_link_missing_signal_count: HealthMetric
+    duplicate_evidence_risk_summary: list[DedupeLinkRiskSummary] = Field(default_factory=list)
+    readiness_influence_note: str = ""
+
+
 class BrainHealthRisk(BaseModel):
     kind: str
     label: str
@@ -125,6 +147,7 @@ class BrainHealthResponse(BaseModel):
     embedding_health: EmbeddingHealthCategory
     audit_health: AuditHealthCategory
     learning_health: LearningHealthCategory
+    dedupe_link_health: DedupeLinkHealthCategory
     bounds: dict[str, Any] = Field(default_factory=dict)
     inspection_note: str = Field(
         default="Read-only Brain Health inspection. No repair or mutation triggered.",
