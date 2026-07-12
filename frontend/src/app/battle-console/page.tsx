@@ -10,6 +10,7 @@ import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel";
+import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -25,6 +26,7 @@ import {
   type BrainDedupeProposalsResponse,
   type DedupeLinkInfluenceReadinessResponse,
   type SkillArchiveProposalsResponse,
+  type SkillArchiveOutcomeReviewsResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -36,6 +38,7 @@ import {
   fetchBrainDedupeProposals,
   fetchDedupeLinkInfluenceReadiness,
   fetchSkillArchiveProposals,
+  fetchSkillArchiveOutcomeReviews,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
   executeSkillArchiveProposal,
@@ -74,6 +77,8 @@ export default function BattleConsolePage() {
     useState<DedupeLinkInfluenceReadinessResponse | null>(null);
   const [skillArchiveProposals, setSkillArchiveProposals] =
     useState<SkillArchiveProposalsResponse | null>(null);
+  const [archiveOutcomeReviews, setArchiveOutcomeReviews] =
+    useState<SkillArchiveOutcomeReviewsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -89,6 +94,8 @@ export default function BattleConsolePage() {
   const [dedupeLinkReadinessError, setDedupeLinkReadinessError] = useState<string | null>(null);
   const [skillArchiveProposalsLoading, setSkillArchiveProposalsLoading] = useState(true);
   const [skillArchiveProposalsError, setSkillArchiveProposalsError] = useState<string | null>(null);
+  const [archiveOutcomeReviewsLoading, setArchiveOutcomeReviewsLoading] = useState(true);
+  const [archiveOutcomeReviewsError, setArchiveOutcomeReviewsError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -135,6 +142,7 @@ export default function BattleConsolePage() {
     setBrainDedupeProposalsLoading(true);
     setDedupeLinkReadinessLoading(true);
     setSkillArchiveProposalsLoading(true);
+    setArchiveOutcomeReviewsLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -143,6 +151,7 @@ export default function BattleConsolePage() {
     setBrainDedupeProposalsError(null);
     setDedupeLinkReadinessError(null);
     setSkillArchiveProposalsError(null);
+    setArchiveOutcomeReviewsError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -222,6 +231,16 @@ export default function BattleConsolePage() {
     } finally {
       setSkillArchiveProposalsLoading(false);
     }
+    try {
+      setArchiveOutcomeReviews(await fetchSkillArchiveOutcomeReviews());
+    } catch (err) {
+      setArchiveOutcomeReviewsError(
+        err instanceof Error ? err.message : "Failed to load Archive Outcome Reviews",
+      );
+      setArchiveOutcomeReviews(null);
+    } finally {
+      setArchiveOutcomeReviewsLoading(false);
+    }
   }, []);
 
   const handleBrainDedupeLink = useCallback(async (proposalId: string) => {
@@ -242,6 +261,7 @@ export default function BattleConsolePage() {
   const handleSkillArchiveExecute = useCallback(async (proposalId: string) => {
     const result = await executeSkillArchiveProposal(proposalId);
     setSkillArchiveProposals(await fetchSkillArchiveProposals());
+    setArchiveOutcomeReviews(await fetchSkillArchiveOutcomeReviews());
     return result;
   }, []);
 
@@ -484,6 +504,13 @@ export default function BattleConsolePage() {
         error={skillArchiveProposalsError}
         compact
         onExecuteArchive={(proposalId) => handleSkillArchiveExecute(proposalId)}
+      />
+
+      <ArchiveOutcomeReviewPanel
+        data={archiveOutcomeReviews}
+        loading={archiveOutcomeReviewsLoading}
+        error={archiveOutcomeReviewsError}
+        compact
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>

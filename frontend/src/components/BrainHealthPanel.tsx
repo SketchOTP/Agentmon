@@ -66,6 +66,7 @@ export default function BrainHealthPanel({
   const unknowns = health.unknown_health;
   const embeddings = health.embedding_health;
   const dedupeLinks = health.dedupe_link_health;
+  const archiveOutcomes = health.archive_outcome_health;
 
   return (
     <section
@@ -184,9 +185,23 @@ export default function BrainHealthPanel({
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="brain-health-muted">No governed duplicate links influencing health.</p>
-          )}
+          ) : null}
+        </div>
+      ) : null}
+
+      {archiveOutcomes ? (
+        <div className="brain-health-section" data-testid="brain-health-archive-outcomes">
+          <h4>Archive Outcome Integrity</h4>
+          <p className="brain-health-summary" data-testid="brain-health-archive-outcome-note">
+            {archiveOutcomes.readiness_influence_note}
+          </p>
+          <p className="brain-health-summary">
+            executions {formatMetric(archiveOutcomes.archive_execution_count.value)} · verified{" "}
+            {formatMetric(archiveOutcomes.verified_archive_outcome_count.value)} · inconsistent{" "}
+            {formatMetric(archiveOutcomes.inconsistent_archive_outcome_count.value)} · missing
+            tombstone {formatMetric(archiveOutcomes.missing_archive_tombstone_count.value)} ·
+            selector leak {formatMetric(archiveOutcomes.archived_skill_selector_leak_count.value)}
+          </p>
         </div>
       ) : null}
     </section>

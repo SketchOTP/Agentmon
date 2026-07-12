@@ -388,6 +388,18 @@ function mockBrainHealth(options?: { degraded?: boolean; withMissing?: boolean }
       readiness_influence_note:
         "Readiness influence: visible only. Allowed future influence: Brain Health scoring / proposal severity. Forbidden current influence: move selection / archive / merge / lifecycle mutation.",
     },
+    archive_outcome_health: {
+      status: "healthy",
+      archive_execution_count: metric(1),
+      verified_archive_outcome_count: metric(1),
+      inconsistent_archive_outcome_count: metric(0),
+      missing_archive_tombstone_count: metric(0),
+      duplicate_archive_tombstone_count: metric(0),
+      archived_skill_selector_leak_count: metric(0),
+      archive_outcome_health_status: metric("healthy"),
+      readiness_influence_note:
+        "Archive outcome integrity influences Brain Health visibility only. Duplicate bloat is not reduced until verified archive state.",
+    },
     bounds: { recent_days: 7, stale_unknown_days: 30, max_kuzu_count_cap: 10000 },
     inspection_note:
       "Read-only Brain Health inspection. Dedupe link readiness may adjust duplicate-link visibility only.",
@@ -642,6 +654,85 @@ function mockSkillArchiveProposals() {
     inspection_note:
       "Read-only Skill Archive Proposals. Future Librarian review only; no archive, quarantine, tombstone, or lifecycle mutation triggered.",
   };
+}
+
+function mockSkillArchiveOutcomeReviews(options?: { status?: string; kuzuLimited?: boolean }) {
+  const status = options?.status ?? "verified";
+  return {
+    overall_status: status === "verified" ? "verified" : "watch",
+    reviews: [
+      {
+        review_id: "saor_test_verified",
+        proposal_id: "sap_test_archive_candidate",
+        execution_decision: "archive_skill",
+        status,
+        candidate_skill: {
+          id: "skill-b",
+          name: "Pytest Failure Triage",
+          current_status: "archived",
+        },
+        retain_skill: {
+          id: "skill-a",
+          name: "Focused Pytest Triage",
+          current_status: "active",
+        },
+        checks: {
+          candidate_row_preserved: true,
+          candidate_archived: true,
+          candidate_fields_unchanged: true,
+          retain_skill_unchanged: true,
+          single_tombstone_exists: true,
+          kuzu_tombstone_link_exists: !options?.kuzuLimited,
+          candidate_selector_ineligible: true,
+          retain_skill_not_boosted: true,
+          proposal_not_reexecutable: true,
+          xp_unchanged: true,
+        },
+        missing_signals: options?.kuzuLimited ? ["kuzu_unavailable"] : [],
+        inconsistencies: status === "inconsistent" ? ["Investigate archive outcome integrity"] : [],
+        evidence: {
+          tombstone_id: "tomb_sap_test",
+          audit_log_id: 42,
+          dedupe_readiness_id: "dlr_test_skill_pair",
+          kuzu_relationship_supported: true,
+          kuzu_available: !options?.kuzuLimited,
+          skill_archived_as_supported: false,
+        },
+        recommended_action:
+          status === "inconsistent"
+            ? "Investigate archive outcome integrity."
+            : "No action required. Archive outcome is internally consistent.",
+        repair_execution_supported: false,
+      },
+    ],
+    missing_signals: ["skill_archived_as_unsupported"],
+    bounds: { max_reviews: 50 },
+    inspection_note:
+      "Read-only Archive Outcome Review. SKILL_ARCHIVED_AS is unsupported by current schema.",
+  };
+}
+
+function mockSkillArchiveProposalsExecuted() {
+  const payload = mockSkillArchiveProposals();
+  const executed = payload.proposals[0] as Record<string, unknown>;
+  executed.execution = {
+    executable: false,
+    execution_state: "archived",
+    outcome_review_status: "verified",
+    last_decision: "archive_skill",
+    archived_candidate_id: "skill-b",
+    tombstone_id: "tomb_sap_test",
+    blocked_reason: null,
+    last_executed_at: "2026-07-12T10:00:00Z",
+  };
+  executed.outcome_review = {
+    review_id: "saor_test_verified",
+    status: "verified",
+    recommended_action: "No action required. Archive outcome is internally consistent.",
+    inconsistencies: [],
+    missing_signals: [],
+  };
+  return payload;
 }
 
 const mockMoves = {
@@ -2379,6 +2470,13 @@ test.describe("Skill Archive Proposals panel", () => {
         body: JSON.stringify(mockSkillArchiveProposals()),
       }),
     );
+    await page.route("**/api/agent/skill-archive-outcome-reviews**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveOutcomeReviews()),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -2446,5 +2544,83 @@ test.describe("Skill Archive Proposals panel", () => {
     await expect(panel).not.toContainText(/archive all/i);
     await expect(panel).not.toContainText(/quarantine now/i);
     await expect(panel).not.toContainText(/forget move/i);
+  });
+
+  test("renders archive outcome review panel without repair controls", async ({ page }) => {
+    await stubArchiveRoutes(page);
+    await page.goto("/battle-console");
+
+    const panel = page.getByTestId("archive-outcome-review-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("heading", { name: "Archive Outcome Review" })).toBeVisible();
+    await expect(page.getByTestId("archive-outcome-review-verified")).toBeVisible();
+    await expect(page.getByTestId("archive-outcome-candidate-retain")).toContainText(
+      "Pytest Failure Triage",
+    );
+    await expect(page.getByTestId("archive-outcome-tombstone")).toContainText("tomb_sap_test");
+    await expect(page.getByTestId("archive-outcome-selector")).toContainText("ineligible");
+    await expect(panel).not.toContainText(/repair archive/i);
+    await expect(panel).not.toContainText(/retry archive/i);
+    await expect(panel).not.toContainText(/archive again/i);
+  });
+
+  test("executed archive proposal hides archive button and shows outcome review", async ({
+    page,
+  }) => {
+    await stubArchiveRoutes(page);
+    await page.route("**/api/agent/skill-archive-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveProposalsExecuted()),
+      }),
+    );
+    await page.goto("/battle-console");
+
+    const archiveItem = page.getByTestId("skill-archive-proposal-archive_duplicate_skill_candidate");
+    await expect(archiveItem.getByTestId("skill-archive-execution-supported")).toContainText(
+      "Executable: no",
+    );
+    await expect(archiveItem.getByTestId("skill-archive-execution-state")).toContainText(
+      "Execution state: archived",
+    );
+    await expect(archiveItem.getByTestId("skill-archive-outcome-review-status")).toContainText(
+      "Outcome review: verified",
+    );
+    await expect(archiveItem.getByTestId("skill-archive-duplicate-btn")).toHaveCount(0);
+  });
+
+  test("inconsistent archive outcome renders warning text", async ({ page }) => {
+    await stubArchiveRoutes(page);
+    await page.route("**/api/agent/skill-archive-outcome-reviews**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveOutcomeReviews({ status: "inconsistent" })),
+      }),
+    );
+    await page.goto("/battle-console");
+
+    const panel = page.getByTestId("archive-outcome-review-panel");
+    await expect(page.getByTestId("archive-outcome-review-inconsistent")).toBeVisible();
+    await expect(page.getByTestId("archive-outcome-inconsistencies")).toContainText(
+      "Investigate archive outcome integrity",
+    );
+    await expect(panel).not.toContainText(/repair archive/i);
+  });
+
+  test("kuzu limited state renders honestly in archive outcome review", async ({ page }) => {
+    await stubArchiveRoutes(page);
+    await page.route("**/api/agent/skill-archive-outcome-reviews**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveOutcomeReviews({ kuzuLimited: true })),
+      }),
+    );
+    await page.goto("/battle-console");
+
+    await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("limited");
+    await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("SKILL_ARCHIVED_AS: unsupported");
   });
 });

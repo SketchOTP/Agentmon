@@ -41,6 +41,8 @@ class SkillArchiveExecutionResponse(BaseModel):
 
 class SkillArchiveProposalExecutionStatus(BaseModel):
     executable: bool
+    execution_state: str | None = None
+    outcome_review_status: str | None = None
     last_decision: str | None = None
     archived_candidate_id: str | None = None
     tombstone_id: str | None = None

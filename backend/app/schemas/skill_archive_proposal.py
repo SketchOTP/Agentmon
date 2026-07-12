@@ -34,6 +34,14 @@ class SkillArchiveEvidence(BaseModel):
     lifecycle_signals: dict[str, Any] = Field(default_factory=dict)
 
 
+class SkillArchiveProposalOutcomeReviewSummary(BaseModel):
+    review_id: str
+    status: str
+    recommended_action: str
+    inconsistencies: list[str] = Field(default_factory=list)
+    missing_signals: list[str] = Field(default_factory=list)
+
+
 class SkillArchiveProposal(BaseModel):
     proposal_id: str
     proposal_type: SkillArchiveProposalType
@@ -47,6 +55,7 @@ class SkillArchiveProposal(BaseModel):
     recommended_action: str
     execution_supported: bool = False
     execution: SkillArchiveProposalExecutionStatus | None = None
+    outcome_review: SkillArchiveProposalOutcomeReviewSummary | None = None
 
 
 class SkillArchiveProposalsResponse(BaseModel):

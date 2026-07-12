@@ -42,6 +42,7 @@ from app.schemas.dedupe_link_influence_readiness import (
     DedupeLinkInfluenceReadinessResponse,
 )
 from app.schemas.skill_archive_execution import SkillArchiveExecutionResponse
+from app.schemas.skill_archive_outcome_review import SkillArchiveOutcomeReviewsResponse
 from app.schemas.skill_archive_proposal import SkillArchiveProposalsResponse
 from app.services.brain_repair_execution_service import (
     execute_brain_repair_proposal,
@@ -63,8 +64,14 @@ from app.services.dedupe_link_influence_readiness_service import (
 from app.services.skill_archive_proposal_service import build_skill_archive_proposals
 from app.services.skill_archive_execution_service import (
     execute_skill_archive_proposal,
+    find_proposal_by_id,
     is_proposal_executable as is_archive_proposal_executable,
     latest_archive_status_for_proposal,
+)
+from app.services.skill_archive_outcome_review_service import (
+    build_skill_archive_outcome_reviews,
+    is_archive_proposal_executable_after_execution,
+    review_for_proposal,
 )
 from app.services.avatar_evolution_service import (
     avatar_evolution_genome_to_response,
@@ -483,6 +490,59 @@ def dedupe_link_influence_readiness(
     return DedupeLinkInfluenceReadinessResponse(**payload)
 
 
+def _enrich_skill_archive_proposal(
+    proposal: dict[str, Any],
+    *,
+    sqlite: sqlite3.Connection,
+    kuzu_conn: kuzu.Connection,
+    agent_id: str,
+) -> dict[str, Any]:
+    proposal_id = str(proposal.get("proposal_id") or "")
+    proposal_type = str(proposal.get("proposal_type") or "")
+    status = latest_archive_status_for_proposal(sqlite, proposal_id)
+    last_decision = status.get("last_decision") if status else None
+    outcome = review_for_proposal(sqlite, kuzu_conn, agent_id, proposal_id)
+    execution_state = None
+    if last_decision in {"archive_skill", "skip_already_archived", "already_archived"}:
+        execution_state = "archived"
+    execution = {
+        "executable": (
+            is_archive_proposal_executable(proposal_type)
+            and is_archive_proposal_executable_after_execution(last_decision)
+        ),
+        "execution_state": execution_state,
+        "outcome_review_status": outcome.get("status") if outcome else None,
+        "last_decision": last_decision,
+        "archived_candidate_id": status.get("archived_candidate_id") if status else None,
+        "tombstone_id": status.get("tombstone_id") if status else None,
+        "blocked_reason": status.get("blocked_reason") if status else None,
+        "last_executed_at": status.get("created_at") if status else None,
+    }
+    outcome_summary = None
+    if outcome is not None:
+        outcome_summary = {
+            "review_id": outcome["review_id"],
+            "status": outcome["status"],
+            "recommended_action": outcome["recommended_action"],
+            "inconsistencies": outcome.get("inconsistencies") or [],
+            "missing_signals": outcome.get("missing_signals") or [],
+        }
+    return {**proposal, "execution": execution, "outcome_review": outcome_summary}
+
+
+def _normalize_recovered_archive_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
+    proposal_type = str(proposal.get("proposal_type") or "")
+    return {
+        "status": "proposed",
+        "severity": "high" if proposal_type == "archive_duplicate_skill_candidate" else "medium",
+        "reasons": ["Recovered from governed archive execution audit"],
+        "blocking_reasons": [],
+        "recommended_action": "Archive execution completed; inspect outcome review for integrity.",
+        "execution_supported": proposal_type == "archive_duplicate_skill_candidate",
+        **proposal,
+    }
+
+
 @router.get("/skill-archive-proposals", response_model=SkillArchiveProposalsResponse)
 def skill_archive_proposals(
     sqlite: sqlite3.Connection = Depends(_sqlite),
@@ -503,18 +563,39 @@ def skill_archive_proposals(
 
     enriched_proposals = []
     for proposal in payload.get("proposals") or []:
-        proposal_id = str(proposal.get("proposal_id") or "")
-        proposal_type = str(proposal.get("proposal_type") or "")
-        status = latest_archive_status_for_proposal(sqlite, proposal_id)
-        execution = {
-            "executable": is_archive_proposal_executable(proposal_type),
-            "last_decision": status.get("last_decision") if status else None,
-            "archived_candidate_id": status.get("archived_candidate_id") if status else None,
-            "tombstone_id": status.get("tombstone_id") if status else None,
-            "blocked_reason": status.get("blocked_reason") if status else None,
-            "last_executed_at": status.get("created_at") if status else None,
-        }
-        enriched_proposals.append({**proposal, "execution": execution})
+        enriched_proposals.append(
+            _enrich_skill_archive_proposal(
+                proposal, sqlite=sqlite, kuzu_conn=kuzu_conn, agent_id=agent_id
+            )
+        )
+
+    seen_ids = {str(p.get("proposal_id")) for p in enriched_proposals}
+    audit_rows = sqlite.execute(
+        """
+        SELECT resource FROM audit_log
+        WHERE action = 'skill_archive_execute' AND outcome = 'success'
+        ORDER BY created_at ASC, id ASC
+        """
+    ).fetchall()
+    for audit_row in audit_rows:
+        resource = str(audit_row["resource"])
+        if not resource.startswith("proposal:"):
+            continue
+        proposal_id = resource.removeprefix("proposal:")
+        if proposal_id in seen_ids:
+            continue
+        recovered = find_proposal_by_id(sqlite, kuzu_conn, agent_id, proposal_id)
+        if recovered is None:
+            continue
+        enriched_proposals.append(
+            _enrich_skill_archive_proposal(
+                _normalize_recovered_archive_proposal(recovered),
+                sqlite=sqlite,
+                kuzu_conn=kuzu_conn,
+                agent_id=agent_id,
+            )
+        )
+        seen_ids.add(proposal_id)
 
     payload["proposals"] = enriched_proposals
     payload["inspection_note"] = (
@@ -557,6 +638,39 @@ def execute_skill_archive_proposal_endpoint(
         raise HTTPException(status_code=500, detail="skill archive execution failed") from exc
 
     return SkillArchiveExecutionResponse(**result)
+
+
+@router.get(
+    "/skill-archive-outcome-reviews",
+    response_model=SkillArchiveOutcomeReviewsResponse,
+)
+def skill_archive_outcome_reviews(
+    proposal_id: str | None = None,
+    status: str | None = None,
+    candidate_skill_id: str | None = None,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> SkillArchiveOutcomeReviewsResponse:
+    """Read-only archive outcome integrity reviews — no writes."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        payload = build_skill_archive_outcome_reviews(
+            sqlite,
+            kuzu_conn,
+            agent_id,
+            proposal_id=proposal_id,
+            status=status,
+            candidate_skill_id=candidate_skill_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return SkillArchiveOutcomeReviewsResponse(**payload)
 
 
 @router.post(

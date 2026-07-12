@@ -13,6 +13,10 @@ from app.services.dedupe_link_influence_service import (
     build_dedupe_link_health_from_readiness,
     load_readiness_for_influence,
 )
+from app.services.skill_archive_outcome_review_service import (
+    build_archive_outcome_health_from_reviews,
+    build_skill_archive_outcome_reviews,
+)
 from app.services.move_readiness_service import compute_move_readiness
 from app.services.search_service import get_search_mode
 from app.services.skill_usage_service import aggregate_usage_for_skills
@@ -654,6 +658,7 @@ def _derive_risks(
     audit_health: dict[str, Any],
     learning_health: dict[str, Any],
     dedupe_link_health: dict[str, Any] | None = None,
+    archive_outcome_health: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     risks: list[dict[str, Any]] = []
 
@@ -760,6 +765,38 @@ def _derive_risks(
                 }
             )
 
+    if archive_outcome_health:
+        inconsistent_count = int(
+            archive_outcome_health.get("inconsistent_archive_outcome_count", {}).get("value") or 0
+        )
+        if inconsistent_count > 0:
+            risks.append(
+                {
+                    "kind": "archive_outcome_integrity",
+                    "label": "Inconsistent archive outcomes",
+                    "detail": (
+                        f"{inconsistent_count} governed archive execution(s) fail integrity review. "
+                        "Investigate archive outcome before treating duplicate bloat as reduced."
+                    ),
+                    "severity": "watch",
+                }
+            )
+        selector_leak = int(
+            archive_outcome_health.get("archived_skill_selector_leak_count", {}).get("value") or 0
+        )
+        if selector_leak > 0:
+            risks.append(
+                {
+                    "kind": "archive_selector_leak",
+                    "label": "Archived skills selector leak",
+                    "detail": (
+                        f"{selector_leak} archived candidate(s) remain selector-eligible "
+                        "through existing lifecycle rules."
+                    ),
+                    "severity": "watch",
+                }
+            )
+
     return risks[:15]
 
 
@@ -803,6 +840,8 @@ def build_brain_health(
 
     readiness = load_readiness_for_influence(sqlite, kuzu_conn, agent_id)
     dedupe_link_health = build_dedupe_link_health_from_readiness(readiness)
+    archive_reviews = build_skill_archive_outcome_reviews(sqlite, kuzu_conn, agent_id)
+    archive_outcome_health = build_archive_outcome_health_from_reviews(archive_reviews)
 
     risks = _derive_risks(
         sqlite_health=sqlite_health,
@@ -813,6 +852,7 @@ def build_brain_health(
         audit_health=audit_health,
         learning_health=learning_health,
         dedupe_link_health=dedupe_link_health,
+        archive_outcome_health=archive_outcome_health,
     )
 
     missing_signals: list[str] = []
@@ -839,6 +879,7 @@ def build_brain_health(
         audit_health["status"],
         learning_health["status"],
         dedupe_link_health["status"],
+        archive_outcome_health["status"],
     ]
     overall = _overall_status(categories, risks)
 
@@ -856,13 +897,14 @@ def build_brain_health(
         "audit_health": audit_health,
         "learning_health": learning_health,
         "dedupe_link_health": dedupe_link_health,
+        "archive_outcome_health": archive_outcome_health,
         "bounds": {
             "recent_days": RECENT_DAYS,
             "stale_unknown_days": STALE_UNKNOWN_DAYS,
             "max_kuzu_count_cap": MAX_KUZU_COUNT,
         },
         "inspection_note": (
-            "Read-only Brain Health inspection. Dedupe link readiness may adjust "
-            "duplicate-link visibility only; no repair or mutation triggered."
+            "Read-only Brain Health inspection. Archive outcome integrity requires verified "
+            "state before duplicate bloat is treated as reduced. No repair or mutation triggered."
         ),
     }

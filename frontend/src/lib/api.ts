@@ -710,6 +710,18 @@ export type BrainHealthDedupeLinkCategory = {
   readiness_influence_note: string;
 };
 
+export type BrainHealthArchiveOutcomeCategory = {
+  status: string;
+  archive_execution_count: BrainHealthMetric;
+  verified_archive_outcome_count: BrainHealthMetric;
+  inconsistent_archive_outcome_count: BrainHealthMetric;
+  missing_archive_tombstone_count: BrainHealthMetric;
+  duplicate_archive_tombstone_count: BrainHealthMetric;
+  archived_skill_selector_leak_count: BrainHealthMetric;
+  archive_outcome_health_status: BrainHealthMetric;
+  readiness_influence_note: string;
+};
+
 export type BrainHealthResponse = {
   overall_status: string;
   key_risks: BrainHealthRisk[];
@@ -724,6 +736,7 @@ export type BrainHealthResponse = {
   audit_health: { status: string; [key: string]: BrainHealthMetric | string | undefined };
   learning_health: { status: string; [key: string]: BrainHealthMetric | string | undefined };
   dedupe_link_health: BrainHealthDedupeLinkCategory;
+  archive_outcome_health: BrainHealthArchiveOutcomeCategory;
   bounds: Record<string, number>;
   inspection_note: string;
 };
@@ -959,11 +972,21 @@ export type SkillArchiveEvidence = {
 
 export type SkillArchiveProposalExecutionStatus = {
   executable: boolean;
+  execution_state?: string | null;
+  outcome_review_status?: string | null;
   last_decision?: string | null;
   archived_candidate_id?: string | null;
   tombstone_id?: string | null;
   blocked_reason?: string | null;
   last_executed_at?: string | null;
+};
+
+export type SkillArchiveProposalOutcomeReviewSummary = {
+  review_id: string;
+  status: string;
+  recommended_action: string;
+  inconsistencies: string[];
+  missing_signals: string[];
 };
 
 export type SkillArchiveProposal = {
@@ -979,6 +1002,7 @@ export type SkillArchiveProposal = {
   recommended_action: string;
   execution_supported: boolean;
   execution?: SkillArchiveProposalExecutionStatus | null;
+  outcome_review?: SkillArchiveProposalOutcomeReviewSummary | null;
 };
 
 export type SkillArchiveExecutionResponse = {
@@ -1011,6 +1035,70 @@ export function executeSkillArchiveProposal(
   return fetchJson<SkillArchiveExecutionResponse>(
     `/api/agent/skill-archive-proposals/${encodeURIComponent(proposalId)}/execute`,
     { method: "POST" },
+  );
+}
+
+export type ArchiveOutcomeReviewChecks = {
+  candidate_row_preserved: boolean;
+  candidate_archived: boolean;
+  candidate_fields_unchanged: boolean;
+  retain_skill_unchanged: boolean;
+  single_tombstone_exists: boolean;
+  kuzu_tombstone_link_exists: boolean;
+  candidate_selector_ineligible: boolean;
+  retain_skill_not_boosted: boolean;
+  proposal_not_reexecutable: boolean;
+  xp_unchanged: boolean;
+};
+
+export type SkillArchiveOutcomeReview = {
+  review_id: string;
+  proposal_id: string;
+  execution_decision: string;
+  status: string;
+  candidate_skill: { id: string; name: string; current_status: string };
+  retain_skill: { id: string; name: string; current_status: string };
+  checks: ArchiveOutcomeReviewChecks;
+  missing_signals: string[];
+  inconsistencies: string[];
+  evidence: {
+    tombstone_id?: string | null;
+    audit_log_id?: number | null;
+    dedupe_readiness_id?: string | null;
+    kuzu_relationship_supported: boolean;
+    kuzu_available: boolean;
+    skill_archived_as_supported: boolean;
+  };
+  recommended_action: string;
+  repair_execution_supported: boolean;
+};
+
+export type SkillArchiveOutcomeReviewsResponse = {
+  overall_status: string;
+  reviews: SkillArchiveOutcomeReview[];
+  missing_signals: string[];
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchSkillArchiveOutcomeReviews(params?: {
+  proposal_id?: string;
+  status?: string;
+  candidate_skill_id?: string;
+}): Promise<SkillArchiveOutcomeReviewsResponse> {
+  const search = new URLSearchParams();
+  if (params?.proposal_id) {
+    search.set("proposal_id", params.proposal_id);
+  }
+  if (params?.status) {
+    search.set("status", params.status);
+  }
+  if (params?.candidate_skill_id) {
+    search.set("candidate_skill_id", params.candidate_skill_id);
+  }
+  const query = search.toString();
+  return fetchJson<SkillArchiveOutcomeReviewsResponse>(
+    `/api/agent/skill-archive-outcome-reviews${query ? `?${query}` : ""}`,
   );
 }
 

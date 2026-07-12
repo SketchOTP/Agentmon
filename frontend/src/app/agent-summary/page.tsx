@@ -18,6 +18,7 @@ import {
   type BrainDedupeProposalsResponse,
   type DedupeLinkInfluenceReadinessResponse,
   type SkillArchiveProposalsResponse,
+  type SkillArchiveOutcomeReviewsResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
@@ -25,6 +26,7 @@ import {
   fetchBrainDedupeProposals,
   fetchDedupeLinkInfluenceReadiness,
   fetchSkillArchiveProposals,
+  fetchSkillArchiveOutcomeReviews,
   executeSkillArchiveProposal,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
@@ -45,6 +47,7 @@ import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel";
+import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
 
 import "./summary.css";
 
@@ -157,6 +160,8 @@ export default function AgentSummaryPage() {
     useState<DedupeLinkInfluenceReadinessResponse | null>(null);
   const [skillArchiveProposals, setSkillArchiveProposals] =
     useState<SkillArchiveProposalsResponse | null>(null);
+  const [archiveOutcomeReviews, setArchiveOutcomeReviews] =
+    useState<SkillArchiveOutcomeReviewsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -172,6 +177,8 @@ export default function AgentSummaryPage() {
   const [dedupeLinkReadinessError, setDedupeLinkReadinessError] = useState<string | null>(null);
   const [skillArchiveProposalsLoading, setSkillArchiveProposalsLoading] = useState(true);
   const [skillArchiveProposalsError, setSkillArchiveProposalsError] = useState<string | null>(null);
+  const [archiveOutcomeReviewsLoading, setArchiveOutcomeReviewsLoading] = useState(true);
+  const [archiveOutcomeReviewsError, setArchiveOutcomeReviewsError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -197,6 +204,7 @@ export default function AgentSummaryPage() {
     setBrainDedupeProposalsLoading(true);
     setDedupeLinkReadinessLoading(true);
     setSkillArchiveProposalsLoading(true);
+    setArchiveOutcomeReviewsLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -205,6 +213,7 @@ export default function AgentSummaryPage() {
     setBrainDedupeProposalsError(null);
     setDedupeLinkReadinessError(null);
     setSkillArchiveProposalsError(null);
+    setArchiveOutcomeReviewsError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -283,6 +292,16 @@ export default function AgentSummaryPage() {
     } finally {
       setSkillArchiveProposalsLoading(false);
     }
+    try {
+      setArchiveOutcomeReviews(await fetchSkillArchiveOutcomeReviews());
+    } catch (err) {
+      setArchiveOutcomeReviewsError(
+        err instanceof Error ? err.message : "Failed to load Archive Outcome Reviews",
+      );
+      setArchiveOutcomeReviews(null);
+    } finally {
+      setArchiveOutcomeReviewsLoading(false);
+    }
   }, []);
 
   const handleBrainDedupeLink = useCallback(async (proposalId: string) => {
@@ -319,6 +338,7 @@ export default function AgentSummaryPage() {
   const handleSkillArchiveExecute = useCallback(async (proposalId: string) => {
     const result = await executeSkillArchiveProposal(proposalId);
     setSkillArchiveProposals(await fetchSkillArchiveProposals());
+    setArchiveOutcomeReviews(await fetchSkillArchiveOutcomeReviews());
     return result;
   }, []);
 
@@ -451,6 +471,14 @@ export default function AgentSummaryPage() {
               loading={skillArchiveProposalsLoading}
               error={skillArchiveProposalsError}
               onExecuteArchive={(proposalId) => handleSkillArchiveExecute(proposalId)}
+            />
+          </article>
+
+          <article className="summary-panel summary-archive-outcome-panel">
+            <ArchiveOutcomeReviewPanel
+              data={archiveOutcomeReviews}
+              loading={archiveOutcomeReviewsLoading}
+              error={archiveOutcomeReviewsError}
             />
           </article>
 

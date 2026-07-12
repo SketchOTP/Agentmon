@@ -117,6 +117,9 @@ export default function SkillArchiveProposalsPanel({
             const executionResult = executionResults[proposal.proposal_id];
             const lastDecision =
               executionResult?.decision ?? proposal.execution?.last_decision ?? null;
+            const executionState = proposal.execution?.execution_state ?? null;
+            const outcomeReviewStatus =
+              proposal.outcome_review?.status ?? proposal.execution?.outcome_review_status ?? null;
 
             return (
               <li
@@ -137,6 +140,22 @@ export default function SkillArchiveProposalsPanel({
                   >
                     Executable: {executable ? "yes" : "no"}
                   </span>
+                  {executionState ? (
+                    <span
+                      className="skill-archive-execution-state"
+                      data-testid="skill-archive-execution-state"
+                    >
+                      Execution state: {executionState}
+                    </span>
+                  ) : null}
+                  {outcomeReviewStatus ? (
+                    <span
+                      className="skill-archive-outcome-review"
+                      data-testid="skill-archive-outcome-review-status"
+                    >
+                      Outcome review: {outcomeReviewStatus}
+                    </span>
+                  ) : null}
                 </div>
 
                 <p className="skill-archive-pair" data-testid="skill-archive-candidate-retain">
@@ -149,6 +168,8 @@ export default function SkillArchiveProposalsPanel({
                   data-testid={`skill-archive-execution-status-${proposal.proposal_type}`}
                 >
                   {lastDecision ? `Last decision: ${lastDecision}` : "Last decision: none"}
+                  {executionState ? ` · Execution state: ${executionState}` : ""}
+                  {outcomeReviewStatus ? ` · Outcome review: ${outcomeReviewStatus}` : ""}
                   {executionResult?.tombstone_id
                     ? ` · Tombstone created: ${executionResult.tombstone_id}`
                     : proposal.execution?.tombstone_id
@@ -181,7 +202,9 @@ export default function SkillArchiveProposalsPanel({
                 ) : null}
 
                 <p className="skill-archive-action" data-testid="skill-archive-recommended-action">
-                  {proposal.recommended_action}
+                  {proposal.outcome_review?.status === "inconsistent"
+                    ? "Investigate archive outcome integrity"
+                    : proposal.recommended_action}
                 </p>
 
                 {executionResult ? (

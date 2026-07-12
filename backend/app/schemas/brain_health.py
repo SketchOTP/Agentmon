@@ -127,6 +127,18 @@ class DedupeLinkHealthCategory(BaseModel):
     readiness_influence_note: str = ""
 
 
+class ArchiveOutcomeHealthCategory(BaseModel):
+    status: OverallHealthStatus
+    archive_execution_count: HealthMetric
+    verified_archive_outcome_count: HealthMetric
+    inconsistent_archive_outcome_count: HealthMetric
+    missing_archive_tombstone_count: HealthMetric
+    duplicate_archive_tombstone_count: HealthMetric
+    archived_skill_selector_leak_count: HealthMetric
+    archive_outcome_health_status: HealthMetric
+    readiness_influence_note: str = ""
+
+
 class BrainHealthRisk(BaseModel):
     kind: str
     label: str
@@ -148,6 +160,7 @@ class BrainHealthResponse(BaseModel):
     audit_health: AuditHealthCategory
     learning_health: LearningHealthCategory
     dedupe_link_health: DedupeLinkHealthCategory
+    archive_outcome_health: ArchiveOutcomeHealthCategory
     bounds: dict[str, Any] = Field(default_factory=dict)
     inspection_note: str = Field(
         default="Read-only Brain Health inspection. No repair or mutation triggered.",
