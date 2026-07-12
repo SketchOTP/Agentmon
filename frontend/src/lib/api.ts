@@ -855,6 +855,48 @@ export function executeBrainDedupeProposal(
   );
 }
 
+export type DedupeLinkReadinessLabel =
+  | "not_ready"
+  | "watch"
+  | "ready_for_health_influence"
+  | "ready_for_proposal_influence"
+  | "blocked";
+
+export type DedupeLinkReadinessCandidateRef = {
+  type: string;
+  id: string;
+  label?: string | null;
+};
+
+export type DedupeLinkReadinessItem = {
+  readiness_id: string;
+  link_type:
+    | "SKILL_DUPLICATES_SKILL"
+    | "UNKNOWN_DUPLICATES_UNKNOWN"
+    | "SKILL_HAS_TOMBSTONE";
+  candidate_refs: DedupeLinkReadinessCandidateRef[];
+  readiness_label: DedupeLinkReadinessLabel;
+  confidence: number;
+  reasons: string[];
+  blocking_reasons: string[];
+  allowed_future_influences: string[];
+  forbidden_current_influences: string[];
+};
+
+export type DedupeLinkInfluenceReadinessResponse = {
+  overall_status: string;
+  items: DedupeLinkReadinessItem[];
+  missing_signals: string[];
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchDedupeLinkInfluenceReadiness(): Promise<DedupeLinkInfluenceReadinessResponse> {
+  return fetchJson<DedupeLinkInfluenceReadinessResponse>(
+    "/api/agent/dedupe-link-influence-readiness",
+  );
+}
+
 export type EvolutionReviewResponse = {
   decision: string;
   reason: string;

@@ -516,6 +516,113 @@
   grid-column: 1 / -1;
 }
 
+.summary-dedupe-readiness-panel {
+  grid-column: 1 / -1;
+}
+
+.dedupe-readiness-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.dedupe-readiness-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.dedupe-readiness-overall {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dedupe-readiness-note,
+.dedupe-readiness-muted,
+.dedupe-readiness-loading,
+.dedupe-readiness-error,
+.dedupe-readiness-pair,
+.dedupe-readiness-future {
+  margin: 0.35rem 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.dedupe-readiness-list,
+.dedupe-readiness-blocking {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.dedupe-readiness-item {
+  margin-bottom: 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  list-style: none;
+}
+
+.dedupe-readiness-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.dedupe-readiness-type {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.dedupe-readiness-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dedupe-readiness-label--not_ready {
+  color: #94a3b8;
+}
+
+.dedupe-readiness-label--watch {
+  color: #fbbf24;
+}
+
+.dedupe-readiness-label--ready_for_health_influence {
+  color: #38bdf8;
+}
+
+.dedupe-readiness-label--ready_for_proposal_influence {
+  color: #4ade80;
+}
+
+.dedupe-readiness-label--blocked {
+  color: #fb7185;
+}
+
+.dedupe-readiness-confidence {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.dedupe-readiness-future-tag {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0f172a;
+  background: #a5b4fc;
+  border-radius: 0.3rem;
+}
+
 .brain-dedupe-panel {
   margin-top: 0.85rem;
 }

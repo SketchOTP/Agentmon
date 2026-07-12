@@ -8,6 +8,7 @@ import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
 import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
+import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -21,6 +22,7 @@ import {
   type BrainRepairProposalsResponse,
   type BrainDedupeExecutionResponse,
   type BrainDedupeProposalsResponse,
+  type DedupeLinkInfluenceReadinessResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -30,6 +32,7 @@ import {
   fetchBrainHealth,
   fetchBrainRepairProposals,
   fetchBrainDedupeProposals,
+  fetchDedupeLinkInfluenceReadiness,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
@@ -63,6 +66,8 @@ export default function BattleConsolePage() {
     useState<BrainRepairProposalsResponse | null>(null);
   const [brainDedupeProposals, setBrainDedupeProposals] =
     useState<BrainDedupeProposalsResponse | null>(null);
+  const [dedupeLinkReadiness, setDedupeLinkReadiness] =
+    useState<DedupeLinkInfluenceReadinessResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -74,6 +79,8 @@ export default function BattleConsolePage() {
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
   const [brainDedupeProposalsLoading, setBrainDedupeProposalsLoading] = useState(true);
+  const [dedupeLinkReadinessLoading, setDedupeLinkReadinessLoading] = useState(true);
+  const [dedupeLinkReadinessError, setDedupeLinkReadinessError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -118,12 +125,14 @@ export default function BattleConsolePage() {
     setBrainHealthLoading(true);
     setBrainRepairProposalsLoading(true);
     setBrainDedupeProposalsLoading(true);
+    setDedupeLinkReadinessLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
     setBrainHealthError(null);
     setBrainRepairProposalsError(null);
     setBrainDedupeProposalsError(null);
+    setDedupeLinkReadinessError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -182,6 +191,16 @@ export default function BattleConsolePage() {
       setBrainDedupeProposals(null);
     } finally {
       setBrainDedupeProposalsLoading(false);
+    }
+    try {
+      setDedupeLinkReadiness(await fetchDedupeLinkInfluenceReadiness());
+    } catch (err) {
+      setDedupeLinkReadinessError(
+        err instanceof Error ? err.message : "Failed to load Dedupe Link Readiness",
+      );
+      setDedupeLinkReadiness(null);
+    } finally {
+      setDedupeLinkReadinessLoading(false);
     }
   }, []);
 
@@ -424,6 +443,13 @@ export default function BattleConsolePage() {
         executingProposalId={brainDedupeExecutingId}
         lastExecution={brainDedupeLastExecution}
         onExecuteLink={(proposalId) => void handleBrainDedupeLink(proposalId)}
+      />
+
+      <DedupeLinkReadinessPanel
+        data={dedupeLinkReadiness}
+        loading={dedupeLinkReadinessLoading}
+        error={dedupeLinkReadinessError}
+        compact
       />
 
       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>

@@ -509,6 +509,42 @@ function mockBrainDedupeProposals(options?: {
   };
 }
 
+function mockDedupeLinkReadiness() {
+  return {
+    overall_status: "watch",
+    items: [
+      {
+        readiness_id: "dlr_test_skill_pair",
+        link_type: "SKILL_DUPLICATES_SKILL",
+        candidate_refs: [
+          { type: "skill", id: "skill-a", label: "Focused Pytest Triage" },
+          { type: "skill", id: "skill-b", label: "Pytest Failure Triage" },
+        ],
+        readiness_label: "ready_for_health_influence",
+        confidence: 0.82,
+        reasons: [
+          "Governed duplicate link exists",
+          "Both skills remain active",
+        ],
+        blocking_reasons: [
+          "Pinned/mastered skill blocks automatic archive influence; future governance review only",
+        ],
+        allowed_future_influences: ["brain_health_scoring"],
+        forbidden_current_influences: [
+          "move_selection",
+          "skill_status_mutation",
+          "automatic_archive",
+          "unknown_status_mutation",
+        ],
+      },
+    ],
+    missing_signals: ["embedding_similarity"],
+    bounds: { max_items: 50 },
+    inspection_note:
+      "Read-only dedupe link influence readiness. Future influence only; no selection, scoring, lifecycle, unknown, or graph mutation triggered.",
+  };
+}
+
 const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
@@ -615,6 +651,15 @@ test.describe("Battle Console growth panel", () => {
           status: 200,
           contentType: "application/json",
           body: JSON.stringify(mockBrainRepairProposals()),
+        });
+        return;
+      }
+
+      if (url.includes("/api/agent/dedupe-link-influence-readiness")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(mockDedupeLinkReadiness()),
         });
         return;
       }
@@ -726,6 +771,13 @@ test.describe("Battle Console autonomous moves", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/agent/dedupe-link-influence-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockDedupeLinkReadiness()),
       }),
     );
     await page.route("**/api/tasks*", async (route) => {
@@ -1909,5 +1961,108 @@ test.describe("Brain Dedupe Proposals panel", () => {
       "Last link: execute_link",
     );
     await expect(page.getByTestId("brain-dedupe-execution-result")).toContainText("linked 2");
+  });
+});
+
+test.describe("Dedupe Link Readiness panel", () => {
+  async function stubReadinessRoutes(page: import("@playwright/test").Page) {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/agent/dedupe-link-influence-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockDedupeLinkReadiness()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+  }
+
+  test("renders readiness with label, blockers, future-only influences and no action controls", async ({
+    page,
+  }) => {
+    await stubReadinessRoutes(page);
+    await page.goto("/battle-console");
+
+    const panel = page.getByTestId("dedupe-link-readiness-panel");
+    await expect(panel).toBeVisible();
+
+    const item = page.getByTestId("dedupe-link-readiness-item-SKILL_DUPLICATES_SKILL");
+    await expect(item).toBeVisible();
+    await expect(page.getByTestId("dedupe-link-readiness-item-label")).toContainText(
+      "ready_for_health_influence",
+    );
+    await expect(page.getByTestId("dedupe-link-readiness-blocking-reasons")).toContainText(
+      "future governance review only",
+    );
+
+    const future = page.getByTestId("dedupe-link-readiness-allowed-future");
+    await expect(future).toContainText("future-only");
+    await expect(future).toContainText("brain_health_scoring");
+    await expect(page.getByTestId("dedupe-link-readiness-candidate-refs")).toContainText(
+      "Focused Pytest Triage",
+    );
+
+    // Inspection-only: no execution / mutation controls exist in the panel.
+    await expect(panel.getByRole("button")).toHaveCount(0);
+    await expect(panel).not.toContainText(/apply influence/i);
+    await expect(panel).not.toContainText(/use in selector/i);
+    await expect(panel).not.toContainText(/archive duplicate/i);
+    await expect(panel).not.toContainText(/merge duplicate/i);
+    await expect(panel).not.toContainText(/auto-dedupe/i);
+    await expect(panel).not.toContainText(/fix now/i);
   });
 });

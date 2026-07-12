@@ -16,11 +16,13 @@ import {
   type BrainRepairProposalsResponse,
   type BrainDedupeExecutionResponse,
   type BrainDedupeProposalsResponse,
+  type DedupeLinkInfluenceReadinessResponse,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
   fetchBrainRepairProposals,
   fetchBrainDedupeProposals,
+  fetchDedupeLinkInfluenceReadiness,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
@@ -38,6 +40,7 @@ import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
 import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
+import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 
 import "./summary.css";
 
@@ -146,6 +149,8 @@ export default function AgentSummaryPage() {
     useState<BrainRepairProposalsResponse | null>(null);
   const [brainDedupeProposals, setBrainDedupeProposals] =
     useState<BrainDedupeProposalsResponse | null>(null);
+  const [dedupeLinkReadiness, setDedupeLinkReadiness] =
+    useState<DedupeLinkInfluenceReadinessResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -157,6 +162,8 @@ export default function AgentSummaryPage() {
   const [brainHealthLoading, setBrainHealthLoading] = useState(true);
   const [brainRepairProposalsLoading, setBrainRepairProposalsLoading] = useState(true);
   const [brainDedupeProposalsLoading, setBrainDedupeProposalsLoading] = useState(true);
+  const [dedupeLinkReadinessLoading, setDedupeLinkReadinessLoading] = useState(true);
+  const [dedupeLinkReadinessError, setDedupeLinkReadinessError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -180,12 +187,14 @@ export default function AgentSummaryPage() {
     setBrainHealthLoading(true);
     setBrainRepairProposalsLoading(true);
     setBrainDedupeProposalsLoading(true);
+    setDedupeLinkReadinessLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
     setBrainHealthError(null);
     setBrainRepairProposalsError(null);
     setBrainDedupeProposalsError(null);
+    setDedupeLinkReadinessError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -243,6 +252,16 @@ export default function AgentSummaryPage() {
       setBrainDedupeProposals(null);
     } finally {
       setBrainDedupeProposalsLoading(false);
+    }
+    try {
+      setDedupeLinkReadiness(await fetchDedupeLinkInfluenceReadiness());
+    } catch (err) {
+      setDedupeLinkReadinessError(
+        err instanceof Error ? err.message : "Failed to load Dedupe Link Readiness",
+      );
+      setDedupeLinkReadiness(null);
+    } finally {
+      setDedupeLinkReadinessLoading(false);
     }
   }, []);
 
@@ -389,6 +408,14 @@ export default function AgentSummaryPage() {
               executingProposalId={brainDedupeExecutingId}
               lastExecution={brainDedupeLastExecution}
               onExecuteLink={(proposalId) => void handleBrainDedupeLink(proposalId)}
+            />
+          </article>
+
+          <article className="summary-panel summary-dedupe-readiness-panel">
+            <DedupeLinkReadinessPanel
+              data={dedupeLinkReadiness}
+              loading={dedupeLinkReadinessLoading}
+              error={dedupeLinkReadinessError}
             />
           </article>
 
