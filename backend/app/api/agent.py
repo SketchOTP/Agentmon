@@ -41,6 +41,7 @@ from app.schemas.brain_dedupe_proposal import BrainDedupeProposalsResponse
 from app.schemas.dedupe_link_influence_readiness import (
     DedupeLinkInfluenceReadinessResponse,
 )
+from app.schemas.skill_archive_proposal import SkillArchiveProposalsResponse
 from app.services.brain_repair_execution_service import (
     execute_brain_repair_proposal,
     is_proposal_executable,
@@ -58,6 +59,7 @@ from app.services.brain_deduper_proposal_service import build_brain_dedupe_propo
 from app.services.dedupe_link_influence_readiness_service import (
     build_dedupe_link_influence_readiness,
 )
+from app.services.skill_archive_proposal_service import build_skill_archive_proposals
 from app.services.avatar_evolution_service import (
     avatar_evolution_genome_to_response,
     review_avatar_evolution_genome,
@@ -473,6 +475,26 @@ def dedupe_link_influence_readiness(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return DedupeLinkInfluenceReadinessResponse(**payload)
+
+
+@router.get("/skill-archive-proposals", response_model=SkillArchiveProposalsResponse)
+def skill_archive_proposals(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    kuzu_conn: kuzu.Connection = Depends(_kuzu),
+) -> SkillArchiveProposalsResponse:
+    """Read-only skill archive proposals from duplicate evidence — no execution."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    agent_id = row["id"]
+    try:
+        payload = build_skill_archive_proposals(sqlite, kuzu_conn, agent_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return SkillArchiveProposalsResponse(**payload)
 
 
 @router.post(

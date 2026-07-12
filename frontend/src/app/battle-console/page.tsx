@@ -9,6 +9,7 @@ import BrainHealthPanel from "@/components/BrainHealthPanel";
 import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
 import BrainDedupeProposalsPanel from "@/components/BrainDedupeProposalsPanel";
 import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
+import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel";
 import TaskHistoryList from "@/components/TaskHistoryList";
 import {
   type AgentProfile,
@@ -23,6 +24,7 @@ import {
   type BrainDedupeExecutionResponse,
   type BrainDedupeProposalsResponse,
   type DedupeLinkInfluenceReadinessResponse,
+  type SkillArchiveProposalsResponse,
   type MoveSkill,
   type MovesResponse,
   type TaskHistoryItem,
@@ -33,6 +35,7 @@ import {
   fetchBrainRepairProposals,
   fetchBrainDedupeProposals,
   fetchDedupeLinkInfluenceReadiness,
+  fetchSkillArchiveProposals,
   executeBrainDedupeProposal,
   executeBrainRepairProposal,
   fetchEvolutionReadiness,
@@ -68,6 +71,8 @@ export default function BattleConsolePage() {
     useState<BrainDedupeProposalsResponse | null>(null);
   const [dedupeLinkReadiness, setDedupeLinkReadiness] =
     useState<DedupeLinkInfluenceReadinessResponse | null>(null);
+  const [skillArchiveProposals, setSkillArchiveProposals] =
+    useState<SkillArchiveProposalsResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -81,6 +86,8 @@ export default function BattleConsolePage() {
   const [brainDedupeProposalsLoading, setBrainDedupeProposalsLoading] = useState(true);
   const [dedupeLinkReadinessLoading, setDedupeLinkReadinessLoading] = useState(true);
   const [dedupeLinkReadinessError, setDedupeLinkReadinessError] = useState<string | null>(null);
+  const [skillArchiveProposalsLoading, setSkillArchiveProposalsLoading] = useState(true);
+  const [skillArchiveProposalsError, setSkillArchiveProposalsError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -126,6 +133,7 @@ export default function BattleConsolePage() {
     setBrainRepairProposalsLoading(true);
     setBrainDedupeProposalsLoading(true);
     setDedupeLinkReadinessLoading(true);
+    setSkillArchiveProposalsLoading(true);
     setGrowthError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -133,6 +141,7 @@ export default function BattleConsolePage() {
     setBrainRepairProposalsError(null);
     setBrainDedupeProposalsError(null);
     setDedupeLinkReadinessError(null);
+    setSkillArchiveProposalsError(null);
     try {
       const summary = await fetchAgentSummary();
       setGrowth(summary.agent);
@@ -201,6 +210,16 @@ export default function BattleConsolePage() {
       setDedupeLinkReadiness(null);
     } finally {
       setDedupeLinkReadinessLoading(false);
+    }
+    try {
+      setSkillArchiveProposals(await fetchSkillArchiveProposals());
+    } catch (err) {
+      setSkillArchiveProposalsError(
+        err instanceof Error ? err.message : "Failed to load Skill Archive Proposals",
+      );
+      setSkillArchiveProposals(null);
+    } finally {
+      setSkillArchiveProposalsLoading(false);
     }
   }, []);
 
@@ -449,6 +468,13 @@ export default function BattleConsolePage() {
         data={dedupeLinkReadiness}
         loading={dedupeLinkReadinessLoading}
         error={dedupeLinkReadinessError}
+        compact
+      />
+
+      <SkillArchiveProposalsPanel
+        data={skillArchiveProposals}
+        loading={skillArchiveProposalsLoading}
+        error={skillArchiveProposalsError}
         compact
       />
 

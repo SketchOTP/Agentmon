@@ -580,6 +580,62 @@ function mockDedupeLinkReadiness() {
   };
 }
 
+function mockSkillArchiveProposals() {
+  return {
+    overall_status: "watch",
+    proposals: [
+      {
+        proposal_id: "sap_test_archive_candidate",
+        proposal_type: "archive_duplicate_skill_candidate",
+        status: "proposed",
+        severity: "high",
+        candidate_skill: { id: "skill-b", name: "Pytest Failure Triage" },
+        retain_skill: { id: "skill-a", name: "Focused Pytest Triage" },
+        reasons: [
+          "Governed duplicate evidence link exists",
+          "Readiness allows proposal influence",
+          "Candidate has higher irrelevant usage",
+        ],
+        blocking_reasons: [],
+        evidence: {
+          dedupe_readiness_id: "dlr_test_skill_pair",
+          dedupe_link_type: "SKILL_DUPLICATES_SKILL",
+          similarity_reasons: ["Exact normalized name match"],
+          usage_comparison: {},
+          lifecycle_signals: {},
+        },
+        recommended_action:
+          "Future Librarian review may archive the weaker duplicate skill while retaining the stronger skill.",
+        execution_supported: false,
+      },
+      {
+        proposal_id: "sap_test_blocked_pinned",
+        proposal_type: "blocked_due_to_pinned_or_mastered_skill",
+        status: "proposed",
+        severity: "blocked",
+        candidate_skill: { id: "skill-c", name: "Pinned Dup" },
+        retain_skill: { id: "skill-d", name: "Pinned Dup Twin" },
+        reasons: ["Governed duplicate evidence link exists"],
+        blocking_reasons: ["Skill is pinned"],
+        evidence: {
+          dedupe_readiness_id: "dlr_test_pinned_pair",
+          dedupe_link_type: "SKILL_DUPLICATES_SKILL",
+          similarity_reasons: [],
+          usage_comparison: {},
+          lifecycle_signals: {},
+        },
+        recommended_action:
+          "Pinned, mastered, or protected skill blocks archive proposal influence; future governance review only.",
+        execution_supported: false,
+      },
+    ],
+    missing_signals: [],
+    bounds: { max_proposals: 20 },
+    inspection_note:
+      "Read-only Skill Archive Proposals. Future Librarian review only; no archive, quarantine, tombstone, or lifecycle mutation triggered.",
+  };
+}
+
 const mockMoves = {
   agent_level: 1,
   slot_capacity: 4,
@@ -2247,5 +2303,112 @@ test.describe("Dedupe Link Readiness panel", () => {
     await expect(panel).not.toContainText(/merge duplicate/i);
     await expect(panel).not.toContainText(/auto-dedupe/i);
     await expect(panel).not.toContainText(/fix now/i);
+  });
+});
+
+test.describe("Skill Archive Proposals panel", () => {
+  async function stubArchiveRoutes(page: import("@playwright/test").Page) {
+    await page.route("**/api/moves", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockMoves),
+      }),
+    );
+    await page.route("**/api/agent/summary", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(summaryBody(0)),
+      }),
+    );
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvolutionReadiness),
+      }),
+    );
+    await page.route("**/api/agent/living-state", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockLivingState(0)),
+      }),
+    );
+    await page.route("**/api/agent/brain-health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainHealth()),
+      }),
+    );
+    await page.route("**/api/agent/brain-repair-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainRepairProposals()),
+      }),
+    );
+    await page.route("**/api/agent/brain-dedupe-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockBrainDedupeProposals()),
+      }),
+    );
+    await page.route("**/api/agent/dedupe-link-influence-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockDedupeLinkReadiness()),
+      }),
+    );
+    await page.route("**/api/agent/skill-archive-proposals", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockSkillArchiveProposals()),
+      }),
+    );
+    await page.route("**/api/tasks*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(emptyTasks),
+      }),
+    );
+  }
+
+  test("renders proposal-only archive recommendations without forbidden controls", async ({
+    page,
+  }) => {
+    await stubArchiveRoutes(page);
+    await page.goto("/battle-console");
+
+    const panel = page.getByTestId("skill-archive-proposals-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("heading", { name: "Skill Archive Proposals" })).toBeVisible();
+
+    const archiveItem = page.getByTestId("skill-archive-proposal-archive_duplicate_skill_candidate");
+    await expect(archiveItem).toBeVisible();
+    await expect(archiveItem.getByTestId("skill-archive-candidate-retain")).toContainText("Pytest Failure Triage");
+    await expect(archiveItem.getByTestId("skill-archive-candidate-retain")).toContainText("Focused Pytest Triage");
+    await expect(archiveItem.getByTestId("skill-archive-execution-supported")).toContainText(
+      "execution_supported: false",
+    );
+    await expect(page.getByTestId("skill-archive-proposals-note")).toContainText("Proposal-only layer");
+
+    const blocked = page.getByTestId("skill-archive-proposal-blocked_due_to_pinned_or_mastered_skill");
+    await expect(blocked).toBeVisible();
+    await expect(blocked.getByTestId("skill-archive-blocking-reasons")).toContainText("Skill is pinned");
+
+    await expect(panel.getByRole("button")).toHaveCount(0);
+    await expect(panel).not.toContainText(/archive now/i);
+    await expect(panel).not.toContainText(/delete skill/i);
+    await expect(panel).not.toContainText(/merge skill/i);
+    await expect(panel).not.toContainText(/auto archive/i);
+    await expect(panel).not.toContainText(/quarantine now/i);
+    await expect(panel).not.toContainText(/forget move/i);
   });
 });

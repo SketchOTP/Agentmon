@@ -520,6 +520,101 @@
   grid-column: 1 / -1;
 }
 
+.summary-skill-archive-panel {
+  grid-column: 1 / -1;
+}
+
+.skill-archive-panel {
+  margin-top: 0.85rem;
+}
+
+.skill-archive-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.skill-archive-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.skill-archive-overall {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skill-archive-note,
+.skill-archive-muted,
+.skill-archive-loading,
+.skill-archive-error,
+.skill-archive-pair,
+.skill-archive-action {
+  margin: 0.35rem 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.skill-archive-list,
+.skill-archive-reasons,
+.skill-archive-blocking {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.skill-archive-item {
+  margin-bottom: 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  list-style: none;
+}
+
+.skill-archive-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.skill-archive-type {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.skill-archive-severity {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skill-archive-severity--low {
+  color: #94a3b8;
+}
+
+.skill-archive-severity--medium {
+  color: #fbbf24;
+}
+
+.skill-archive-severity--high {
+  color: #fb923c;
+}
+
+.skill-archive-severity--blocked {
+  color: #fb7185;
+}
+
+.skill-archive-execution {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 .dedupe-readiness-head {
   display: flex;
   align-items: center;

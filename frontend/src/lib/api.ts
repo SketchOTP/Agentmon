@@ -934,6 +934,55 @@ export function fetchDedupeLinkInfluenceReadiness(): Promise<DedupeLinkInfluence
   );
 }
 
+export type SkillArchiveProposalType =
+  | "archive_duplicate_skill_candidate"
+  | "review_duplicate_skill_pair"
+  | "review_tombstone_resurrection_candidate"
+  | "keep_both_due_to_distinct_usage"
+  | "blocked_due_to_pinned_or_mastered_skill"
+  | "blocked_due_to_low_confidence_evidence";
+
+export type SkillArchiveProposalSeverity = "low" | "medium" | "high" | "blocked";
+
+export type SkillArchiveSkillRef = {
+  id: string;
+  name: string;
+};
+
+export type SkillArchiveEvidence = {
+  dedupe_readiness_id: string;
+  dedupe_link_type: string;
+  similarity_reasons: string[];
+  usage_comparison: Record<string, unknown>;
+  lifecycle_signals: Record<string, unknown>;
+};
+
+export type SkillArchiveProposal = {
+  proposal_id: string;
+  proposal_type: SkillArchiveProposalType;
+  status: "proposed";
+  severity: SkillArchiveProposalSeverity;
+  candidate_skill: SkillArchiveSkillRef;
+  retain_skill: SkillArchiveSkillRef;
+  reasons: string[];
+  blocking_reasons: string[];
+  evidence: SkillArchiveEvidence;
+  recommended_action: string;
+  execution_supported: boolean;
+};
+
+export type SkillArchiveProposalsResponse = {
+  overall_status: string;
+  proposals: SkillArchiveProposal[];
+  missing_signals: string[];
+  bounds: Record<string, number>;
+  inspection_note: string;
+};
+
+export function fetchSkillArchiveProposals(): Promise<SkillArchiveProposalsResponse> {
+  return fetchJson<SkillArchiveProposalsResponse>("/api/agent/skill-archive-proposals");
+}
+
 export type EvolutionReviewResponse = {
   decision: string;
   reason: string;
