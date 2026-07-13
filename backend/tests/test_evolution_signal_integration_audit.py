@@ -97,10 +97,25 @@ def test_brain_health_connected_with_provenance_is_integrated() -> None:
         missing_signals=["golden_eval_status"],
         evidence_summary=_readiness_template()["evidence_summary"]
         | {"brain_health": "healthy"},
-        met_requirements=["Brain Health healthy"],
+        met_requirements=["Brain Health gate passed: all required integrity categories are healthy."],
+        brain_health={
+            "classification": "integrated",
+            "gate_status": "pass",
+            "source_status": "healthy",
+            "required": True,
+            "satisfied": True,
+            "blocking_reasons": [],
+            "warnings": [],
+            "provenance": [{"category": "sqlite_health", "status": "healthy"}],
+            "excluded_categories": [],
+            "cycle_detected": False,
+            "source_fingerprint": "abc123",
+            "gating_categories": ["sqlite_health"],
+        },
     )
     item = audit_brain_health(readiness, _brain_health_source(), current_stage="Hatchling")
     assert item["classification"] == "integrated"
+    assert item["observed_role"] == "blocking_gate"
     assert item["provenance_present"] is True
 
 
@@ -109,8 +124,8 @@ def test_brain_health_without_readiness_connection_is_missing(client: TestClient
     _agent_id(client)
     payload = _audit(client)
     bh = _signal(payload, "brain_health")
-    assert bh["classification"] in {"missing", "partial"}
-    assert bh["observed_role"] == "not_connected"
+    assert bh["classification"] == "integrated"
+    assert bh["observed_role"] == "blocking_gate"
 
 
 # 3

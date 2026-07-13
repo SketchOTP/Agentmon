@@ -18,7 +18,7 @@ from app.services.xp_service import EVOLUTION_STAGES
 _EVOLUTION_GOVERNANCE_ACTOR = "evolution_governance"
 _AVATAR_DEFERRED_NOTE = "Avatar update pending future directive."
 
-_NON_CRITICAL_MISSING_SIGNALS = frozenset({"brain_health", "golden_eval_status"})
+_NON_CRITICAL_MISSING_SIGNALS = frozenset({"golden_eval_status"})
 _CRITICAL_SIGNALS_BY_FROM_STAGE: dict[str, frozenset[str]] = {
     "Trained": frozenset({"domain_badge"}),
 }

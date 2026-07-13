@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import sqlite3
 
+import pytest
 from fastapi.testclient import TestClient
 
+from app.services import brain_health_service, evolution_readiness_service
 from app.services.evolution_governance_service import (
     _valid_single_step_transition,
     decide_evolution_governance,
@@ -17,6 +19,29 @@ from tests.conftest import complete_origin
 from tests.test_agent_summary import _insert_passed_task
 from tests.test_skillsmith_proposal import _xp_ledger_count
 from tests.test_tasks import _avatar_snapshot, _evolution_event_count
+
+
+def _patch_healthy_brain(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = {"overall_status": "healthy", "missing_signals": [], "key_risks": []}
+    for key in (
+        "sqlite_health",
+        "kuzu_health",
+        "sync_health",
+        "skill_health",
+        "knowledge_health",
+        "embedding_health",
+        "audit_health",
+        "learning_health",
+        "dedupe_link_health",
+        "archive_outcome_health",
+    ):
+        payload[key] = {"status": "healthy"}
+    monkeypatch.setattr(brain_health_service, "build_brain_health", lambda *_a, **_k: payload)
+    monkeypatch.setattr(
+        evolution_readiness_service,
+        "build_brain_health",
+        lambda *_a, **_k: payload,
+    )
 
 
 def _agent_id(client: TestClient) -> str:
@@ -155,7 +180,9 @@ def test_hallucination_blocking_prevents_evolution(client: TestClient) -> None:
 
 def test_missing_critical_domain_badge_blocks_trained_to_specialist(
     client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    _patch_healthy_brain(monkeypatch)
     agent_id = _agent_id(client)
     sqlite = client.app.state.sqlite
     sqlite.execute(
@@ -202,7 +229,11 @@ def test_invalid_stage_skip_rejected() -> None:
     assert "Invalid stage transition" in result.reason
 
 
-def test_duplicate_review_does_not_create_duplicate_event(client: TestClient) -> None:
+def test_duplicate_review_does_not_create_duplicate_event(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_healthy_brain(monkeypatch)
     agent_id = _agent_id(client)
     sqlite = client.app.state.sqlite
     kuzu = client.app.state.kuzu

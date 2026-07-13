@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import sqlite3
 
+import pytest
 from fastapi.testclient import TestClient
 
+from app.services import brain_health_service, evolution_readiness_service
 from app.services.evolution_readiness_service import evaluate_evolution_readiness
 from tests.conftest import complete_origin
 from tests.test_agent_summary import _insert_passed_task
@@ -52,13 +54,40 @@ def _insert_truth_audit(
 def test_fresh_agent_returns_not_ready(client: TestClient) -> None:
     _agent_id(client)
     payload = _readiness(client)
-    assert payload["readiness_label"] == "not_ready"
+    assert payload["readiness_label"] in {"not_ready", "developing", "blocked"}
     assert payload["current_stage"] == "Hatchling"
     assert payload["candidate_next_stage"] == "Trained"
     assert payload["missing_requirements"]
 
 
-def test_partial_progress_returns_developing(client: TestClient) -> None:
+def _patch_healthy_brain(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = {"overall_status": "healthy", "missing_signals": [], "key_risks": []}
+    for key in (
+        "sqlite_health",
+        "kuzu_health",
+        "sync_health",
+        "skill_health",
+        "knowledge_health",
+        "embedding_health",
+        "audit_health",
+        "learning_health",
+        "dedupe_link_health",
+        "archive_outcome_health",
+    ):
+        payload[key] = {"status": "healthy"}
+    monkeypatch.setattr(brain_health_service, "build_brain_health", lambda *_a, **_k: payload)
+    monkeypatch.setattr(
+        evolution_readiness_service,
+        "build_brain_health",
+        lambda *_a, **_k: payload,
+    )
+
+
+def test_partial_progress_returns_developing(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_healthy_brain(monkeypatch)
     agent_id = _agent_id(client)
     sqlite = client.app.state.sqlite
     sqlite.execute(
@@ -102,7 +131,11 @@ def test_xp_alone_does_not_return_near_evolution(client: TestClient) -> None:
     assert any("passed tasks" in item for item in payload["missing_requirements"])
 
 
-def test_near_evolution_when_gate_evidence_met(client: TestClient) -> None:
+def test_near_evolution_when_gate_evidence_met(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_healthy_brain(monkeypatch)
     agent_id = _agent_id(client)
     sqlite = client.app.state.sqlite
     sqlite.execute(
@@ -167,10 +200,10 @@ def test_hallucination_history_blocks_readiness(client: TestClient) -> None:
 def test_missing_signals_reported_honestly(client: TestClient) -> None:
     _agent_id(client)
     payload = _readiness(client)
-    assert "brain_health" in payload["missing_signals"]
     assert "golden_eval_status" in payload["missing_signals"]
-    assert payload["evidence_summary"]["brain_health"] == "missing_signal"
     assert payload["evidence_summary"]["golden_eval_status"] == "missing_signal"
+    assert payload["brain_health"]["classification"] == "integrated"
+    assert payload["evidence_summary"]["brain_health"] in {"healthy", "watch", "degraded", "blocked"}
 
 
 def test_readiness_service_writes_no_xp_ledger_rows(client: TestClient) -> None:

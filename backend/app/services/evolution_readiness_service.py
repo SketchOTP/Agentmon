@@ -14,6 +14,7 @@ from app.services.evolution_brain_health_gate_service import (
     build_evolution_brain_health_gate,
     readiness_brain_health_block,
 )
+from app.services.xp_service import (
     EVOLUTION_STAGES,
     compute_days_alive,
     compute_hallucination_rate,
@@ -438,6 +439,85 @@ def _evidence_categories_met(evidence: EvolutionEvidence, met: list[str]) -> int
     return categories
 
 
+def _brain_health_readiness_payload(
+    gate: dict[str, Any],
+    *,
+    required: bool,
+    satisfied: bool,
+    blocking_lines: list[str],
+    warning_lines: list[str],
+) -> dict[str, Any]:
+    return {
+        "classification": "integrated",
+        "gate_status": gate.get("status"),
+        "source_status": gate.get("brain_health_status"),
+        "required": required,
+        "satisfied": satisfied,
+        "blocking_reasons": blocking_lines,
+        "warnings": warning_lines,
+        "provenance": gate.get("provenance") or [],
+        "excluded_categories": gate.get("excluded_categories") or [],
+        "cycle_detected": bool(gate.get("cycle_detected")),
+        "source_fingerprint": gate.get("source_fingerprint"),
+        "source_generated_at": gate.get("source_generated_at"),
+        "gating_categories": gate.get("gating_categories") or [],
+    }
+
+
+def _apply_brain_health_gate(
+    *,
+    sqlite: sqlite3.Connection,
+    kuzu_conn: kuzu.Connection,
+    agent_id: str,
+    current_stage: str,
+    missing_signals: list[str],
+    blocking: list[str],
+    met: list[str],
+    brain_health_snapshot: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Compute one Brain Health gate snapshot and apply readiness influence."""
+    health = brain_health_snapshot
+    if health is None:
+        try:
+            health = build_brain_health(sqlite, kuzu_conn, agent_id)
+        except Exception:
+            health = None
+
+    gate = build_evolution_brain_health_gate(
+        sqlite,
+        kuzu_conn,
+        agent_id,
+        current_stage=current_stage,
+        brain_health_snapshot=health,
+        allow_rebuild=False,
+    )
+    required, satisfied, blocking_lines, warning_lines = readiness_brain_health_block(
+        gate,
+        current_stage=current_stage,
+    )
+
+    if gate.get("status") != "missing_signal" and "brain_health" in missing_signals:
+        missing_signals.remove("brain_health")
+
+    for line in blocking_lines:
+        if line not in blocking:
+            blocking.append(line)
+
+    if satisfied and gate.get("status") == "watch":
+        warning_lines.append(
+            "Brain Health gate passed with warnings: target stage allows watch-level health."
+        )
+
+    payload = _brain_health_readiness_payload(
+        gate,
+        required=required,
+        satisfied=satisfied,
+        blocking_lines=blocking_lines,
+        warning_lines=warning_lines,
+    )
+    return payload, gate
+
+
 def evaluate_evolution_readiness(
     sqlite: sqlite3.Connection,
     kuzu_conn: kuzu.Connection,
@@ -463,11 +543,29 @@ def evaluate_evolution_readiness(
         evolution_stage=current_stage,
     )
 
-    missing_signals: list[str] = ["brain_health"]
+    missing_signals: list[str] = []
     if evidence.golden_eval_status is None:
         missing_signals.append("golden_eval_status")
 
+    brain_health_snapshot: dict[str, Any] | None = None
+    try:
+        brain_health_snapshot = build_brain_health(sqlite, kuzu_conn, agent_id)
+    except Exception:
+        brain_health_snapshot = None
+
     if candidate_next is None:
+        brain_health_payload, _gate = _apply_brain_health_gate(
+            sqlite=sqlite,
+            kuzu_conn=kuzu_conn,
+            agent_id=agent_id,
+            current_stage=current_stage,
+            missing_signals=missing_signals,
+            blocking=[],
+            met=[],
+            brain_health_snapshot=brain_health_snapshot,
+        )
+        if brain_health_payload.get("gate_status") == "missing_signal":
+            missing_signals.append("brain_health")
         return {
             "readiness_label": "not_ready",
             "readiness_score": 1.0,
@@ -475,9 +573,12 @@ def evaluate_evolution_readiness(
             "candidate_next_stage": None,
             "met_requirements": [f"reached terminal stage {current_stage}"],
             "missing_requirements": [],
-            "blocking_reasons": [],
+            "blocking_reasons": brain_health_payload.get("blocking_reasons") or [],
             "missing_signals": missing_signals,
-            "evidence_summary": _evidence_summary_dict(evidence, missing_signals),
+            "evidence_summary": _evidence_summary_dict(
+                evidence, missing_signals, brain_health_payload
+            ),
+            "brain_health": brain_health_payload,
             "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
         }
 
@@ -488,6 +589,20 @@ def evaluate_evolution_readiness(
     met, missing, blocking = _evaluate_gate(
         evidence, gate, missing_signals=missing_signals
     )
+
+    brain_health_payload, _gate = _apply_brain_health_gate(
+        sqlite=sqlite,
+        kuzu_conn=kuzu_conn,
+        agent_id=agent_id,
+        current_stage=current_stage,
+        missing_signals=missing_signals,
+        blocking=blocking,
+        met=met,
+        brain_health_snapshot=brain_health_snapshot,
+    )
+    if brain_health_payload.get("gate_status") == "missing_signal":
+        if "brain_health" not in missing_signals:
+            missing_signals.append("brain_health")
 
     if evidence.hallucination_rate >= BLOCK_HALLUCINATION_MIN:
         blocking.append(
@@ -528,7 +643,10 @@ def evaluate_evolution_readiness(
         "missing_requirements": missing,
         "blocking_reasons": blocking,
         "missing_signals": missing_signals,
-        "evidence_summary": _evidence_summary_dict(evidence, missing_signals),
+        "evidence_summary": _evidence_summary_dict(
+            evidence, missing_signals, brain_health_payload
+        ),
+        "brain_health": brain_health_payload,
         "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
     }
 
@@ -536,7 +654,22 @@ def evaluate_evolution_readiness(
 def _evidence_summary_dict(
     evidence: EvolutionEvidence,
     missing_signals: list[str],
+    brain_health_payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    brain_field: str | None
+    if brain_health_payload is not None:
+        if brain_health_payload.get("classification") == "integrated":
+            brain_field = str(
+                brain_health_payload.get("source_status")
+                or brain_health_payload.get("gate_status")
+                or "missing_signal"
+            )
+        else:
+            brain_field = "missing_signal"
+    elif "brain_health" in missing_signals:
+        brain_field = "missing_signal"
+    else:
+        brain_field = None
     return {
         "total_xp": evidence.total_xp,
         "passed_tasks": evidence.passed_tasks,
@@ -549,7 +682,7 @@ def _evidence_summary_dict(
         "unsupported_claim_count": evidence.unsupported_claim_count,
         "days_alive": evidence.days_alive,
         "duplicate_risk_signals": evidence.duplicate_risk_signals,
-        "brain_health": "missing_signal" if "brain_health" in missing_signals else None,
+        "brain_health": brain_field,
         "golden_eval_status": (
             "missing_signal"
             if "golden_eval_status" in missing_signals

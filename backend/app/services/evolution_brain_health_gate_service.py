@@ -66,6 +66,14 @@ _CRITICAL_STATUSES: frozenset[str] = frozenset({"blocked", "degraded"})
 _BLOCKING_METRIC_STATUSES: frozenset[str] = frozenset(
     {"blocked", "degraded", "missing_signal"}
 )
+_OPTIONAL_MISSING_METRICS: frozenset[str] = frozenset(
+    {
+        "conflict_count",
+        "stale_embedding_count",
+        "failed_embedding_count",
+        "dedupe_link_missing_signal_count",
+    }
+)
 
 # Stage policy: whether watch-level Brain Health may satisfy the gate.
 # Keys are current evolution stage (transition source), not target.
@@ -201,6 +209,11 @@ def _map_aggregate_gate_status(
             metric_status = str(metric.get("status") or "healthy")
             if metric_status in _BLOCKING_METRIC_STATUSES:
                 reason = metric.get("reason") or metric_name.replace("_", " ")
+                if metric_status == "missing_signal" and metric_name in _OPTIONAL_MISSING_METRICS:
+                    warning_reasons.append(
+                        f"Brain Health optional metric unavailable: {reason}."
+                    )
+                    continue
                 if metric_status == "blocked":
                     blocking_reasons.append(f"Brain Health blocked metric: {reason}.")
                 elif metric_status == "degraded":
@@ -265,10 +278,28 @@ def build_evolution_brain_health_gate(
     *,
     current_stage: str,
     brain_health_snapshot: dict[str, Any] | None = None,
+    allow_rebuild: bool = True,
 ) -> dict[str, Any]:
     """Project Brain Health into an evolution-safe gate snapshot (read-only)."""
     generated_at = _utc_now_iso()
     if brain_health_snapshot is None:
+        if not allow_rebuild:
+            return {
+                "status": "missing_signal",
+                "brain_health_status": "missing_signal",
+                "gating_categories": [],
+                "excluded_categories": [],
+                "blocking_reasons": [
+                    "Authoritative Brain Health evidence is unavailable."
+                ],
+                "warning_reasons": [],
+                "source_generated_at": generated_at,
+                "source_fingerprint": _stable_digest({"unavailable": True}),
+                "provenance": [],
+                "cycle_detected": False,
+                "current_stage": current_stage,
+                "watch_allowed": _STAGE_WATCH_POLICY.get(current_stage, False),
+            }
         try:
             brain_health_snapshot = build_brain_health(sqlite, kuzu_conn, agent_id)
         except Exception as exc:
@@ -297,15 +328,7 @@ def build_evolution_brain_health_gate(
     ]
 
     cycle_detected = any(
-        item["category"] in brain_health_snapshot
-        and item["category"] not in EXCLUDED_CATEGORY_SPECS
-        for item in excluded_categories
-    ) or any(
-        key in brain_health_snapshot
-        and key not in GATING_CATEGORY_KEYS
-        and key.endswith("_health")
-        and _category_has_evolution_provenance(brain_health_snapshot[key])
-        for key in brain_health_snapshot
+        item["category"] in brain_health_snapshot for item in excluded_categories
     )
 
     (

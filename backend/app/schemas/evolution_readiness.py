@@ -1,10 +1,46 @@
-"""Evolution readiness API models (D-067)."""
+"""Evolution readiness API models (D-067, D-084)."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+
+class EvolutionBrainHealthExcludedCategory(BaseModel):
+    category: str
+    reason: str
+
+
+class EvolutionBrainHealthProvenanceItem(BaseModel):
+    category: str
+    status: str
+    reason: str | None = None
+
+
+class EvolutionBrainHealthGateSummary(BaseModel):
+    classification: str = Field(
+        default="integrated",
+        description="integrated when evolution-safe Brain Health gate is connected.",
+    )
+    gate_status: str = Field(
+        description="pass | watch | block | missing_signal | limited",
+    )
+    source_status: str = Field(
+        description="Aggregate Brain Health overall_status at gate evaluation time.",
+    )
+    required: bool = True
+    satisfied: bool
+    blocking_reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    provenance: list[EvolutionBrainHealthProvenanceItem] = Field(default_factory=list)
+    excluded_categories: list[EvolutionBrainHealthExcludedCategory] = Field(
+        default_factory=list,
+    )
+    cycle_detected: bool = False
+    source_fingerprint: str | None = None
+    source_generated_at: str | None = None
+    gating_categories: list[str] = Field(default_factory=list)
 
 
 class EvolutionReadinessEvidenceSummary(BaseModel):
@@ -44,6 +80,10 @@ class EvolutionReadinessResponse(BaseModel):
     missing_signals: list[str] = Field(
         default_factory=list,
         description="Evidence types not yet implemented; never synthesized.",
+    )
+    brain_health: EvolutionBrainHealthGateSummary | None = Field(
+        default=None,
+        description="Evolution-safe Brain Health gate projection consumed by readiness.",
     )
     inspection_note: str = Field(
         default="Read-only evolution readiness inspection. No evolution triggered.",

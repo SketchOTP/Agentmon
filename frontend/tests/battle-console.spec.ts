@@ -2,12 +2,28 @@ import { expect, test } from "@playwright/test";
 
 const agentId = "agent-battle-1";
 
+const mockBrainHealthGate = {
+  classification: "integrated",
+  gate_status: "pass",
+  source_status: "healthy",
+  required: true,
+  satisfied: true,
+  blocking_reasons: [] as string[],
+  warnings: [] as string[],
+  provenance: [{ category: "sqlite_health", status: "healthy" }],
+  excluded_categories: [] as Array<{ category: string; reason: string }>,
+  cycle_detected: false,
+  source_fingerprint: "bh_mock_fp",
+  source_generated_at: "2026-01-01T00:00:00Z",
+  gating_categories: ["sqlite_health", "skill_health"],
+};
+
 const mockEvolutionReadiness = {
   readiness_label: "developing",
   readiness_score: 0.42,
   current_stage: "Hatchling",
   candidate_next_stage: "Trained",
-  met_requirements: ["500 XP"],
+  met_requirements: ["500 XP", "Brain Health gate passed: all required integrity categories are healthy."],
   missing_requirements: ["1,000 XP", "20 passed tasks"],
   blocking_reasons: [],
   evidence_summary: {
@@ -22,11 +38,12 @@ const mockEvolutionReadiness = {
     unsupported_claim_count: 0,
     days_alive: 1,
     duplicate_risk_signals: 0,
-    brain_health: "missing_signal",
+    brain_health: "healthy",
     golden_eval_status: "missing_signal",
     domain_badge_count: 0,
   },
-  missing_signals: ["brain_health", "golden_eval_status"],
+  missing_signals: ["golden_eval_status"],
+  brain_health: mockBrainHealthGate,
   inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
 };
 
@@ -34,7 +51,7 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
   goldenClassification?: string;
   brainClassification?: string;
 }) {
-  const brainClass = overrides?.brainClassification ?? "missing";
+  const brainClass = overrides?.brainClassification ?? "integrated";
   const goldenClass = overrides?.goldenClassification ?? "missing";
   return {
     audit_id: "esia_test_mock",
@@ -48,27 +65,27 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
         signal: "brain_health",
         classification: brainClass,
         intended_role: "blocking_gate",
-        observed_role: "not_connected",
+        observed_role: "blocking_gate",
         source: {
           service: "brain_health_service",
           available: true,
           table_or_graph: "sqlite+kuzu aggregates",
           record_ids: [],
           aggregation_id: "brain_health_test",
-          value: "watch",
+          value: "healthy",
           generated_at: "2026-01-01T00:00:00Z",
           freshness_window_days: null,
           authoritative: true,
         },
         readiness_input: {
-          field: "evidence_summary.brain_health",
-          value: "missing_signal",
+          field: "brain_health.gate_status",
+          value: "pass",
           blocker_references: [],
-          requirement_references: [],
+          requirement_references: ["Brain Health gate passed"],
         },
-        provenance_present: false,
+        provenance_present: true,
         fresh: null,
-        reasons: ["Brain Health exists but readiness marks brain_health as missing_signal."],
+        reasons: ["Evolution readiness consumes evolution-safe Brain Health gate with provenance."],
         mutation_allowed: false,
       },
       {
@@ -1451,6 +1468,14 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(page.getByTestId("evolution-readiness-label")).toContainText("Developing");
     await expect(page.getByTestId("evolution-readiness-next-stage")).toContainText("Trained");
     await expect(page.getByTestId("evolution-readiness-missing")).toContainText("20 passed tasks");
+    await expect(page.getByTestId("evolution-readiness-brain-health")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-brain-health-gate")).toContainText("Pass");
+    await expect(page.getByTestId("evolution-readiness-brain-health-source")).toContainText(
+      "healthy",
+    );
+    await expect(page.getByTestId("evolution-readiness-brain-health-fingerprint")).toContainText(
+      "bh_mock_fp",
+    );
     await expect(page.getByRole("button", { name: /evolve now/i })).toHaveCount(0);
     await expect(panel).not.toContainText(/avatar will regenerate/i);
     await expect(panel).not.toContainText(/evolution unlocked/i);
@@ -3084,7 +3109,7 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(page.getByTestId("evolution-signal-readiness-decision")).toContainText("developing");
     await expect(page.getByTestId("evolution-signal-overall-status")).toContainText("degraded");
     await expect(page.getByTestId("evolution-signal-classification-brain_health")).toContainText(
-      "missing",
+      "integrated",
     );
     await expect(page.getByTestId("evolution-signal-classification-golden_eval")).toContainText(
       "missing",
@@ -3099,11 +3124,11 @@ test.describe("Evolution Signal Integration panel", () => {
       "intended: blocking_gate",
     );
     await expect(page.getByTestId("evolution-signal-roles-brain_health")).toContainText(
-      "observed: not_connected",
+      "observed: blocking_gate",
     );
     await expect(page.getByTestId("evolution-signal-critical-gaps")).toBeVisible();
     await expect(page.getByTestId("evolution-signal-recommendation")).toContainText(
-      "Recommended next integration: brain health",
+      /Recommended next integration:/i,
     );
     await expect(panel).not.toContainText(/apply signal/i);
     await expect(panel).not.toContainText(/evolve now/i);
@@ -3127,5 +3152,79 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(page.getByTestId("evolution-signal-classification-golden_eval")).toContainText(
       "stale",
     );
+  });
+
+  test("renders blocking brain health gate state", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          brain_health: {
+            ...mockBrainHealthGate,
+            gate_status: "block",
+            source_status: "degraded",
+            satisfied: false,
+            blocking_reasons: [
+              "Evolution blocked: Brain Health reports degraded embedding integrity.",
+            ],
+          },
+          blocking_reasons: [
+            "Evolution blocked: Brain Health reports degraded embedding integrity.",
+          ],
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-brain-health-gate")).toContainText("Block");
+    await expect(page.getByTestId("evolution-readiness-brain-health-blocking")).toBeVisible();
+  });
+
+  test("renders missing brain health signal honestly", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          missing_signals: ["brain_health", "golden_eval_status"],
+          brain_health: {
+            classification: "integrated",
+            gate_status: "missing_signal",
+            source_status: "missing_signal",
+            required: true,
+            satisfied: false,
+            blocking_reasons: [
+              "Evolution blocked: authoritative Brain Health evidence is unavailable.",
+            ],
+            warnings: [],
+            provenance: [],
+            excluded_categories: [],
+            cycle_detected: false,
+            gating_categories: [],
+          },
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-brain-health-gate")).toContainText(
+      "Missing Signal",
+    );
+  });
+
+  test("evolution readiness panel has no brain health override controls", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("evolution-readiness-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).not.toContainText(/ignore Brain Health/i);
+    await expect(panel).not.toContainText(/override health gate/i);
+    await expect(panel).not.toContainText(/evolve anyway/i);
+    await expect(panel).not.toContainText(/mark healthy/i);
+    await expect(panel).not.toContainText(/repair and evolve/i);
+    await expect(panel).not.toContainText(/force readiness/i);
   });
 });

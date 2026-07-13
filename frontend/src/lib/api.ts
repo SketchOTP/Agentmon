@@ -477,6 +477,22 @@ export function fetchAgentSummary(): Promise<AgentSummaryResponse> {
   return fetchJson<AgentSummaryResponse>("/api/agent/summary");
 }
 
+export type EvolutionBrainHealthGateSummary = {
+  classification: string;
+  gate_status: string;
+  source_status: string;
+  required: boolean;
+  satisfied: boolean;
+  blocking_reasons: string[];
+  warnings: string[];
+  provenance: Array<{ category: string; status: string; reason?: string | null }>;
+  excluded_categories: Array<{ category: string; reason: string }>;
+  cycle_detected: boolean;
+  source_fingerprint?: string | null;
+  source_generated_at?: string | null;
+  gating_categories: string[];
+};
+
 export type EvolutionReadinessEvidenceSummary = {
   total_xp: number;
   passed_tasks: number;
@@ -504,6 +520,7 @@ export type EvolutionReadinessResponse = {
   blocking_reasons: string[];
   evidence_summary: EvolutionReadinessEvidenceSummary;
   missing_signals: string[];
+  brain_health?: EvolutionBrainHealthGateSummary | null;
   inspection_note: string;
 };
 

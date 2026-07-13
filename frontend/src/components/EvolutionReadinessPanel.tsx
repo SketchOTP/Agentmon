@@ -53,6 +53,7 @@ export default function EvolutionReadinessPanel({
   const metPreview = readiness.met_requirements.slice(0, compact ? 2 : 4);
   const missingPreview = readiness.missing_requirements.slice(0, compact ? 2 : 4);
   const blockedPreview = readiness.blocking_reasons.slice(0, compact ? 1 : 3);
+  const brainHealth = readiness.brain_health;
 
   return (
     <section
@@ -70,6 +71,47 @@ export default function EvolutionReadinessPanel({
         <p className="evolution-readiness-next" data-testid="evolution-readiness-next-stage">
           Next candidate stage: <strong>{readiness.candidate_next_stage}</strong>
         </p>
+      ) : null}
+      {brainHealth ? (
+        <div
+          className="evolution-readiness-brain-health"
+          data-testid="evolution-readiness-brain-health"
+        >
+          <p data-testid="evolution-readiness-brain-health-gate">
+            Brain Health gate: <strong>{formatLabel(brainHealth.gate_status)}</strong>
+            {brainHealth.source_status ? (
+              <>
+                {" "}
+                (source: <span data-testid="evolution-readiness-brain-health-source">{brainHealth.source_status}</span>)
+              </>
+            ) : null}
+          </p>
+          <p data-testid="evolution-readiness-brain-health-required">
+            Required: {brainHealth.required ? "yes" : "no"} · Satisfied:{" "}
+            {brainHealth.satisfied ? "yes" : "no"}
+          </p>
+          {brainHealth.blocking_reasons.length > 0 ? (
+            <p data-testid="evolution-readiness-brain-health-blocking">
+              Brain Health blocking: {brainHealth.blocking_reasons.join("; ")}
+            </p>
+          ) : null}
+          {brainHealth.warnings.length > 0 ? (
+            <p data-testid="evolution-readiness-brain-health-warnings">
+              Brain Health warnings: {brainHealth.warnings.join("; ")}
+            </p>
+          ) : null}
+          {brainHealth.excluded_categories.length > 0 && !compact ? (
+            <p data-testid="evolution-readiness-brain-health-excluded">
+              Excluded circular categories:{" "}
+              {brainHealth.excluded_categories.map((item) => item.category).join(", ")}
+            </p>
+          ) : null}
+          {brainHealth.source_fingerprint ? (
+            <p data-testid="evolution-readiness-brain-health-fingerprint">
+              Source fingerprint: {brainHealth.source_fingerprint}
+            </p>
+          ) : null}
+        </div>
       ) : null}
       {metPreview.length > 0 ? (
         <p className="evolution-readiness-met" data-testid="evolution-readiness-met">

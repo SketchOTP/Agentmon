@@ -528,6 +528,14 @@ def audit_brain_health(
     )
     field_value = _readiness_field_value(readiness, "brain_health")
     in_missing_signals = "brain_health" in (readiness.get("missing_signals") or [])
+    brain_gate = readiness.get("brain_health") or {}
+    gate_integrated = (
+        isinstance(brain_gate, dict)
+        and brain_gate.get("classification") == "integrated"
+        and brain_gate.get("gate_status") not in (None, "missing_signal")
+        and bool(brain_gate.get("provenance"))
+        and brain_gate.get("source_fingerprint")
+    )
 
     observed: str
     classification: str
@@ -538,6 +546,27 @@ def audit_brain_health(
         classification = "unavailable"
         observed = "unknown"
         reasons.append("Brain Health service could not be read for audit.")
+    elif gate_integrated and (blockers or requirements or brain_gate.get("required")):
+        classification = "integrated"
+        gate_status = str(brain_gate.get("gate_status") or "")
+        observed = "blocking_gate" if gate_status in {"block", "missing_signal", "limited"} or blockers else "blocking_gate"
+        if brain_gate.get("satisfied") is False or blockers:
+            observed = "blocking_gate"
+        elif requirements:
+            observed = "blocking_gate" if "Brain Health" in " ".join(requirements + blockers) else "supporting_signal"
+        provenance = True
+        reasons.append(
+            "Evolution readiness consumes evolution-safe Brain Health gate with provenance."
+        )
+        if brain_gate.get("gate_status"):
+            reasons.append(f"Brain Health gate_status={brain_gate['gate_status']}.")
+    elif gate_integrated:
+        classification = "partial"
+        observed = "informational_only"
+        provenance = True
+        reasons.append(
+            "Brain Health gate is connected but readiness does not reference it in requirements."
+        )
     elif in_missing_signals and field_value == "missing_signal":
         classification = "missing"
         observed = "not_connected"
@@ -565,8 +594,8 @@ def audit_brain_health(
     raw = source.get("raw") or {}
     if raw.get("dedupe_link_health") or raw.get("archive_outcome_health"):
         reasons.append(
-            "Brain Health aggregates evolution-adjacent archive/dedupe signals; "
-            "evolution readiness does not consume Brain Health (one-way dependency)."
+            "Brain Health aggregates dedupe/archive signals via evolution-safe projection; "
+            "readiness consumes the gate snapshot (one-way dependency)."
         )
 
     return _signal_item(
@@ -575,8 +604,8 @@ def audit_brain_health(
         intended_role=intended,
         observed_role=observed,
         source=source,
-        readiness_field="evidence_summary.brain_health",
-        readiness_value=field_value,
+        readiness_field="brain_health.gate_status",
+        readiness_value=brain_gate.get("gate_status") if gate_integrated else field_value,
         blockers=blockers,
         requirements=requirements,
         provenance_present=provenance,
