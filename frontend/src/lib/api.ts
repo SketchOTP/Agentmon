@@ -559,6 +559,50 @@ export type EvolutionReadinessEvidenceSummary = {
   domain_badge_count?: number | null;
 };
 
+export type EvolutionTaskPerformanceConfidenceSummary = {
+  classification: string;
+  decision: string;
+  required: boolean;
+  satisfied: boolean;
+  selected_evaluation_count: number;
+  trusted_evaluation_count: number;
+  watch_evaluation_count: number;
+  untrusted_evaluation_count: number;
+  missing_evidence_count: number;
+  legacy_missing_count: number;
+  trusted_coverage_ratio: number;
+  minimum_trusted_coverage_ratio: number;
+  minimum_trusted_evaluation_count: number;
+  trusted_passed_tasks?: number | null;
+  blocking_reasons: string[];
+  warnings: string[];
+  source_fingerprint?: string | null;
+  records: Array<Record<string, unknown>>;
+  policy: Record<string, unknown>;
+};
+
+export type EvolutionTruthAuditConfidenceSummary = {
+  classification: string;
+  decision: string;
+  required: boolean;
+  satisfied: boolean;
+  selected_audit_count: number;
+  trusted_audit_count: number;
+  trusted_critical_failure_count: number;
+  untrusted_critical_claim_count: number;
+  missing_evidence_count: number;
+  legacy_missing_count: number;
+  trusted_coverage_ratio: number;
+  minimum_trusted_coverage_ratio: number;
+  minimum_trusted_audit_count: number;
+  trusted_hallucination_rate?: number | null;
+  blocking_reasons: string[];
+  warnings: string[];
+  source_fingerprint?: string | null;
+  records: Array<Record<string, unknown>>;
+  policy: Record<string, unknown>;
+};
+
 export type EvolutionReadinessResponse = {
   readiness_label: string;
   readiness_score: number;
@@ -571,6 +615,8 @@ export type EvolutionReadinessResponse = {
   missing_signals: string[];
   brain_health?: EvolutionBrainHealthGateSummary | null;
   golden_eval?: EvolutionGoldenEvalGateSummary | null;
+  task_performance_confidence?: EvolutionTaskPerformanceConfidenceSummary | null;
+  truth_audit_confidence?: EvolutionTruthAuditConfidenceSummary | null;
   inspection_note: string;
 };
 

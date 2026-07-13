@@ -676,6 +676,24 @@ def _build_evaluation_confidence_health(sqlite: sqlite3.Connection) -> dict[str,
         "golden_eval_runs_missing_confidence_count": _metric(
             golden_missing, status="watch" if golden_missing else "healthy"
         ),
+        "task_evaluations_selected": _metric(summary.get("task_evaluations_selected", 0)),
+        "task_evaluations_with_confidence_evidence": _metric(
+            summary.get("task_evaluations_with_confidence_evidence", 0)
+        ),
+        "trusted_task_evaluation_coverage_ratio": _metric(
+            summary.get("trusted_task_evaluation_coverage_ratio", 0.0)
+        ),
+        "truth_audits_selected": _metric(summary.get("truth_audits_selected", 0)),
+        "truth_audits_with_confidence_evidence": _metric(
+            summary.get("truth_audits_with_confidence_evidence", 0)
+        ),
+        "trusted_truth_audit_coverage_ratio": _metric(
+            summary.get("trusted_truth_audit_coverage_ratio", 0.0)
+        ),
+        "untrusted_critical_truth_claims": _metric(
+            summary.get("untrusted_critical_truth_claims", 0),
+            status="watch" if int(summary.get("untrusted_critical_truth_claims") or 0) > 0 else "healthy",
+        ),
     }
 
 

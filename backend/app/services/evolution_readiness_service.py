@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import kuzu
@@ -17,6 +17,14 @@ from app.services.evolution_brain_health_gate_service import (
 from app.services.evolution_golden_eval_gate_service import (
     build_evolution_golden_eval_gate,
     readiness_golden_eval_block,
+)
+from app.services.evolution_task_performance_confidence_service import (
+    build_task_performance_confidence,
+    readiness_task_performance_confidence_block,
+)
+from app.services.evolution_truth_audit_confidence_service import (
+    build_truth_audit_confidence,
+    readiness_truth_audit_confidence_block,
 )
 from app.services.xp_service import (
     EVOLUTION_STAGES,
@@ -480,6 +488,141 @@ def _golden_eval_readiness_payload(
     }
 
 
+def _task_performance_confidence_payload(
+    summary: dict[str, Any],
+    *,
+    required: bool,
+    satisfied: bool,
+    blocking_lines: list[str],
+    warning_lines: list[str],
+) -> dict[str, Any]:
+    return {
+        "classification": "integrated",
+        "decision": summary.get("decision"),
+        "required": required,
+        "satisfied": satisfied,
+        "selected_evaluation_count": summary.get("selected_evaluation_count"),
+        "trusted_evaluation_count": summary.get("trusted_evaluation_count"),
+        "watch_evaluation_count": summary.get("watch_evaluation_count"),
+        "untrusted_evaluation_count": summary.get("untrusted_evaluation_count"),
+        "missing_evidence_count": summary.get("missing_evidence_count"),
+        "legacy_missing_count": summary.get("legacy_missing_count"),
+        "trusted_coverage_ratio": summary.get("trusted_coverage_ratio"),
+        "minimum_trusted_coverage_ratio": summary.get("minimum_trusted_coverage_ratio"),
+        "minimum_trusted_evaluation_count": summary.get("minimum_trusted_evaluation_count"),
+        "trusted_passed_tasks": summary.get("trusted_passed_tasks"),
+        "blocking_reasons": blocking_lines,
+        "warnings": warning_lines,
+        "source_fingerprint": summary.get("source_fingerprint"),
+        "records": summary.get("records") or [],
+        "policy": summary.get("policy") or {},
+    }
+
+
+def _truth_audit_confidence_payload(
+    summary: dict[str, Any],
+    *,
+    required: bool,
+    satisfied: bool,
+    blocking_lines: list[str],
+    warning_lines: list[str],
+) -> dict[str, Any]:
+    return {
+        "classification": "integrated",
+        "decision": summary.get("decision"),
+        "required": required,
+        "satisfied": satisfied,
+        "selected_audit_count": summary.get("selected_audit_count"),
+        "trusted_audit_count": summary.get("trusted_audit_count"),
+        "trusted_critical_failure_count": summary.get("trusted_critical_failure_count"),
+        "untrusted_critical_claim_count": summary.get("untrusted_critical_claim_count"),
+        "missing_evidence_count": summary.get("missing_evidence_count"),
+        "legacy_missing_count": summary.get("legacy_missing_count"),
+        "trusted_coverage_ratio": summary.get("trusted_coverage_ratio"),
+        "minimum_trusted_coverage_ratio": summary.get("minimum_trusted_coverage_ratio"),
+        "minimum_trusted_audit_count": summary.get("minimum_trusted_audit_count"),
+        "trusted_hallucination_rate": summary.get("trusted_hallucination_rate"),
+        "blocking_reasons": blocking_lines,
+        "warnings": warning_lines,
+        "source_fingerprint": summary.get("source_fingerprint"),
+        "records": summary.get("records") or [],
+        "policy": summary.get("policy") or {},
+    }
+
+
+def _apply_task_performance_confidence(
+    *,
+    sqlite: sqlite3.Connection,
+    agent_id: str,
+    target_stage: str | None,
+    evidence: EvolutionEvidence,
+    missing_signals: list[str],
+    blocking: list[str],
+) -> tuple[dict[str, Any], EvolutionEvidence]:
+    summary = build_task_performance_confidence(
+        sqlite, agent_id=agent_id, target_stage=target_stage
+    )
+    required, satisfied, blocking_lines, warning_lines = (
+        readiness_task_performance_confidence_block(summary)
+    )
+    if required and not satisfied:
+        for line in blocking_lines:
+            if line not in blocking:
+                blocking.append(line)
+    trusted_evidence = replace(
+        evidence,
+        passed_tasks=int(summary.get("trusted_passed_tasks") or 0),
+        evaluated_tasks=int(summary.get("trusted_evaluated_tasks") or evidence.evaluated_tasks),
+        excellent_tasks=int(summary.get("trusted_excellent_tasks") or 0),
+        failed_tasks=int(summary.get("trusted_failed_tasks") or 0),
+    )
+    payload = _task_performance_confidence_payload(
+        summary,
+        required=required,
+        satisfied=satisfied,
+        blocking_lines=blocking_lines,
+        warning_lines=warning_lines,
+    )
+    return payload, trusted_evidence
+
+
+def _apply_truth_audit_confidence(
+    *,
+    sqlite: sqlite3.Connection,
+    agent_id: str,
+    target_stage: str | None,
+    evidence: EvolutionEvidence,
+    blocking: list[str],
+) -> tuple[dict[str, Any], EvolutionEvidence]:
+    summary = build_truth_audit_confidence(
+        sqlite, agent_id=agent_id, target_stage=target_stage
+    )
+    required, satisfied, blocking_lines, warning_lines = readiness_truth_audit_confidence_block(
+        summary
+    )
+    if required and not satisfied:
+        for line in blocking_lines:
+            if line not in blocking:
+                blocking.append(line)
+    trusted_rate = float(summary.get("trusted_hallucination_rate") or evidence.hallucination_rate)
+    trusted_hallucinations = int(summary.get("trusted_hallucination_count") or 0)
+    trusted_audited = int(summary.get("selected_audit_count") or evidence.audited_attempts)
+    trusted_evidence = replace(
+        evidence,
+        hallucination_rate=trusted_rate,
+        hallucination_count=trusted_hallucinations,
+        audited_attempts=trusted_audited,
+    )
+    payload = _truth_audit_confidence_payload(
+        summary,
+        required=required,
+        satisfied=satisfied,
+        blocking_lines=blocking_lines,
+        warning_lines=warning_lines,
+    )
+    return payload, trusted_evidence
+
+
 def _brain_health_readiness_payload(
     gate: dict[str, Any],
     *,
@@ -640,6 +783,21 @@ def evaluate_evolution_readiness(
     )
 
     if candidate_next is None:
+        task_conf_payload, _ = _apply_task_performance_confidence(
+            sqlite=sqlite,
+            agent_id=agent_id,
+            target_stage=None,
+            evidence=evidence,
+            missing_signals=missing_signals,
+            blocking=[],
+        )
+        truth_conf_payload, _ = _apply_truth_audit_confidence(
+            sqlite=sqlite,
+            agent_id=agent_id,
+            target_stage=None,
+            evidence=evidence,
+            blocking=[],
+        )
         brain_health_payload, _gate = _apply_brain_health_gate(
             sqlite=sqlite,
             kuzu_conn=kuzu_conn,
@@ -665,6 +823,8 @@ def evaluate_evolution_readiness(
                 missing_signals.append("golden_eval_status")
         blocking = list(brain_health_payload.get("blocking_reasons") or [])
         blocking.extend(golden_eval_payload.get("blocking_reasons") or [])
+        blocking.extend(task_conf_payload.get("blocking_reasons") or [])
+        blocking.extend(truth_conf_payload.get("blocking_reasons") or [])
         return {
             "readiness_label": "not_ready",
             "readiness_score": 1.0,
@@ -682,6 +842,8 @@ def evaluate_evolution_readiness(
             ),
             "brain_health": brain_health_payload,
             "golden_eval": golden_eval_payload,
+            "task_performance_confidence": task_conf_payload,
+            "truth_audit_confidence": truth_conf_payload,
             "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
         }
 
@@ -689,9 +851,33 @@ def evaluate_evolution_readiness(
     if gate is None:
         gate = {"next_stage": candidate_next, "min_xp": 0}
 
-    met, missing, blocking = _evaluate_gate(
-        evidence, gate, missing_signals=missing_signals
+    target_for_confidence = str(gate.get("next_stage", candidate_next))
+    task_conf_payload, gate_evidence = _apply_task_performance_confidence(
+        sqlite=sqlite,
+        agent_id=agent_id,
+        target_stage=target_for_confidence,
+        evidence=evidence,
+        missing_signals=missing_signals,
+        blocking=[],
     )
+    truth_conf_payload, gate_evidence = _apply_truth_audit_confidence(
+        sqlite=sqlite,
+        agent_id=agent_id,
+        target_stage=target_for_confidence,
+        evidence=gate_evidence,
+        blocking=[],
+    )
+
+    met, missing, blocking = _evaluate_gate(
+        gate_evidence, gate, missing_signals=missing_signals
+    )
+
+    for line in task_conf_payload.get("blocking_reasons") or []:
+        if line not in blocking:
+            blocking.append(line)
+    for line in truth_conf_payload.get("blocking_reasons") or []:
+        if line not in blocking:
+            blocking.append(line)
 
     brain_health_payload, _gate = _apply_brain_health_gate(
         sqlite=sqlite,
@@ -763,6 +949,8 @@ def evaluate_evolution_readiness(
         ),
         "brain_health": brain_health_payload,
         "golden_eval": golden_eval_payload,
+        "task_performance_confidence": task_conf_payload,
+        "truth_audit_confidence": truth_conf_payload,
         "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
     }
 

@@ -158,6 +158,40 @@ def decide_evolution_governance(readiness: dict[str, Any]) -> EvolutionGovernanc
             reason=bh_blockers[0] if bh_blockers else "Brain Health gate not satisfied.",
         )
 
+    task_confidence = readiness.get("task_performance_confidence") or {}
+    if (
+        isinstance(task_confidence, dict)
+        and task_confidence.get("required")
+        and not task_confidence.get("satisfied")
+    ):
+        tc_blockers = list(task_confidence.get("blocking_reasons") or [])
+        return EvolutionGovernanceResult(
+            decision="blocked",
+            new_stage=None,
+            reason=(
+                tc_blockers[0]
+                if tc_blockers
+                else "Task-performance confidence gate not satisfied."
+            ),
+        )
+
+    truth_confidence = readiness.get("truth_audit_confidence") or {}
+    if (
+        isinstance(truth_confidence, dict)
+        and truth_confidence.get("required")
+        and not truth_confidence.get("satisfied")
+    ):
+        ta_blockers = list(truth_confidence.get("blocking_reasons") or [])
+        return EvolutionGovernanceResult(
+            decision="blocked",
+            new_stage=None,
+            reason=(
+                ta_blockers[0]
+                if ta_blockers
+                else "Truth-audit confidence gate not satisfied."
+            ),
+        )
+
     critical_missing = _critical_missing_for_transition(current_stage, missing_signals)
     if critical_missing:
         return EvolutionGovernanceResult(

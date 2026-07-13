@@ -756,22 +756,47 @@ def audit_hallucination_truth(
     )
     evidence = readiness.get("evidence_summary") or {}
     rate = evidence.get("hallucination_rate")
+    truth_conf = readiness.get("truth_audit_confidence") or {}
 
     reasons: list[str] = []
     audited = int(source.get("audited") or 0)
+    confidence_integrated = (
+        isinstance(truth_conf, dict)
+        and truth_conf.get("classification") == "integrated"
+        and truth_conf.get("selected_audit_count") is not None
+    )
 
     if audited == 0:
         classification = "missing"
         observed = "blocking_gate" if requirements else "not_connected"
         reasons.append("No truth_audits records; hallucination rate is not authoritative.")
+    elif confidence_integrated and blockers:
+        classification = "integrated"
+        observed = "blocking_gate"
+        if truth_conf.get("trusted_critical_failure_count"):
+            reasons.append("Trusted critical hallucination/truth evidence blocks readiness.")
+        elif truth_conf.get("untrusted_critical_claim_count"):
+            reasons.append("Unresolved critical truth-audit evidence blocks readiness.")
+        else:
+            reasons.append("Critical hallucination/truth evidence blocks readiness.")
+    elif confidence_integrated and requirements:
+        classification = "integrated"
+        observed = "required_gate" if not blockers else "blocking_gate"
+        reasons.append("Truth-audit-derived hallucination rate gates evolution requirements.")
+        reasons.append(
+            f"Truth-audit confidence: trusted={truth_conf.get('trusted_audit_count')} "
+            f"selected={truth_conf.get('selected_audit_count')}."
+        )
     elif blockers:
         classification = "integrated"
         observed = "blocking_gate"
         reasons.append("Critical hallucination/truth evidence blocks readiness.")
     elif requirements:
-        classification = "integrated"
+        classification = "partial" if not confidence_integrated else "integrated"
         observed = "required_gate" if not blockers else "blocking_gate"
         reasons.append("Truth-audit-derived hallucination rate gates evolution requirements.")
+        if not confidence_integrated:
+            reasons.append("PECE trust validation not yet connected to truth-audit readiness.")
     elif rate is not None and audited > 0:
         classification = "partial"
         observed = "supporting_signal"
@@ -781,7 +806,9 @@ def audit_hallucination_truth(
         observed = "not_connected"
         reasons.append("Truth-audit evidence not connected to readiness.")
 
-    provenance = audited > 0
+    provenance = audited > 0 and (
+        confidence_integrated or bool(truth_conf.get("source_fingerprint"))
+    )
 
     return _signal_item(
         signal="hallucination_truth_audit",
@@ -809,18 +836,34 @@ def audit_task_performance(
         tokens=("passed tasks", "task success", "consistency", "evaluated"),
     )
     evidence = readiness.get("evidence_summary") or {}
+    task_conf = readiness.get("task_performance_confidence") or {}
 
     reasons: list[str] = []
     evaluated = int((source.get("value") or {}).get("evaluated_tasks") or 0)
+    confidence_integrated = (
+        isinstance(task_conf, dict)
+        and task_conf.get("classification") == "integrated"
+        and task_conf.get("selected_evaluation_count") is not None
+    )
 
     if not source.get("authoritative"):
         classification = "missing"
         observed = "not_connected"
         reasons.append("No independently evaluated task performance records.")
-    elif requirements or blockers:
+    elif confidence_integrated and (requirements or blockers):
         classification = "integrated"
+        observed = "required_gate" if not blockers else "blocking_gate"
+        reasons.append("Evaluated task performance influences readiness gates with PECE trust.")
+        reasons.append(
+            f"Task confidence: trusted={task_conf.get('trusted_evaluation_count')} "
+            f"selected={task_conf.get('selected_evaluation_count')}."
+        )
+    elif requirements or blockers:
+        classification = "partial" if not confidence_integrated else "integrated"
         observed = "required_gate"
         reasons.append("Evaluated task performance influences readiness gates.")
+        if not confidence_integrated:
+            reasons.append("PECE trust validation not yet connected to task-performance readiness.")
     elif int(evidence.get("passed_tasks") or 0) > 0:
         classification = "partial"
         observed = "supporting_signal"
@@ -833,6 +876,10 @@ def audit_task_performance(
     if evaluated < 10 and requirements:
         reasons.append("Evaluated task count below consistency/history thresholds.")
 
+    provenance = bool(source.get("authoritative")) and (
+        confidence_integrated or bool(task_conf.get("source_fingerprint"))
+    )
+
     return _signal_item(
         signal="task_performance",
         classification=classification,
@@ -841,11 +888,19 @@ def audit_task_performance(
             "supporting_signal" if evaluated > 0 else "not_connected"
         ),
         source=source,
-        readiness_field="evidence_summary.passed_tasks",
-        readiness_value=evidence.get("passed_tasks"),
+        readiness_field=(
+            "task_performance_confidence.decision"
+            if confidence_integrated
+            else "evidence_summary.passed_tasks"
+        ),
+        readiness_value=(
+            task_conf.get("decision")
+            if confidence_integrated
+            else evidence.get("passed_tasks")
+        ),
         blockers=blockers,
         requirements=requirements,
-        provenance_present=bool(source.get("authoritative")),
+        provenance_present=provenance,
         fresh=None,
         reasons=reasons,
     )
@@ -986,11 +1041,22 @@ def audit_provider_evaluator_confidence(
     legacy_missing = int(value.get("legacy_evaluation_missing_evidence_count") or 0)
     golden_gate = readiness.get("golden_eval") or {}
     golden_confidence = golden_gate.get("confidence") or {}
-    golden_consumes_confidence = bool(
+    task_conf = readiness.get("task_performance_confidence") or {}
+    truth_conf = readiness.get("truth_audit_confidence") or {}
+    golden_consumes = bool(
         isinstance(golden_gate, dict)
         and golden_gate.get("classification") == "integrated"
         and golden_confidence.get("evidence_id")
     )
+    task_consumes = bool(
+        isinstance(task_conf, dict)
+        and task_conf.get("classification") == "integrated"
+    )
+    truth_consumes = bool(
+        isinstance(truth_conf, dict)
+        and truth_conf.get("classification") == "integrated"
+    )
+    all_paths = golden_consumes and task_consumes and truth_consumes
 
     reasons: list[str] = []
 
@@ -998,18 +1064,38 @@ def audit_provider_evaluator_confidence(
         classification = "missing"
         observed = "not_connected"
         reasons.append("No provider/evaluator confidence evidence persisted yet.")
-    elif golden_consumes_confidence:
+    elif all_paths:
+        classification = "integrated"
+        observed = "blocking_gate" if blockers else "required_gate"
+        reasons.append("Golden Eval, Task Evaluator, and Truth Auditor readiness consume PECE.")
+        if legacy_missing > 0:
+            reasons.append(
+                f"{legacy_missing} legacy evaluation record(s) still lack provenance."
+            )
+        if int(task_conf.get("untrusted_evaluation_count") or 0) > 0:
+            reasons.append("Some selected task evaluations remain untrusted.")
+        if int(truth_conf.get("untrusted_critical_claim_count") or 0) > 0:
+            reasons.append("Unresolved critical truth-audit claims remain.")
+    elif golden_consumes or task_consumes or truth_consumes:
         classification = "partial"
-        observed = "blocking_gate"
-        reasons.append(
-            "Golden Eval readiness consumes authoritative PECE trust evidence."
-        )
-        reasons.append(
-            f"Golden Eval confidence decision={golden_confidence.get('decision')}."
-        )
-        reasons.append(
-            "Task Evaluator and Truth Auditor readiness paths do not yet consume PECE."
-        )
+        observed = "blocking_gate" if blockers else "not_connected"
+        connected = []
+        if golden_consumes:
+            connected.append("Golden Eval")
+        if task_consumes:
+            connected.append("Task Evaluator")
+        if truth_consumes:
+            connected.append("Truth Auditor")
+        reasons.append(f"PECE consumed by: {', '.join(connected)}.")
+        missing_paths = []
+        if not golden_consumes:
+            missing_paths.append("Golden Eval")
+        if not task_consumes:
+            missing_paths.append("Task Evaluator")
+        if not truth_consumes:
+            missing_paths.append("Truth Auditor")
+        if missing_paths:
+            reasons.append(f"Not yet connected: {', '.join(missing_paths)}.")
         if legacy_missing > 0:
             reasons.append(
                 f"{legacy_missing} legacy evaluation record(s) still lack provenance."
@@ -1036,8 +1122,20 @@ def audit_provider_evaluator_confidence(
         intended_role=intended,
         observed_role=observed,
         source=source,
-        readiness_field="golden_eval.confidence.decision" if golden_consumes_confidence else None,
-        readiness_value=golden_confidence.get("decision") if golden_consumes_confidence else None,
+        readiness_field=(
+            "provider_evaluator_confidence.all_paths"
+            if all_paths
+            else (
+                "golden_eval.confidence.decision"
+                if golden_consumes
+                else None
+            )
+        ),
+        readiness_value=(
+            "integrated"
+            if all_paths
+            else (golden_confidence.get("decision") if golden_consumes else None)
+        ),
         blockers=blockers,
         requirements=requirements,
         provenance_present=persisted,

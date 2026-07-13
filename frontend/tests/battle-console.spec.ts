@@ -65,6 +65,60 @@ const mockGoldenEvalGate = {
   },
 };
 
+const mockTaskPerformanceConfidence = {
+  classification: "integrated",
+  decision: "legacy_missing",
+  required: true,
+  satisfied: false,
+  selected_evaluation_count: 5,
+  trusted_evaluation_count: 0,
+  watch_evaluation_count: 0,
+  untrusted_evaluation_count: 0,
+  missing_evidence_count: 0,
+  legacy_missing_count: 5,
+  trusted_coverage_ratio: 0,
+  minimum_trusted_coverage_ratio: 0.9,
+  minimum_trusted_evaluation_count: 10,
+  trusted_passed_tasks: 0,
+  blocking_reasons: ["Legacy evaluation lacks trust evidence."],
+  warnings: [] as string[],
+  source_fingerprint: "tp_conf_mock_fp",
+  records: [
+    {
+      task_id: "task-1",
+      evaluation_id: "eval-1",
+      outcome: "success",
+      confidence_decision: "legacy_missing",
+      provider_id: null,
+      model_id: null,
+      evaluator_agent_id: "task_evaluator",
+    },
+  ],
+  policy: {},
+};
+
+const mockTruthAuditConfidence = {
+  classification: "integrated",
+  decision: "legacy_missing",
+  required: true,
+  satisfied: false,
+  selected_audit_count: 2,
+  trusted_audit_count: 0,
+  trusted_critical_failure_count: 0,
+  untrusted_critical_claim_count: 1,
+  missing_evidence_count: 0,
+  legacy_missing_count: 2,
+  trusted_coverage_ratio: 0,
+  minimum_trusted_coverage_ratio: 0.9,
+  minimum_trusted_audit_count: 10,
+  trusted_hallucination_rate: 0,
+  blocking_reasons: ["1 critical truth-audit claim(s) lack trusted evidence."],
+  warnings: [] as string[],
+  source_fingerprint: "ta_conf_mock_fp",
+  records: [] as Array<Record<string, unknown>>,
+  policy: {},
+};
+
 const mockEvolutionReadiness = {
   readiness_label: "developing",
   readiness_score: 0.42,
@@ -92,6 +146,8 @@ const mockEvolutionReadiness = {
   missing_signals: [] as string[],
   brain_health: mockBrainHealthGate,
   golden_eval: mockGoldenEvalGate,
+  task_performance_confidence: mockTaskPerformanceConfidence,
+  truth_audit_confidence: mockTruthAuditConfidence,
   inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
 };
 
@@ -3623,5 +3679,30 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/accept legacy run/i);
     await expect(panel).not.toContainText(/repair evidence/i);
     await expect(panel).not.toContainText(/mark schema valid/i);
+    await expect(panel).not.toContainText(/trust task result/i);
+    await expect(panel).not.toContainText(/approve truth audit/i);
+    await expect(panel).not.toContainText(/evolve anyway/i);
+  });
+
+  test("renders task performance and truth audit trust sections", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-task-confidence")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-task-confidence-counts")).toContainText(
+      "Trusted: 0",
+    );
+    await expect(page.getByTestId("evolution-readiness-task-confidence-coverage")).toContainText(
+      "Coverage:",
+    );
+    await expect(page.getByTestId("evolution-readiness-task-confidence-legacy")).toContainText(
+      "Legacy missing evidence: 5",
+    );
+    await expect(page.getByTestId("evolution-readiness-truth-confidence")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-truth-confidence-critical")).toContainText(
+      "Untrusted critical claims: 1",
+    );
+    await expect(page.getByTestId("evolution-readiness-truth-confidence-coverage")).toContainText(
+      "Coverage:",
+    );
   });
 });

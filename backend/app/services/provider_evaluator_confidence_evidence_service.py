@@ -471,6 +471,15 @@ class ProviderEvaluatorConfidenceEvidenceService:
             "invalid_structured_evaluation_count": invalid_struct_count,
             "legacy_evaluation_missing_evidence_count": legacy_total,
             "golden_eval_runs_missing_confidence_count": golden_missing,
+            "task_evaluations_selected": legacy_eval + max(0, evidence_count),
+            "task_evaluations_with_confidence_evidence": max(
+                0, evidence_count - legacy_truth - legacy_golden
+            ),
+            "trusted_task_evaluation_coverage_ratio": 0.0,
+            "truth_audits_selected": legacy_truth,
+            "truth_audits_with_confidence_evidence": 0,
+            "trusted_truth_audit_coverage_ratio": 0.0,
+            "untrusted_critical_truth_claims": 0,
         }
 
     def collect_audit_source(self, agent_id: str) -> dict[str, Any]:

@@ -55,6 +55,8 @@ export default function EvolutionReadinessPanel({
   const blockedPreview = readiness.blocking_reasons.slice(0, compact ? 1 : 3);
   const brainHealth = readiness.brain_health;
   const goldenEval = readiness.golden_eval;
+  const taskConfidence = readiness.task_performance_confidence;
+  const truthConfidence = readiness.truth_audit_confidence;
 
   return (
     <section
@@ -207,6 +209,73 @@ export default function EvolutionReadinessPanel({
                 </p>
               ) : null}
             </div>
+          ) : null}
+        </div>
+      ) : null}
+      {taskConfidence ? (
+        <div
+          className="evolution-readiness-task-confidence"
+          data-testid="evolution-readiness-task-confidence"
+        >
+          <p data-testid="evolution-readiness-task-confidence-decision">
+            Task Performance Trust: <strong>{formatLabel(taskConfidence.decision)}</strong>
+          </p>
+          <p data-testid="evolution-readiness-task-confidence-counts">
+            Selected: {taskConfidence.selected_evaluation_count} · Trusted:{" "}
+            {taskConfidence.trusted_evaluation_count} · Missing/untrusted:{" "}
+            {taskConfidence.missing_evidence_count + taskConfidence.untrusted_evaluation_count}
+          </p>
+          <p data-testid="evolution-readiness-task-confidence-coverage">
+            Coverage: {(taskConfidence.trusted_coverage_ratio * 100).toFixed(0)}% (min{" "}
+            {(taskConfidence.minimum_trusted_coverage_ratio * 100).toFixed(0)}%)
+          </p>
+          {taskConfidence.legacy_missing_count > 0 ? (
+            <p data-testid="evolution-readiness-task-confidence-legacy">
+              Legacy missing evidence: {taskConfidence.legacy_missing_count}
+            </p>
+          ) : null}
+          {taskConfidence.records[0]?.provider_id ? (
+            <p data-testid="evolution-readiness-task-confidence-provenance">
+              Provider: {String(taskConfidence.records[0].provider_id)} · Model:{" "}
+              {String(taskConfidence.records[0].model_id ?? "missing")} · Evaluator:{" "}
+              {String(taskConfidence.records[0].evaluator_agent_id ?? "missing")}
+            </p>
+          ) : null}
+          {taskConfidence.blocking_reasons.length > 0 ? (
+            <p data-testid="evolution-readiness-task-confidence-blocking">
+              Task trust blocking: {taskConfidence.blocking_reasons.join("; ")}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {truthConfidence ? (
+        <div
+          className="evolution-readiness-truth-confidence"
+          data-testid="evolution-readiness-truth-confidence"
+        >
+          <p data-testid="evolution-readiness-truth-confidence-decision">
+            Truth Audit Trust: <strong>{formatLabel(truthConfidence.decision)}</strong>
+          </p>
+          <p data-testid="evolution-readiness-truth-confidence-counts">
+            Selected: {truthConfidence.selected_audit_count} · Trusted:{" "}
+            {truthConfidence.trusted_audit_count}
+          </p>
+          <p data-testid="evolution-readiness-truth-confidence-critical">
+            Trusted critical failures: {truthConfidence.trusted_critical_failure_count} ·
+            Untrusted critical claims: {truthConfidence.untrusted_critical_claim_count}
+          </p>
+          <p data-testid="evolution-readiness-truth-confidence-coverage">
+            Coverage: {(truthConfidence.trusted_coverage_ratio * 100).toFixed(0)}%
+          </p>
+          {truthConfidence.legacy_missing_count > 0 ? (
+            <p data-testid="evolution-readiness-truth-confidence-legacy">
+              Legacy missing evidence: {truthConfidence.legacy_missing_count}
+            </p>
+          ) : null}
+          {truthConfidence.blocking_reasons.length > 0 ? (
+            <p data-testid="evolution-readiness-truth-confidence-blocking">
+              Truth trust blocking: {truthConfidence.blocking_reasons.join("; ")}
+            </p>
           ) : null}
         </div>
       ) : null}

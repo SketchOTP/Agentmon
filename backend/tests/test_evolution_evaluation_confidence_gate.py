@@ -601,7 +601,7 @@ def test_golden_eval_audit_reports_confidence(client: TestClient, monkeypatch: p
 
 
 # 31 provider confidence audit remains partial
-def test_provider_confidence_audit_remains_partial(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_provider_confidence_audit_all_paths_connected(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     _agent_id(client)
     sqlite = client.app.state.sqlite
     _patch_brain(monkeypatch, _healthy_brain_template())
@@ -609,8 +609,8 @@ def test_provider_confidence_audit_remains_partial(client: TestClient, monkeypat
     sqlite.commit()
     audit = build_evolution_signal_integration_audit(sqlite, client.app.state.kuzu, _agent_id(client))
     signal = next(item for item in audit["signals"] if item["signal"] == "provider_evaluator_confidence")
-    assert signal["classification"] == "partial"
-    assert signal["observed_role"] == "blocking_gate"
+    assert signal["classification"] == "integrated"
+    assert any("Golden Eval" in reason for reason in signal["reasons"])
 
 
 # 32 brain health visibility without duplicate readiness penalty

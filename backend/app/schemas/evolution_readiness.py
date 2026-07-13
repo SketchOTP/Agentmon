@@ -39,6 +39,50 @@ class EvolutionGoldenEvalConfidenceSummary(BaseModel):
     source_fingerprint: str | None = None
 
 
+class EvolutionTaskPerformanceConfidenceSummary(BaseModel):
+    classification: str = "integrated"
+    decision: str
+    required: bool = True
+    satisfied: bool
+    selected_evaluation_count: int = 0
+    trusted_evaluation_count: int = 0
+    watch_evaluation_count: int = 0
+    untrusted_evaluation_count: int = 0
+    missing_evidence_count: int = 0
+    legacy_missing_count: int = 0
+    trusted_coverage_ratio: float = 0.0
+    minimum_trusted_coverage_ratio: float = 0.0
+    minimum_trusted_evaluation_count: int = 0
+    trusted_passed_tasks: int | None = None
+    blocking_reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source_fingerprint: str | None = None
+    records: list[dict[str, Any]] = Field(default_factory=list)
+    policy: dict[str, Any] = Field(default_factory=dict)
+
+
+class EvolutionTruthAuditConfidenceSummary(BaseModel):
+    classification: str = "integrated"
+    decision: str
+    required: bool = True
+    satisfied: bool
+    selected_audit_count: int = 0
+    trusted_audit_count: int = 0
+    trusted_critical_failure_count: int = 0
+    untrusted_critical_claim_count: int = 0
+    missing_evidence_count: int = 0
+    legacy_missing_count: int = 0
+    trusted_coverage_ratio: float = 0.0
+    minimum_trusted_coverage_ratio: float = 0.0
+    minimum_trusted_audit_count: int = 0
+    trusted_hallucination_rate: float | None = None
+    blocking_reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source_fingerprint: str | None = None
+    records: list[dict[str, Any]] = Field(default_factory=list)
+    policy: dict[str, Any] = Field(default_factory=dict)
+
+
 class EvolutionGoldenEvalGateSummary(BaseModel):
     classification: str = Field(
         default="integrated",
@@ -142,6 +186,14 @@ class EvolutionReadinessResponse(BaseModel):
     golden_eval: EvolutionGoldenEvalGateSummary | None = Field(
         default=None,
         description="Governed Golden Eval gate projection consumed by readiness.",
+    )
+    task_performance_confidence: EvolutionTaskPerformanceConfidenceSummary | None = Field(
+        default=None,
+        description="Task Evaluator PECE trust projection consumed by readiness.",
+    )
+    truth_audit_confidence: EvolutionTruthAuditConfidenceSummary | None = Field(
+        default=None,
+        description="Truth Auditor PECE trust projection consumed by readiness.",
     )
     inspection_note: str = Field(
         default="Read-only evolution readiness inspection. No evolution triggered.",

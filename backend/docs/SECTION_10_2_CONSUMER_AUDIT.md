@@ -62,7 +62,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/evolution_readiness_service.py`
 - `app/services/evolution_brain_health_gate_service.py`
 - `app/services/evolution_golden_eval_gate_service.py` — D-085/D-087 Golden Eval gate with PECE confidence validation
-- `app/services/evolution_evaluation_confidence_gate_service.py` — read-only PECE trust validation (D-087)
+- `app/services/evolution_evaluation_confidence_gate_service.py` — read-only PECE trust validation (D-087/D-088)
+- `app/services/evolution_task_performance_confidence_service.py` — D-088 task-performance PECE trust projection
+- `app/services/evolution_truth_audit_confidence_service.py` — D-088 truth-audit PECE trust projection
 - `app/services/provider_evaluator_confidence_evidence_service.py`
 - `app/services/evolution_signal_integration_audit_service.py`
 - `app/services/living_state_service.py`
@@ -106,6 +108,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evolution_brain_health_gate.py`
 - `tests/test_evolution_golden_eval_gate.py`
 - `tests/test_evolution_evaluation_confidence_gate.py`
+- `tests/test_evolution_task_truth_confidence.py`
 - `tests/test_provider_evaluator_confidence_evidence.py`
 - `tests/test_evolution_signal_integration_audit.py`
 - `tests/test_living_state.py`

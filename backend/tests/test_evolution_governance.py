@@ -16,6 +16,7 @@ from app.services.evolution_governance_service import (
 )
 from app.services.evolution_readiness_service import evaluate_evolution_readiness
 from tests.conftest import complete_origin
+from tests.evolution_pece_helpers import persist_trusted_task_pece, persist_trusted_truth_pece
 from tests.test_agent_summary import _insert_passed_task
 from tests.test_skillsmith_proposal import _xp_ledger_count
 from tests.test_tasks import _avatar_snapshot, _evolution_event_count
@@ -96,6 +97,16 @@ def _seed_hatchling_near_evolution(
             verdict="excellent" if index % 2 == 0 else "pass",
         )
         _insert_truth_audit(sqlite, attempt_id=attempt_id)
+        persist_trusted_task_pece(
+            sqlite,
+            evaluation_id=f"eval-evolve-{index}",
+            task_id=f"task-evolve-{index}",
+        )
+        persist_trusted_truth_pece(
+            sqlite,
+            audit_id=f"truth-{attempt_id}",
+            task_id=f"task-evolve-{index}",
+        )
     sqlite.commit()
 
 

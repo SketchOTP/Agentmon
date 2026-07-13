@@ -114,6 +114,59 @@ _STAGE_CONFIDENCE_TRUST_POLICY: dict[str, dict[str, Any]] = {
 }
 
 
+_STAGE_TASK_TRUTH_COVERAGE_POLICY: dict[str, dict[str, Any]] = {
+    "Hatchling": {
+        "minimum_trusted_task_evaluation_count": 0,
+        "minimum_task_confidence_coverage_ratio": 0.0,
+        "minimum_trusted_truth_audit_count": 0,
+        "minimum_truth_confidence_coverage_ratio": 0.0,
+        "maximum_untrusted_critical_claims": 999,
+    },
+    "Trained": {
+        "minimum_trusted_task_evaluation_count": 10,
+        "minimum_task_confidence_coverage_ratio": 0.9,
+        "minimum_trusted_truth_audit_count": 10,
+        "minimum_truth_confidence_coverage_ratio": 0.9,
+        "maximum_untrusted_critical_claims": 0,
+    },
+    "Specialist": {
+        "minimum_trusted_task_evaluation_count": 10,
+        "minimum_task_confidence_coverage_ratio": 0.95,
+        "minimum_trusted_truth_audit_count": 10,
+        "minimum_truth_confidence_coverage_ratio": 0.95,
+        "maximum_untrusted_critical_claims": 0,
+    },
+    "Veteran": {
+        "minimum_trusted_task_evaluation_count": 15,
+        "minimum_task_confidence_coverage_ratio": 0.95,
+        "minimum_trusted_truth_audit_count": 15,
+        "minimum_truth_confidence_coverage_ratio": 0.95,
+        "maximum_untrusted_critical_claims": 0,
+    },
+    "Elite": {
+        "minimum_trusted_task_evaluation_count": 20,
+        "minimum_task_confidence_coverage_ratio": 1.0,
+        "minimum_trusted_truth_audit_count": 20,
+        "minimum_truth_confidence_coverage_ratio": 1.0,
+        "maximum_untrusted_critical_claims": 0,
+    },
+}
+
+
+def stage_task_truth_coverage_policy(target_stage: str | None) -> dict[str, Any]:
+    stage_key = target_stage or "Trained"
+    base = dict(_STAGE_TASK_TRUTH_COVERAGE_POLICY.get("Trained"))
+    stage = _STAGE_TASK_TRUTH_COVERAGE_POLICY.get(stage_key)
+    if stage is None:
+        return {"configured": False, **base}
+    merged = dict(base)
+    merged.update(stage)
+    merged["configured"] = True
+    trust = stage_confidence_trust_policy(stage_key)
+    merged.update(trust)
+    return merged
+
+
 def stage_confidence_trust_policy(target_stage: str | None) -> dict[str, Any]:
     stage_key = target_stage or "Trained"
     stage = _STAGE_CONFIDENCE_TRUST_POLICY.get(
@@ -157,15 +210,22 @@ def _load_run(sqlite: sqlite3.Connection, run_id: str) -> sqlite3.Row | None:
     ).fetchone()
 
 
-def _pece_exists_for_golden_eval(sqlite: sqlite3.Connection) -> bool:
+def _pece_exists_for_evaluation_type(
+    sqlite: sqlite3.Connection, evaluation_type: str
+) -> bool:
     row = sqlite.execute(
         """
         SELECT 1 FROM provider_evaluator_confidence_evidence
-        WHERE evaluation_type = 'golden_eval'
+        WHERE evaluation_type = ?
         LIMIT 1
-        """
+        """,
+        (evaluation_type,),
     ).fetchone()
     return row is not None
+
+
+def _pece_exists_for_golden_eval(sqlite: sqlite3.Connection) -> bool:
+    return _pece_exists_for_evaluation_type(sqlite, "golden_eval")
 
 
 def _resolve_evidence(
@@ -207,6 +267,14 @@ def _resolve_evidence(
         return service._row_to_record(rows[0]), None
 
     if evaluation_type == "golden_eval" and _pece_exists_for_golden_eval(sqlite):
+        return None, "missing_evidence"
+    if evaluation_type == "task_evaluator" and _pece_exists_for_evaluation_type(
+        sqlite, "task_evaluator"
+    ):
+        return None, "missing_evidence"
+    if evaluation_type == "truth_auditor" and _pece_exists_for_evaluation_type(
+        sqlite, "truth_auditor"
+    ):
         return None, "missing_evidence"
     return None, "legacy_missing"
 
@@ -457,9 +525,9 @@ def validate_evaluation_confidence(
         required = bool(policy.get("required", True))
         blocking = []
         if decision == "legacy_missing":
-            blocking.append("Legacy Golden Eval run lacks confidence evidence.")
+            blocking.append("Legacy evaluation lacks trust evidence.")
         elif decision == "missing_evidence":
-            blocking.append("Golden Eval run is missing required confidence evidence.")
+            blocking.append("Evaluation is missing required confidence evidence.")
         else:
             blocking.append(f"Confidence evidence unavailable ({decision}).")
         return {
