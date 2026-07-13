@@ -33,6 +33,13 @@ RiskSignalKind = Literal[
     "post_battle_learning_failure",
     "avatar_image_pending_manual",
     "not_implemented",
+    "golden_eval_gate",
+    "selected_golden_eval_missing_confidence",
+    "selected_golden_eval_untrusted",
+    "selected_golden_eval_invalid_output",
+    "selected_golden_eval_failed_calibration",
+    "selected_golden_eval_inconsistent_linkage",
+    "legacy_golden_eval_missing_confidence",
 ]
 
 

@@ -12,6 +12,12 @@ import sqlite3
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from app.services.evolution_evaluation_confidence_gate_service import (
+    confidence_blocks_gate,
+    stage_confidence_trust_policy,
+    validate_evaluation_confidence,
+)
+
 GateStatus = str
 
 # Canonical suite identity for seeded calibration fixtures (golden_eval_service).
@@ -333,6 +339,7 @@ def _evaluate_run_candidate(
         "domain_results": domain_map,
         "schema_issues": schema_issues,
         "reliability_score": reliability_score,
+        "confidence_evidence_id": row["confidence_evidence_id"],
     }
 
     reject_reasons: list[str] = []
@@ -355,7 +362,8 @@ def _select_accepted_run(
     rows = sqlite.execute(
         """
         SELECT id, status, provider_id, model_name, reliability_score,
-               fixtures_passed, fixtures_total, results_json, started_at, completed_at
+               fixtures_passed, fixtures_total, results_json, started_at, completed_at,
+               confidence_evidence_id
         FROM golden_eval_runs
         ORDER BY completed_at DESC, id DESC
         """
@@ -397,11 +405,9 @@ def _select_accepted_run(
     def sort_key(item: dict[str, Any]) -> tuple:
         domain_map = item.get("domain_results") or {}
         domain_ok = all(cat in domain_map for cat in required_domains)
-        rel_ok = item.get("reliability_status") == "reliable"
         completed_ts = item.get("_completed_ts") or datetime.min.replace(tzinfo=UTC)
         return (
             1 if domain_ok else 0,
-            1 if rel_ok else 0,
             completed_ts,
             item["run_id"],
         )
@@ -409,7 +415,7 @@ def _select_accepted_run(
     candidates.sort(key=sort_key, reverse=True)
     selected = candidates[0]
     reasons = [
-        "Selected newest applicable trusted completed run.",
+        "Selected newest applicable completed run (confidence validated separately).",
         f"run_id={selected['run_id']}",
     ]
     if target_stage:
@@ -604,6 +610,48 @@ def build_evolution_golden_eval_gate(
         now=now,
     )
 
+    confidence_policy = stage_confidence_trust_policy(target_stage or current_stage)
+    confidence: dict[str, Any] = {
+        "decision": "missing_evidence",
+        "satisfied": not bool(confidence_policy.get("required")),
+        "evidence_id": None,
+        "provider_id": None,
+        "model_id": None,
+        "model_name": None,
+        "evaluator_agent_id": None,
+        "reliability_status": None,
+        "reliability_score": None,
+        "calibration_status": None,
+        "structured_output_valid": False,
+        "schema_validation_status": "missing",
+        "fallback_used": False,
+        "retry_count": 0,
+        "missing_fields": [],
+        "blocking_reasons": [],
+        "warnings": [],
+        "source_fingerprint": _stable_digest({"decision": "missing_evidence"}),
+    }
+    if selected:
+        confidence = validate_evaluation_confidence(
+            sqlite,
+            evaluation_type="golden_eval",
+            evaluation_id=str(selected["run_id"]),
+            confidence_evidence_id=selected.get("confidence_evidence_id"),
+            target_stage=target_stage or current_stage,
+            trust_policy=confidence_policy,
+        )
+        if confidence_blocks_gate(confidence, policy=confidence_policy):
+            conf_blockers = list(confidence.get("blocking_reasons") or [])
+            if not conf_blockers:
+                conf_blockers.append(
+                    f"Evolution blocked: Golden Eval confidence decision is {confidence.get('decision')}."
+                )
+            blocking_reasons = conf_blockers
+            if gate_status == "pass":
+                gate_status = "untrusted"
+            elif gate_status == "watch" and not confidence_policy.get("watch_allowed"):
+                gate_status = "untrusted"
+
     domain_map = (selected or {}).get("domain_results") or {}
     required_domains = frozenset(policy.get("required_domains") or frozenset())
     required_domain_results = {
@@ -695,6 +743,7 @@ def build_evolution_golden_eval_gate(
         "model_name": selected.get("model_name") if selected else None,
         "structured_output_mode": selected.get("structured_output_mode") if selected else None,
         "source_record_ids": list((selected or {}).get("source_record_ids") or []),
+        "confidence": confidence,
     }
 
 
@@ -720,6 +769,22 @@ def readiness_golden_eval_block(
     satisfied = gate_satisfied_for_stage(gate_status, current_stage=current_stage)
     blocking_lines = list(gate.get("blocking_reasons") or [])
     warning_lines = list(gate.get("warnings") or [])
+    confidence = gate.get("confidence") or {}
+    confidence_policy = confidence.get("policy") or stage_confidence_trust_policy(current_stage)
+    if required and confidence_policy.get("required") and confidence_blocks_gate(
+        confidence, policy=confidence_policy
+    ):
+        satisfied = False
+        for line in confidence.get("blocking_reasons") or []:
+            if line not in blocking_lines:
+                blocking_lines.append(line)
+        if not blocking_lines:
+            blocking_lines.append(
+                f"Evolution blocked: Golden Eval confidence is {confidence.get('decision')}."
+            )
+    for line in confidence.get("warnings") or []:
+        if line not in warning_lines:
+            warning_lines.append(line)
 
     if not required:
         if gate_status == "pass" and gate.get("selected_run_id"):

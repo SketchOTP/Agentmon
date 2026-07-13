@@ -476,6 +476,7 @@ def _golden_eval_readiness_payload(
         "policy": gate.get("policy") or {},
         "selection_reasons": gate.get("selection_reasons") or [],
         "rejected_candidate_runs": gate.get("rejected_candidate_runs") or [],
+        "confidence": gate.get("confidence") or {},
     }
 
 

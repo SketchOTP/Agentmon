@@ -43,6 +43,26 @@ const mockGoldenEvalGate = {
   policy: { required: false },
   selection_reasons: ["No authoritative completed Golden Eval run exists."],
   rejected_candidate_runs: [] as Array<{ run_id: string; reason: string }>,
+  confidence: {
+    decision: "legacy_missing",
+    satisfied: false,
+    evidence_id: null,
+    provider_id: null,
+    model_id: null,
+    model_name: null,
+    evaluator_agent_id: null,
+    reliability_status: null,
+    reliability_score: null,
+    calibration_status: null,
+    structured_output_valid: false,
+    schema_validation_status: "missing",
+    fallback_used: false,
+    retry_count: 0,
+    missing_fields: [] as string[],
+    blocking_reasons: ["Legacy Golden Eval run lacks confidence evidence."],
+    warnings: [] as string[],
+    source_fingerprint: "ge_conf_mock_fp",
+  },
 };
 
 const mockEvolutionReadiness = {
@@ -365,7 +385,7 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
         signal: "provider_evaluator_confidence",
         classification: "partial",
         intended_role: "supporting_signal",
-        observed_role: "not_connected",
+        observed_role: "blocking_gate",
         source: {
           service: "provider_evaluator_confidence_evidence_service",
           available: true,
@@ -381,10 +401,18 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
           freshness_window_days: null,
           authoritative: true,
         },
-        readiness_input: { field: null, value: null, blocker_references: [], requirement_references: [] },
+        readiness_input: {
+          field: "golden_eval.confidence.decision",
+          value: "legacy_missing",
+          blocker_references: [],
+          requirement_references: [],
+        },
         provenance_present: true,
         fresh: null,
-        reasons: ["Authoritative evidence persisted; not yet wired into readiness gates."],
+        reasons: [
+          "Golden Eval readiness consumes authoritative PECE trust evidence.",
+          "Task Evaluator and Truth Auditor readiness paths do not yet consume PECE.",
+        ],
         mutation_allowed: false,
       },
     ],
@@ -3420,5 +3448,180 @@ test.describe("Evolution Signal Integration panel", () => {
     );
     await expect(page.getByRole("button", { name: /mark trusted/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /rerun evaluation/i })).toHaveCount(0);
+  });
+
+  test("renders golden eval confidence trusted state", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          golden_eval: {
+            ...mockGoldenEvalGate,
+            gate_status: "pass",
+            required: true,
+            satisfied: true,
+            selected_run_id: "golden-run-trusted",
+            score: 88,
+            confidence: {
+              decision: "trusted",
+              satisfied: true,
+              evidence_id: "pece_trusted",
+              provider_id: "prov-1",
+              model_id: "model-a",
+              model_name: "model-a",
+              evaluator_agent_id: "task_evaluator",
+              reliability_status: "reliable",
+              reliability_score: 0.94,
+              calibration_status: "calibrated",
+              structured_output_valid: true,
+              schema_validation_status: "valid",
+              fallback_used: false,
+              retry_count: 0,
+              missing_fields: [],
+              blocking_reasons: [],
+              warnings: [],
+              source_fingerprint: "conf_fp",
+            },
+          },
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-confidence")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-golden-eval-confidence-decision")).toContainText(
+      "Trusted",
+    );
+    await expect(page.getByTestId("evolution-readiness-golden-eval-pece-id")).toContainText("pece_trusted");
+  });
+
+  test("renders golden eval missing-evidence confidence state", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          golden_eval: {
+            ...mockGoldenEvalGate,
+            gate_status: "untrusted",
+            required: true,
+            satisfied: false,
+            selected_run_id: "golden-run-missing",
+            confidence: {
+              ...mockGoldenEvalGate.confidence,
+              decision: "missing_evidence",
+              blocking_reasons: ["Golden Eval run is missing required confidence evidence."],
+            },
+          },
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-confidence-decision")).toContainText(
+      "Missing Evidence",
+    );
+  });
+
+  test("renders golden eval legacy-missing confidence state", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-confidence-decision")).toContainText(
+      "Legacy Missing",
+    );
+  });
+
+  test("renders invalid structured output and failed calibration confidence states", async ({ page }) => {
+    for (const [decision, label] of [
+      ["invalid_structured_output", "Invalid Structured Output"],
+      ["failed_calibration", "Failed Calibration"],
+      ["insufficient_reliability", "Insufficient Reliability"],
+    ] as const) {
+      await stubSignalAuditRoutes(page);
+      await page.route("**/api/agent/evolution-readiness", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ...mockEvolutionReadiness,
+            golden_eval: {
+              ...mockGoldenEvalGate,
+              gate_status: "untrusted",
+              required: true,
+              satisfied: false,
+              selected_run_id: `run-${decision}`,
+              confidence: {
+                ...mockGoldenEvalGate.confidence,
+                decision,
+                blocking_reasons: [`Blocked due to ${decision}.`],
+              },
+            },
+          }),
+        }),
+      );
+      await page.goto("/battle-console");
+      await expect(page.getByTestId("evolution-readiness-golden-eval-confidence-decision")).toContainText(
+        label,
+      );
+    }
+  });
+
+  test("renders fallback retry and missing fields in confidence section", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          golden_eval: {
+            ...mockGoldenEvalGate,
+            gate_status: "pass",
+            selected_run_id: "golden-fallback",
+            confidence: {
+              decision: "trusted",
+              satisfied: true,
+              evidence_id: "pece_fb",
+              provider_id: "prov-fallback",
+              model_name: "fallback-model",
+              evaluator_agent_id: "task_evaluator",
+              reliability_status: "reliable",
+              calibration_status: "calibrated",
+              structured_output_valid: true,
+              schema_validation_status: "valid",
+              fallback_used: true,
+              retry_count: 2,
+              missing_fields: ["runtime_confidence"],
+              blocking_reasons: [],
+              warnings: [],
+              source_fingerprint: "conf_fb",
+            },
+          },
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-confidence-fallback")).toContainText(
+      "Fallback: yes",
+    );
+    await expect(page.getByTestId("evolution-readiness-golden-eval-confidence-missing")).toContainText(
+      "runtime_confidence",
+    );
+  });
+
+  test("confidence panel has no forbidden trust override controls", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/battle-console");
+    const panel = page.getByTestId("evolution-readiness-panel");
+    await expect(panel).not.toContainText(/trust evaluator/i);
+    await expect(panel).not.toContainText(/approve provider/i);
+    await expect(panel).not.toContainText(/override confidence/i);
+    await expect(panel).not.toContainText(/ignore calibration/i);
+    await expect(panel).not.toContainText(/accept legacy run/i);
+    await expect(panel).not.toContainText(/repair evidence/i);
+    await expect(panel).not.toContainText(/mark schema valid/i);
   });
 });

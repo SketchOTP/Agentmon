@@ -165,6 +165,49 @@ export default function EvolutionReadinessPanel({
               Source fingerprint: {goldenEval.source_fingerprint}
             </p>
           ) : null}
+          {goldenEval.confidence ? (
+            <div
+              className="evolution-readiness-golden-eval-confidence"
+              data-testid="evolution-readiness-golden-eval-confidence"
+            >
+              <p data-testid="evolution-readiness-golden-eval-confidence-decision">
+                Confidence: <strong>{formatLabel(goldenEval.confidence.decision)}</strong>
+                {goldenEval.confidence.evidence_id ? (
+                  <>
+                    {" "}
+                    (PECE:{" "}
+                    <span data-testid="evolution-readiness-golden-eval-pece-id">
+                      {goldenEval.confidence.evidence_id}
+                    </span>
+                    )
+                  </>
+                ) : null}
+              </p>
+              {goldenEval.confidence.provider_id || goldenEval.confidence.model_name ? (
+                <p data-testid="evolution-readiness-golden-eval-confidence-provenance">
+                  Provider: {goldenEval.confidence.provider_id ?? "missing"} · Model:{" "}
+                  {goldenEval.confidence.model_name ?? goldenEval.confidence.model_id ?? "missing"} ·
+                  Evaluator: {goldenEval.confidence.evaluator_agent_id ?? "missing"}
+                </p>
+              ) : null}
+              {goldenEval.confidence.fallback_used || (goldenEval.confidence.retry_count ?? 0) > 0 ? (
+                <p data-testid="evolution-readiness-golden-eval-confidence-fallback">
+                  Fallback: {goldenEval.confidence.fallback_used ? "yes" : "no"} · Retries:{" "}
+                  {goldenEval.confidence.retry_count ?? 0}
+                </p>
+              ) : null}
+              {goldenEval.confidence.missing_fields.length > 0 ? (
+                <p data-testid="evolution-readiness-golden-eval-confidence-missing">
+                  Missing fields: {goldenEval.confidence.missing_fields.join(", ")}
+                </p>
+              ) : null}
+              {goldenEval.confidence.blocking_reasons.length > 0 ? (
+                <p data-testid="evolution-readiness-golden-eval-confidence-blocking">
+                  Confidence blocking: {goldenEval.confidence.blocking_reasons.join("; ")}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
       {metPreview.length > 0 ? (

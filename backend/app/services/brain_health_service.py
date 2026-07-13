@@ -691,6 +691,7 @@ def _derive_risks(
     dedupe_link_health: dict[str, Any] | None = None,
     archive_outcome_health: dict[str, Any] | None = None,
     evaluation_confidence_health: dict[str, Any] | None = None,
+    golden_eval_gate: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     risks: list[dict[str, Any]] = []
 
@@ -856,6 +857,30 @@ def _derive_risks(
                 }
             )
 
+    if golden_eval_gate:
+        confidence = golden_eval_gate.get("confidence") or {}
+        decision = str(confidence.get("decision") or "")
+        run_id = golden_eval_gate.get("selected_run_id")
+        risk_map = {
+            "missing_evidence": "selected_golden_eval_missing_confidence",
+            "legacy_missing": "legacy_golden_eval_missing_confidence",
+            "untrusted": "selected_golden_eval_untrusted",
+            "invalid_structured_output": "selected_golden_eval_invalid_output",
+            "failed_calibration": "selected_golden_eval_failed_calibration",
+            "inconsistent_linkage": "selected_golden_eval_inconsistent_linkage",
+        }
+        if decision in risk_map:
+            risks.append(
+                {
+                    "kind": risk_map[decision],
+                    "label": f"Golden Eval confidence: {decision.replace('_', ' ')}",
+                    "detail": "; ".join(confidence.get("blocking_reasons") or [])
+                    or f"Selected run {run_id} confidence decision is {decision}.",
+                    "severity": "watch",
+                    "resource_id": run_id,
+                }
+            )
+
     return risks[:15]
 
 
@@ -898,6 +923,13 @@ def build_brain_health(
     learning_health = _build_learning_health(sqlite)
 
     readiness = load_readiness_for_influence(sqlite, kuzu_conn, agent_id)
+    agent_stage_row = sqlite.execute(
+        "SELECT evolution_stage FROM agents WHERE id = ?", (agent_id,)
+    ).fetchone()
+    current_stage = str(agent_stage_row["evolution_stage"]) if agent_stage_row else "Hatchling"
+    from app.services.evolution_golden_eval_gate_service import build_evolution_golden_eval_gate
+
+    golden_eval_gate = build_evolution_golden_eval_gate(sqlite, current_stage=current_stage)
     dedupe_link_health = build_dedupe_link_health_from_readiness(readiness)
     archive_reviews = build_skill_archive_outcome_reviews(sqlite, kuzu_conn, agent_id)
     archive_outcome_health = build_archive_outcome_health_from_reviews(archive_reviews)
@@ -925,6 +957,7 @@ def build_brain_health(
         dedupe_link_health=dedupe_link_health,
         archive_outcome_health=archive_outcome_health,
         evaluation_confidence_health=evaluation_confidence_health,
+        golden_eval_gate=golden_eval_gate,
     )
 
     missing_signals: list[str] = []

@@ -477,6 +477,27 @@ export function fetchAgentSummary(): Promise<AgentSummaryResponse> {
   return fetchJson<AgentSummaryResponse>("/api/agent/summary");
 }
 
+export type EvolutionGoldenEvalConfidenceSummary = {
+  decision: string;
+  satisfied: boolean;
+  evidence_id?: string | null;
+  provider_id?: string | null;
+  model_id?: string | null;
+  model_name?: string | null;
+  evaluator_agent_id?: string | null;
+  reliability_status?: string | null;
+  reliability_score?: number | null;
+  calibration_status?: string | null;
+  structured_output_valid?: boolean;
+  schema_validation_status?: string | null;
+  fallback_used?: boolean;
+  retry_count?: number;
+  missing_fields: string[];
+  blocking_reasons: string[];
+  warnings: string[];
+  source_fingerprint?: string | null;
+};
+
 export type EvolutionGoldenEvalGateSummary = {
   classification: string;
   gate_status: string;
@@ -502,6 +523,7 @@ export type EvolutionGoldenEvalGateSummary = {
   policy: Record<string, unknown>;
   selection_reasons: string[];
   rejected_candidate_runs: Array<{ run_id: string; reason: string }>;
+  confidence?: EvolutionGoldenEvalConfidenceSummary | null;
 };
 
 export type EvolutionBrainHealthGateSummary = {

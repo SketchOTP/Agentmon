@@ -132,6 +132,10 @@ def _insert_golden_run(
     results_json: str | None = None,
     completed_at: str | None = None,
     calibrate: bool = True,
+    persist_pece: bool = True,
+    structured_output_valid: bool = True,
+    fallback_used: bool = False,
+    retry_count: int = 0,
 ) -> None:
     started = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
     completed = completed_at or datetime.now(UTC).isoformat()
@@ -162,6 +166,23 @@ def _insert_golden_run(
             sqlite,
             run_id=run_id,
             reliability_score=reliability_score,
+        )
+    if persist_pece and status == "completed" and resolved_provider:
+        from app.services.provider_evaluator_confidence_evidence_service import (
+            ProviderEvaluatorConfidenceEvidenceService,
+        )
+
+        ProviderEvaluatorConfidenceEvidenceService(sqlite).persist_golden_eval_run(
+            run_id=run_id,
+            provider_id=resolved_provider,
+            model_name=model_name,
+            reliability_score=reliability_score,
+            fixtures_passed=fixtures_passed,
+            fixtures_total=fixtures_total,
+            structured_output_valid=structured_output_valid,
+            fallback_used=fallback_used,
+            retry_count=retry_count,
+            observed_at=completed if status == "completed" else None,
         )
 
 

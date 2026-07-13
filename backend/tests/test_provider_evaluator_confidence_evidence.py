@@ -310,6 +310,19 @@ def test_golden_eval_gate_unchanged_after_evidence_inspection(client: TestClient
         (run_id, provider_id, _all_category_results(), now, now),
     )
     _persist_calibration(sqlite, run_id=run_id, reliability_score=0.95)
+    from app.services.provider_evaluator_confidence_evidence_service import (
+        ProviderEvaluatorConfidenceEvidenceService,
+    )
+
+    ProviderEvaluatorConfidenceEvidenceService(sqlite).persist_golden_eval_run(
+        run_id=run_id,
+        provider_id=provider_id,
+        model_name="test-model",
+        reliability_score=0.95,
+        fixtures_passed=17,
+        fixtures_total=17,
+        structured_output_valid=True,
+    )
     sqlite.commit()
     kuzu = client.app.state.kuzu
     before = evaluate_evolution_readiness(sqlite, kuzu, agent_id)

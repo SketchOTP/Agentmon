@@ -18,6 +18,27 @@ class EvolutionBrainHealthProvenanceItem(BaseModel):
     reason: str | None = None
 
 
+class EvolutionGoldenEvalConfidenceSummary(BaseModel):
+    decision: str
+    satisfied: bool
+    evidence_id: str | None = None
+    provider_id: str | None = None
+    model_id: str | None = None
+    model_name: str | None = None
+    evaluator_agent_id: str | None = None
+    reliability_status: str | None = None
+    reliability_score: float | None = None
+    calibration_status: str | None = None
+    structured_output_valid: bool = False
+    schema_validation_status: str | None = None
+    fallback_used: bool = False
+    retry_count: int = 0
+    missing_fields: list[str] = Field(default_factory=list)
+    blocking_reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source_fingerprint: str | None = None
+
+
 class EvolutionGoldenEvalGateSummary(BaseModel):
     classification: str = Field(
         default="integrated",
@@ -48,6 +69,7 @@ class EvolutionGoldenEvalGateSummary(BaseModel):
     policy: dict[str, Any] = Field(default_factory=dict)
     selection_reasons: list[str] = Field(default_factory=list)
     rejected_candidate_runs: list[dict[str, str]] = Field(default_factory=list)
+    confidence: EvolutionGoldenEvalConfidenceSummary | None = None
 
 
 class EvolutionBrainHealthGateSummary(BaseModel):

@@ -637,6 +637,12 @@ def audit_golden_eval(readiness: dict[str, Any], source: dict[str, Any]) -> dict
             reasons.append(f"Golden Eval gate_status={golden_gate['gate_status']}.")
         if golden_gate.get("selected_run_id"):
             reasons.append(f"selected_run_id={golden_gate['selected_run_id']}.")
+        golden_confidence = golden_gate.get("confidence") or {}
+        if golden_confidence.get("decision"):
+            reasons.append(
+                f"Golden Eval confidence decision={golden_confidence['decision']} "
+                f"(evidence_id={golden_confidence.get('evidence_id')})."
+            )
     elif source.get("reliability_score") is not None and float(source["reliability_score"]) < RELIABILITY_TRUST_MIN:
         classification = "untrusted"
         observed = "informational_only" if not requirements else "supporting_signal"
@@ -978,6 +984,13 @@ def audit_provider_evaluator_confidence(
     persisted = bool(value.get("evaluator_confidence_persisted"))
     evidence_count = int(value.get("evaluation_evidence_count") or 0)
     legacy_missing = int(value.get("legacy_evaluation_missing_evidence_count") or 0)
+    golden_gate = readiness.get("golden_eval") or {}
+    golden_confidence = golden_gate.get("confidence") or {}
+    golden_consumes_confidence = bool(
+        isinstance(golden_gate, dict)
+        and golden_gate.get("classification") == "integrated"
+        and golden_confidence.get("evidence_id")
+    )
 
     reasons: list[str] = []
 
@@ -985,12 +998,22 @@ def audit_provider_evaluator_confidence(
         classification = "missing"
         observed = "not_connected"
         reasons.append("No provider/evaluator confidence evidence persisted yet.")
-    elif blockers or requirements:
+    elif golden_consumes_confidence:
         classification = "partial"
-        observed = "not_connected"
+        observed = "blocking_gate"
         reasons.append(
-            "Confidence evidence source exists but evolution readiness does not consume it yet."
+            "Golden Eval readiness consumes authoritative PECE trust evidence."
         )
+        reasons.append(
+            f"Golden Eval confidence decision={golden_confidence.get('decision')}."
+        )
+        reasons.append(
+            "Task Evaluator and Truth Auditor readiness paths do not yet consume PECE."
+        )
+        if legacy_missing > 0:
+            reasons.append(
+                f"{legacy_missing} legacy evaluation record(s) still lack provenance."
+            )
     elif evidence_count > 0:
         classification = "partial"
         observed = "not_connected"
@@ -1000,7 +1023,7 @@ def audit_provider_evaluator_confidence(
             )
         else:
             reasons.append(
-                "Authoritative confidence evidence persisted; not yet wired into readiness gates."
+                "Authoritative confidence evidence persisted; not yet wired into all readiness gates."
             )
     else:
         classification = "missing"
@@ -1013,8 +1036,8 @@ def audit_provider_evaluator_confidence(
         intended_role=intended,
         observed_role=observed,
         source=source,
-        readiness_field=None,
-        readiness_value=None,
+        readiness_field="golden_eval.confidence.decision" if golden_consumes_confidence else None,
+        readiness_value=golden_confidence.get("decision") if golden_consumes_confidence else None,
         blockers=blockers,
         requirements=requirements,
         provenance_present=persisted,

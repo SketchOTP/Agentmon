@@ -426,6 +426,28 @@ def _build_risk_signals(
                 }
             )
 
+    golden_confidence = golden_gate.get("confidence") or {}
+    conf_decision = str(golden_confidence.get("decision") or "")
+    conf_run = golden_gate.get("selected_run_id")
+    conf_risk_map = {
+        "missing_evidence": "selected_golden_eval_missing_confidence",
+        "legacy_missing": "legacy_golden_eval_missing_confidence",
+        "untrusted": "selected_golden_eval_untrusted",
+        "invalid_structured_output": "selected_golden_eval_invalid_output",
+        "failed_calibration": "selected_golden_eval_failed_calibration",
+        "inconsistent_linkage": "selected_golden_eval_inconsistent_linkage",
+    }
+    if conf_decision in conf_risk_map:
+        signals.append(
+            {
+                "kind": conf_risk_map[conf_decision],
+                "label": f"Golden eval confidence: {conf_decision.replace('_', ' ')}",
+                "detail": "; ".join(golden_confidence.get("blocking_reasons") or [])
+                or f"Selected run {conf_run} confidence is {conf_decision}.",
+                "resource_id": conf_run,
+            }
+        )
+
     for missing in readiness.get("missing_signals") or []:
         label = str(missing)
         if label in {"brain_health", "golden_eval_status"}:
@@ -456,7 +478,7 @@ def _build_risk_signals(
     golden_missing = int(
         confidence_summary.get("golden_eval_runs_missing_confidence_count") or 0
     )
-    if golden_missing > 0:
+    if golden_missing > 0 and conf_decision not in {"missing_evidence", "legacy_missing"}:
         signals.append(
             {
                 "kind": "missing_signal",
