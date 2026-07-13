@@ -20,6 +20,8 @@ import {
   type SkillArchiveProposalsResponse,
   type SkillArchiveOutcomeReviewsResponse,
   type EvolutionSignalIntegrationAuditResponse,
+  type ProviderEvaluatorConfidenceEvidenceResponse,
+  fetchProviderEvaluatorConfidenceEvidence,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
@@ -51,6 +53,7 @@ import DedupeLinkReadinessPanel from "@/components/DedupeLinkReadinessPanel";
 import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel";
 import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
 import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegrationPanel";
+import EvaluationTrustEvidencePanel from "@/components/EvaluationTrustEvidencePanel";
 
 import "./summary.css";
 
@@ -167,6 +170,8 @@ export default function AgentSummaryPage() {
     useState<SkillArchiveOutcomeReviewsResponse | null>(null);
   const [signalIntegrationAudit, setSignalIntegrationAudit] =
     useState<EvolutionSignalIntegrationAuditResponse | null>(null);
+  const [evaluationTrustEvidence, setEvaluationTrustEvidence] =
+    useState<ProviderEvaluatorConfidenceEvidenceResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -186,6 +191,10 @@ export default function AgentSummaryPage() {
   const [archiveOutcomeReviewsError, setArchiveOutcomeReviewsError] = useState<string | null>(null);
   const [signalIntegrationAuditLoading, setSignalIntegrationAuditLoading] = useState(true);
   const [signalIntegrationAuditError, setSignalIntegrationAuditError] = useState<string | null>(null);
+  const [evaluationTrustEvidenceLoading, setEvaluationTrustEvidenceLoading] = useState(true);
+  const [evaluationTrustEvidenceError, setEvaluationTrustEvidenceError] = useState<string | null>(
+    null,
+  );
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -213,6 +222,7 @@ export default function AgentSummaryPage() {
     setSkillArchiveProposalsLoading(true);
     setArchiveOutcomeReviewsLoading(true);
     setSignalIntegrationAuditLoading(true);
+    setEvaluationTrustEvidenceLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -223,6 +233,7 @@ export default function AgentSummaryPage() {
     setSkillArchiveProposalsError(null);
     setArchiveOutcomeReviewsError(null);
     setSignalIntegrationAuditError(null);
+    setEvaluationTrustEvidenceError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -320,6 +331,16 @@ export default function AgentSummaryPage() {
       setSignalIntegrationAudit(null);
     } finally {
       setSignalIntegrationAuditLoading(false);
+    }
+    try {
+      setEvaluationTrustEvidence(await fetchProviderEvaluatorConfidenceEvidence({ limit: 20 }));
+    } catch (err) {
+      setEvaluationTrustEvidenceError(
+        err instanceof Error ? err.message : "Failed to load evaluation trust evidence",
+      );
+      setEvaluationTrustEvidence(null);
+    } finally {
+      setEvaluationTrustEvidenceLoading(false);
     }
   }, []);
 
@@ -553,6 +574,11 @@ export default function AgentSummaryPage() {
               data={signalIntegrationAudit}
               loading={signalIntegrationAuditLoading}
               error={signalIntegrationAuditError}
+            />
+            <EvaluationTrustEvidencePanel
+              data={evaluationTrustEvidence}
+              loading={evaluationTrustEvidenceLoading}
+              error={evaluationTrustEvidenceError}
             />
             <AvatarEvolutionGenomePanel
               review={avatarGenomeReview}

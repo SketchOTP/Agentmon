@@ -31,6 +31,9 @@ from app.services.avatar_image_regeneration_service import (
     avatar_evolution_image_to_response,
     review_avatar_evolution_image,
 )
+from app.schemas.provider_evaluator_confidence import (
+    ProviderEvaluatorConfidenceEvidenceResponse,
+)
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
 from app.schemas.evolution_signal_integration_audit import (
     EvolutionSignalIntegrationAuditResponse,
@@ -86,6 +89,9 @@ from app.services.evolution_governance_service import (
     review_agent_evolution,
 )
 from app.services.evolution_readiness_service import evaluate_evolution_readiness
+from app.services.provider_evaluator_confidence_evidence_service import (
+    ProviderEvaluatorConfidenceEvidenceService,
+)
 from app.services.evolution_signal_integration_audit_service import (
     build_evolution_signal_integration_audit,
 )
@@ -424,6 +430,44 @@ def brain_health(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return BrainHealthResponse(**payload)
+
+
+@router.get(
+    "/provider-evaluator-confidence-evidence",
+    response_model=ProviderEvaluatorConfidenceEvidenceResponse,
+)
+def provider_evaluator_confidence_evidence(
+    evaluation_type: str | None = None,
+    evaluation_id: str | None = None,
+    task_id: str | None = None,
+    golden_eval_run_id: str | None = None,
+    provider_id: str | None = None,
+    model_id: str | None = None,
+    reliability_status: str | None = None,
+    schema_validation_status: str | None = None,
+    limit: int = 50,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> ProviderEvaluatorConfidenceEvidenceResponse:
+    """Read-only evaluation trust evidence inspection — no writes or provider calls."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    service = ProviderEvaluatorConfidenceEvidenceService(sqlite)
+    payload = service.list_evidence(
+        evaluation_type=evaluation_type,
+        evaluation_id=evaluation_id,
+        task_id=task_id,
+        golden_eval_run_id=golden_eval_run_id,
+        provider_id=provider_id,
+        model_id=model_id,
+        reliability_status=reliability_status,
+        schema_validation_status=schema_validation_status,
+        limit=limit,
+    )
+    return ProviderEvaluatorConfidenceEvidenceResponse(**payload)
 
 
 @router.get("/brain-repair-proposals", response_model=BrainRepairProposalsResponse)

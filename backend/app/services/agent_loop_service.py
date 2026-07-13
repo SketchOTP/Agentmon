@@ -22,8 +22,11 @@ from app.schemas.validation_schemas import (
     UnknownExtractionResult,
 )
 from app.db.kuzudb import sync_task_to_kuzu
-from app.services.provider_service import ProviderService, StructuredOutputError
+from app.services.provider_service import ProviderService, StructuredOutputError, StructuredOutputTrace
 from app.services.golden_eval_service import GoldenEvalService
+from app.services.provider_evaluator_confidence_evidence_service import (
+    ProviderEvaluatorConfidenceEvidenceService,
+)
 from app.schemas.moves import MoveSkill, MoveSkillUsage
 from app.services.autonomous_move_selector_service import select_moves_autonomously
 from app.services.move_lifecycle_proposal_service import compute_move_lifecycle_proposal
@@ -353,17 +356,20 @@ class AgentLoopService:
         )
         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
+        eval_trace = StructuredOutputTrace()
+        truth_trace = StructuredOutputTrace()
         eval_result, truth_result, unknown_result = await asyncio.gather(
-            asyncio.to_thread(self._run_evaluator, provider, prompt, main_output),
-            asyncio.to_thread(self._run_truth_auditor, provider, prompt, main_output),
+            asyncio.to_thread(
+                self._run_evaluator, provider, prompt, main_output, eval_trace
+            ),
+            asyncio.to_thread(
+                self._run_truth_auditor, provider, prompt, main_output, truth_trace
+            ),
             asyncio.to_thread(self._run_unknown_extractor, provider, prompt, main_output),
             return_exceptions=True,
         )
 
         evaluation_status = "scored"
-        # intentional orchestration branches: gather(return_exceptions=True) may
-        # surface StructuredOutputError; clear only after typed catch (never from
-        # provider returning None). Downstream guards skip score/XP/persist.
         if isinstance(eval_result, StructuredOutputError):
             logger.warning(
                 "Evaluator structured output failed provider=%s schema=%s: %s",
@@ -425,6 +431,8 @@ class AgentLoopService:
         penalty_xp = 0
         evaluator_score = 0
 
+        evidence_service = ProviderEvaluatorConfidenceEvidenceService(self._sqlite)
+
         if eval_result is not None:
             evaluation_id = str(uuid.uuid4())
             evaluator_score = eval_result.total_score
@@ -449,6 +457,25 @@ class AgentLoopService:
                     completed_at,
                 ),
             )
+            evidence_service.persist_from_structured_trace(
+                evaluation_type="task_evaluator",
+                evaluation_id=evaluation_id,
+                task_id=task_id,
+                evaluator_agent_id="task_evaluator",
+                trace=eval_trace,
+                observed_at=completed_at,
+            )
+        elif evaluation_status == "unscorable":
+            failed_eval_id = f"unscorable-{attempt_id}"
+            evidence_service.persist_from_structured_trace(
+                evaluation_type="task_evaluator",
+                evaluation_id=failed_eval_id,
+                task_id=task_id,
+                evaluator_agent_id="task_evaluator",
+                trace=eval_trace,
+                observed_at=completed_at,
+                metadata={"attempt_id": attempt_id, "blocked_mutation": True},
+            )
 
         if truth_result is not None:
             truth_audit_id = str(uuid.uuid4())
@@ -472,6 +499,25 @@ class AgentLoopService:
                     truth_result.model_dump_json(),
                     completed_at,
                 ),
+            )
+            evidence_service.persist_from_structured_trace(
+                evaluation_type="truth_auditor",
+                evaluation_id=truth_audit_id,
+                task_id=task_id,
+                evaluator_agent_id="truth_auditor",
+                trace=truth_trace,
+                observed_at=completed_at,
+            )
+        elif truth_result is None and truth_trace.schema_validation_status == "invalid":
+            failed_truth_id = f"unscorable-truth-{attempt_id}"
+            evidence_service.persist_from_structured_trace(
+                evaluation_type="truth_auditor",
+                evaluation_id=failed_truth_id,
+                task_id=task_id,
+                evaluator_agent_id="truth_auditor",
+                trace=truth_trace,
+                observed_at=completed_at,
+                metadata={"attempt_id": attempt_id, "blocked_mutation": True},
             )
 
         unknown_ids: list[str] = []
@@ -866,7 +912,11 @@ class AgentLoopService:
         return self._providers.chat_completion(provider, messages)
 
     def _run_evaluator(
-        self, provider: dict[str, Any], prompt: str, output: str
+        self,
+        provider: dict[str, Any],
+        prompt: str,
+        output: str,
+        trace: StructuredOutputTrace | None = None,
     ) -> EvaluationResult:
         user_prompt = (
             f"Task prompt:\n{prompt}\n\nAgent response:\n{output}\n\n"
@@ -874,15 +924,27 @@ class AgentLoopService:
             f"{verdict_from_score(0)} (recompute from your scores)."
         )
         return self._providers.request_structured_output(
-            provider, "EvaluationResult", user_prompt, system_prompt=_EVALUATOR_SYSTEM
+            provider,
+            "EvaluationResult",
+            user_prompt,
+            system_prompt=_EVALUATOR_SYSTEM,
+            trace=trace,
         )
 
     def _run_truth_auditor(
-        self, provider: dict[str, Any], prompt: str, output: str
+        self,
+        provider: dict[str, Any],
+        prompt: str,
+        output: str,
+        trace: StructuredOutputTrace | None = None,
     ) -> TruthAuditResult:
         user_prompt = f"Task prompt:\n{prompt}\n\nAgent response:\n{output}"
         return self._providers.request_structured_output(
-            provider, "TruthAuditResult", user_prompt, system_prompt=_TRUTH_SYSTEM
+            provider,
+            "TruthAuditResult",
+            user_prompt,
+            system_prompt=_TRUTH_SYSTEM,
+            trace=trace,
         )
 
     def _run_unknown_extractor(

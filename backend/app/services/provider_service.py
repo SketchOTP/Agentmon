@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import sqlite3
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable
 from urllib import error as urlerror
@@ -85,6 +87,34 @@ class StructuredOutputParserError(StructuredOutputError):
 
 class StructuredOutputValidationError(StructuredOutputError):
     """Parsed JSON failed schema validation."""
+
+
+@dataclass
+class StructuredOutputTrace:
+    structured_output_requested: bool = True
+    structured_output_valid: bool = False
+    schema_validation_status: str = "unknown"
+    provider_id: str | None = None
+    model_id: str | None = None
+    model_name: str | None = None
+    provider_role: str | None = None
+    provider_capability_tier: str | None = None
+    requested_provider_id: str | None = None
+    fallback_used: bool = False
+    retry_count: int = 0
+    output_fingerprint: str = ""
+
+
+def _output_fingerprint(value: Any) -> str:
+    if hasattr(value, "model_dump_json"):
+        raw = value.model_dump_json()
+    elif isinstance(value, dict):
+        raw = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+    elif value is None:
+        raw = ""
+    else:
+        raw = str(value)
+    return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
 def _default_http_post(
@@ -630,6 +660,28 @@ class ProviderService:
             raise ValueError("structured chat response must be a JSON object")
         return data
 
+    def _fill_trace_provider(
+        self,
+        trace: StructuredOutputTrace,
+        provider: dict[str, Any],
+    ) -> None:
+        trace.provider_id = provider.get("id")
+        trace.model_name = provider.get("default_model") or "local-model"
+        trace.model_id = trace.model_name
+        trace.provider_role = provider.get("provider_role")
+        tests = self.list_capability_tests(limit=20)
+        probe = next(
+            (
+                t
+                for t in tests
+                if t["provider_id"] == provider.get("id")
+                and t["test_name"] == "chat_capability_probe"
+                and t["passed"]
+            ),
+            None,
+        )
+        trace.provider_capability_tier = (probe or {}).get("capability_tier")
+
     def _structured_output_attempt(
         self,
         provider: dict[str, Any],
@@ -637,6 +689,7 @@ class ProviderService:
         messages: list[dict[str, str]],
         *,
         max_retries: int = STRUCTURED_OUTPUT_MAX_RETRIES,
+        trace: StructuredOutputTrace | None = None,
     ) -> Any:
         provider_id = provider.get("id")
         attempt_timeout = min(
@@ -685,7 +738,14 @@ class ProviderService:
                     raise last_error from exc
                 continue
             try:
-                return validate_structured_output(schema_name, payload)
+                validated = validate_structured_output(schema_name, payload)
+                if trace is not None:
+                    self._fill_trace_provider(trace, provider)
+                    trace.structured_output_valid = True
+                    trace.schema_validation_status = "valid"
+                    trace.retry_count = attempt
+                    trace.output_fingerprint = _output_fingerprint(validated)
+                return validated
             except ValidationError as exc:
                 last_error = StructuredOutputValidationError(
                     str(exc),
@@ -737,7 +797,11 @@ class ProviderService:
         *,
         system_prompt: str = "",
         max_retries: int | None = None,
+        trace: StructuredOutputTrace | None = None,
     ) -> Any:
+        if trace is not None:
+            trace.structured_output_requested = True
+            trace.requested_provider_id = provider.get("id")
         if max_retries is None:
             retries = STRUCTURED_OUTPUT_MAX_RETRIES
         else:
@@ -750,11 +814,15 @@ class ProviderService:
         last_error: StructuredOutputError | None = None
         try:
             return self._structured_output_attempt(
-                provider, schema_name, messages, max_retries=retries
+                provider, schema_name, messages, max_retries=retries, trace=trace
             )
         except StructuredOutputError as exc:
             last_error = exc
             last_error.retryable = False
+            if trace is not None:
+                self._fill_trace_provider(trace, provider)
+                trace.structured_output_valid = False
+                trace.schema_validation_status = "invalid"
 
         fallback = self.get_strongest_chat_provider(exclude_id=provider["id"])
         if fallback is None:
@@ -771,12 +839,22 @@ class ProviderService:
         if system_prompt:
             fallback_messages.append({"role": "system", "content": system_prompt})
         fallback_messages.append({"role": "user", "content": user_prompt})
+        if trace is not None:
+            trace.fallback_used = True
         try:
             return self._structured_output_attempt(
-                fallback, schema_name, fallback_messages, max_retries=retries
+                fallback,
+                schema_name,
+                fallback_messages,
+                max_retries=retries,
+                trace=trace,
             )
         except StructuredOutputError as exc:
             exc.retryable = False
+            if trace is not None:
+                self._fill_trace_provider(trace, fallback)
+                trace.structured_output_valid = False
+                trace.schema_validation_status = "invalid"
             raise exc from last_error
 
     def provider_status_summary(self) -> dict[str, Any]:

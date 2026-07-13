@@ -75,6 +75,84 @@ const mockEvolutionReadiness = {
   inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
 };
 
+const mockEvaluationTrustEvidence = {
+  records: [
+    {
+      evidence_id: "pece_test1",
+      evaluation_type: "task_evaluator",
+      evaluation_id: "eval-1",
+      task_id: "task-1",
+      golden_eval_run_id: "ger-1",
+      evaluator_agent_id: "task_evaluator",
+      provider_id: "default_chat",
+      model_id: "local-model",
+      model_name: "local-model",
+      provider_role: "chat",
+      provider_capability_tier: "B",
+      structured_output_requested: true,
+      structured_output_valid: true,
+      schema_validation_status: "valid",
+      runtime_confidence: null,
+      reliability_status: "watch",
+      reliability_score: 0.72,
+      calibration_status: "missing",
+      calibration_reference: null,
+      fallback_used: false,
+      retry_count: 0,
+      evidence_source: "runtime_observation",
+      missing_fields: ["runtime_confidence"],
+      metadata: {},
+      output_fingerprint: "abc",
+      observed_at: "2026-07-12T00:00:00Z",
+      created_at: "2026-07-12T00:00:00Z",
+      schema_version: "1",
+      legacy_status: null,
+    },
+    {
+      evidence_id: "pece_legacy_test",
+      evaluation_type: "task_evaluator",
+      evaluation_id: "legacy-eval",
+      task_id: "legacy-task",
+      golden_eval_run_id: null,
+      evaluator_agent_id: null,
+      provider_id: null,
+      model_id: null,
+      model_name: null,
+      provider_role: null,
+      provider_capability_tier: null,
+      structured_output_requested: false,
+      structured_output_valid: false,
+      schema_validation_status: "missing",
+      runtime_confidence: null,
+      reliability_status: "missing",
+      reliability_score: null,
+      calibration_status: "missing",
+      calibration_reference: null,
+      fallback_used: false,
+      retry_count: 0,
+      evidence_source: "legacy_missing",
+      missing_fields: ["provider_id", "model_name"],
+      metadata: {},
+      output_fingerprint: "",
+      observed_at: "2026-01-01T00:00:00Z",
+      created_at: "2026-01-01T00:00:00Z",
+      schema_version: "1",
+      legacy_status: "legacy_missing",
+    },
+  ],
+  total: 2,
+  summary: {
+    evaluation_evidence_count: 1,
+    evaluations_missing_confidence_count: 1,
+    untrusted_evaluation_count: 0,
+    invalid_structured_evaluation_count: 0,
+    legacy_evaluation_missing_evidence_count: 1,
+    golden_eval_runs_missing_confidence_count: 0,
+  },
+  inspection_note:
+    "Read-only evaluation trust evidence inspection. No trust overrides or mutations.",
+};
+
 function mockEvolutionSignalIntegrationAudit(overrides?: {
   goldenClassification?: string;
   brainClassification?: string;
@@ -285,24 +363,28 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
       },
       {
         signal: "provider_evaluator_confidence",
-        classification: "missing",
+        classification: "partial",
         intended_role: "supporting_signal",
         observed_role: "not_connected",
         source: {
-          service: "evaluations",
-          available: false,
-          table_or_graph: "evaluations",
-          record_ids: [],
-          aggregation_id: "eval_conf_test",
-          value: { evaluation_count: 0, evaluator_confidence_persisted: false },
-          generated_at: null,
+          service: "provider_evaluator_confidence_evidence_service",
+          available: true,
+          table_or_graph: "provider_evaluator_confidence_evidence",
+          record_ids: ["pece_test1"],
+          aggregation_id: "pece_test",
+          value: {
+            evaluation_evidence_count: 1,
+            evaluator_confidence_persisted: true,
+            legacy_evaluation_missing_evidence_count: 1,
+          },
+          generated_at: "2026-07-12T00:00:00Z",
           freshness_window_days: null,
-          authoritative: false,
+          authoritative: true,
         },
         readiness_input: { field: null, value: null, blocker_references: [], requirement_references: [] },
-        provenance_present: false,
+        provenance_present: true,
         fresh: null,
-        reasons: ["Evaluator confidence is not persisted on evaluations records."],
+        reasons: ["Authoritative evidence persisted; not yet wired into readiness gates."],
         mutation_allowed: false,
       },
     ],
@@ -3128,6 +3210,13 @@ test.describe("Evolution Signal Integration panel", () => {
         body: JSON.stringify(mockSkillArchiveOutcomeReviews()),
       }),
     );
+    await page.route("**/api/agent/provider-evaluator-confidence-evidence**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(mockEvaluationTrustEvidence),
+      }),
+    );
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -3309,5 +3398,27 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/mark healthy/i);
     await expect(panel).not.toContainText(/repair and evolve/i);
     await expect(panel).not.toContainText(/force readiness/i);
+  });
+
+  test("agent summary renders evaluation trust evidence without forbidden controls", async ({
+    page,
+  }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/agent-summary");
+    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
+    const panel = page.getByTestId("evaluation-trust-evidence-panel");
+    await expect(panel).toBeVisible();
+    const record = panel.getByTestId("evaluation-trust-record-pece_test1");
+    await expect(record.getByText("default_chat")).toBeVisible();
+    await expect(record.getByText("local-model")).toBeVisible();
+    await expect(record.locator("dd").filter({ hasText: "task_evaluator" }).first()).toBeVisible();
+    await expect(record.locator("dd").filter({ hasText: "watch" }).first()).toBeVisible();
+    await expect(panel.getByText("legacy_missing").first()).toBeVisible();
+    await expect(record.getByText("ger-1")).toBeVisible();
+    await expect(page.getByTestId("evolution-signal-classification-provider_evaluator_confidence")).toContainText(
+      "partial",
+    );
+    await expect(page.getByRole("button", { name: /mark trusted/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /rerun evaluation/i })).toHaveCount(0);
   });
 });

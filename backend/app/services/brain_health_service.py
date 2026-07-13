@@ -648,6 +648,37 @@ def _build_learning_health(sqlite: sqlite3.Connection) -> dict[str, Any]:
     }
 
 
+def _build_evaluation_confidence_health(sqlite: sqlite3.Connection) -> dict[str, Any]:
+    from app.services.provider_evaluator_confidence_evidence_service import (
+        ProviderEvaluatorConfidenceEvidenceService,
+    )
+
+    summary = ProviderEvaluatorConfidenceEvidenceService(sqlite).build_summary()
+    missing = int(summary.get("evaluations_missing_confidence_count") or 0)
+    untrusted = int(summary.get("untrusted_evaluation_count") or 0)
+    invalid = int(summary.get("invalid_structured_evaluation_count") or 0)
+    legacy = int(summary.get("legacy_evaluation_missing_evidence_count") or 0)
+    golden_missing = int(summary.get("golden_eval_runs_missing_confidence_count") or 0)
+
+    status = "healthy"
+    if untrusted > 0 or invalid > 0:
+        status = "watch"
+    if missing > 0 and legacy > 0:
+        status = "watch"
+
+    return {
+        "status": status,
+        "evaluation_evidence_count": _metric(summary.get("evaluation_evidence_count", 0)),
+        "evaluations_missing_confidence_count": _metric(missing, status="watch" if missing else "healthy"),
+        "untrusted_evaluation_count": _metric(untrusted, status="watch" if untrusted else "healthy"),
+        "invalid_structured_evaluation_count": _metric(invalid, status="watch" if invalid else "healthy"),
+        "legacy_evaluation_missing_evidence_count": _metric(legacy, status="watch" if legacy else "healthy"),
+        "golden_eval_runs_missing_confidence_count": _metric(
+            golden_missing, status="watch" if golden_missing else "healthy"
+        ),
+    }
+
+
 def _derive_risks(
     *,
     sqlite_health: dict[str, Any],
@@ -659,6 +690,7 @@ def _derive_risks(
     learning_health: dict[str, Any],
     dedupe_link_health: dict[str, Any] | None = None,
     archive_outcome_health: dict[str, Any] | None = None,
+    evaluation_confidence_health: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     risks: list[dict[str, Any]] = []
 
@@ -797,6 +829,33 @@ def _derive_risks(
                 }
             )
 
+    if evaluation_confidence_health:
+        missing = int(
+            evaluation_confidence_health.get("evaluations_missing_confidence_count", {}).get("value")
+            or 0
+        )
+        if missing > 0:
+            risks.append(
+                {
+                    "kind": "evaluation_confidence_missing",
+                    "label": "Evaluations missing confidence evidence",
+                    "detail": f"{missing} governed evaluation(s) lack persisted confidence provenance.",
+                    "severity": "watch",
+                }
+            )
+        untrusted = int(
+            evaluation_confidence_health.get("untrusted_evaluation_count", {}).get("value") or 0
+        )
+        if untrusted > 0:
+            risks.append(
+                {
+                    "kind": "evaluation_confidence_untrusted",
+                    "label": "Untrusted evaluation evidence",
+                    "detail": f"{untrusted} evaluation evidence record(s) marked untrusted or missing reliability.",
+                    "severity": "watch",
+                }
+            )
+
     return risks[:15]
 
 
@@ -842,6 +901,18 @@ def build_brain_health(
     dedupe_link_health = build_dedupe_link_health_from_readiness(readiness)
     archive_reviews = build_skill_archive_outcome_reviews(sqlite, kuzu_conn, agent_id)
     archive_outcome_health = build_archive_outcome_health_from_reviews(archive_reviews)
+    evaluation_confidence_health = _build_evaluation_confidence_health(sqlite)
+    confidence_summary = {
+        key: evaluation_confidence_health[key]["value"]
+        for key in (
+            "evaluation_evidence_count",
+            "evaluations_missing_confidence_count",
+            "untrusted_evaluation_count",
+            "invalid_structured_evaluation_count",
+            "legacy_evaluation_missing_evidence_count",
+            "golden_eval_runs_missing_confidence_count",
+        )
+    }
 
     risks = _derive_risks(
         sqlite_health=sqlite_health,
@@ -853,6 +924,7 @@ def build_brain_health(
         learning_health=learning_health,
         dedupe_link_health=dedupe_link_health,
         archive_outcome_health=archive_outcome_health,
+        evaluation_confidence_health=evaluation_confidence_health,
     )
 
     missing_signals: list[str] = []
@@ -898,6 +970,7 @@ def build_brain_health(
         "learning_health": learning_health,
         "dedupe_link_health": dedupe_link_health,
         "archive_outcome_health": archive_outcome_health,
+        "evaluation_confidence_summary": confidence_summary,
         "bounds": {
             "recent_days": RECENT_DAYS,
             "stale_unknown_days": STALE_UNKNOWN_DAYS,

@@ -630,6 +630,77 @@ export function fetchEvolutionSignalIntegrationAudit(params?: {
   );
 }
 
+export type ProviderEvaluatorConfidenceEvidenceRecord = {
+  evidence_id: string;
+  evaluation_type: string;
+  evaluation_id: string;
+  task_id?: string | null;
+  golden_eval_run_id?: string | null;
+  evaluator_agent_id?: string | null;
+  provider_id?: string | null;
+  model_id?: string | null;
+  model_name?: string | null;
+  provider_role?: string | null;
+  provider_capability_tier?: string | null;
+  structured_output_requested: boolean;
+  structured_output_valid: boolean;
+  schema_validation_status: string;
+  runtime_confidence?: number | null;
+  reliability_status?: string | null;
+  reliability_score?: number | null;
+  calibration_status?: string | null;
+  calibration_reference?: string | null;
+  fallback_used: boolean;
+  retry_count: number;
+  evidence_source: string;
+  missing_fields: string[];
+  metadata: Record<string, unknown>;
+  output_fingerprint: string;
+  observed_at: string;
+  created_at: string;
+  schema_version: string;
+  legacy_status?: string | null;
+};
+
+export type ProviderEvaluatorConfidenceSummary = {
+  evaluation_evidence_count: number;
+  evaluations_missing_confidence_count: number;
+  untrusted_evaluation_count: number;
+  invalid_structured_evaluation_count: number;
+  legacy_evaluation_missing_evidence_count: number;
+  golden_eval_runs_missing_confidence_count: number;
+};
+
+export type ProviderEvaluatorConfidenceEvidenceResponse = {
+  records: ProviderEvaluatorConfidenceEvidenceRecord[];
+  total: number;
+  summary: ProviderEvaluatorConfidenceSummary;
+  inspection_note: string;
+};
+
+export function fetchProviderEvaluatorConfidenceEvidence(params?: {
+  evaluation_type?: string;
+  evaluation_id?: string;
+  task_id?: string;
+  golden_eval_run_id?: string;
+  provider_id?: string;
+  model_id?: string;
+  reliability_status?: string;
+  schema_validation_status?: string;
+  limit?: number;
+}): Promise<ProviderEvaluatorConfidenceEvidenceResponse> {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const query = search.toString();
+  return fetchJson<ProviderEvaluatorConfidenceEvidenceResponse>(
+    `/api/agent/provider-evaluator-confidence-evidence${query ? `?${query}` : ""}`,
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

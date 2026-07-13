@@ -468,43 +468,11 @@ def _collect_evaluator_confidence_source(
     sqlite: sqlite3.Connection,
     agent_id: str,
 ) -> dict[str, Any]:
-    row = sqlite.execute(
-        """
-        SELECT
-            COUNT(*) AS eval_count,
-            COUNT(ta.provider_id) AS provider_attributed,
-            MAX(e.created_at) AS latest
-        FROM task_attempts ta
-        JOIN evaluations e ON e.task_attempt_id = ta.id
-        WHERE ta.agent_id = ?
-        """,
-        (agent_id,),
-    ).fetchone()
-    eval_count = int(row["eval_count"]) if row else 0
-    has_confidence_column = False
-    identity = _stable_digest(
-        {
-            "eval_count": eval_count,
-            "provider_attributed": int(row["provider_attributed"]) if row else 0,
-            "confidence_persisted": has_confidence_column,
-        }
+    from app.services.provider_evaluator_confidence_evidence_service import (
+        ProviderEvaluatorConfidenceEvidenceService,
     )
-    return {
-        "service": "evaluations+task_attempts",
-        "available": eval_count > 0,
-        "table_or_graph": "evaluations",
-        "record_ids": [],
-        "aggregation_id": f"eval_conf_{identity}",
-        "value": {
-            "evaluation_count": eval_count,
-            "provider_attributed_count": int(row["provider_attributed"]) if row else 0,
-            "evaluator_confidence_persisted": has_confidence_column,
-        },
-        "generated_at": row["latest"] if row else None,
-        "freshness_window_days": None,
-        "authoritative": False,
-        "identity": identity,
-    }
+
+    return ProviderEvaluatorConfidenceEvidenceService(sqlite).collect_audit_source(agent_id)
 
 
 def _is_fresh(generated_at: str | None, window_days: int | None) -> bool | None:
@@ -1008,21 +976,32 @@ def audit_provider_evaluator_confidence(
     )
     value = source.get("value") or {}
     persisted = bool(value.get("evaluator_confidence_persisted"))
+    evidence_count = int(value.get("evaluation_evidence_count") or 0)
+    legacy_missing = int(value.get("legacy_evaluation_missing_evidence_count") or 0)
 
     reasons: list[str] = []
 
     if not persisted:
         classification = "missing"
         observed = "not_connected"
-        reasons.append("Evaluator confidence is not persisted on evaluations records.")
+        reasons.append("No provider/evaluator confidence evidence persisted yet.")
     elif blockers or requirements:
-        classification = "integrated"
-        observed = "supporting_signal"
-        reasons.append("Provider/evaluator confidence influences readiness.")
-    elif int(value.get("evaluation_count") or 0) > 0:
         classification = "partial"
-        observed = "informational_only"
-        reasons.append("Evaluations exist but confidence metadata is incomplete.")
+        observed = "not_connected"
+        reasons.append(
+            "Confidence evidence source exists but evolution readiness does not consume it yet."
+        )
+    elif evidence_count > 0:
+        classification = "partial"
+        observed = "not_connected"
+        if legacy_missing > 0:
+            reasons.append(
+                f"Authoritative evidence exists for new evaluations; {legacy_missing} legacy record(s) lack provenance."
+            )
+        else:
+            reasons.append(
+                "Authoritative confidence evidence persisted; not yet wired into readiness gates."
+            )
     else:
         classification = "missing"
         observed = "not_connected"

@@ -21,6 +21,9 @@ from app.schemas.golden_eval import (
 )
 from app.schemas.validation_schemas import EvaluationResult
 from app.services.provider_service import ProviderService, StructuredOutputError
+from app.services.provider_evaluator_confidence_evidence_service import (
+    ProviderEvaluatorConfidenceEvidenceService,
+)
 from app.services.xp_service import reliability_xp_factor
 
 RELIABILITY_STATE_KEY = "evaluator_reliability"
@@ -456,6 +459,19 @@ class GoldenEvalService:
             completed_at=completed_at,
             provider_id=provider["id"],
             model_name=model_name,
+        )
+        structured_output_valid = all(
+            "structured output error" not in str(r.details or "").lower() for r in results
+        )
+        ProviderEvaluatorConfidenceEvidenceService(self._sqlite).persist_golden_eval_run(
+            run_id=run_id,
+            provider_id=provider["id"],
+            model_name=model_name,
+            reliability_score=reliability,
+            fixtures_passed=passed,
+            fixtures_total=total,
+            structured_output_valid=structured_output_valid,
+            observed_at=completed_at,
         )
         self._sqlite.commit()
 

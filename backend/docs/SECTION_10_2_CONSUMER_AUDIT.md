@@ -62,6 +62,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/evolution_readiness_service.py`
 - `app/services/evolution_brain_health_gate_service.py`
 - `app/services/evolution_golden_eval_gate_service.py`
+- `app/services/provider_evaluator_confidence_evidence_service.py`
 - `app/services/evolution_signal_integration_audit_service.py`
 - `app/services/living_state_service.py`
 - `app/services/brain_health_service.py`
@@ -103,6 +104,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evolution_readiness.py`
 - `tests/test_evolution_brain_health_gate.py`
 - `tests/test_evolution_golden_eval_gate.py`
+- `tests/test_provider_evaluator_confidence_evidence.py`
 - `tests/test_evolution_signal_integration_audit.py`
 - `tests/test_living_state.py`
 - `tests/test_brain_health.py`

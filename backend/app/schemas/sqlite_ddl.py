@@ -393,8 +393,48 @@ CREATE TABLE IF NOT EXISTS golden_eval_runs (
     results_json TEXT NOT NULL DEFAULT '[]',
     started_at TEXT NOT NULL,
     completed_at TEXT,
+    confidence_evidence_id TEXT,
     FOREIGN KEY (provider_id) REFERENCES provider_configs(id)
 );
+"""
+
+PROVIDER_EVALUATOR_CONFIDENCE_EVIDENCE_DDL = """
+CREATE TABLE IF NOT EXISTS provider_evaluator_confidence_evidence (
+    evidence_id TEXT PRIMARY KEY,
+    evaluation_type TEXT NOT NULL,
+    evaluation_id TEXT NOT NULL,
+    task_id TEXT,
+    golden_eval_run_id TEXT,
+    evaluator_agent_id TEXT,
+    provider_id TEXT,
+    model_id TEXT,
+    model_name TEXT,
+    provider_role TEXT,
+    provider_capability_tier TEXT,
+    structured_output_requested INTEGER NOT NULL DEFAULT 0,
+    structured_output_valid INTEGER NOT NULL DEFAULT 0,
+    schema_validation_status TEXT NOT NULL DEFAULT 'unknown',
+    runtime_confidence REAL,
+    reliability_status TEXT,
+    reliability_score REAL,
+    calibration_status TEXT,
+    calibration_reference TEXT,
+    fallback_used INTEGER NOT NULL DEFAULT 0,
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    evidence_source TEXT NOT NULL DEFAULT 'runtime_observation',
+    missing_fields_json TEXT NOT NULL DEFAULT '[]',
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    output_fingerprint TEXT NOT NULL DEFAULT '',
+    observed_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE INDEX IF NOT EXISTS idx_pece_evaluation
+    ON provider_evaluator_confidence_evidence(evaluation_type, evaluation_id);
+CREATE INDEX IF NOT EXISTS idx_pece_golden_run
+    ON provider_evaluator_confidence_evidence(golden_eval_run_id);
+CREATE INDEX IF NOT EXISTS idx_pece_task
+    ON provider_evaluator_confidence_evidence(task_id);
 """
 
 CORE_DDL: tuple[str, ...] = (
@@ -419,6 +459,7 @@ CORE_DDL: tuple[str, ...] = (
     BACKUPS_DDL,
     GOLDEN_FIXTURES_DDL,
     GOLDEN_EVAL_RUNS_DDL,
+    PROVIDER_EVALUATOR_CONFIDENCE_EVIDENCE_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )
@@ -742,6 +783,7 @@ SQLITE_FORWARD_MIGRATIONS: tuple[tuple[str, str, str], ...] = (
     ("provider_configs", "max_retries", "INTEGER NOT NULL DEFAULT 2"),
     ("provider_capability_tests", "latency_ms", "REAL"),
     ("provider_capability_tests", "capability_tier", "TEXT"),
+    ("golden_eval_runs", "confidence_evidence_id", "TEXT"),
 )
 
 SQLITE_ALL_FORWARD_MIGRATIONS: tuple[tuple[str, str, str], ...] = (
@@ -753,4 +795,5 @@ SQLITE_LIVE_COLUMN_EXTENSIONS: dict[str, tuple[str, ...]] = {
     "task_attempts": ("status",),
     "provider_configs": ("provider_role", "timeout_seconds", "max_retries"),
     "provider_capability_tests": ("latency_ms", "capability_tier"),
+    "golden_eval_runs": ("confidence_evidence_id",),
 }

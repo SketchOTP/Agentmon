@@ -161,6 +161,7 @@ class BrainHealthResponse(BaseModel):
     learning_health: LearningHealthCategory
     dedupe_link_health: DedupeLinkHealthCategory
     archive_outcome_health: ArchiveOutcomeHealthCategory
+    evaluation_confidence_summary: dict[str, Any] | None = None
     bounds: dict[str, Any] = Field(default_factory=dict)
     inspection_note: str = Field(
         default="Read-only Brain Health inspection. No repair or mutation triggered.",

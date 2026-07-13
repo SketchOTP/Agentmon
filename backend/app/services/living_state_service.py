@@ -438,6 +438,34 @@ def _build_risk_signals(
                 }
             )
 
+    from app.services.provider_evaluator_confidence_evidence_service import (
+        ProviderEvaluatorConfidenceEvidenceService,
+    )
+
+    confidence_summary = ProviderEvaluatorConfidenceEvidenceService(sqlite).build_summary()
+    legacy_missing = int(confidence_summary.get("legacy_evaluation_missing_evidence_count") or 0)
+    if legacy_missing > 0:
+        signals.append(
+            {
+                "kind": "missing_signal",
+                "label": "Legacy evaluations missing trust evidence",
+                "detail": f"{legacy_missing} historical evaluation(s) lack confidence provenance.",
+                "resource_id": None,
+            }
+        )
+    golden_missing = int(
+        confidence_summary.get("golden_eval_runs_missing_confidence_count") or 0
+    )
+    if golden_missing > 0:
+        signals.append(
+            {
+                "kind": "missing_signal",
+                "label": "Golden eval runs missing confidence evidence",
+                "detail": f"{golden_missing} completed Golden Eval run(s) lack linked evidence.",
+                "resource_id": None,
+            }
+        )
+
     harmful_rows = sqlite.execute(
         """
         SELECT id, name FROM skills
