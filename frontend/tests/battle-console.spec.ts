@@ -18,6 +18,33 @@ const mockBrainHealthGate = {
   gating_categories: ["sqlite_health", "skill_health"],
 };
 
+const mockGoldenEvalGate = {
+  classification: "integrated",
+  gate_status: "missing_signal",
+  required: false,
+  satisfied: true,
+  selected_run_id: null,
+  suite_id: "core-calibration",
+  suite_version: null,
+  score: null,
+  pass_count: null,
+  fail_count: null,
+  sample_count: null,
+  fresh: false,
+  reliability_status: null,
+  calibration_status: null,
+  blocking_reasons: ["Evolution blocked: no authoritative Golden Eval run exists."],
+  warnings: [] as string[],
+  source_fingerprint: "ge_mock_fp",
+  source_generated_at: "2026-01-01T00:00:00Z",
+  provenance: [{ field: "provider_id", status: "missing" }],
+  failed_required_domains: [] as string[],
+  required_domain_results: {},
+  policy: { required: false },
+  selection_reasons: ["No authoritative completed Golden Eval run exists."],
+  rejected_candidate_runs: [] as Array<{ run_id: string; reason: string }>,
+};
+
 const mockEvolutionReadiness = {
   readiness_label: "developing",
   readiness_score: 0.42,
@@ -42,8 +69,9 @@ const mockEvolutionReadiness = {
     golden_eval_status: "missing_signal",
     domain_badge_count: 0,
   },
-  missing_signals: ["golden_eval_status"],
+  missing_signals: [] as string[],
   brain_health: mockBrainHealthGate,
+  golden_eval: mockGoldenEvalGate,
   inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
 };
 
@@ -91,28 +119,33 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
       {
         signal: "golden_eval",
         classification: goldenClass,
-        intended_role: "supporting_signal",
-        observed_role: "not_connected",
+        intended_role: "required_gate",
+        observed_role: goldenClass === "integrated" ? "required_gate" : "not_connected",
         source: {
           service: "golden_eval_service",
-          available: false,
+          available: goldenClass !== "missing",
           table_or_graph: "golden_eval_runs",
-          record_ids: [],
-          aggregation_id: "golden_eval_none",
-          value: null,
-          generated_at: null,
+          record_ids: goldenClass === "integrated" ? ["ger-1"] : [],
+          aggregation_id: goldenClass === "integrated" ? "golden_eval_x" : "golden_eval_none",
+          value: goldenClass === "integrated" ? { status: "completed", reliability_score: 0.95 } : null,
+          generated_at: goldenClass === "stale" ? "2020-01-01T00:00:00Z" : "2026-01-01T00:00:00Z",
           freshness_window_days: 30,
           authoritative: true,
         },
         readiness_input: {
-          field: "evidence_summary.golden_eval_status",
-          value: "missing_signal",
+          field: goldenClass === "integrated" ? "golden_eval.gate_status" : "evidence_summary.golden_eval_status",
+          value: goldenClass === "integrated" ? "pass" : "missing_signal",
           blocker_references: [],
-          requirement_references: [],
+          requirement_references: goldenClass === "integrated" ? ["Golden Eval gate passed"] : [],
         },
-        provenance_present: false,
-        fresh: null,
-        reasons: ["No golden_eval_runs records exist."],
+        provenance_present: goldenClass === "integrated",
+        fresh: goldenClass === "stale" ? false : true,
+        reasons:
+          goldenClass === "integrated"
+            ? ["Evolution readiness consumes governed Golden Eval gate with provenance."]
+            : goldenClass === "stale"
+              ? ["Golden Eval completed_at is outside audit freshness window."]
+              : ["No golden_eval_runs records exist."],
         mutation_allowed: false,
       },
       {
@@ -1475,6 +1508,13 @@ test.describe("Battle Console autonomous moves", () => {
     );
     await expect(page.getByTestId("evolution-readiness-brain-health-fingerprint")).toContainText(
       "bh_mock_fp",
+    );
+    await expect(page.getByTestId("evolution-readiness-golden-eval")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-golden-eval-gate")).toContainText(
+      "Missing Signal",
+    );
+    await expect(page.getByTestId("evolution-readiness-golden-eval-fingerprint")).toContainText(
+      "ge_mock_fp",
     );
     await expect(page.getByRole("button", { name: /evolve now/i })).toHaveCount(0);
     await expect(panel).not.toContainText(/avatar will regenerate/i);
@@ -3151,6 +3191,49 @@ test.describe("Evolution Signal Integration panel", () => {
     await page.goto("/battle-console");
     await expect(page.getByTestId("evolution-signal-classification-golden_eval")).toContainText(
       "stale",
+    );
+  });
+
+  test("renders golden eval gate pass state with run and score", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          golden_eval: {
+            ...mockGoldenEvalGate,
+            gate_status: "pass",
+            required: true,
+            satisfied: true,
+            selected_run_id: "golden-run-123",
+            score: 91.4,
+            sample_count: 40,
+            fresh: true,
+            reliability_status: "reliable",
+            calibration_status: "calibrated",
+            blocking_reasons: [],
+            provenance: [
+              { field: "provider_id", status: "present" },
+              { field: "model_name", status: "present" },
+            ],
+          },
+          evidence_summary: {
+            ...mockEvolutionReadiness.evidence_summary,
+            golden_eval_status: "pass",
+          },
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-gate")).toContainText("Pass");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-run")).toContainText(
+      "golden-run-123",
+    );
+    await expect(page.getByTestId("evolution-readiness-golden-eval-score")).toContainText("91.4%");
+    await expect(page.getByTestId("evolution-readiness-golden-eval-reliability")).toContainText(
+      "reliable",
     );
   });
 

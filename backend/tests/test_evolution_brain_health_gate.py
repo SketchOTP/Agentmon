@@ -433,7 +433,8 @@ def test_missing_golden_eval_unchanged(client: TestClient, monkeypatch: pytest.M
     _agent_id(client)
     _patch_brain(monkeypatch, _healthy_brain_template())
     payload = _readiness(client)
-    assert "golden_eval_status" in payload["missing_signals"]
+    assert payload["golden_eval"]["gate_status"] == "missing_signal"
+    assert payload["golden_eval"]["required"] is False
 
 
 # 20

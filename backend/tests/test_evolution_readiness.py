@@ -200,7 +200,8 @@ def test_hallucination_history_blocks_readiness(client: TestClient) -> None:
 def test_missing_signals_reported_honestly(client: TestClient) -> None:
     _agent_id(client)
     payload = _readiness(client)
-    assert "golden_eval_status" in payload["missing_signals"]
+    assert payload["golden_eval"]["gate_status"] == "missing_signal"
+    assert payload["golden_eval"]["required"] is False
     assert payload["evidence_summary"]["golden_eval_status"] == "missing_signal"
     assert payload["brain_health"]["classification"] == "integrated"
     assert payload["evidence_summary"]["brain_health"] in {"healthy", "watch", "degraded", "blocked"}

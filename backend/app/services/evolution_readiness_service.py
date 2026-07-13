@@ -14,6 +14,10 @@ from app.services.evolution_brain_health_gate_service import (
     build_evolution_brain_health_gate,
     readiness_brain_health_block,
 )
+from app.services.evolution_golden_eval_gate_service import (
+    build_evolution_golden_eval_gate,
+    readiness_golden_eval_block,
+)
 from app.services.xp_service import (
     EVOLUTION_STAGES,
     compute_days_alive,
@@ -439,6 +443,42 @@ def _evidence_categories_met(evidence: EvolutionEvidence, met: list[str]) -> int
     return categories
 
 
+def _golden_eval_readiness_payload(
+    gate: dict[str, Any],
+    *,
+    required: bool,
+    satisfied: bool,
+    blocking_lines: list[str],
+    warning_lines: list[str],
+) -> dict[str, Any]:
+    return {
+        "classification": "integrated",
+        "gate_status": gate.get("status"),
+        "required": required,
+        "satisfied": satisfied,
+        "selected_run_id": gate.get("selected_run_id"),
+        "suite_id": gate.get("suite_id"),
+        "suite_version": gate.get("suite_version"),
+        "score": gate.get("score"),
+        "pass_count": gate.get("pass_count"),
+        "fail_count": gate.get("fail_count"),
+        "sample_count": gate.get("sample_count"),
+        "fresh": gate.get("fresh"),
+        "reliability_status": gate.get("reliability_status"),
+        "calibration_status": gate.get("calibration_status"),
+        "blocking_reasons": blocking_lines,
+        "warnings": warning_lines,
+        "source_fingerprint": gate.get("source_fingerprint"),
+        "source_generated_at": gate.get("source_generated_at"),
+        "provenance": gate.get("provenance") or [],
+        "failed_required_domains": gate.get("failed_required_domains") or [],
+        "required_domain_results": gate.get("required_domain_results") or {},
+        "policy": gate.get("policy") or {},
+        "selection_reasons": gate.get("selection_reasons") or [],
+        "rejected_candidate_runs": gate.get("rejected_candidate_runs") or [],
+    }
+
+
 def _brain_health_readiness_payload(
     gate: dict[str, Any],
     *,
@@ -518,6 +558,47 @@ def _apply_brain_health_gate(
     return payload, gate
 
 
+def _apply_golden_eval_gate(
+    *,
+    sqlite: sqlite3.Connection,
+    current_stage: str,
+    candidate_next: str | None,
+    missing_signals: list[str],
+    blocking: list[str],
+    golden_eval_snapshot: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Compute one Golden Eval gate snapshot and apply readiness influence."""
+    if golden_eval_snapshot is not None:
+        gate = golden_eval_snapshot
+    else:
+        gate = build_evolution_golden_eval_gate(
+            sqlite,
+            current_stage=current_stage,
+            target_stage=candidate_next,
+        )
+    required, satisfied, blocking_lines, warning_lines = readiness_golden_eval_block(
+        gate,
+        current_stage=current_stage,
+    )
+
+    if gate.get("status") != "missing_signal" and "golden_eval_status" in missing_signals:
+        missing_signals.remove("golden_eval_status")
+
+    if required and not satisfied:
+        for line in blocking_lines:
+            if line not in blocking:
+                blocking.append(line)
+
+    payload = _golden_eval_readiness_payload(
+        gate,
+        required=required,
+        satisfied=satisfied,
+        blocking_lines=blocking_lines,
+        warning_lines=warning_lines,
+    )
+    return payload, gate
+
+
 def evaluate_evolution_readiness(
     sqlite: sqlite3.Connection,
     kuzu_conn: kuzu.Connection,
@@ -544,14 +625,18 @@ def evaluate_evolution_readiness(
     )
 
     missing_signals: list[str] = []
-    if evidence.golden_eval_status is None:
-        missing_signals.append("golden_eval_status")
 
     brain_health_snapshot: dict[str, Any] | None = None
     try:
         brain_health_snapshot = build_brain_health(sqlite, kuzu_conn, agent_id)
     except Exception:
         brain_health_snapshot = None
+
+    golden_eval_gate = build_evolution_golden_eval_gate(
+        sqlite,
+        current_stage=current_stage,
+        target_stage=candidate_next,
+    )
 
     if candidate_next is None:
         brain_health_payload, _gate = _apply_brain_health_gate(
@@ -564,8 +649,21 @@ def evaluate_evolution_readiness(
             met=[],
             brain_health_snapshot=brain_health_snapshot,
         )
+        golden_eval_payload, _ge_gate = _apply_golden_eval_gate(
+            sqlite=sqlite,
+            current_stage=current_stage,
+            candidate_next=None,
+            missing_signals=missing_signals,
+            blocking=[],
+            golden_eval_snapshot=golden_eval_gate,
+        )
         if brain_health_payload.get("gate_status") == "missing_signal":
             missing_signals.append("brain_health")
+        if golden_eval_payload.get("required") and not golden_eval_payload.get("satisfied"):
+            if "golden_eval_status" not in missing_signals:
+                missing_signals.append("golden_eval_status")
+        blocking = list(brain_health_payload.get("blocking_reasons") or [])
+        blocking.extend(golden_eval_payload.get("blocking_reasons") or [])
         return {
             "readiness_label": "not_ready",
             "readiness_score": 1.0,
@@ -573,12 +671,16 @@ def evaluate_evolution_readiness(
             "candidate_next_stage": None,
             "met_requirements": [f"reached terminal stage {current_stage}"],
             "missing_requirements": [],
-            "blocking_reasons": brain_health_payload.get("blocking_reasons") or [],
+            "blocking_reasons": blocking,
             "missing_signals": missing_signals,
             "evidence_summary": _evidence_summary_dict(
-                evidence, missing_signals, brain_health_payload
+                evidence,
+                missing_signals,
+                brain_health_payload,
+                golden_eval_payload,
             ),
             "brain_health": brain_health_payload,
+            "golden_eval": golden_eval_payload,
             "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
         }
 
@@ -603,6 +705,18 @@ def evaluate_evolution_readiness(
     if brain_health_payload.get("gate_status") == "missing_signal":
         if "brain_health" not in missing_signals:
             missing_signals.append("brain_health")
+
+    golden_eval_payload, _ge_gate = _apply_golden_eval_gate(
+        sqlite=sqlite,
+        current_stage=current_stage,
+        candidate_next=str(gate.get("next_stage", candidate_next)),
+        missing_signals=missing_signals,
+        blocking=blocking,
+        golden_eval_snapshot=golden_eval_gate,
+    )
+    if golden_eval_payload.get("required") and not golden_eval_payload.get("satisfied"):
+        if "golden_eval_status" not in missing_signals:
+            missing_signals.append("golden_eval_status")
 
     if evidence.hallucination_rate >= BLOCK_HALLUCINATION_MIN:
         blocking.append(
@@ -644,9 +758,10 @@ def evaluate_evolution_readiness(
         "blocking_reasons": blocking,
         "missing_signals": missing_signals,
         "evidence_summary": _evidence_summary_dict(
-            evidence, missing_signals, brain_health_payload
+            evidence, missing_signals, brain_health_payload, golden_eval_payload
         ),
         "brain_health": brain_health_payload,
+        "golden_eval": golden_eval_payload,
         "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
     }
 
@@ -655,6 +770,7 @@ def _evidence_summary_dict(
     evidence: EvolutionEvidence,
     missing_signals: list[str],
     brain_health_payload: dict[str, Any] | None = None,
+    golden_eval_payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     brain_field: str | None
     if brain_health_payload is not None:
@@ -670,6 +786,24 @@ def _evidence_summary_dict(
         brain_field = "missing_signal"
     else:
         brain_field = None
+
+    golden_field: str | None
+    if golden_eval_payload is not None:
+        if golden_eval_payload.get("classification") == "integrated":
+            golden_field = str(
+                golden_eval_payload.get("gate_status")
+                or golden_eval_payload.get("reliability_status")
+                or "missing_signal"
+            )
+        else:
+            golden_field = "missing_signal"
+    elif "golden_eval_status" in missing_signals:
+        golden_field = "missing_signal"
+    elif evidence.golden_eval_status is not None:
+        golden_field = evidence.golden_eval_status
+    else:
+        golden_field = None
+
     return {
         "total_xp": evidence.total_xp,
         "passed_tasks": evidence.passed_tasks,
@@ -683,11 +817,7 @@ def _evidence_summary_dict(
         "days_alive": evidence.days_alive,
         "duplicate_risk_signals": evidence.duplicate_risk_signals,
         "brain_health": brain_field,
-        "golden_eval_status": (
-            "missing_signal"
-            if "golden_eval_status" in missing_signals
-            else evidence.golden_eval_status
-        ),
+        "golden_eval_status": golden_field,
         "domain_badge_count": evidence.badge_count,
     }
 

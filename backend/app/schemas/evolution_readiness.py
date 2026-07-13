@@ -18,6 +18,38 @@ class EvolutionBrainHealthProvenanceItem(BaseModel):
     reason: str | None = None
 
 
+class EvolutionGoldenEvalGateSummary(BaseModel):
+    classification: str = Field(
+        default="integrated",
+        description="integrated when governed Golden Eval gate is connected.",
+    )
+    gate_status: str = Field(
+        description="pass | watch | block | missing_signal | stale | untrusted | insufficient_coverage | limited",
+    )
+    required: bool = False
+    satisfied: bool
+    selected_run_id: str | None = None
+    suite_id: str | None = None
+    suite_version: str | None = None
+    score: float | None = None
+    pass_count: int | None = None
+    fail_count: int | None = None
+    sample_count: int | None = None
+    fresh: bool | None = None
+    reliability_status: str | None = None
+    calibration_status: str | None = None
+    blocking_reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source_fingerprint: str | None = None
+    source_generated_at: str | None = None
+    provenance: list[dict[str, str]] = Field(default_factory=list)
+    failed_required_domains: list[str] = Field(default_factory=list)
+    required_domain_results: dict[str, Any] = Field(default_factory=dict)
+    policy: dict[str, Any] = Field(default_factory=dict)
+    selection_reasons: list[str] = Field(default_factory=list)
+    rejected_candidate_runs: list[dict[str, str]] = Field(default_factory=list)
+
+
 class EvolutionBrainHealthGateSummary(BaseModel):
     classification: str = Field(
         default="integrated",
@@ -84,6 +116,10 @@ class EvolutionReadinessResponse(BaseModel):
     brain_health: EvolutionBrainHealthGateSummary | None = Field(
         default=None,
         description="Evolution-safe Brain Health gate projection consumed by readiness.",
+    )
+    golden_eval: EvolutionGoldenEvalGateSummary | None = Field(
+        default=None,
+        description="Governed Golden Eval gate projection consumed by readiness.",
     )
     inspection_note: str = Field(
         default="Read-only evolution readiness inspection. No evolution triggered.",

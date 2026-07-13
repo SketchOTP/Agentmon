@@ -404,6 +404,28 @@ def _build_risk_signals(
             }
         )
 
+    golden_gate = readiness.get("golden_eval") or {}
+    ge_status = str(golden_gate.get("gate_status") or "")
+    if ge_status == "missing_signal":
+        signals.append(
+            {
+                "kind": "missing_signal",
+                "label": "Missing signal: golden eval",
+                "detail": "No authoritative Golden Eval run on record.",
+                "resource_id": None,
+            }
+        )
+    elif golden_gate.get("required") and not golden_gate.get("satisfied"):
+        for reason in golden_gate.get("blocking_reasons") or []:
+            signals.append(
+                {
+                    "kind": "golden_eval_gate",
+                    "label": "Golden eval gate",
+                    "detail": str(reason),
+                    "resource_id": golden_gate.get("selected_run_id"),
+                }
+            )
+
     for missing in readiness.get("missing_signals") or []:
         label = str(missing)
         if label in {"brain_health", "golden_eval_status"}:

@@ -141,8 +141,18 @@ def test_valid_golden_eval_connected_to_readiness_is_integrated() -> None:
     readiness = _readiness_template(
         missing_signals=["brain_health"],
         evidence_summary=_readiness_template()["evidence_summary"]
-        | {"golden_eval_status": "completed reliability=0.95"},
-        met_requirements=["Golden Eval calibration current"],
+        | {"golden_eval_status": "pass"},
+        met_requirements=["Golden Eval gate passed"],
+        blocking_reasons=["Evolution blocked: Golden Eval gate status is block."],
+        golden_eval={
+            "classification": "integrated",
+            "gate_status": "pass",
+            "required": True,
+            "satisfied": True,
+            "selected_run_id": "ger-1",
+            "source_fingerprint": "abc123",
+            "provenance": [{"field": "provider_id", "status": "present"}],
+        },
     )
     source = {
         "service": "golden_eval_service",

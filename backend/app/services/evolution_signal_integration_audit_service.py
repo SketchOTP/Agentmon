@@ -36,7 +36,7 @@ SIGNAL_NAMES = (
 
 _INTENDED_ROLES: dict[str, str] = {
     "brain_health": "blocking_gate",
-    "golden_eval": "supporting_signal",
+    "golden_eval": "required_gate",
     "domain_badge": "required_gate",
     "hallucination_truth_audit": "blocking_gate",
     "task_performance": "required_gate",
@@ -621,9 +621,22 @@ def audit_golden_eval(readiness: dict[str, Any], source: dict[str, Any]) -> dict
     )
     field_value = _readiness_field_value(readiness, "golden_eval_status")
     in_missing = "golden_eval_status" in (readiness.get("missing_signals") or [])
+    golden_gate = readiness.get("golden_eval") or {}
+    gate_integrated = (
+        isinstance(golden_gate, dict)
+        and golden_gate.get("classification") == "integrated"
+        and golden_gate.get("gate_status") not in (None, "missing_signal")
+        and bool(golden_gate.get("provenance") or golden_gate.get("source_fingerprint"))
+    )
 
     reasons: list[str] = []
     fresh = _is_fresh(source.get("generated_at"), source.get("freshness_window_days"))
+    if gate_integrated and golden_gate.get("fresh") is False:
+        fresh = False
+
+    observed: str
+    classification: str
+    provenance = False
 
     if source.get("identity") == "none":
         classification = "missing"
@@ -633,6 +646,29 @@ def audit_golden_eval(readiness: dict[str, Any], source: dict[str, Any]) -> dict
         classification = "missing"
         observed = "not_connected"
         reasons.append("Golden Eval runs exist but no completed accepted run.")
+    elif gate_integrated:
+        classification = "integrated"
+        gate_status = str(golden_gate.get("gate_status") or "")
+        if golden_gate.get("required") and (
+            gate_status in {"block", "missing_signal", "stale", "untrusted", "insufficient_coverage", "limited"}
+            or blockers
+            or not golden_gate.get("satisfied")
+        ):
+            observed = "blocking_gate"
+        elif golden_gate.get("required"):
+            observed = "required_gate"
+        elif blockers or requirements:
+            observed = "supporting_signal"
+        else:
+            observed = "required_gate" if golden_gate.get("required") else "supporting_signal"
+        provenance = True
+        reasons.append(
+            "Evolution readiness consumes governed Golden Eval gate with provenance."
+        )
+        if golden_gate.get("gate_status"):
+            reasons.append(f"Golden Eval gate_status={golden_gate['gate_status']}.")
+        if golden_gate.get("selected_run_id"):
+            reasons.append(f"selected_run_id={golden_gate['selected_run_id']}.")
     elif source.get("reliability_score") is not None and float(source["reliability_score"]) < RELIABILITY_TRUST_MIN:
         classification = "untrusted"
         observed = "informational_only" if not requirements else "supporting_signal"
@@ -647,10 +683,6 @@ def audit_golden_eval(readiness: dict[str, Any], source: dict[str, Any]) -> dict
             f"Golden Eval completed_at is outside audit freshness window "
             f"({GOLDEN_EVAL_FRESHNESS_DAYS} days; no official policy configured)."
         )
-    elif blockers or requirements:
-        classification = "integrated"
-        observed = "supporting_signal"
-        reasons.append("Golden Eval is referenced in readiness requirements or blockers.")
     elif in_missing or field_value == "missing_signal":
         classification = "partial" if source.get("available") else "missing"
         observed = "not_connected"
@@ -666,7 +698,8 @@ def audit_golden_eval(readiness: dict[str, Any], source: dict[str, Any]) -> dict
         observed = "not_connected"
         reasons.append("Golden Eval is not connected to evolution readiness.")
 
-    provenance = bool(source.get("record_ids")) and source.get("available")
+    if not provenance:
+        provenance = bool(source.get("record_ids")) and source.get("available")
 
     return _signal_item(
         signal="golden_eval",
@@ -674,8 +707,8 @@ def audit_golden_eval(readiness: dict[str, Any], source: dict[str, Any]) -> dict
         intended_role=intended,
         observed_role=observed,
         source=source,
-        readiness_field="evidence_summary.golden_eval_status",
-        readiness_value=field_value,
+        readiness_field="golden_eval.gate_status" if gate_integrated else "evidence_summary.golden_eval_status",
+        readiness_value=golden_gate.get("gate_status") if gate_integrated else field_value,
         blockers=blockers,
         requirements=requirements,
         provenance_present=provenance,

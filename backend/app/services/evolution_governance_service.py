@@ -18,7 +18,7 @@ from app.services.xp_service import EVOLUTION_STAGES
 _EVOLUTION_GOVERNANCE_ACTOR = "evolution_governance"
 _AVATAR_DEFERRED_NOTE = "Avatar update pending future directive."
 
-_NON_CRITICAL_MISSING_SIGNALS = frozenset({"golden_eval_status"})
+_NON_CRITICAL_MISSING_SIGNALS = frozenset()
 _CRITICAL_SIGNALS_BY_FROM_STAGE: dict[str, frozenset[str]] = {
     "Trained": frozenset({"domain_badge"}),
 }
@@ -130,6 +130,32 @@ def decide_evolution_governance(readiness: dict[str, Any]) -> EvolutionGovernanc
             decision="blocked",
             new_stage=None,
             reason=blocking[0],
+        )
+
+    golden_eval = readiness.get("golden_eval") or {}
+    if (
+        isinstance(golden_eval, dict)
+        and golden_eval.get("required")
+        and not golden_eval.get("satisfied")
+    ):
+        ge_blockers = list(golden_eval.get("blocking_reasons") or [])
+        return EvolutionGovernanceResult(
+            decision="blocked",
+            new_stage=None,
+            reason=ge_blockers[0] if ge_blockers else "Golden Eval gate not satisfied.",
+        )
+
+    brain_health = readiness.get("brain_health") or {}
+    if (
+        isinstance(brain_health, dict)
+        and brain_health.get("required")
+        and not brain_health.get("satisfied")
+    ):
+        bh_blockers = list(brain_health.get("blocking_reasons") or [])
+        return EvolutionGovernanceResult(
+            decision="blocked",
+            new_stage=None,
+            reason=bh_blockers[0] if bh_blockers else "Brain Health gate not satisfied.",
         )
 
     critical_missing = _critical_missing_for_transition(current_stage, missing_signals)

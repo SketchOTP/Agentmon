@@ -54,6 +54,7 @@ export default function EvolutionReadinessPanel({
   const missingPreview = readiness.missing_requirements.slice(0, compact ? 2 : 4);
   const blockedPreview = readiness.blocking_reasons.slice(0, compact ? 1 : 3);
   const brainHealth = readiness.brain_health;
+  const goldenEval = readiness.golden_eval;
 
   return (
     <section
@@ -109,6 +110,59 @@ export default function EvolutionReadinessPanel({
           {brainHealth.source_fingerprint ? (
             <p data-testid="evolution-readiness-brain-health-fingerprint">
               Source fingerprint: {brainHealth.source_fingerprint}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {goldenEval ? (
+        <div
+          className="evolution-readiness-golden-eval"
+          data-testid="evolution-readiness-golden-eval"
+        >
+          <p data-testid="evolution-readiness-golden-eval-gate">
+            Golden Eval gate: <strong>{formatLabel(goldenEval.gate_status)}</strong>
+            {goldenEval.selected_run_id ? (
+              <>
+                {" "}
+                (run:{" "}
+                <span data-testid="evolution-readiness-golden-eval-run">
+                  {goldenEval.selected_run_id}
+                </span>
+                )
+              </>
+            ) : null}
+          </p>
+          <p data-testid="evolution-readiness-golden-eval-required">
+            Required: {goldenEval.required ? "yes" : "no"} · Satisfied:{" "}
+            {goldenEval.satisfied ? "yes" : "no"}
+          </p>
+          {goldenEval.score != null ? (
+            <p data-testid="evolution-readiness-golden-eval-score">
+              Score: {goldenEval.score}% · Samples: {goldenEval.sample_count ?? "—"} · Fresh:{" "}
+              {goldenEval.fresh ? "yes" : "no"}
+            </p>
+          ) : null}
+          {goldenEval.reliability_status ? (
+            <p data-testid="evolution-readiness-golden-eval-reliability">
+              Reliability: {goldenEval.reliability_status}
+              {goldenEval.calibration_status
+                ? ` · Calibration: ${goldenEval.calibration_status}`
+                : ""}
+            </p>
+          ) : null}
+          {goldenEval.failed_required_domains.length > 0 ? (
+            <p data-testid="evolution-readiness-golden-eval-domains">
+              Failed required domains: {goldenEval.failed_required_domains.join(", ")}
+            </p>
+          ) : null}
+          {goldenEval.blocking_reasons.length > 0 ? (
+            <p data-testid="evolution-readiness-golden-eval-blocking">
+              Golden Eval blocking: {goldenEval.blocking_reasons.join("; ")}
+            </p>
+          ) : null}
+          {goldenEval.source_fingerprint ? (
+            <p data-testid="evolution-readiness-golden-eval-fingerprint">
+              Source fingerprint: {goldenEval.source_fingerprint}
             </p>
           ) : null}
         </div>
