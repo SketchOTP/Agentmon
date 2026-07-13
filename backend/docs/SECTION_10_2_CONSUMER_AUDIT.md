@@ -135,6 +135,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_skillsmith_governance.py`
 - `tests/test_skills_tombstones_schema.py`
 - `tests/test_sqlite_consumer_column_audit.py`
+- `tests/test_task_pipeline_determinism.py` — D-089 isolation/idempotency regression
 - `tests/test_tasks.py`
 - `tests/test_xp_ledger_triggers.py`
 - `tests/test_xp_service.py`

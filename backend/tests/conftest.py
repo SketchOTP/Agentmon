@@ -12,6 +12,14 @@ from fastapi.testclient import TestClient
 from app.config import AppConfig
 from app.main import create_app
 from app.services.origin_service import ORIGIN_STEPS
+from app.services.post_battle_learning_service import reset_post_battle_cycle_depth
+
+
+@pytest.fixture(autouse=True)
+def _reset_post_battle_globals() -> None:
+    reset_post_battle_cycle_depth()
+    yield
+    reset_post_battle_cycle_depth()
 
 
 def mock_task_http(url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, str]:

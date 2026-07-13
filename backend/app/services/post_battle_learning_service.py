@@ -52,6 +52,12 @@ _MAX_EVOLUTION_REVIEWS_PER_CYCLE = 1
 _cycle_depth = 0
 
 
+def reset_post_battle_cycle_depth() -> None:
+    """Reset module cycle guard — for test teardown only."""
+    global _cycle_depth
+    _cycle_depth = 0
+
+
 @dataclass
 class PostBattleLearningSummary:
     ran: bool = False

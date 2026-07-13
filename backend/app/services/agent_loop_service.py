@@ -358,16 +358,27 @@ class AgentLoopService:
 
         eval_trace = StructuredOutputTrace()
         truth_trace = StructuredOutputTrace()
-        eval_result, truth_result, unknown_result = await asyncio.gather(
-            asyncio.to_thread(
+        # ponytail: sequential pipeline — shared sqlite connection is not thread-safe
+        # even with check_same_thread=False; upgrade path: per-thread read connections
+        # or sqlite lock around provider_service DB access if parallel LLM calls return.
+        try:
+            eval_result = await asyncio.to_thread(
                 self._run_evaluator, provider, prompt, main_output, eval_trace
-            ),
-            asyncio.to_thread(
+            )
+        except Exception as exc:
+            eval_result = exc
+        try:
+            truth_result = await asyncio.to_thread(
                 self._run_truth_auditor, provider, prompt, main_output, truth_trace
-            ),
-            asyncio.to_thread(self._run_unknown_extractor, provider, prompt, main_output),
-            return_exceptions=True,
-        )
+            )
+        except Exception as exc:
+            truth_result = exc
+        try:
+            unknown_result = await asyncio.to_thread(
+                self._run_unknown_extractor, provider, prompt, main_output
+            )
+        except Exception as exc:
+            unknown_result = exc
 
         evaluation_status = "scored"
         if isinstance(eval_result, StructuredOutputError):
