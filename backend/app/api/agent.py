@@ -31,6 +31,11 @@ from app.services.avatar_image_regeneration_service import (
     avatar_evolution_image_to_response,
     review_avatar_evolution_image,
 )
+from app.schemas.golden_eval_execution import (
+    GoldenEvalExecutionRequest,
+    GoldenEvalRunDetailResponse,
+    GoldenEvalRunListResponse,
+)
 from app.schemas.provider_evaluator_confidence import (
     ProviderEvaluatorConfidenceEvidenceResponse,
 )
@@ -92,6 +97,9 @@ from app.services.evolution_readiness_service import evaluate_evolution_readines
 from app.services.provider_evaluator_confidence_evidence_service import (
     ProviderEvaluatorConfidenceEvidenceService,
 )
+from app.services.golden_eval_execution_service import GoldenEvalExecutionService
+from app.services.provider_service import ProviderService
+from app.config import AppConfig
 from app.services.evolution_signal_integration_audit_service import (
     build_evolution_signal_integration_audit,
 )
@@ -468,6 +476,108 @@ def provider_evaluator_confidence_evidence(
         limit=limit,
     )
     return ProviderEvaluatorConfidenceEvidenceResponse(**payload)
+
+
+def _golden_eval_execution_service(request: Request) -> GoldenEvalExecutionService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service: ProviderService = request.app.state.provider_service
+    config: AppConfig = getattr(request.app.state, "config", None) or AppConfig()
+    return GoldenEvalExecutionService(sqlite, provider_service, config=config)
+
+
+@router.post("/golden-eval-runs", response_model=GoldenEvalRunDetailResponse)
+def create_golden_eval_run(
+    body: GoldenEvalExecutionRequest,
+    request: Request,
+    service: GoldenEvalExecutionService = Depends(_golden_eval_execution_service),
+) -> GoldenEvalRunDetailResponse:
+    """Governed Golden Eval execution — initiates evidence run only (no evolution)."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.execute(
+        suite_id=body.suite_id,
+        suite_version=body.suite_version,
+        execution_request_id=body.execution_request_id,
+        request_reason=body.request_reason or "evolution evidence bootstrap",
+        expected_fingerprint=body.expected_fingerprint,
+    )
+    return GoldenEvalRunDetailResponse(**payload)
+
+
+@router.get("/golden-eval-runs", response_model=GoldenEvalRunListResponse)
+def list_golden_eval_runs(
+    request: Request,
+    suite_id: str | None = None,
+    suite_version: str | None = None,
+    status: str | None = None,
+    benchmark_passed: bool | None = None,
+    gate_eligible: bool | None = None,
+    limit: int = 50,
+    service: GoldenEvalExecutionService = Depends(_golden_eval_execution_service),
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> GoldenEvalRunListResponse:
+    """Read-only Golden Eval run inspection."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    agent_id = str(row["id"])
+    runs, total = service.list_runs(
+        suite_id=suite_id,
+        suite_version=suite_version,
+        status=status,
+        benchmark_passed=benchmark_passed,
+        gate_eligible=gate_eligible,
+        limit=limit,
+    )
+    selected_id = None
+    try:
+        readiness = evaluate_evolution_readiness(sqlite, request.app.state.kuzu, agent_id)
+        selected_id = (readiness.get("golden_eval") or {}).get("selected_run_id")
+    except Exception:  # noqa: BLE001 — inspection must stay read-safe
+        selected_id = None
+    enriched = []
+    for item in runs:
+        item = dict(item)
+        item["selected_by_readiness"] = (
+            bool(selected_id) and item.get("run_id") == selected_id
+        )
+        enriched.append(GoldenEvalRunDetailResponse(**item))
+    return GoldenEvalRunListResponse(runs=enriched, total=total)
+
+
+@router.get("/golden-eval-runs/{run_id}", response_model=GoldenEvalRunDetailResponse)
+def get_golden_eval_run(
+    run_id: str,
+    request: Request,
+    service: GoldenEvalExecutionService = Depends(_golden_eval_execution_service),
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> GoldenEvalRunDetailResponse:
+    """Read-only single Golden Eval run inspection."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    agent_id = str(row["id"])
+    payload = service.get_run(run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail=f"golden eval run not found: {run_id}")
+    selected_id = None
+    try:
+        readiness = evaluate_evolution_readiness(sqlite, request.app.state.kuzu, agent_id)
+        selected_id = (readiness.get("golden_eval") or {}).get("selected_run_id")
+    except Exception:  # noqa: BLE001
+        selected_id = None
+    payload["selected_by_readiness"] = (
+        bool(selected_id) and payload.get("run_id") == selected_id
+    )
+    return GoldenEvalRunDetailResponse(**payload)
 
 
 @router.get("/brain-repair-proposals", response_model=BrainRepairProposalsResponse)

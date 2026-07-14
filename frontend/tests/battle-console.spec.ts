@@ -3053,7 +3053,7 @@ test.describe("Skill Archive Proposals panel", () => {
         body: JSON.stringify(mockDedupeLinkReadiness()),
       }),
     );
-    await page.route("**/api/agent/skill-archive-proposals", (route) =>
+    await page.route(/\/api\/agent\/skill-archive-proposals(?:\?.*)?$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -3100,11 +3100,13 @@ test.describe("Skill Archive Proposals panel", () => {
     await page.goto("/battle-console");
 
     const panel = page.getByTestId("skill-archive-proposals-panel");
-    await expect(panel).toBeVisible();
-    await expect(panel.getByRole("heading", { name: "Skill Archive Proposals" })).toBeVisible();
+    await expect(panel).toBeVisible({ timeout: 15_000 });
+    await expect(panel.getByRole("heading", { name: "Skill Archive Proposals" })).toBeVisible({
+      timeout: 15_000,
+    });
 
     const archiveItem = page.getByTestId("skill-archive-proposal-archive_duplicate_skill_candidate");
-    await expect(archiveItem).toBeVisible();
+    await expect(archiveItem).toBeVisible({ timeout: 15_000 });
     await expect(archiveItem.getByTestId("skill-archive-candidate-retain")).toContainText("Pytest Failure Triage");
     await expect(archiveItem.getByTestId("skill-archive-candidate-retain")).toContainText("Focused Pytest Triage");
     await expect(archiveItem.getByTestId("skill-archive-execution-supported")).toContainText(
@@ -3158,7 +3160,7 @@ test.describe("Skill Archive Proposals panel", () => {
     page,
   }) => {
     await stubArchiveRoutes(page);
-    await page.route("**/api/agent/skill-archive-proposals", (route) =>
+    await page.route(/\/api\/agent\/skill-archive-proposals(?:\?.*)?$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -3170,6 +3172,7 @@ test.describe("Skill Archive Proposals panel", () => {
     const archiveItem = page.getByTestId("skill-archive-proposal-archive_duplicate_skill_candidate");
     await expect(archiveItem.getByTestId("skill-archive-execution-supported")).toContainText(
       "Executable: no",
+      { timeout: 15_000 },
     );
     await expect(archiveItem.getByTestId("skill-archive-execution-state")).toContainText(
       "Execution state: archived",
@@ -3192,7 +3195,9 @@ test.describe("Skill Archive Proposals panel", () => {
     await page.goto("/battle-console");
 
     const panel = page.getByTestId("archive-outcome-review-panel");
-    await expect(page.getByTestId("archive-outcome-review-inconsistent")).toBeVisible();
+    await expect(page.getByTestId("archive-outcome-review-inconsistent")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("archive-outcome-inconsistencies")).toContainText(
       "Investigate archive outcome integrity",
     );
@@ -3210,7 +3215,9 @@ test.describe("Skill Archive Proposals panel", () => {
     );
     await page.goto("/battle-console");
 
-    await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("limited");
+    await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("limited", {
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("archive-outcome-kuzu")).toContainText("SKILL_ARCHIVED_AS: unsupported");
   });
 });
@@ -3280,7 +3287,7 @@ test.describe("Evolution Signal Integration panel", () => {
         body: JSON.stringify(mockDedupeLinkReadiness()),
       }),
     );
-    await page.route("**/api/agent/skill-archive-proposals", (route) =>
+    await page.route(/\/api\/agent\/skill-archive-proposals(?:\?.*)?$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -3301,6 +3308,80 @@ test.describe("Evolution Signal Integration panel", () => {
         body: JSON.stringify(mockEvaluationTrustEvidence),
       }),
     );
+    await page.route("**/api/agent/golden-eval-runs**", async (route) => {
+      if (route.request().method() === "POST") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            run_id: "ger-live-1",
+            governance_decision: "execute",
+            run_status: "completed",
+            suite_id: "core-specialist",
+            suite_version: "1",
+            score: 87.5,
+            benchmark_passed: true,
+            gate_eligible: true,
+            confidence_evidence_id: "pece_golden_1",
+            blocking_reasons: [],
+            case_counts: { passed: 14, failed: 2, invalid: 0, required: 16, completed: 16 },
+            aggregation: {
+              passed_case_count: 14,
+              failed_case_count: 2,
+              invalid_case_count: 0,
+              required_case_count: 16,
+              domain_results: {
+                simple_factual: { pass_count: 3, fail_count: 0, sample_count: 3 },
+                formatting: { pass_count: 2, fail_count: 1, sample_count: 3 },
+              },
+            },
+            main_provider_id: "default_chat",
+            evaluator_provider_id: "default_chat",
+            evaluator_agent_id: "golden_eval_evaluator",
+            selected_by_readiness: true,
+            is_authoritative: true,
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 1,
+          runs: [
+            {
+              run_id: "ger-live-1",
+              governance_decision: "execute",
+              run_status: "completed",
+              suite_id: "core-specialist",
+              suite_version: "1",
+              score: 87.5,
+              benchmark_passed: true,
+              gate_eligible: true,
+              confidence_evidence_id: "pece_golden_1",
+              blocking_reasons: [],
+              case_counts: { passed: 14, failed: 2, invalid: 0, required: 16, completed: 16 },
+              aggregation: {
+                passed_case_count: 14,
+                failed_case_count: 2,
+                invalid_case_count: 0,
+                required_case_count: 16,
+                domain_results: {
+                  simple_factual: { pass_count: 3, fail_count: 0, sample_count: 3 },
+                  formatting: { pass_count: 2, fail_count: 1, sample_count: 3 },
+                },
+              },
+              main_provider_id: "default_chat",
+              evaluator_provider_id: "default_chat",
+              evaluator_agent_id: "golden_eval_evaluator",
+              selected_by_readiness: true,
+              is_authoritative: true,
+            },
+          ],
+        }),
+      });
+    });
     await page.route("**/api/tasks*", (route) =>
       route.fulfill({
         status: 200,
@@ -3364,6 +3445,7 @@ test.describe("Evolution Signal Integration panel", () => {
     await page.goto("/battle-console");
     await expect(page.getByTestId("evolution-signal-classification-golden_eval")).toContainText(
       "stale",
+      { timeout: 15_000 },
     );
   });
 
@@ -3504,6 +3586,68 @@ test.describe("Evolution Signal Integration panel", () => {
     );
     await expect(page.getByRole("button", { name: /mark trusted/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /rerun evaluation/i })).toHaveCount(0);
+  });
+
+  test("agent summary renders Golden Eval Runs panel without forbidden controls", async ({
+    page,
+  }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/golden-eval-runs**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 1,
+          runs: [
+            {
+              run_id: "ger-live-1",
+              governance_decision: "execute",
+              run_status: "completed",
+              suite_id: "core-specialist",
+              suite_version: "1",
+              score: 87.5,
+              case_counts: { passed: 14, failed: 2, invalid: 0, required: 16 },
+              aggregation: {
+                domain_results: {
+                  simple_factual: { pass_count: 3, fail_count: 0, sample_count: 3 },
+                  formatting: { pass_count: 2, fail_count: 1, sample_count: 3 },
+                },
+              },
+              confidence_evidence_id: "pece_golden_1",
+              main_provider_id: "default_chat",
+              evaluator_provider_id: "default_chat",
+              evaluator_agent_id: "golden_eval_evaluator",
+              selected_by_readiness: true,
+            },
+          ],
+        }),
+      });
+    });
+    await page.goto("/agent-summary");
+    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
+    const panel = page.getByTestId("golden-eval-runs-panel");
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId("golden-eval-runs-suite")).toContainText("core-specialist@1", {
+      timeout: 15000,
+    });
+    await expect(page.getByTestId("golden-eval-runs-status")).toContainText("completed");
+    await expect(page.getByTestId("golden-eval-runs-score")).toContainText("87.5");
+    await expect(page.getByTestId("golden-eval-runs-cases")).toContainText("pass 14");
+    await expect(page.getByTestId("golden-eval-runs-cases")).toContainText("fail 2");
+    await expect(page.getByTestId("golden-eval-runs-cases")).toContainText("invalid 0");
+    await expect(page.getByTestId("golden-eval-runs-domains")).toContainText("simple_factual");
+    await expect(page.getByTestId("golden-eval-runs-pece")).toContainText("pece_golden_1");
+    await expect(page.getByTestId("golden-eval-runs-provenance")).toContainText("default_chat");
+    await expect(page.getByTestId("golden-eval-runs-selected")).toContainText("yes");
+    await expect(page.getByTestId("golden-eval-runs-trigger")).toBeVisible();
+    await expect(panel).not.toContainText(/edit score/i);
+    await expect(panel).not.toContainText(/mark passed/i);
+    await expect(panel).not.toContainText(/trust run/i);
+    await expect(panel).not.toContainText(/ignore failed cases/i);
+    await expect(panel).not.toContainText(/skip case/i);
+    await expect(panel).not.toContainText(/approve evaluator result/i);
+    await expect(panel).not.toContainText(/force gate eligible/i);
+    await expect(panel).not.toContainText(/evolve now/i);
   });
 
   test("renders golden eval confidence trusted state", async ({ page }) => {

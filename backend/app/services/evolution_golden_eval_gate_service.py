@@ -12,6 +12,7 @@ import sqlite3
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from app.golden_eval.suites import NON_AUTHORITATIVE_RUN_AUTHORITIES
 from app.services.evolution_evaluation_confidence_gate_service import (
     confidence_blocks_gate,
     stage_confidence_trust_policy,
@@ -20,10 +21,12 @@ from app.services.evolution_evaluation_confidence_gate_service import (
 
 GateStatus = str
 
-# Canonical suite identity for seeded calibration fixtures (golden_eval_service).
+# Canonical suite identity for evolution evidence (D-085 + D-091 alias).
 SUITE_ID = "core-calibration"
 SUITE_VERSION = "1"
 ACCEPTED_SUITE_VERSIONS: frozenset[str] = frozenset({SUITE_VERSION})
+# D-091 authoritative agent suites also carry version "1".
+ACCEPTED_SUITE_IDS: frozenset[str] = frozenset({"core-calibration", "core-specialist"})
 
 # ponytail: conservative defaults documented here; no separate config module yet
 DEFAULT_POLICY: dict[str, Any] = {
@@ -261,6 +264,13 @@ def _run_fingerprint(
     return _stable_digest(payload)
 
 
+def _row_field(row: sqlite3.Row, key: str) -> Any:
+    try:
+        return row[key]
+    except (IndexError, KeyError):
+        return None
+
+
 def _evaluate_run_candidate(
     row: sqlite3.Row,
     *,
@@ -275,6 +285,10 @@ def _evaluate_run_candidate(
     if status not in _TERMINAL_STATUSES:
         return None, f"ignored non-terminal status={status}"
 
+    authority = str(_row_field(row, "authority") or "authoritative")
+    if authority in NON_AUTHORITATIVE_RUN_AUTHORITIES:
+        return None, f"ignored non-authoritative authority={authority}"
+
     results, schema_valid, schema_issues = _parse_results_json(row["results_json"])
     fixtures_total = int(row["fixtures_total"] or 0)
     fixtures_passed = int(row["fixtures_passed"] or 0)
@@ -285,9 +299,15 @@ def _evaluate_run_candidate(
     completed_at = row["completed_at"]
     run_id = str(row["id"])
 
-    suite_version = SUITE_VERSION
-    if active_fixtures > 0 and fixtures_total != active_fixtures:
-        suite_version = f"incompatible-{fixtures_total}"
+    stored_suite_id = _row_field(row, "suite_id")
+    stored_suite_version = _row_field(row, "suite_version")
+    suite_id = str(stored_suite_id) if stored_suite_id else SUITE_ID
+    if stored_suite_version:
+        suite_version = str(stored_suite_version)
+    else:
+        suite_version = SUITE_VERSION
+        if active_fixtures > 0 and fixtures_total != active_fixtures:
+            suite_version = f"incompatible-{fixtures_total}"
 
     missing_fields: list[str] = []
     blocking_reasons: list[str] = []
@@ -315,8 +335,8 @@ def _evaluate_run_candidate(
 
     candidate = {
         "run_id": run_id,
-        "suite_id": SUITE_ID,
-        "suite_name": "Golden Eval core calibration",
+        "suite_id": suite_id if suite_id in ACCEPTED_SUITE_IDS else suite_id,
+        "suite_name": "Golden Eval authoritative suite",
         "suite_version": suite_version,
         "status": status,
         "started_at": row["started_at"],
@@ -345,8 +365,19 @@ def _evaluate_run_candidate(
     reject_reasons: list[str] = []
     if not schema_valid:
         reject_reasons.append("schema invalid")
-    if fixtures_total > 0 and active_fixtures > 0 and fixtures_total > active_fixtures:
+    run_kind = str(_row_field(row, "run_kind") or "legacy")
+    if (
+        run_kind in {"legacy", "evaluator_calibration", ""}
+        and fixtures_total > 0
+        and active_fixtures > 0
+        and fixtures_total > active_fixtures
+    ):
         reject_reasons.append("fixtures_total exceeds active fixture catalog")
+    if suite_id not in ACCEPTED_SUITE_IDS and not stored_suite_id:
+        # legacy projection still uses suite_id=SUITE_ID
+        pass
+    elif suite_id not in ACCEPTED_SUITE_IDS:
+        reject_reasons.append(f"suite_id {suite_id} is not an accepted evolution suite")
 
     candidate["_reject_reasons"] = reject_reasons
     candidate["_completed_ts"] = _parse_ts(completed_at)
@@ -363,7 +394,7 @@ def _select_accepted_run(
         """
         SELECT id, status, provider_id, model_name, reliability_score,
                fixtures_passed, fixtures_total, results_json, started_at, completed_at,
-               confidence_evidence_id
+               confidence_evidence_id, authority, suite_id, suite_version, run_kind
         FROM golden_eval_runs
         ORDER BY completed_at DESC, id DESC
         """

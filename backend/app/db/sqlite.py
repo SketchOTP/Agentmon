@@ -31,6 +31,15 @@ def apply_sqlite_migrations(connection: sqlite3.Connection) -> None:
             continue
         if column not in _sqlite_table_columns(connection, table):
             connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+    # Indexes that depend on forwarded columns must run after ADD COLUMN.
+    if "execution_request_id" in _sqlite_table_columns(connection, "golden_eval_runs"):
+        connection.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_golden_eval_runs_execution_request
+            ON golden_eval_runs(execution_request_id)
+            WHERE execution_request_id IS NOT NULL AND execution_request_id != ''
+            """
+        )
 
 
 def initialize_sqlite(connection: sqlite3.Connection) -> list[str]:

@@ -769,6 +769,85 @@ export function fetchProviderEvaluatorConfidenceEvidence(params?: {
   );
 }
 
+export type GoldenEvalRunDetail = {
+  run_id?: string | null;
+  governance_decision?: string | null;
+  run_status?: string | null;
+  status?: string | null;
+  suite_id?: string | null;
+  suite_version?: string | null;
+  suite_fingerprint?: string | null;
+  authority?: string | null;
+  execution_request_id?: string | null;
+  score?: number | null;
+  benchmark_passed?: boolean;
+  gate_eligible?: boolean;
+  confidence_evidence_id?: string | null;
+  blocking_reasons?: string[];
+  case_counts?: Record<string, number | null | undefined>;
+  aggregation?: {
+    domain_results?: Record<string, { pass_count?: number; fail_count?: number; sample_count?: number }>;
+    passed_case_count?: number;
+    failed_case_count?: number;
+    invalid_case_count?: number;
+    required_case_count?: number;
+    completed_case_count?: number;
+  };
+  results?: Array<Record<string, unknown>>;
+  main_provider_id?: string | null;
+  main_model_id?: string | null;
+  evaluator_provider_id?: string | null;
+  evaluator_model_id?: string | null;
+  evaluator_agent_id?: string | null;
+  reliability_score?: number | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  selected_by_readiness?: boolean | null;
+  is_authoritative?: boolean;
+};
+
+export type GoldenEvalRunListResponse = {
+  runs: GoldenEvalRunDetail[];
+  total: number;
+};
+
+export type GoldenEvalExecutionRequest = {
+  suite_id: string;
+  suite_version: string;
+  execution_request_id: string;
+  request_reason?: string;
+};
+
+export function fetchGoldenEvalRuns(params?: {
+  suite_id?: string;
+  suite_version?: string;
+  status?: string;
+  benchmark_passed?: boolean;
+  gate_eligible?: boolean;
+  limit?: number;
+}): Promise<GoldenEvalRunListResponse> {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const query = search.toString();
+  return fetchJson<GoldenEvalRunListResponse>(
+    `/api/agent/golden-eval-runs${query ? `?${query}` : ""}`,
+  );
+}
+
+export function runGovernedGoldenEval(
+  body: GoldenEvalExecutionRequest,
+): Promise<GoldenEvalRunDetail> {
+  return fetchJson<GoldenEvalRunDetail>("/api/agent/golden-eval-runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

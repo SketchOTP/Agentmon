@@ -22,6 +22,8 @@ import {
   type EvolutionSignalIntegrationAuditResponse,
   type ProviderEvaluatorConfidenceEvidenceResponse,
   fetchProviderEvaluatorConfidenceEvidence,
+  type GoldenEvalRunListResponse,
+  fetchGoldenEvalRuns,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
@@ -54,6 +56,7 @@ import SkillArchiveProposalsPanel from "@/components/SkillArchiveProposalsPanel"
 import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
 import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegrationPanel";
 import EvaluationTrustEvidencePanel from "@/components/EvaluationTrustEvidencePanel";
+import GoldenEvalRunsPanel from "@/components/GoldenEvalRunsPanel";
 
 import "./summary.css";
 
@@ -172,6 +175,7 @@ export default function AgentSummaryPage() {
     useState<EvolutionSignalIntegrationAuditResponse | null>(null);
   const [evaluationTrustEvidence, setEvaluationTrustEvidence] =
     useState<ProviderEvaluatorConfidenceEvidenceResponse | null>(null);
+  const [goldenEvalRuns, setGoldenEvalRuns] = useState<GoldenEvalRunListResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -195,6 +199,8 @@ export default function AgentSummaryPage() {
   const [evaluationTrustEvidenceError, setEvaluationTrustEvidenceError] = useState<string | null>(
     null,
   );
+  const [goldenEvalRunsLoading, setGoldenEvalRunsLoading] = useState(true);
+  const [goldenEvalRunsError, setGoldenEvalRunsError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -223,6 +229,7 @@ export default function AgentSummaryPage() {
     setArchiveOutcomeReviewsLoading(true);
     setSignalIntegrationAuditLoading(true);
     setEvaluationTrustEvidenceLoading(true);
+    setGoldenEvalRunsLoading(true);
     setError(null);
     setReadinessError(null);
     setLivingStateError(null);
@@ -234,6 +241,7 @@ export default function AgentSummaryPage() {
     setArchiveOutcomeReviewsError(null);
     setSignalIntegrationAuditError(null);
     setEvaluationTrustEvidenceError(null);
+    setGoldenEvalRunsError(null);
     try {
       setData(await fetchAgentSummary());
     } catch (err) {
@@ -341,6 +349,31 @@ export default function AgentSummaryPage() {
       setEvaluationTrustEvidence(null);
     } finally {
       setEvaluationTrustEvidenceLoading(false);
+    }
+    try {
+      setGoldenEvalRuns(await fetchGoldenEvalRuns({ limit: 10 }));
+    } catch (err) {
+      setGoldenEvalRunsError(
+        err instanceof Error ? err.message : "Failed to load Golden Eval runs",
+      );
+      setGoldenEvalRuns(null);
+    } finally {
+      setGoldenEvalRunsLoading(false);
+    }
+  }, []);
+
+  const refreshGoldenEvalRuns = useCallback(async () => {
+    setGoldenEvalRunsLoading(true);
+    setGoldenEvalRunsError(null);
+    try {
+      setGoldenEvalRuns(await fetchGoldenEvalRuns({ limit: 10 }));
+    } catch (err) {
+      setGoldenEvalRunsError(
+        err instanceof Error ? err.message : "Failed to load Golden Eval runs",
+      );
+      setGoldenEvalRuns(null);
+    } finally {
+      setGoldenEvalRunsLoading(false);
     }
   }, []);
 
@@ -579,6 +612,12 @@ export default function AgentSummaryPage() {
               data={evaluationTrustEvidence}
               loading={evaluationTrustEvidenceLoading}
               error={evaluationTrustEvidenceError}
+            />
+            <GoldenEvalRunsPanel
+              data={goldenEvalRuns}
+              loading={goldenEvalRunsLoading}
+              error={goldenEvalRunsError}
+              onRefresh={() => void refreshGoldenEvalRuns()}
             />
             <AvatarEvolutionGenomePanel
               review={avatarGenomeReview}

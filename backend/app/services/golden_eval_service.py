@@ -379,8 +379,11 @@ class GoldenEvalService:
             """
             INSERT INTO golden_eval_runs (
                 id, status, provider_id, model_name, reliability_score,
-                fixtures_passed, fixtures_total, results_json, started_at
-            ) VALUES (?, 'running', ?, ?, 0, 0, ?, '[]', ?)
+                fixtures_passed, fixtures_total, results_json, started_at,
+                authority, run_kind, governance_decision, request_reason
+            ) VALUES (?, 'running', ?, ?, 0, 0, ?, '[]', ?,
+                'calibration', 'evaluator_calibration', 'execute',
+                'evaluator reliability calibration (non-authoritative)')
             """,
             (run_id, provider["id"], model_name, len(fixtures), started_at),
         )

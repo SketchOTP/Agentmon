@@ -52,6 +52,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/agent_loop_service.py`
 - `app/services/birth_certificate_service.py`
 - `app/services/golden_eval_service.py`
+- `app/services/golden_eval_execution_service.py` — D-091 governed Golden Eval execution + PECE linkage
 - `app/services/origin_service.py`
 - `app/services/provider_service.py`
 - `app/services/research_service.py`
@@ -94,6 +95,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_agent_summary.py` **(must-include)**
 - `tests/test_foundation.py`
 - `tests/test_golden_eval.py`
+- `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
 - `tests/test_move_lifecycle_proposal.py`
 - `tests/test_move_lifecycle_operator.py`
 - `tests/test_move_readiness.py`
@@ -466,10 +468,10 @@ _No consumer SQL references found (DDL/registry only)._
 | `avatar_genomes` | `app/api/agent.py`, `app/services/avatar_evolution_service.py`, `app/services/avatar_image_regeneration_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_avatar_evolution_image.py`, `tests/test_origin.py` |
 | `avatar_images` | `app/services/avatar_image_regeneration_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_avatar_evolution_image.py`, `tests/test_origin.py` |
 | `birth_certificates` | `app/api/agent.py`, `app/services/birth_certificate_service.py`, `tests/test_origin.py` |
-| `golden_eval_runs` | `app/services/golden_eval_service.py` |
+| `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `tests/test_golden_eval_execution.py` |
 | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
 | `origin_sessions` | `app/services/origin_service.py` |
-| `system_state` | `app/services/golden_eval_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |
+| `system_state` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |
 
 `app/api/golden.py` is listed in the enforced inventory as a must-include route module; its SQL lives in `golden_eval_service.py` against `golden_fixtures` / `golden_eval_runs` / `system_state` (non-§10.2).
 
