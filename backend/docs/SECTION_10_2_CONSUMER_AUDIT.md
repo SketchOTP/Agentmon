@@ -27,10 +27,13 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 46 files  
+**Discovered (AST):** 48 files  
 **Must-include union:** 4 files  
-**Enforced total:** 47 files  
-**Scan roots file count:** 72 `*.py` (excluding canonical DDL)
+**Enforced total:** 49 files  
+**Scan roots file count:** 74 `*.py` (excluding canonical DDL)
+
+> D-094 update: added `app/services/remediation_learning_trace_service.py` and
+> `tests/test_remediation_learning_effectiveness.py` (read-only learning trace).
 
 ### Must-include (previously omitted)
 
@@ -56,6 +59,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/golden_eval_competency_gap_service.py` — D-093 competency gap derivation/resolution
 - `app/services/golden_eval_remediation_task_service.py` — D-093 taxonomy task generation + overlap rejection
 - `app/services/golden_eval_remediation_campaign_service.py` — D-093 remediation campaign orchestration
+- `app/services/remediation_learning_trace_service.py` — D-094 read-only learning-effectiveness trace (campaign tasks, tasks, task_attempts, evaluations, truth_audits, PECE, skill_usage, unknowns, skills, audit_log)
 - `app/services/origin_service.py`
 - `app/services/provider_service.py`
 - `app/services/research_service.py`
@@ -101,6 +105,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_golden_eval.py`
 - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
 - `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
+- `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
 - `tests/test_move_lifecycle_proposal.py`
 - `tests/test_move_lifecycle_operator.py`

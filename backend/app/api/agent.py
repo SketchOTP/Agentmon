@@ -108,6 +108,9 @@ from app.services.golden_eval_remediation_campaign_service import (
     GoldenEvalRemediationCampaignService,
     default_async_battle_executor,
 )
+from app.services.remediation_learning_trace_service import (
+    RemediationLearningTraceService,
+)
 from app.services.agent_loop_service import AgentLoopService
 from app.services.provider_service import ProviderService
 from app.config import AppConfig
@@ -721,6 +724,26 @@ def get_golden_eval_remediation_campaign(
             detail=f"golden eval remediation campaign not found: {campaign_id}",
         )
     return _campaign_to_response(payload)
+
+
+@router.get("/golden-eval-remediation-campaigns/{campaign_id}/learning-trace")
+def get_golden_eval_remediation_learning_trace(
+    campaign_id: str,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> dict[str, Any]:
+    """Read-only learning-effectiveness trace for a remediation campaign (D-094).
+
+    Reconstructs the failure -> learning -> artifact -> availability -> consumption
+    -> behaviour chain from persisted evidence. Performs no writes and offers no
+    repair controls.
+    """
+    trace = RemediationLearningTraceService(sqlite).build_trace(campaign_id)
+    if trace is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"golden eval remediation campaign not found: {campaign_id}",
+        )
+    return trace
 
 
 @router.get("/brain-repair-proposals", response_model=BrainRepairProposalsResponse)
