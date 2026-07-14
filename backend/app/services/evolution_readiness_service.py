@@ -14,6 +14,10 @@ from app.services.evolution_brain_health_gate_service import (
     build_evolution_brain_health_gate,
     readiness_brain_health_block,
 )
+from app.services.evolution_domain_badge_evidence_service import (
+    build_domain_badge_evidence,
+    readiness_domain_badge_block,
+)
 from app.services.evolution_golden_eval_gate_service import (
     build_evolution_golden_eval_gate,
     readiness_golden_eval_block,
@@ -348,15 +352,8 @@ def _evaluate_gate(
 
     min_badges = gate.get("min_badges")
     if min_badges is not None:
-        required = int(min_badges)
-        if evidence.badge_count >= required:
-            met.append(f"{required} domain badge(s)")
-        elif evidence.badge_count == 0:
-            missing.append(f"{required} domain badge (missing_signal: domain_badge)")
-            if "domain_badge" not in missing_signals:
-                missing_signals.append("domain_badge")
-        else:
-            missing.append(f"{required} domain badge(s)")
+        # Domain badge gate uses evidence projection in _apply_domain_badge_evidence.
+        pass
 
     min_days = gate.get("min_days_alive")
     if min_days is not None:
@@ -436,7 +433,12 @@ def _readiness_score(
     return round(min(1.0, (base * 0.7) + (xp_floor * 0.3)), 3)
 
 
-def _evidence_categories_met(evidence: EvolutionEvidence, met: list[str]) -> int:
+def _evidence_categories_met(
+    evidence: EvolutionEvidence,
+    met: list[str],
+    *,
+    domain_badge_evidence: dict[str, Any] | None = None,
+) -> int:
     categories = 0
     if evidence.passed_tasks > 0 or "passed tasks" in " ".join(met):
         categories += 1
@@ -444,11 +446,108 @@ def _evidence_categories_met(evidence: EvolutionEvidence, met: list[str]) -> int
         categories += 1
     if evidence.audited_attempts > 0 and evidence.hallucination_rate < LOW_HALLUCINATION_MAX:
         categories += 1
-    if evidence.badge_count > 0:
+    qualifying_badges = 0
+    if domain_badge_evidence is not None:
+        qualifying_badges = int(domain_badge_evidence.get("qualifying_badge_count") or 0)
+    if qualifying_badges > 0 or "domain badge" in " ".join(met).lower():
+        categories += 1
+    elif evidence.badge_count > 0 and domain_badge_evidence is None:
         categories += 1
     if evidence.excellent_tasks > 0:
         categories += 1
     return categories
+
+
+def _domain_badge_evidence_payload(
+    evidence: dict[str, Any],
+    *,
+    required: bool,
+    satisfied: bool,
+    blocking_lines: list[str],
+    warning_lines: list[str],
+) -> dict[str, Any]:
+    return {
+        "classification": evidence.get("classification") or "integrated",
+        "decision": evidence.get("decision"),
+        "required": required,
+        "satisfied": satisfied,
+        "selected_badge_count": evidence.get("selected_badge_count"),
+        "qualifying_badge_count": evidence.get("qualifying_badge_count"),
+        "operator_granted_count": evidence.get("operator_granted_count"),
+        "legacy_unknown_count": evidence.get("legacy_unknown_count"),
+        "stale_count": evidence.get("stale_count"),
+        "inconsistent_count": evidence.get("inconsistent_count"),
+        "active_domain_badge_count": evidence.get("active_domain_badge_count"),
+        "badges_missing_domain_eval_count": evidence.get("badges_missing_domain_eval_count"),
+        "badges_with_failed_domain_eval_count": evidence.get(
+            "badges_with_failed_domain_eval_count"
+        ),
+        "badges_missing_pece_count": evidence.get("badges_missing_pece_count"),
+        "badge_projection_drift_count": evidence.get("badge_projection_drift_count"),
+        "required_badge_count": evidence.get("required_badge_count"),
+        "required_domains": evidence.get("required_domains") or [],
+        "qualifying_domains": evidence.get("qualifying_domains") or [],
+        "blocking_reasons": blocking_lines,
+        "warnings": warning_lines,
+        "source_fingerprint": evidence.get("source_fingerprint"),
+        "badges": evidence.get("badges") or [],
+        "policy": evidence.get("policy") or {},
+    }
+
+
+def _apply_domain_badge_evidence(
+    *,
+    domain_badge_evidence: dict[str, Any],
+    current_stage: str,
+    gate: dict[str, Any],
+    missing_signals: list[str],
+    blocking: list[str],
+    met: list[str],
+    missing: list[str],
+) -> dict[str, Any]:
+    """Apply governed domain-badge evidence gate for stages that require badges."""
+    required, satisfied, blocking_lines, warning_lines = readiness_domain_badge_block(
+        domain_badge_evidence,
+        current_stage=current_stage,
+    )
+    min_badges = gate.get("min_badges")
+    if min_badges is not None:
+        required_count = int(min_badges)
+        if required and not satisfied:
+            qualifying = int(domain_badge_evidence.get("qualifying_badge_count") or 0)
+            if qualifying == 0:
+                missing.append(
+                    f"{required_count} qualifying domain badge "
+                    f"(missing_signal: domain_badge)"
+                )
+            else:
+                missing.append(
+                    f"{required_count} qualifying domain badge "
+                    f"({qualifying}/{required_count} qualifying)"
+                )
+            if "domain_badge" not in missing_signals:
+                missing_signals.append("domain_badge")
+            for line in blocking_lines:
+                if line not in blocking:
+                    blocking.append(line)
+        elif required and satisfied:
+            qualifying = int(domain_badge_evidence.get("qualifying_badge_count") or 0)
+            domains = domain_badge_evidence.get("qualifying_domains") or []
+            domain_note = f" in {', '.join(domains)}" if domains else ""
+            met.append(
+                f"{required_count} qualifying domain badge(s) "
+                f"({qualifying}{domain_note})"
+            )
+            if "domain_badge" in missing_signals:
+                missing_signals.remove("domain_badge")
+
+    return _domain_badge_evidence_payload(
+        domain_badge_evidence,
+        required=required,
+        satisfied=satisfied,
+        blocking_lines=blocking_lines,
+        warning_lines=warning_lines,
+    )
 
 
 def _golden_eval_readiness_payload(
@@ -782,6 +881,14 @@ def evaluate_evolution_readiness(
         target_stage=candidate_next,
     )
 
+    domain_badge_evidence = build_domain_badge_evidence(
+        sqlite,
+        kuzu_conn,
+        agent_id=agent_id,
+        current_stage=current_stage,
+        target_stage=candidate_next,
+    )
+
     if candidate_next is None:
         task_conf_payload, _ = _apply_task_performance_confidence(
             sqlite=sqlite,
@@ -816,6 +923,13 @@ def evaluate_evolution_readiness(
             blocking=[],
             golden_eval_snapshot=golden_eval_gate,
         )
+        domain_badge_payload = _domain_badge_evidence_payload(
+            domain_badge_evidence,
+            required=bool(domain_badge_evidence.get("required")),
+            satisfied=bool(domain_badge_evidence.get("satisfied")),
+            blocking_lines=list(domain_badge_evidence.get("blocking_reasons") or []),
+            warning_lines=list(domain_badge_evidence.get("warnings") or []),
+        )
         if brain_health_payload.get("gate_status") == "missing_signal":
             missing_signals.append("brain_health")
         if golden_eval_payload.get("required") and not golden_eval_payload.get("satisfied"):
@@ -839,11 +953,13 @@ def evaluate_evolution_readiness(
                 missing_signals,
                 brain_health_payload,
                 golden_eval_payload,
+                domain_badge_evidence,
             ),
             "brain_health": brain_health_payload,
             "golden_eval": golden_eval_payload,
             "task_performance_confidence": task_conf_payload,
             "truth_audit_confidence": truth_conf_payload,
+            "domain_badge_evidence": domain_badge_payload,
             "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
         }
 
@@ -905,6 +1021,16 @@ def evaluate_evolution_readiness(
         if "golden_eval_status" not in missing_signals:
             missing_signals.append("golden_eval_status")
 
+    domain_badge_payload = _apply_domain_badge_evidence(
+        domain_badge_evidence=domain_badge_evidence,
+        current_stage=current_stage,
+        gate=gate,
+        missing_signals=missing_signals,
+        blocking=blocking,
+        met=met,
+        missing=missing,
+    )
+
     if evidence.hallucination_rate >= BLOCK_HALLUCINATION_MIN:
         blocking.append(
             f"hallucination rate too high ({evidence.hallucination_rate:.2%})"
@@ -916,7 +1042,9 @@ def evaluate_evolution_readiness(
         )
 
     score = _readiness_score(met, missing, evidence=evidence, gate=gate)
-    categories_met = _evidence_categories_met(evidence, met)
+    categories_met = _evidence_categories_met(
+        evidence, met, domain_badge_evidence=domain_badge_evidence
+    )
 
     if blocking:
         label: ReadinessLabel = "blocked"
@@ -945,12 +1073,17 @@ def evaluate_evolution_readiness(
         "blocking_reasons": blocking,
         "missing_signals": missing_signals,
         "evidence_summary": _evidence_summary_dict(
-            evidence, missing_signals, brain_health_payload, golden_eval_payload
+            evidence,
+            missing_signals,
+            brain_health_payload,
+            golden_eval_payload,
+            domain_badge_evidence,
         ),
         "brain_health": brain_health_payload,
         "golden_eval": golden_eval_payload,
         "task_performance_confidence": task_conf_payload,
         "truth_audit_confidence": truth_conf_payload,
+        "domain_badge_evidence": domain_badge_payload,
         "inspection_note": "Read-only evolution readiness inspection. No evolution triggered.",
     }
 
@@ -960,6 +1093,7 @@ def _evidence_summary_dict(
     missing_signals: list[str],
     brain_health_payload: dict[str, Any] | None = None,
     golden_eval_payload: dict[str, Any] | None = None,
+    domain_badge_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     brain_field: str | None
     if brain_health_payload is not None:
@@ -993,6 +1127,15 @@ def _evidence_summary_dict(
     else:
         golden_field = None
 
+    badge_count = evidence.badge_count
+    if domain_badge_evidence is not None:
+        qualifying = domain_badge_evidence.get("qualifying_badge_count")
+        selected = domain_badge_evidence.get("selected_badge_count")
+        if qualifying is not None:
+            badge_count = int(qualifying)
+        elif selected is not None:
+            badge_count = int(selected)
+
     return {
         "total_xp": evidence.total_xp,
         "passed_tasks": evidence.passed_tasks,
@@ -1007,7 +1150,7 @@ def _evidence_summary_dict(
         "duplicate_risk_signals": evidence.duplicate_risk_signals,
         "brain_health": brain_field,
         "golden_eval_status": golden_field,
-        "domain_badge_count": evidence.badge_count,
+        "domain_badge_count": badge_count,
     }
 
 

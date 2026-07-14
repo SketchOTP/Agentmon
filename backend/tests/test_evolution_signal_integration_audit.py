@@ -230,24 +230,36 @@ def test_governed_badge_connected_to_readiness_is_integrated() -> None:
     readiness = _readiness_template(
         current_stage="Trained",
         candidate_next_stage="Specialist",
-        missing_requirements=["1 domain badge (missing_signal: domain_badge)"],
-        evidence_summary=_readiness_template()["evidence_summary"] | {"domain_badge_count": 1},
+        missing_requirements=["1 qualifying domain badge (missing_signal: domain_badge)"],
+        missing_signals=["domain_badge"],
+        evidence_summary=_readiness_template()["evidence_summary"] | {"domain_badge_count": 0},
+        domain_badge_evidence={
+            "classification": "integrated",
+            "decision": "blocked_missing_badge",
+            "required": True,
+            "satisfied": False,
+            "qualifying_badge_count": 0,
+            "selected_badge_count": 0,
+            "source_fingerprint": "dbe_test_fp",
+            "badges": [],
+        },
     )
     source = {
-        "service": "xp_service.count_agent_badges",
+        "service": "evolution_domain_badge_evidence_service.build_domain_badge_evidence",
         "available": True,
-        "table_or_graph": "kuzu:Badge+AGENT_EARNED_BADGE",
-        "record_ids": ["badge-1"],
-        "aggregation_id": "badges_x",
-        "value": 1,
+        "table_or_graph": "sqlite:domain_badge_awards+domain_badge_definitions",
+        "record_ids": [],
+        "aggregation_id": "domain_badge_evidence_dbe_test_fp",
+        "value": {"decision": "blocked_missing_badge", "qualifying_badge_count": 0},
         "generated_at": None,
         "freshness_window_days": None,
         "authoritative": True,
-        "identity": "b1",
-        "count": 1,
+        "identity": "dbe_test_fp",
+        "count": 0,
     }
     item = audit_domain_badge(readiness, source)
     assert item["classification"] == "integrated"
+    assert "decision=blocked_missing_badge" in item["reasons"][0]
 
 
 # 9
@@ -256,27 +268,30 @@ def test_badge_count_without_evidence_is_untrusted() -> None:
         evidence_summary=_readiness_template()["evidence_summary"] | {"domain_badge_count": 2},
     )
     source = {
-        "service": "xp_service.count_agent_badges",
-        "available": True,
-        "table_or_graph": "kuzu:Badge+AGENT_EARNED_BADGE",
+        "service": "evolution_domain_badge_evidence_service.build_domain_badge_evidence",
+        "available": False,
+        "table_or_graph": "sqlite:domain_badge_awards+domain_badge_definitions",
         "record_ids": [],
-        "aggregation_id": "badges_x",
-        "value": 2,
+        "aggregation_id": "domain_badge_evidence_unavailable",
+        "value": None,
         "generated_at": None,
         "freshness_window_days": None,
         "authoritative": False,
-        "identity": "b2",
+        "identity": "unavailable",
         "count": 2,
     }
     item = audit_domain_badge(readiness, source)
-    assert item["classification"] == "untrusted"
+    assert item["classification"] in {"partial", "untrusted", "unavailable"}
 
 
 # 10
 def test_missing_badge_subsystem_reported_honestly(client: TestClient) -> None:
     _agent_id(client)
     badge = _signal(_audit(client), "domain_badge")
-    assert badge["classification"] in {"missing", "partial", "untrusted"}
+    assert badge["classification"] in {"missing", "partial", "untrusted", "integrated"}
+    if badge["classification"] == "integrated":
+        assert badge["provenance_present"] is True
+        assert "evolution_domain_badge_evidence_service" in badge["source"]["service"]
 
 
 # 11

@@ -542,6 +542,75 @@ export type EvolutionBrainHealthGateSummary = {
   gating_categories: string[];
 };
 
+export type EvolutionDomainBadgeGoldenEvalSummary = {
+  required: boolean;
+  run_id?: string | null;
+  suite_id?: string | null;
+  suite_version?: string | null;
+  benchmark_passed?: boolean | null;
+  domain_score?: number | null;
+  domain_case_count?: number | null;
+  confidence_evidence_id?: string | null;
+  confidence_decision?: string | null;
+};
+
+export type EvolutionDomainBadgeTaskEvidenceSummary = {
+  required: boolean;
+  trusted_task_count: number;
+  distinct_task_count: number;
+  last_success_at?: string | null;
+};
+
+export type EvolutionDomainBadgeItem = {
+  badge_id?: string | null;
+  badge_version?: string | null;
+  domain?: string | null;
+  current_status?: string | null;
+  classification: string;
+  qualification_policy_version?: string | null;
+  award_event_id?: string | null;
+  governance_actor?: string | null;
+  operator_action_present: boolean;
+  operator_action_effect: string;
+  golden_eval: EvolutionDomainBadgeGoldenEvalSummary;
+  task_evidence: EvolutionDomainBadgeTaskEvidenceSummary;
+  sqlite_present: boolean;
+  kuzu_present: boolean;
+  kuzu_relationship_type?: string | null;
+  kuzu_consistent?: boolean | null;
+  fresh?: boolean | null;
+  qualifies_for_evolution: boolean;
+  blocking_reasons: string[];
+  warnings: string[];
+  source_fingerprint?: string | null;
+};
+
+export type EvolutionDomainBadgeEvidenceSummary = {
+  classification: string;
+  decision: string;
+  required: boolean;
+  satisfied: boolean;
+  selected_badge_count: number;
+  qualifying_badge_count: number;
+  operator_granted_count: number;
+  legacy_unknown_count: number;
+  stale_count: number;
+  inconsistent_count: number;
+  active_domain_badge_count: number;
+  badges_missing_domain_eval_count: number;
+  badges_with_failed_domain_eval_count: number;
+  badges_missing_pece_count: number;
+  badge_projection_drift_count: number;
+  required_badge_count: number;
+  required_domains: string[];
+  qualifying_domains: string[];
+  blocking_reasons: string[];
+  warnings: string[];
+  source_fingerprint?: string | null;
+  badges: EvolutionDomainBadgeItem[];
+  policy: Record<string, unknown>;
+};
+
 export type EvolutionReadinessEvidenceSummary = {
   total_xp: number;
   passed_tasks: number;
@@ -617,6 +686,7 @@ export type EvolutionReadinessResponse = {
   golden_eval?: EvolutionGoldenEvalGateSummary | null;
   task_performance_confidence?: EvolutionTaskPerformanceConfidenceSummary | null;
   truth_audit_confidence?: EvolutionTruthAuditConfidenceSummary | null;
+  domain_badge_evidence?: EvolutionDomainBadgeEvidenceSummary | null;
   inspection_note: string;
 };
 

@@ -66,6 +66,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/evolution_evaluation_confidence_gate_service.py` — read-only PECE trust validation (D-087/D-088)
 - `app/services/evolution_task_performance_confidence_service.py` — D-088 task-performance PECE trust projection
 - `app/services/evolution_truth_audit_confidence_service.py` — D-088 truth-audit PECE trust projection
+- `app/services/evolution_domain_badge_evidence_service.py` — D-092 read-only domain-badge evidence projection (`domain_badge_awards`, `domain_badge_definitions`, golden_eval_runs, tasks/evaluations)
 - `app/services/provider_evaluator_confidence_evidence_service.py`
 - `app/services/evolution_signal_integration_audit_service.py`
 - `app/services/living_state_service.py`
@@ -109,6 +110,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evolution_readiness.py`
 - `tests/test_evolution_brain_health_gate.py`
 - `tests/test_evolution_golden_eval_gate.py`
+- `tests/test_evolution_domain_badge_evidence.py`
 - `tests/test_evolution_evaluation_confidence_gate.py`
 - `tests/test_evolution_task_truth_confidence.py`
 - `tests/test_provider_evaluator_confidence_evidence.py`
@@ -468,7 +470,9 @@ _No consumer SQL references found (DDL/registry only)._
 | `avatar_genomes` | `app/api/agent.py`, `app/services/avatar_evolution_service.py`, `app/services/avatar_image_regeneration_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_avatar_evolution_image.py`, `tests/test_origin.py` |
 | `avatar_images` | `app/services/avatar_image_regeneration_service.py`, `app/services/origin_service.py`, `tests/test_avatar_evolution_genome.py`, `tests/test_avatar_evolution_image.py`, `tests/test_origin.py` |
 | `birth_certificates` | `app/api/agent.py`, `app/services/birth_certificate_service.py`, `tests/test_origin.py` |
-| `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `tests/test_golden_eval_execution.py` |
+| `domain_badge_definitions` | `app/domain_badges/definitions.py` (seed), `app/services/evolution_domain_badge_evidence_service.py` (read-only projection) |
+| `domain_badge_awards` | `app/services/evolution_domain_badge_evidence_service.py` (read-only projection; evolution readiness/governance/audit consumers) |
+| `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/evolution_domain_badge_evidence_service.py`, `tests/test_golden_eval_execution.py` |
 | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
 | `origin_sessions` | `app/services/origin_service.py` |
 | `system_state` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |

@@ -921,6 +921,41 @@ def _overall_status(
     return "healthy"
 
 
+def _domain_badge_evidence_health_status(evidence: dict[str, Any]) -> str:
+    decision = str(evidence.get("decision") or "limited")
+    if decision == "not_required":
+        return "healthy"
+    if evidence.get("satisfied"):
+        return "healthy" if decision in {"satisfied", "watch"} else "watch"
+    if decision == "blocked_inconsistent":
+        return "blocked"
+    if decision.startswith("blocked"):
+        return "degraded"
+    return "watch"
+
+
+def _domain_badge_visibility_summary(evidence: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not evidence:
+        return None
+    return {
+        "active_domain_badge_count": int(evidence.get("active_domain_badge_count") or 0),
+        "qualifying_domain_badge_count": int(evidence.get("qualifying_badge_count") or 0),
+        "operator_granted_badge_count": int(evidence.get("operator_granted_count") or 0),
+        "legacy_badge_count": int(evidence.get("legacy_unknown_count") or 0),
+        "stale_badge_count": int(evidence.get("stale_count") or 0),
+        "inconsistent_badge_count": int(evidence.get("inconsistent_count") or 0),
+        "badges_missing_domain_eval_count": int(
+            evidence.get("badges_missing_domain_eval_count") or 0
+        ),
+        "badges_with_failed_domain_eval_count": int(
+            evidence.get("badges_with_failed_domain_eval_count") or 0
+        ),
+        "badges_missing_pece_count": int(evidence.get("badges_missing_pece_count") or 0),
+        "badge_projection_drift_count": int(evidence.get("badge_projection_drift_count") or 0),
+        "domain_badge_evidence_health_status": _domain_badge_evidence_health_status(evidence),
+    }
+
+
 def build_brain_health(
     sqlite: sqlite3.Connection,
     kuzu_conn: kuzu.Connection,
@@ -945,9 +980,17 @@ def build_brain_health(
         "SELECT evolution_stage FROM agents WHERE id = ?", (agent_id,)
     ).fetchone()
     current_stage = str(agent_stage_row["evolution_stage"]) if agent_stage_row else "Hatchling"
+    from app.services.evolution_domain_badge_evidence_service import build_domain_badge_evidence
     from app.services.evolution_golden_eval_gate_service import build_evolution_golden_eval_gate
 
     golden_eval_gate = build_evolution_golden_eval_gate(sqlite, current_stage=current_stage)
+    domain_badge_evidence = build_domain_badge_evidence(
+        sqlite,
+        kuzu_conn,
+        agent_id=agent_id,
+        current_stage=current_stage,
+    )
+    domain_badge_evidence_summary = _domain_badge_visibility_summary(domain_badge_evidence)
     dedupe_link_health = build_dedupe_link_health_from_readiness(readiness)
     archive_reviews = build_skill_archive_outcome_reviews(sqlite, kuzu_conn, agent_id)
     archive_outcome_health = build_archive_outcome_health_from_reviews(archive_reviews)
@@ -1022,6 +1065,7 @@ def build_brain_health(
         "dedupe_link_health": dedupe_link_health,
         "archive_outcome_health": archive_outcome_health,
         "evaluation_confidence_summary": confidence_summary,
+        "domain_badge_evidence_summary": domain_badge_evidence_summary,
         "bounds": {
             "recent_days": RECENT_DAYS,
             "stale_unknown_days": STALE_UNKNOWN_DAYS,

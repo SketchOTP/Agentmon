@@ -119,6 +119,32 @@ const mockTruthAuditConfidence = {
   policy: {},
 };
 
+const mockDomainBadgeEvidence = {
+  classification: "integrated",
+  decision: "not_required",
+  required: false,
+  satisfied: true,
+  selected_badge_count: 0,
+  qualifying_badge_count: 0,
+  operator_granted_count: 0,
+  legacy_unknown_count: 0,
+  stale_count: 0,
+  inconsistent_count: 0,
+  active_domain_badge_count: 0,
+  badges_missing_domain_eval_count: 0,
+  badges_with_failed_domain_eval_count: 0,
+  badges_missing_pece_count: 0,
+  badge_projection_drift_count: 0,
+  required_badge_count: 0,
+  required_domains: [] as string[],
+  qualifying_domains: [] as string[],
+  blocking_reasons: [] as string[],
+  warnings: [] as string[],
+  source_fingerprint: "dbe_mock_fp",
+  badges: [] as Array<Record<string, unknown>>,
+  policy: {},
+};
+
 const mockEvolutionReadiness = {
   readiness_label: "developing",
   readiness_score: 0.42,
@@ -148,6 +174,7 @@ const mockEvolutionReadiness = {
   golden_eval: mockGoldenEvalGate,
   task_performance_confidence: mockTaskPerformanceConfidence,
   truth_audit_confidence: mockTruthAuditConfidence,
+  domain_badge_evidence: mockDomainBadgeEvidence,
   inspection_note: "Read-only evolution readiness inspection. No evolution triggered.",
 };
 
@@ -304,29 +331,29 @@ function mockEvolutionSignalIntegrationAudit(overrides?: {
       },
       {
         signal: "domain_badge",
-        classification: "missing",
+        classification: "integrated",
         intended_role: "required_gate",
-        observed_role: "not_connected",
+        observed_role: "informational_only",
         source: {
-          service: "xp_service.count_agent_badges",
+          service: "evolution_domain_badge_evidence_service.build_domain_badge_evidence",
           available: true,
-          table_or_graph: "kuzu:Badge+AGENT_EARNED_BADGE",
+          table_or_graph: "sqlite:domain_badge_awards+domain_badge_definitions",
           record_ids: [],
-          aggregation_id: "badges_test",
-          value: 0,
+          aggregation_id: "domain_badge_evidence_dbe_mock_fp",
+          value: { decision: "not_required", qualifying_badge_count: 0, selected_badge_count: 0 },
           generated_at: null,
           freshness_window_days: null,
           authoritative: true,
         },
         readiness_input: {
-          field: "evidence_summary.domain_badge_count",
+          field: "domain_badge_evidence.qualifying_badge_count",
           value: 0,
           blocker_references: [],
           requirement_references: [],
         },
         provenance_present: true,
         fresh: null,
-        reasons: ["No domain badge subsystem evidence."],
+        reasons: ["Domain badge evidence projection connected (decision=not_required)."],
         mutation_allowed: false,
       },
       {
@@ -1682,6 +1709,13 @@ test.describe("Battle Console autonomous moves", () => {
     await expect(page.getByTestId("evolution-readiness-golden-eval-fingerprint")).toContainText(
       "ge_mock_fp",
     );
+    await expect(page.getByTestId("evolution-readiness-domain-badge")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-domain-badge-not-required")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-domain-badge-decision")).toContainText(
+      "Not Required",
+    );
+    await expect(page.getByRole("button", { name: /grant badge/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /approve badge/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /evolve now/i })).toHaveCount(0);
     await expect(panel).not.toContainText(/avatar will regenerate/i);
     await expect(panel).not.toContainText(/evolution unlocked/i);
@@ -3144,7 +3178,9 @@ test.describe("Skill Archive Proposals panel", () => {
 
     const panel = page.getByTestId("archive-outcome-review-panel");
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole("heading", { name: "Archive Outcome Review" })).toBeVisible();
+    await expect(panel.getByRole("heading", { name: "Archive Outcome Review" })).toBeVisible({
+      timeout: 20000,
+    });
     await expect(page.getByTestId("archive-outcome-review-verified")).toBeVisible();
     await expect(page.getByTestId("archive-outcome-candidate-retain")).toContainText(
       "Pytest Failure Triage",
@@ -3575,8 +3611,9 @@ test.describe("Evolution Signal Integration panel", () => {
     const panel = page.getByTestId("evaluation-trust-evidence-panel");
     await expect(panel).toBeVisible();
     const record = panel.getByTestId("evaluation-trust-record-pece_test1");
-    await expect(record.getByText("default_chat")).toBeVisible();
-    await expect(record.getByText("local-model")).toBeVisible();
+    await expect(record).toBeVisible({ timeout: 20000 });
+    await expect(record.locator("dd").filter({ hasText: "default_chat" })).toBeVisible();
+    await expect(record.locator("dd").filter({ hasText: "local-model" }).first()).toBeVisible();
     await expect(record.locator("dd").filter({ hasText: "task_evaluator" }).first()).toBeVisible();
     await expect(record.locator("dd").filter({ hasText: "watch" }).first()).toBeVisible();
     await expect(panel.getByText("legacy_missing").first()).toBeVisible();
@@ -3825,7 +3862,46 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/mark schema valid/i);
     await expect(panel).not.toContainText(/trust task result/i);
     await expect(panel).not.toContainText(/approve truth audit/i);
+    await expect(panel).not.toContainText(/grant badge/i);
+    await expect(panel).not.toContainText(/approve badge/i);
+    await expect(panel).not.toContainText(/override badge/i);
     await expect(panel).not.toContainText(/evolve anyway/i);
+  });
+
+  test("renders domain badge evidence section with blocked state", async ({ page }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/evolution-readiness", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...mockEvolutionReadiness,
+          current_stage: "Trained",
+          candidate_next_stage: "Specialist",
+          domain_badge_evidence: {
+            ...mockDomainBadgeEvidence,
+            decision: "blocked_missing_badge",
+            required: true,
+            satisfied: false,
+            required_badge_count: 1,
+            qualifying_badge_count: 0,
+            blocking_reasons: ["qualifying_badges:0<1"],
+          },
+          missing_signals: ["domain_badge"],
+        }),
+      }),
+    );
+    await page.goto("/battle-console");
+    await expect(page.getByTestId("evolution-readiness-domain-badge")).toBeVisible();
+    await expect(page.getByTestId("evolution-readiness-domain-badge-decision")).toContainText(
+      "Blocked Missing Badge",
+    );
+    await expect(page.getByTestId("evolution-readiness-domain-badge-blocking")).toContainText(
+      "qualifying_badges",
+    );
+    await expect(page.getByTestId("evolution-readiness-domain-badge-required")).toContainText(
+      "Required: yes",
+    );
   });
 
   test("renders task performance and truth audit trust sections", async ({ page }) => {

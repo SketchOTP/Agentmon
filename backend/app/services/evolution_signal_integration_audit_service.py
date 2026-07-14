@@ -238,52 +238,48 @@ def _collect_golden_eval_source(sqlite: sqlite3.Connection) -> dict[str, Any]:
 
 
 def _collect_badge_source(
-    kuzu_conn: kuzu.Connection,
-    agent_id: str,
+    readiness: dict[str, Any],
 ) -> dict[str, Any]:
-    badge_ids: list[str] = []
-    badge_count = 0
-    try:
-        result = kuzu_conn.execute(
-            """
-            MATCH (a:Agent {id: $agent_id})-[r:AGENT_EARNED_BADGE]->(b:Badge)
-            RETURN b.id AS id, b.name AS name, b.domain AS domain, r.earned_at AS earned_at
-            ORDER BY r.earned_at DESC
-            LIMIT 20
-            """,
-            {"agent_id": agent_id},
+    evidence = readiness.get("domain_badge_evidence")
+    if isinstance(evidence, dict) and evidence.get("classification") == "integrated":
+        badges = evidence.get("badges") or []
+        record_ids = [
+            str(item.get("award_event_id") or item.get("badge_id"))
+            for item in badges
+            if item.get("award_event_id") or item.get("badge_id")
+        ]
+        identity = evidence.get("source_fingerprint") or _stable_digest(
+            {"record_ids": sorted(record_ids), "decision": evidence.get("decision")}
         )
-        while result.has_next():
-            row = result.get_next()
-            badge_ids.append(str(row[0]))
-            badge_count += 1
-    except Exception:
         return {
-            "service": "xp_service.count_agent_badges",
-            "available": False,
-            "table_or_graph": "kuzu:Badge+AGENT_EARNED_BADGE",
-            "record_ids": [],
-            "aggregation_id": "badge_unavailable",
-            "value": None,
+            "service": "evolution_domain_badge_evidence_service.build_domain_badge_evidence",
+            "available": True,
+            "table_or_graph": "sqlite:domain_badge_awards+domain_badge_definitions",
+            "record_ids": record_ids,
+            "aggregation_id": f"domain_badge_evidence_{identity}",
+            "value": {
+                "decision": evidence.get("decision"),
+                "qualifying_badge_count": evidence.get("qualifying_badge_count"),
+                "selected_badge_count": evidence.get("selected_badge_count"),
+            },
             "generated_at": None,
             "freshness_window_days": None,
-            "authoritative": True,
-            "identity": "unavailable",
-            "count": 0,
+            "authoritative": bool(record_ids) or int(evidence.get("selected_badge_count") or 0) == 0,
+            "identity": identity,
+            "count": int(evidence.get("qualifying_badge_count") or 0),
         }
-    identity = _stable_digest({"ids": sorted(badge_ids), "count": badge_count})
     return {
-        "service": "xp_service.count_agent_badges",
-        "available": True,
-        "table_or_graph": "kuzu:Badge+AGENT_EARNED_BADGE",
-        "record_ids": badge_ids,
-        "aggregation_id": f"badges_{identity}",
-        "value": badge_count,
+        "service": "evolution_domain_badge_evidence_service.build_domain_badge_evidence",
+        "available": False,
+        "table_or_graph": "sqlite:domain_badge_awards+domain_badge_definitions",
+        "record_ids": [],
+        "aggregation_id": "domain_badge_evidence_unavailable",
+        "value": None,
         "generated_at": None,
         "freshness_window_days": None,
-        "authoritative": badge_count == 0 or bool(badge_ids),
-        "identity": identity,
-        "count": badge_count,
+        "authoritative": False,
+        "identity": "unavailable",
+        "count": 0,
     }
 
 
@@ -696,39 +692,72 @@ def audit_domain_badge(readiness: dict[str, Any], source: dict[str, Any]) -> dic
     blockers, requirements = _readiness_references(
         readiness, tokens=("badge", "domain badge")
     )
+    evidence = readiness.get("domain_badge_evidence") or {}
     badge_count = _readiness_field_value(readiness, "domain_badge_count")
     in_missing = "domain_badge" in (readiness.get("missing_signals") or [])
 
     reasons: list[str] = []
     count = int(source.get("count") or 0)
     has_records = bool(source.get("record_ids"))
+    evidence_decision = str(evidence.get("decision") or "unknown")
+    evidence_integrated = (
+        isinstance(evidence, dict)
+        and evidence.get("classification") == "integrated"
+    )
+    has_provenance = bool(evidence.get("source_fingerprint")) and (
+        bool(evidence.get("badges")) or int(evidence.get("selected_badge_count") or 0) == 0
+    )
 
-    if not source.get("available"):
+    if evidence_integrated and has_provenance:
+        classification = "integrated"
+        observed = "required_gate" if requirements or blockers or evidence.get("required") else "informational_only"
+        reasons.append(
+            f"Domain badge evidence projection connected (decision={evidence_decision})."
+        )
+        if requirements or blockers:
+            reasons.append("Domain badge evidence influences readiness requirements.")
+    elif not source.get("available"):
         classification = "unavailable"
         observed = "unknown"
-        reasons.append("Kuzu badge graph could not be read.")
+        reasons.append("Domain badge evidence service unavailable on readiness payload.")
     elif count > 0 and not has_records:
         classification = "untrusted"
         observed = "required_gate" if requirements else "informational_only"
-        reasons.append("Badge count reported without per-badge award provenance.")
+        reasons.append("Badge qualifying count reported without per-badge award provenance.")
+        reasons.append(f"Evidence decision={evidence_decision}.")
     elif requirements or blockers:
-        classification = "integrated"
+        classification = "partial"
         observed = "required_gate"
-        reasons.append("Domain badge evidence influences readiness requirements.")
+        reasons.append("Domain badge referenced in readiness but evidence projection incomplete.")
+        reasons.append(f"Evidence decision={evidence_decision}.")
     elif count == 0 and in_missing:
         classification = "missing"
         observed = "required_gate"
-        reasons.append("Trained→Specialist gate requires domain badge; none awarded.")
+        reasons.append("Trained→Specialist gate requires domain badge; none qualifying.")
+        reasons.append(f"Evidence decision={evidence_decision}.")
     elif count > 0:
         classification = "partial"
         observed = "required_gate"
-        reasons.append("Badge count is consumed but governed evidence depth is limited.")
+        reasons.append("Badge evidence present but governed depth is limited.")
+        reasons.append(f"Evidence decision={evidence_decision}.")
     else:
         classification = "missing"
         observed = "not_connected"
         reasons.append("No domain badge subsystem evidence.")
+        reasons.append(f"Evidence decision={evidence_decision}.")
 
-    provenance = has_records or (count == 0 and source.get("available"))
+    provenance = evidence_integrated and has_provenance
+
+    readiness_field = (
+        "domain_badge_evidence.qualifying_badge_count"
+        if evidence_integrated
+        else "evidence_summary.domain_badge_count"
+    )
+    readiness_value = (
+        evidence.get("qualifying_badge_count")
+        if evidence_integrated
+        else badge_count
+    )
 
     return _signal_item(
         signal="domain_badge",
@@ -736,8 +765,8 @@ def audit_domain_badge(readiness: dict[str, Any], source: dict[str, Any]) -> dic
         intended_role=intended,
         observed_role=observed,
         source=source,
-        readiness_field="evidence_summary.domain_badge_count",
-        readiness_value=badge_count,
+        readiness_field=readiness_field,
+        readiness_value=readiness_value,
         blockers=blockers,
         requirements=requirements,
         provenance_present=provenance,
@@ -1339,7 +1368,7 @@ def build_evolution_signal_integration_audit(
     sources = {
         "brain_health": _collect_brain_health_source(sqlite, kuzu_conn, agent_id),
         "golden_eval": _collect_golden_eval_source(sqlite),
-        "domain_badge": _collect_badge_source(kuzu_conn, agent_id),
+        "domain_badge": _collect_badge_source(readiness_before),
         "hallucination_truth_audit": _collect_truth_audit_source(sqlite, agent_id),
         "task_performance": _collect_task_performance_source(sqlite, agent_id, evidence),
         "skill_mastery": _collect_mastery_source(sqlite, evidence),

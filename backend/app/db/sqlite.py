@@ -47,6 +47,10 @@ def initialize_sqlite(connection: sqlite3.Connection) -> list[str]:
     for ddl in CORE_DDL:
         connection.executescript(ddl)
     apply_sqlite_migrations(connection)
+    # Bootstrap seed only — never from readiness (D-092).
+    from app.domain_badges.definitions import ensure_badge_definitions_seeded
+
+    ensure_badge_definitions_seeded(connection)
     cursor = connection.execute(
         "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
     )

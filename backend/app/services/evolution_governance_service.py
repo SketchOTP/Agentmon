@@ -192,6 +192,23 @@ def decide_evolution_governance(readiness: dict[str, Any]) -> EvolutionGovernanc
             ),
         )
 
+    domain_badge = readiness.get("domain_badge_evidence") or {}
+    if (
+        isinstance(domain_badge, dict)
+        and domain_badge.get("required")
+        and not domain_badge.get("satisfied")
+    ):
+        dbe_blockers = list(domain_badge.get("blocking_reasons") or [])
+        return EvolutionGovernanceResult(
+            decision="blocked",
+            new_stage=None,
+            reason=(
+                dbe_blockers[0]
+                if dbe_blockers
+                else "Domain badge evidence gate not satisfied."
+            ),
+        )
+
     critical_missing = _critical_missing_for_transition(current_stage, missing_signals)
     if critical_missing:
         return EvolutionGovernanceResult(

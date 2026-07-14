@@ -456,6 +456,55 @@ CREATE INDEX IF NOT EXISTS idx_pece_task
     ON provider_evaluator_confidence_evidence(task_id);
 """
 
+DOMAIN_BADGE_DEFINITIONS_DDL = """
+CREATE TABLE IF NOT EXISTS domain_badge_definitions (
+    badge_id TEXT NOT NULL,
+    badge_version TEXT NOT NULL,
+    badge_name TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    qualification_policy_version TEXT NOT NULL DEFAULT '1',
+    required_golden_eval_suite TEXT,
+    required_golden_eval_version TEXT,
+    minimum_domain_score REAL NOT NULL DEFAULT 65.0,
+    minimum_domain_case_count INTEGER NOT NULL DEFAULT 1,
+    required_reliability_status TEXT NOT NULL DEFAULT 'reliable',
+    required_calibration_status TEXT NOT NULL DEFAULT 'calibrated',
+    required_task_evidence INTEGER NOT NULL DEFAULT 0,
+    minimum_trusted_task_count INTEGER NOT NULL DEFAULT 0,
+    expiry_policy_days INTEGER,
+    status TEXT NOT NULL DEFAULT 'active',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (badge_id, badge_version)
+);
+"""
+
+DOMAIN_BADGE_AWARDS_DDL = """
+CREATE TABLE IF NOT EXISTS domain_badge_awards (
+    award_event_id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    badge_id TEXT NOT NULL,
+    badge_version TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    governance_actor TEXT NOT NULL DEFAULT '',
+    award_source TEXT NOT NULL DEFAULT 'legacy_unknown',
+    operator_action TEXT NOT NULL DEFAULT 'none',
+    golden_eval_run_id TEXT,
+    confidence_evidence_id TEXT,
+    definition_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active',
+    awarded_at TEXT NOT NULL,
+    revoked_at TEXT,
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+CREATE INDEX IF NOT EXISTS idx_domain_badge_awards_agent
+    ON domain_badge_awards(agent_id, status);
+CREATE INDEX IF NOT EXISTS idx_domain_badge_awards_badge
+    ON domain_badge_awards(badge_id, badge_version);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -479,6 +528,8 @@ CORE_DDL: tuple[str, ...] = (
     GOLDEN_FIXTURES_DDL,
     GOLDEN_EVAL_RUNS_DDL,
     PROVIDER_EVALUATOR_CONFIDENCE_EVIDENCE_DDL,
+    DOMAIN_BADGE_DEFINITIONS_DDL,
+    DOMAIN_BADGE_AWARDS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

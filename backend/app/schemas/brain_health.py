@@ -146,6 +146,20 @@ class BrainHealthRisk(BaseModel):
     severity: OverallHealthStatus = "watch"
 
 
+class DomainBadgeEvidenceHealthSummary(BaseModel):
+    active_domain_badge_count: int = 0
+    qualifying_domain_badge_count: int = 0
+    operator_granted_badge_count: int = 0
+    legacy_badge_count: int = 0
+    stale_badge_count: int = 0
+    inconsistent_badge_count: int = 0
+    badges_missing_domain_eval_count: int = 0
+    badges_with_failed_domain_eval_count: int = 0
+    badges_missing_pece_count: int = 0
+    badge_projection_drift_count: int = 0
+    domain_badge_evidence_health_status: HealthStatusLabel = "missing_signal"
+
+
 class BrainHealthResponse(BaseModel):
     overall_status: OverallHealthStatus
     key_risks: list[BrainHealthRisk] = Field(default_factory=list)
@@ -162,6 +176,7 @@ class BrainHealthResponse(BaseModel):
     dedupe_link_health: DedupeLinkHealthCategory
     archive_outcome_health: ArchiveOutcomeHealthCategory
     evaluation_confidence_summary: dict[str, Any] | None = None
+    domain_badge_evidence_summary: DomainBadgeEvidenceHealthSummary | None = None
     bounds: dict[str, Any] = Field(default_factory=dict)
     inspection_note: str = Field(
         default="Read-only Brain Health inspection. No repair or mutation triggered.",

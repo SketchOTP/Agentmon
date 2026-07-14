@@ -57,6 +57,7 @@ export default function EvolutionReadinessPanel({
   const goldenEval = readiness.golden_eval;
   const taskConfidence = readiness.task_performance_confidence;
   const truthConfidence = readiness.truth_audit_confidence;
+  const domainBadgeEvidence = readiness.domain_badge_evidence;
 
   return (
     <section
@@ -275,6 +276,106 @@ export default function EvolutionReadinessPanel({
           {truthConfidence.blocking_reasons.length > 0 ? (
             <p data-testid="evolution-readiness-truth-confidence-blocking">
               Truth trust blocking: {truthConfidence.blocking_reasons.join("; ")}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {domainBadgeEvidence ? (
+        <div
+          className="evolution-readiness-domain-badge"
+          data-testid="evolution-readiness-domain-badge"
+        >
+          <p data-testid="evolution-readiness-domain-badge-decision">
+            Domain Badge Evidence: <strong>{formatLabel(domainBadgeEvidence.decision)}</strong>
+          </p>
+          <p data-testid="evolution-readiness-domain-badge-required">
+            Required: {domainBadgeEvidence.required ? "yes" : "no"} · Satisfied:{" "}
+            {domainBadgeEvidence.satisfied ? "yes" : "no"}
+          </p>
+          <p data-testid="evolution-readiness-domain-badge-counts">
+            Required count: {domainBadgeEvidence.required_badge_count} · Qualifying:{" "}
+            {domainBadgeEvidence.qualifying_badge_count} · Selected:{" "}
+            {domainBadgeEvidence.selected_badge_count}
+          </p>
+          {domainBadgeEvidence.required_domains.length > 0 ? (
+            <p data-testid="evolution-readiness-domain-badge-required-domains">
+              Required domains: {domainBadgeEvidence.required_domains.join(", ")}
+            </p>
+          ) : null}
+          {domainBadgeEvidence.qualifying_domains.length > 0 ? (
+            <p data-testid="evolution-readiness-domain-badge-qualifying-domains">
+              Qualifying domains: {domainBadgeEvidence.qualifying_domains.join(", ")}
+            </p>
+          ) : null}
+          {!domainBadgeEvidence.required ? (
+            <p data-testid="evolution-readiness-domain-badge-not-required">
+              Domain badges not required at current stage.
+            </p>
+          ) : null}
+          {domainBadgeEvidence.blocking_reasons.length > 0 ? (
+            <p data-testid="evolution-readiness-domain-badge-blocking">
+              Domain badge blocking: {domainBadgeEvidence.blocking_reasons.join("; ")}
+            </p>
+          ) : null}
+          {domainBadgeEvidence.badges.length > 0 && !compact ? (
+            <ul
+              className="evolution-readiness-domain-badge-list"
+              data-testid="evolution-readiness-domain-badge-list"
+            >
+              {domainBadgeEvidence.badges.map((badge) => (
+                <li
+                  key={`${badge.badge_id ?? "unknown"}-${badge.award_event_id ?? badge.source_fingerprint ?? "row"}`}
+                  data-testid={`evolution-readiness-domain-badge-item-${badge.badge_id ?? "unknown"}`}
+                >
+                  <span data-testid="evolution-readiness-domain-badge-exists">
+                    {badge.sqlite_present || badge.kuzu_present ? "exists" : "missing"}
+                  </span>
+                  {" · "}
+                  <span data-testid="evolution-readiness-domain-badge-qualifies">
+                    {badge.qualifies_for_evolution ? "qualifies" : "does not qualify"}
+                  </span>
+                  {" · "}
+                  <span data-testid="evolution-readiness-domain-badge-classification">
+                    {formatLabel(badge.classification)}
+                  </span>
+                  {badge.domain ? (
+                    <>
+                      {" · domain: "}
+                      <span data-testid="evolution-readiness-domain-badge-domain">{badge.domain}</span>
+                    </>
+                  ) : null}
+                  {badge.golden_eval.run_id ? (
+                    <>
+                      {" · GE: "}
+                      <span data-testid="evolution-readiness-domain-badge-ge-run">
+                        {badge.golden_eval.run_id}
+                      </span>
+                    </>
+                  ) : null}
+                  {badge.golden_eval.confidence_evidence_id ? (
+                    <>
+                      {" · PECE: "}
+                      <span data-testid="evolution-readiness-domain-badge-pece">
+                        {badge.golden_eval.confidence_evidence_id}
+                      </span>
+                    </>
+                  ) : null}
+                  {badge.kuzu_consistent === false ? (
+                    <span data-testid="evolution-readiness-domain-badge-inconsistent">
+                      {" · sqlite/kuzu inconsistent"}
+                    </span>
+                  ) : badge.sqlite_present && badge.kuzu_present ? (
+                    <span data-testid="evolution-readiness-domain-badge-consistent">
+                      {" · sqlite/kuzu consistent"}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {domainBadgeEvidence.source_fingerprint ? (
+            <p data-testid="evolution-readiness-domain-badge-fingerprint">
+              Source fingerprint: {domainBadgeEvidence.source_fingerprint}
             </p>
           ) : null}
         </div>
