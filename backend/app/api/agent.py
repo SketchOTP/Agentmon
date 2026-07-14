@@ -36,6 +36,12 @@ from app.schemas.golden_eval_execution import (
     GoldenEvalRunDetailResponse,
     GoldenEvalRunListResponse,
 )
+from app.schemas.golden_eval_remediation import (
+    GoldenEvalRemediationCampaignDetailResponse,
+    GoldenEvalRemediationCampaignListResponse,
+    GoldenEvalRemediationCampaignRequest,
+    GoldenEvalRemediationTaskResponse,
+)
 from app.schemas.provider_evaluator_confidence import (
     ProviderEvaluatorConfidenceEvidenceResponse,
 )
@@ -98,6 +104,11 @@ from app.services.provider_evaluator_confidence_evidence_service import (
     ProviderEvaluatorConfidenceEvidenceService,
 )
 from app.services.golden_eval_execution_service import GoldenEvalExecutionService
+from app.services.golden_eval_remediation_campaign_service import (
+    GoldenEvalRemediationCampaignService,
+    default_async_battle_executor,
+)
+from app.services.agent_loop_service import AgentLoopService
 from app.services.provider_service import ProviderService
 from app.config import AppConfig
 from app.services.evolution_signal_integration_audit_service import (
@@ -485,6 +496,42 @@ def _golden_eval_execution_service(request: Request) -> GoldenEvalExecutionServi
     return GoldenEvalExecutionService(sqlite, provider_service, config=config)
 
 
+def _golden_eval_remediation_service(request: Request) -> GoldenEvalRemediationCampaignService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service: ProviderService = request.app.state.provider_service
+    config: AppConfig = getattr(request.app.state, "config", None) or AppConfig()
+    ge_service = GoldenEvalExecutionService(sqlite, provider_service, config=config)
+    return GoldenEvalRemediationCampaignService(
+        sqlite,
+        config=config,
+        golden_eval_execution=ge_service,
+    )
+
+
+def _campaign_to_response(payload: dict[str, Any]) -> GoldenEvalRemediationCampaignDetailResponse:
+    tasks = [
+        GoldenEvalRemediationTaskResponse(
+            remediation_task_id=t["remediation_task_id"],
+            campaign_id=t["campaign_id"],
+            gap_id=t["gap_id"],
+            taxonomy_category=t["taxonomy_category"],
+            taxonomy_version=t["taxonomy_version"],
+            variant_id=t["variant_id"],
+            domain=t["domain"],
+            difficulty=t.get("difficulty") or "normal",
+            truth_audit_required=bool(t.get("truth_audit_required")),
+            content_overlap_status=t.get("content_overlap_status") or "accepted",
+            battle_task_id=t.get("battle_task_id"),
+            outcome_classification=t.get("outcome_classification"),
+            outcome=t.get("outcome") or {},
+            created_at=t.get("created_at"),
+            completed_at=t.get("completed_at"),
+        )
+        for t in payload.get("tasks") or []
+    ]
+    return GoldenEvalRemediationCampaignDetailResponse(**{**payload, "tasks": tasks})
+
+
 @router.post("/golden-eval-runs", response_model=GoldenEvalRunDetailResponse)
 def create_golden_eval_run(
     body: GoldenEvalExecutionRequest,
@@ -578,6 +625,102 @@ def get_golden_eval_run(
         bool(selected_id) and payload.get("run_id") == selected_id
     )
     return GoldenEvalRunDetailResponse(**payload)
+
+
+@router.post(
+    "/golden-eval-remediation-campaigns",
+    response_model=GoldenEvalRemediationCampaignDetailResponse,
+)
+def create_golden_eval_remediation_campaign(
+    body: GoldenEvalRemediationCampaignRequest,
+    request: Request,
+    service: GoldenEvalRemediationCampaignService = Depends(_golden_eval_remediation_service),
+) -> GoldenEvalRemediationCampaignDetailResponse:
+    """Governed remediation campaign — practice battles from failed GE domains."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+
+    battle_executor = None
+    kuzu_conn = getattr(request.app.state, "kuzu", None)
+    if kuzu_conn is not None:
+        agent_loop = AgentLoopService(
+            request.app.state.sqlite,
+            kuzu_conn,
+            request.app.state.provider_service,
+            config=getattr(request.app.state, "config", None) or AppConfig(),
+        )
+        battle_executor = default_async_battle_executor(agent_loop, service)
+
+    payload = service.execute_campaign_sync(
+        source_run_id=body.source_run_id,
+        campaign_request_id=body.campaign_request_id,
+        battle_executor=battle_executor,
+        auto_rerun=body.auto_rerun,
+        rerun_request_id=body.rerun_request_id,
+    )
+    return _campaign_to_response(payload)
+
+
+@router.get(
+    "/golden-eval-remediation-campaigns",
+    response_model=GoldenEvalRemediationCampaignListResponse,
+)
+def list_golden_eval_remediation_campaigns(
+    request: Request,
+    source_run_id: str | None = None,
+    status: str | None = None,
+    limit: int = 50,
+    service: GoldenEvalRemediationCampaignService = Depends(_golden_eval_remediation_service),
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> GoldenEvalRemediationCampaignListResponse:
+    """Read-only remediation campaign inspection."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    agent_id = str(row["id"])
+    campaigns, total = service.list_campaigns(
+        agent_id=agent_id,
+        source_run_id=source_run_id,
+        status=status,
+        limit=limit,
+    )
+    enriched = []
+    for item in campaigns:
+        detail = service.get_campaign(str(item["campaign_id"]))
+        if detail is not None:
+            enriched.append(_campaign_to_response(detail))
+    return GoldenEvalRemediationCampaignListResponse(campaigns=enriched, total=total)
+
+
+@router.get(
+    "/golden-eval-remediation-campaigns/{campaign_id}",
+    response_model=GoldenEvalRemediationCampaignDetailResponse,
+)
+def get_golden_eval_remediation_campaign(
+    campaign_id: str,
+    request: Request,
+    service: GoldenEvalRemediationCampaignService = Depends(_golden_eval_remediation_service),
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> GoldenEvalRemediationCampaignDetailResponse:
+    """Read-only single remediation campaign inspection."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.get_campaign(campaign_id)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"golden eval remediation campaign not found: {campaign_id}",
+        )
+    return _campaign_to_response(payload)
 
 
 @router.get("/brain-repair-proposals", response_model=BrainRepairProposalsResponse)

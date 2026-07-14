@@ -24,6 +24,8 @@ import {
   fetchProviderEvaluatorConfidenceEvidence,
   type GoldenEvalRunListResponse,
   fetchGoldenEvalRuns,
+  type GoldenEvalRemediationCampaignListResponse,
+  fetchGoldenEvalRemediationCampaigns,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
@@ -57,6 +59,7 @@ import ArchiveOutcomeReviewPanel from "@/components/ArchiveOutcomeReviewPanel";
 import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegrationPanel";
 import EvaluationTrustEvidencePanel from "@/components/EvaluationTrustEvidencePanel";
 import GoldenEvalRunsPanel from "@/components/GoldenEvalRunsPanel";
+import GoldenEvalRemediationPanel from "@/components/GoldenEvalRemediationPanel";
 
 import "./summary.css";
 
@@ -176,6 +179,8 @@ export default function AgentSummaryPage() {
   const [evaluationTrustEvidence, setEvaluationTrustEvidence] =
     useState<ProviderEvaluatorConfidenceEvidenceResponse | null>(null);
   const [goldenEvalRuns, setGoldenEvalRuns] = useState<GoldenEvalRunListResponse | null>(null);
+  const [goldenEvalRemediation, setGoldenEvalRemediation] =
+    useState<GoldenEvalRemediationCampaignListResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -201,6 +206,10 @@ export default function AgentSummaryPage() {
   );
   const [goldenEvalRunsLoading, setGoldenEvalRunsLoading] = useState(true);
   const [goldenEvalRunsError, setGoldenEvalRunsError] = useState<string | null>(null);
+  const [goldenEvalRemediationLoading, setGoldenEvalRemediationLoading] = useState(true);
+  const [goldenEvalRemediationError, setGoldenEvalRemediationError] = useState<string | null>(
+    null,
+  );
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -360,6 +369,16 @@ export default function AgentSummaryPage() {
     } finally {
       setGoldenEvalRunsLoading(false);
     }
+    try {
+      setGoldenEvalRemediation(await fetchGoldenEvalRemediationCampaigns({ limit: 10 }));
+    } catch (err) {
+      setGoldenEvalRemediationError(
+        err instanceof Error ? err.message : "Failed to load remediation campaigns",
+      );
+      setGoldenEvalRemediation(null);
+    } finally {
+      setGoldenEvalRemediationLoading(false);
+    }
   }, []);
 
   const refreshGoldenEvalRuns = useCallback(async () => {
@@ -376,6 +395,28 @@ export default function AgentSummaryPage() {
       setGoldenEvalRunsLoading(false);
     }
   }, []);
+
+  const refreshGoldenEvalRemediation = useCallback(async () => {
+    setGoldenEvalRemediationLoading(true);
+    setGoldenEvalRemediationError(null);
+    try {
+      setGoldenEvalRemediation(await fetchGoldenEvalRemediationCampaigns({ limit: 10 }));
+    } catch (err) {
+      setGoldenEvalRemediationError(
+        err instanceof Error ? err.message : "Failed to load remediation campaigns",
+      );
+      setGoldenEvalRemediation(null);
+    } finally {
+      setGoldenEvalRemediationLoading(false);
+    }
+  }, []);
+
+  const remediationSourceRunId = useMemo(() => {
+    const failed = goldenEvalRuns?.runs?.find(
+      (run) => run.benchmark_passed === false || (run.case_counts?.failed ?? 0) > 0,
+    );
+    return failed?.run_id ?? goldenEvalRuns?.runs?.[0]?.run_id ?? null;
+  }, [goldenEvalRuns]);
 
   const handleBrainDedupeLink = useCallback(async (proposalId: string) => {
     setBrainDedupeExecutingId(proposalId);
@@ -618,6 +659,13 @@ export default function AgentSummaryPage() {
               loading={goldenEvalRunsLoading}
               error={goldenEvalRunsError}
               onRefresh={() => void refreshGoldenEvalRuns()}
+            />
+            <GoldenEvalRemediationPanel
+              data={goldenEvalRemediation}
+              loading={goldenEvalRemediationLoading}
+              error={goldenEvalRemediationError}
+              onRefresh={() => void refreshGoldenEvalRemediation()}
+              defaultSourceRunId={remediationSourceRunId}
             />
             <AvatarEvolutionGenomePanel
               review={avatarGenomeReview}

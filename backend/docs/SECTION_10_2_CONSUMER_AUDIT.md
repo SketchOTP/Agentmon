@@ -53,6 +53,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/birth_certificate_service.py`
 - `app/services/golden_eval_service.py`
 - `app/services/golden_eval_execution_service.py` — D-091 governed Golden Eval execution + PECE linkage
+- `app/services/golden_eval_competency_gap_service.py` — D-093 competency gap derivation/resolution
+- `app/services/golden_eval_remediation_task_service.py` — D-093 taxonomy task generation + overlap rejection
+- `app/services/golden_eval_remediation_campaign_service.py` — D-093 remediation campaign orchestration
 - `app/services/origin_service.py`
 - `app/services/provider_service.py`
 - `app/services/research_service.py`
@@ -97,6 +100,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_foundation.py`
 - `tests/test_golden_eval.py`
 - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
+- `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
+- `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
 - `tests/test_move_lifecycle_proposal.py`
 - `tests/test_move_lifecycle_operator.py`
 - `tests/test_move_readiness.py`
@@ -472,7 +477,10 @@ _No consumer SQL references found (DDL/registry only)._
 | `birth_certificates` | `app/api/agent.py`, `app/services/birth_certificate_service.py`, `tests/test_origin.py` |
 | `domain_badge_definitions` | `app/domain_badges/definitions.py` (seed), `app/services/evolution_domain_badge_evidence_service.py` (read-only projection) |
 | `domain_badge_awards` | `app/services/evolution_domain_badge_evidence_service.py` (read-only projection; evolution readiness/governance/audit consumers) |
-| `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/evolution_domain_badge_evidence_service.py`, `tests/test_golden_eval_execution.py` |
+| `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/evolution_domain_badge_evidence_service.py`, `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py`, `tests/test_golden_eval_execution.py` |
+| `golden_eval_competency_gaps` | `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py` |
+| `golden_eval_remediation_campaigns` | `app/services/golden_eval_remediation_campaign_service.py`, `app/api/agent.py`, `scripts/run_golden_eval_remediation.py` |
+| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py` |
 | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
 | `origin_sessions` | `app/services/origin_service.py` |
 | `system_state` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |

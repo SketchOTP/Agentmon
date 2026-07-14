@@ -918,6 +918,84 @@ export function runGovernedGoldenEval(
   });
 }
 
+export type GoldenEvalRemediationCampaignDetail = {
+  campaign_id?: string | null;
+  governance_decision?: string | null;
+  status?: string | null;
+  agent_id?: string | null;
+  source_run_id?: string | null;
+  suite_id?: string | null;
+  suite_version?: string | null;
+  campaign_request_id?: string | null;
+  policy_version?: string | null;
+  task_count?: number;
+  completed_task_count?: number;
+  trusted_success_count?: number;
+  trusted_failure_count?: number;
+  untrusted_result_count?: number;
+  critical_truth_failure_count?: number;
+  rerun_eligible?: boolean;
+  rerun_run_id?: string | null;
+  progress?: {
+    categories?: Record<
+      string,
+      {
+        taxonomy_category?: string;
+        trusted_success_count?: number;
+        selected_task_count?: number;
+        decision?: string;
+      }
+    >;
+    progress_fingerprint?: string;
+  };
+  blocking_reasons?: string[];
+  created_at?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+};
+
+export type GoldenEvalRemediationCampaignListResponse = {
+  campaigns: GoldenEvalRemediationCampaignDetail[];
+  total: number;
+};
+
+export type GoldenEvalRemediationCampaignRequest = {
+  source_run_id: string;
+  campaign_request_id: string;
+  auto_rerun?: boolean;
+  rerun_request_id?: string;
+};
+
+export function fetchGoldenEvalRemediationCampaigns(params?: {
+  source_run_id?: string;
+  status?: string;
+  limit?: number;
+}): Promise<GoldenEvalRemediationCampaignListResponse> {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const query = search.toString();
+  return fetchJson<GoldenEvalRemediationCampaignListResponse>(
+    `/api/agent/golden-eval-remediation-campaigns${query ? `?${query}` : ""}`,
+  );
+}
+
+export function startGoldenEvalRemediationCampaign(
+  body: GoldenEvalRemediationCampaignRequest,
+): Promise<GoldenEvalRemediationCampaignDetail> {
+  return fetchJson<GoldenEvalRemediationCampaignDetail>(
+    "/api/agent/golden-eval-remediation-campaigns",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

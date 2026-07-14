@@ -480,6 +480,98 @@ CREATE TABLE IF NOT EXISTS domain_badge_definitions (
 );
 """
 
+GOLDEN_EVAL_COMPETENCY_GAPS_DDL = """
+CREATE TABLE IF NOT EXISTS golden_eval_competency_gaps (
+    gap_id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    source_run_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    capability_category TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'moderate',
+    failed_case_count INTEGER NOT NULL DEFAULT 0,
+    total_applicable_case_count INTEGER NOT NULL DEFAULT 0,
+    source_case_fingerprints_json TEXT NOT NULL DEFAULT '[]',
+    public_failure_summary TEXT NOT NULL DEFAULT '',
+    remediation_status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL,
+    resolved_at TEXT,
+    resolution_run_id TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1',
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_geg_agent_run_category_domain
+    ON golden_eval_competency_gaps(agent_id, source_run_id, capability_category, domain);
+CREATE INDEX IF NOT EXISTS idx_geg_agent_status
+    ON golden_eval_competency_gaps(agent_id, remediation_status);
+"""
+
+GOLDEN_EVAL_REMEDIATION_CAMPAIGNS_DDL = """
+CREATE TABLE IF NOT EXISTS golden_eval_remediation_campaigns (
+    campaign_id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    source_run_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    campaign_request_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    governance_decision TEXT,
+    policy_version TEXT NOT NULL DEFAULT 'ge-remediation-v1',
+    task_count INTEGER NOT NULL DEFAULT 0,
+    completed_task_count INTEGER NOT NULL DEFAULT 0,
+    trusted_success_count INTEGER NOT NULL DEFAULT 0,
+    trusted_failure_count INTEGER NOT NULL DEFAULT 0,
+    untrusted_result_count INTEGER NOT NULL DEFAULT 0,
+    critical_truth_failure_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    completed_at TEXT,
+    rerun_eligible INTEGER NOT NULL DEFAULT 0,
+    rerun_run_id TEXT,
+    source_fingerprint TEXT NOT NULL DEFAULT '',
+    progress_json TEXT NOT NULL DEFAULT '{}',
+    blocking_reasons_json TEXT NOT NULL DEFAULT '[]',
+    schema_version TEXT NOT NULL DEFAULT '1',
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_grc_campaign_request
+    ON golden_eval_remediation_campaigns(campaign_request_id);
+CREATE INDEX IF NOT EXISTS idx_grc_agent_source_run
+    ON golden_eval_remediation_campaigns(agent_id, source_run_id);
+"""
+
+GOLDEN_EVAL_REMEDIATION_CAMPAIGN_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS golden_eval_remediation_campaign_tasks (
+    remediation_task_id TEXT PRIMARY KEY,
+    campaign_id TEXT NOT NULL,
+    gap_id TEXT NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    taxonomy_version TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    difficulty TEXT NOT NULL DEFAULT 'normal',
+    expected_output_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    source_fingerprint TEXT NOT NULL DEFAULT '',
+    content_overlap_status TEXT NOT NULL DEFAULT 'accepted',
+    battle_task_id TEXT,
+    outcome_classification TEXT,
+    outcome_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1',
+    FOREIGN KEY (campaign_id) REFERENCES golden_eval_remediation_campaigns(campaign_id),
+    FOREIGN KEY (gap_id) REFERENCES golden_eval_competency_gaps(gap_id)
+);
+CREATE INDEX IF NOT EXISTS idx_grct_campaign
+    ON golden_eval_remediation_campaign_tasks(campaign_id);
+CREATE INDEX IF NOT EXISTS idx_grct_gap
+    ON golden_eval_remediation_campaign_tasks(gap_id);
+"""
+
 DOMAIN_BADGE_AWARDS_DDL = """
 CREATE TABLE IF NOT EXISTS domain_badge_awards (
     award_event_id TEXT PRIMARY KEY,
@@ -530,6 +622,9 @@ CORE_DDL: tuple[str, ...] = (
     PROVIDER_EVALUATOR_CONFIDENCE_EVIDENCE_DDL,
     DOMAIN_BADGE_DEFINITIONS_DDL,
     DOMAIN_BADGE_AWARDS_DDL,
+    GOLDEN_EVAL_COMPETENCY_GAPS_DDL,
+    GOLDEN_EVAL_REMEDIATION_CAMPAIGNS_DDL,
+    GOLDEN_EVAL_REMEDIATION_CAMPAIGN_TASKS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

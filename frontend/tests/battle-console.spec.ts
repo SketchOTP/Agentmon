@@ -3425,6 +3425,64 @@ test.describe("Evolution Signal Integration panel", () => {
         body: JSON.stringify(emptyTasks),
       }),
     );
+    await page.route("**/api/agent/golden-eval-remediation-campaigns**", async (route) => {
+      if (route.request().method() === "POST") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            campaign_id: "grc-stub",
+            governance_decision: "execute",
+            status: "running",
+            source_run_id: "ger-live-1",
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 1,
+          campaigns: [
+            {
+              campaign_id: "grc-stub",
+              governance_decision: "execute",
+              status: "completed",
+              source_run_id: "ger-live-1",
+              suite_id: "core-specialist",
+              suite_version: "1",
+              policy_version: "ge-remediation-v1",
+              task_count: 8,
+              completed_task_count: 8,
+              trusted_success_count: 7,
+              trusted_failure_count: 1,
+              untrusted_result_count: 0,
+              critical_truth_failure_count: 0,
+              rerun_eligible: false,
+              rerun_run_id: null,
+              progress: {
+                categories: {
+                  "geg-fmt": {
+                    taxonomy_category: "formatting",
+                    trusted_success_count: 4,
+                    selected_task_count: 4,
+                    decision: "satisfied",
+                  },
+                  "geg-fact": {
+                    taxonomy_category: "simple_factual",
+                    trusted_success_count: 3,
+                    selected_task_count: 4,
+                    decision: "satisfied",
+                  },
+                },
+              },
+              blocking_reasons: [],
+            },
+          ],
+        }),
+      });
+    });
   }
 
   test("renders evolution signal integration panel without action controls", async ({ page }) => {
@@ -3684,6 +3742,128 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/skip case/i);
     await expect(panel).not.toContainText(/approve evaluator result/i);
     await expect(panel).not.toContainText(/force gate eligible/i);
+    await expect(panel).not.toContainText(/evolve now/i);
+  });
+
+  test("agent summary renders Golden Eval Remediation panel without forbidden controls", async ({
+    page,
+  }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/golden-eval-runs**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 1,
+          runs: [
+            {
+              run_id: "ger-failed-source",
+              run_status: "completed",
+              benchmark_passed: false,
+              suite_id: "core-specialist",
+              suite_version: "1",
+              case_counts: { passed: 10, failed: 6, invalid: 0, required: 16 },
+            },
+          ],
+        }),
+      });
+    });
+    await page.route("**/api/agent/golden-eval-remediation-campaigns**", async (route) => {
+      if (route.request().method() === "GET") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            total: 1,
+            campaigns: [
+              {
+                campaign_id: "grc-live-1",
+                governance_decision: "execute",
+                status: "completed",
+                source_run_id: "ger-failed-source",
+                suite_id: "core-specialist",
+                suite_version: "1",
+                policy_version: "ge-remediation-v1",
+                task_count: 8,
+                completed_task_count: 8,
+                trusted_success_count: 7,
+                trusted_failure_count: 1,
+                untrusted_result_count: 0,
+                critical_truth_failure_count: 0,
+                rerun_eligible: true,
+                rerun_run_id: "ger-rerun-live",
+                progress: {
+                  categories: {
+                    "geg-fmt": {
+                      taxonomy_category: "formatting",
+                      trusted_success_count: 4,
+                      selected_task_count: 4,
+                      decision: "satisfied",
+                    },
+                    "geg-fact": {
+                      taxonomy_category: "simple_factual",
+                      trusted_success_count: 3,
+                      selected_task_count: 4,
+                      decision: "satisfied",
+                    },
+                  },
+                },
+                blocking_reasons: [],
+              },
+            ],
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ campaign_id: "grc-new", governance_decision: "execute", status: "running" }),
+      });
+    });
+    await page.goto("/agent-summary");
+    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
+    const panel = page.getByTestId("golden-eval-remediation-panel");
+    await expect(panel).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId("golden-eval-remediation-source-run")).toContainText(
+      "ger-failed-source",
+      { timeout: 15000 },
+    );
+    await expect(page.getByTestId("golden-eval-remediation-failed-categories")).toContainText(
+      "formatting",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-status")).toContainText("completed");
+    await expect(page.getByTestId("golden-eval-remediation-objectives")).toContainText(
+      "structured_output_contracts",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-task-counts")).toContainText("total 8");
+    await expect(page.getByTestId("golden-eval-remediation-trusted")).toContainText("success 7");
+    await expect(page.getByTestId("golden-eval-remediation-untrusted")).toContainText("0");
+    await expect(page.getByTestId("golden-eval-remediation-truth-failures")).toContainText("0");
+    await expect(page.getByTestId("golden-eval-remediation-category-progress")).toContainText(
+      "formatting",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-rerun-eligible")).toContainText(
+      "eligible",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-rerun-run")).toContainText(
+      "ger-rerun-live",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-ge-snippet")).toContainText(
+      "core-specialist@1",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-badge-note")).toContainText(
+      "separate / unawarded",
+    );
+    await expect(page.getByTestId("golden-eval-remediation-start")).toBeVisible();
+    await expect(panel).not.toContainText(/mark gap resolved/i);
+    await expect(panel).not.toContainText(/count task as passed/i);
+    await expect(panel).not.toContainText(/edit campaign score/i);
+    await expect(panel).not.toContainText(/skip failed practice/i);
+    await expect(panel).not.toContainText(/grant badge/i);
+    await expect(panel).not.toContainText(/lower benchmark/i);
+    await expect(panel).not.toContainText(/change suite/i);
+    await expect(panel).not.toContainText(/force rerun/i);
     await expect(panel).not.toContainText(/evolve now/i);
   });
 
