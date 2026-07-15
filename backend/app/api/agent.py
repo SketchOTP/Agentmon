@@ -131,6 +131,17 @@ from app.schemas.contract_enforcement import (
     ProviderContractCapabilityListResponse,
     ProviderContractCapabilityResponse,
 )
+from app.schemas.transport_adaptation import (
+    TransportAdaptationComparisonDetailResponse,
+    TransportAdaptationComparisonListResponse,
+    TransportAdaptationComparisonRequest,
+    TransportAdaptationListResponse,
+    TransportAdaptationRecordResponse,
+)
+from app.services.transport_adaptation_comparison_service import (
+    TransportAdaptationComparisonService,
+)
+from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
     ContractEnforcementComparisonService,
 )
@@ -1494,3 +1505,99 @@ def list_provider_contract_capabilities(
         capabilities=[ProviderContractCapabilityResponse(**c) for c in caps],
         total=len(caps),
     )
+
+
+def _transport_adaptation_service(request: Request) -> TransportAdaptationComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service = request.app.state.provider_service
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    return TransportAdaptationComparisonService(sqlite, config, provider_service=provider_service)
+
+
+def _ta_comparison_to_response(payload: dict[str, Any]) -> TransportAdaptationComparisonDetailResponse:
+    return TransportAdaptationComparisonDetailResponse(**payload)
+
+
+@router.post(
+    "/transport-adaptation-comparisons",
+    response_model=TransportAdaptationComparisonDetailResponse,
+)
+def create_transport_adaptation_comparison(
+    body: TransportAdaptationComparisonRequest,
+    request: Request,
+    service: TransportAdaptationComparisonService = Depends(_transport_adaptation_service),
+) -> TransportAdaptationComparisonDetailResponse:
+    """Shadow transport adaptation comparison — no XP, learning, or Golden Eval."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.execute_comparison(
+        request_id=body.request_id,
+        suite_id=body.suite_id,
+        suite_version=body.suite_version,
+    )
+    return _ta_comparison_to_response(payload)
+
+
+@router.get(
+    "/transport-adaptation-comparisons",
+    response_model=TransportAdaptationComparisonListResponse,
+)
+def list_transport_adaptation_comparisons(
+    limit: int = 50,
+    service: TransportAdaptationComparisonService = Depends(_transport_adaptation_service),
+) -> TransportAdaptationComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return TransportAdaptationComparisonListResponse(
+        comparisons=[_ta_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/transport-adaptation-comparisons/{comparison_id}",
+    response_model=TransportAdaptationComparisonDetailResponse,
+)
+def get_transport_adaptation_comparison(
+    comparison_id: str,
+    service: TransportAdaptationComparisonService = Depends(_transport_adaptation_service),
+) -> TransportAdaptationComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _ta_comparison_to_response(payload)
+
+
+@router.get(
+    "/transport-adaptations",
+    response_model=TransportAdaptationListResponse,
+)
+def list_main_agent_transport_adaptations(
+    request: Request,
+    limit: int = 100,
+    task_id: str | None = None,
+) -> TransportAdaptationListResponse:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    rows = list_transport_adaptations(sqlite, limit=limit, task_id=task_id)
+    adaptations = [
+        TransportAdaptationRecordResponse(
+            adaptation_id=str(r["adaptation_id"]),
+            provider_trace_id=str(r["provider_trace_id"]),
+            task_id=str(r["task_id"]),
+            battle_id=str(r.get("battle_id") or ""),
+            raw_response_fingerprint=str(r["raw_response_fingerprint"]),
+            expected_output_mode=str(r["expected_output_mode"]),
+            task_schema_fingerprint=str(r["task_schema_fingerprint"]),
+            classification=str(r["classification"]),
+            decision=str(r["decision"]),
+            adapted_envelope_fingerprint=str(r["adapted_envelope_fingerprint"]),
+            task_payload_valid=bool(r["task_payload_valid"]),
+            created_at=str(r["created_at"]),
+            adapter_version=str(r["adapter_version"]),
+        )
+        for r in rows
+    ]
+    return TransportAdaptationListResponse(adaptations=adaptations, total=len(adaptations))

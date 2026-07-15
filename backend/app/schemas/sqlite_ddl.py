@@ -885,6 +885,137 @@ CREATE INDEX IF NOT EXISTS idx_cecr_comparison
     ON contract_enforcement_comparison_results(comparison_id);
 """
 
+MAIN_AGENT_TRANSPORT_ADAPTATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS main_agent_transport_adaptations (
+    adaptation_id TEXT PRIMARY KEY,
+    provider_trace_id TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    battle_id TEXT NOT NULL DEFAULT '',
+    raw_response_fingerprint TEXT NOT NULL DEFAULT '',
+    expected_output_mode TEXT NOT NULL DEFAULT '',
+    task_schema_fingerprint TEXT NOT NULL DEFAULT '',
+    classification TEXT NOT NULL DEFAULT '',
+    decision TEXT NOT NULL DEFAULT '',
+    adapted_envelope_fingerprint TEXT NOT NULL DEFAULT '',
+    task_payload_valid INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1'
+);
+CREATE INDEX IF NOT EXISTS idx_tadapt_task
+    ON main_agent_transport_adaptations(task_id);
+CREATE INDEX IF NOT EXISTS idx_tadapt_trace
+    ON main_agent_transport_adaptations(provider_trace_id);
+"""
+
+TRANSPORT_ADAPTATION_COMPARISONS_DDL = """
+CREATE TABLE IF NOT EXISTS transport_adaptation_comparisons (
+    comparison_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    policy_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-selection-v1',
+    adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    decision TEXT,
+    selection_reason TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    global_config_fingerprint TEXT NOT NULL DEFAULT '',
+    routerbot_endpoint TEXT NOT NULL DEFAULT '',
+    estimated_total_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tacmp_request
+    ON transport_adaptation_comparisons(request_id);
+"""
+
+TRANSPORT_ADAPTATION_COMPARISON_MODELS_DDL = """
+CREATE TABLE IF NOT EXISTS transport_adaptation_comparison_models (
+    model_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    capability_summary_json TEXT NOT NULL DEFAULT '{}',
+    FOREIGN KEY (comparison_id) REFERENCES transport_adaptation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_tacm_comparison
+    ON transport_adaptation_comparison_models(comparison_id);
+"""
+
+TRANSPORT_ADAPTATION_COMPARISON_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS transport_adaptation_comparison_tasks (
+    comparison_task_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    task_index INTEGER NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    response_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    frozen_inputs_json TEXT NOT NULL DEFAULT '{}',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (comparison_id) REFERENCES transport_adaptation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_tact_comparison
+    ON transport_adaptation_comparison_tasks(comparison_id);
+"""
+
+TRANSPORT_ADAPTATION_COMPARISON_RESULTS_DDL = """
+CREATE TABLE IF NOT EXISTS transport_adaptation_comparison_results (
+    result_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    adapter_enabled INTEGER NOT NULL DEFAULT 0,
+    raw_output TEXT NOT NULL DEFAULT '',
+    projected_output_json TEXT NOT NULL DEFAULT '',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    validation_outcome TEXT NOT NULL DEFAULT 'pending',
+    adaptation_decision TEXT NOT NULL DEFAULT '',
+    accepted INTEGER NOT NULL DEFAULT 0,
+    envelope_fingerprint TEXT NOT NULL DEFAULT '',
+    projected_fingerprint TEXT NOT NULL DEFAULT '',
+    adaptation_id TEXT NOT NULL DEFAULT '',
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES transport_adaptation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES transport_adaptation_comparison_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_tacr_comparison
+    ON transport_adaptation_comparison_results(comparison_id);
+"""
+
+TRANSPORT_ADAPTATION_AUTHORIZATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS transport_adaptation_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    schema_compiler_version TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active',
+    scope TEXT NOT NULL DEFAULT 'golden_eval_remediation_transport_adapter_only',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_tasks INTEGER NOT NULL DEFAULT 20,
+    campaigns_used INTEGER NOT NULL DEFAULT 0,
+    tasks_used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES transport_adaptation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_taauth_comparison
+    ON transport_adaptation_authorizations(comparison_id);
+"""
+
 CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL = """
 CREATE TABLE IF NOT EXISTS contract_enforcement_authorizations (
     authorization_id TEXT PRIMARY KEY,
@@ -947,6 +1078,12 @@ CORE_DDL: tuple[str, ...] = (
     CONTRACT_ENFORCEMENT_COMPARISON_TASKS_DDL,
     CONTRACT_ENFORCEMENT_COMPARISON_RESULTS_DDL,
     CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL,
+    MAIN_AGENT_TRANSPORT_ADAPTATIONS_DDL,
+    TRANSPORT_ADAPTATION_COMPARISONS_DDL,
+    TRANSPORT_ADAPTATION_COMPARISON_MODELS_DDL,
+    TRANSPORT_ADAPTATION_COMPARISON_TASKS_DDL,
+    TRANSPORT_ADAPTATION_COMPARISON_RESULTS_DDL,
+    TRANSPORT_ADAPTATION_AUTHORIZATIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )
