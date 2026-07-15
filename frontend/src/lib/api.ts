@@ -954,6 +954,49 @@ export type GoldenEvalRemediationCampaignDetail = {
   completed_at?: string | null;
 };
 
+export type FailureLesson = {
+  lesson_id: string;
+  agent_id: string;
+  lesson_type: string;
+  capability_category: string;
+  domain: string;
+  generalized_instruction: string;
+  source_battle_count: number;
+  trusted_evidence_count: number;
+  source_mode: string;
+  status: string;
+  trust_status: string;
+  rejection_reason?: string | null;
+  retrieval_count: number;
+  latest_consumed_battle_id?: string | null;
+};
+
+export type FailureLessonListResponse = {
+  lessons: FailureLesson[];
+  total: number;
+};
+
+export function fetchFailureLessons(params?: {
+  capability_category?: string;
+  domain?: string;
+  status?: string;
+  source_mode?: string;
+  battle_id?: string;
+  campaign_id?: string;
+  limit?: number;
+}): Promise<FailureLessonListResponse> {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const query = search.toString();
+  return fetchJson<FailureLessonListResponse>(
+    `/api/agent/failure-lessons${query ? `?${query}` : ""}`,
+  );
+}
+
 export type GoldenEvalRemediationCampaignListResponse = {
   campaigns: GoldenEvalRemediationCampaignDetail[];
   total: number;

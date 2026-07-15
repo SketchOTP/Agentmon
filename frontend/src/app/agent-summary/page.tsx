@@ -26,6 +26,8 @@ import {
   fetchGoldenEvalRuns,
   type GoldenEvalRemediationCampaignListResponse,
   fetchGoldenEvalRemediationCampaigns,
+  type FailureLessonListResponse,
+  fetchFailureLessons,
   type NeighborhoodNode,
   fetchAgentSummary,
   fetchBrainHealth,
@@ -60,6 +62,7 @@ import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegra
 import EvaluationTrustEvidencePanel from "@/components/EvaluationTrustEvidencePanel";
 import GoldenEvalRunsPanel from "@/components/GoldenEvalRunsPanel";
 import GoldenEvalRemediationPanel from "@/components/GoldenEvalRemediationPanel";
+import LearnedConstraintsPanel from "@/components/LearnedConstraintsPanel";
 
 import "./summary.css";
 
@@ -181,6 +184,7 @@ export default function AgentSummaryPage() {
   const [goldenEvalRuns, setGoldenEvalRuns] = useState<GoldenEvalRunListResponse | null>(null);
   const [goldenEvalRemediation, setGoldenEvalRemediation] =
     useState<GoldenEvalRemediationCampaignListResponse | null>(null);
+  const [failureLessons, setFailureLessons] = useState<FailureLessonListResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
@@ -210,6 +214,8 @@ export default function AgentSummaryPage() {
   const [goldenEvalRemediationError, setGoldenEvalRemediationError] = useState<string | null>(
     null,
   );
+  const [failureLessonsLoading, setFailureLessonsLoading] = useState(true);
+  const [failureLessonsError, setFailureLessonsError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
     useState<BrainDedupeExecutionResponse | null>(null);
@@ -379,6 +385,16 @@ export default function AgentSummaryPage() {
     } finally {
       setGoldenEvalRemediationLoading(false);
     }
+    try {
+      setFailureLessons(await fetchFailureLessons({ limit: 20 }));
+    } catch (err) {
+      setFailureLessonsError(
+        err instanceof Error ? err.message : "Failed to load learned constraints",
+      );
+      setFailureLessons(null);
+    } finally {
+      setFailureLessonsLoading(false);
+    }
   }, []);
 
   const refreshGoldenEvalRuns = useCallback(async () => {
@@ -408,6 +424,21 @@ export default function AgentSummaryPage() {
       setGoldenEvalRemediation(null);
     } finally {
       setGoldenEvalRemediationLoading(false);
+    }
+  }, []);
+
+  const refreshFailureLessons = useCallback(async () => {
+    setFailureLessonsLoading(true);
+    setFailureLessonsError(null);
+    try {
+      setFailureLessons(await fetchFailureLessons({ limit: 20 }));
+    } catch (err) {
+      setFailureLessonsError(
+        err instanceof Error ? err.message : "Failed to load learned constraints",
+      );
+      setFailureLessons(null);
+    } finally {
+      setFailureLessonsLoading(false);
     }
   }, []);
 
@@ -666,6 +697,12 @@ export default function AgentSummaryPage() {
               error={goldenEvalRemediationError}
               onRefresh={() => void refreshGoldenEvalRemediation()}
               defaultSourceRunId={remediationSourceRunId}
+            />
+            <LearnedConstraintsPanel
+              data={failureLessons}
+              loading={failureLessonsLoading}
+              error={failureLessonsError}
+              onRefresh={() => void refreshFailureLessons()}
             />
             <AvatarEvolutionGenomePanel
               review={avatarGenomeReview}

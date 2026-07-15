@@ -30,6 +30,7 @@ from app.services.evolution_readiness_service import (
     evaluate_evolution_readiness,
     evolution_readiness_summary_line,
 )
+from app.services.failure_lesson_service import create_failure_lessons_from_battle
 from app.services.move_mastery_governance_service import review_mastery_moves
 from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
 from app.services.probation_review_service import review_probation_moves
@@ -95,6 +96,9 @@ class PostBattleLearningSummary:
     evolution_review: dict[str, Any] = field(default_factory=dict)
     avatar_genome_review: dict[str, Any] = field(default_factory=dict)
     avatar_image_review: dict[str, Any] = field(default_factory=dict)
+    failure_lessons: dict[str, Any] = field(
+        default_factory=lambda: {"created": 0, "supported": 0, "blocked": 0, "lesson_ids": []}
+    )
     errors: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -108,6 +112,7 @@ class PostBattleLearningSummary:
             "evolution_review": dict(self.evolution_review),
             "avatar_genome_review": dict(self.avatar_genome_review),
             "avatar_image_review": dict(self.avatar_image_review),
+            "failure_lessons": dict(self.failure_lessons),
             "errors": list(self.errors),
         }
 
@@ -232,6 +237,7 @@ def _audit_cycle(
         "evolution_review": dict(summary.evolution_review),
         "avatar_genome_review": dict(summary.avatar_genome_review),
         "avatar_image_review": dict(summary.avatar_image_review),
+        "failure_lessons": dict(summary.failure_lessons),
         "skipped_reason": skipped_reason,
         "errors": list(summary.errors),
         "created_at": _utc_now(),
@@ -441,6 +447,39 @@ def maybe_run_post_battle_learning_cycle(
                     "post-battle evolution review failed task_id=%s", task_id
                 )
                 summary.errors.append(f"evolution_review: {exc}")
+
+        if agent_id:
+            try:
+                lesson_result = create_failure_lessons_from_battle(
+                    sqlite,
+                    agent_id=agent_id,
+                    battle_id=task_id,
+                    source_mode="live_post_battle",
+                )
+                lesson_ids = [
+                    str(item["lesson_id"])
+                    for item in lesson_result.get("lessons") or []
+                    if item.get("lesson_id")
+                ]
+                summary.failure_lessons = {
+                    "created": sum(
+                        1 for item in lesson_result.get("lessons") or [] if item.get("created")
+                    ),
+                    "supported": len(lesson_ids),
+                    "blocked": 0 if lesson_result.get("created") else 1,
+                    "reason": lesson_result.get("reason"),
+                    "lesson_ids": lesson_ids,
+                }
+            except Exception as exc:
+                logger.exception("post-battle failure lesson creation failed task_id=%s", task_id)
+                summary.errors.append(f"failure_lessons: {exc}")
+                summary.failure_lessons = {
+                    "created": 0,
+                    "supported": 0,
+                    "blocked": 1,
+                    "reason": str(exc),
+                    "lesson_ids": [],
+                }
     finally:
         _cycle_depth -= 1
 

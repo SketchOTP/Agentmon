@@ -38,6 +38,7 @@ CLASSIFICATION_ARTIFACT_CREATED_NOT_PERSISTED = "artifact_created_not_persisted"
 CLASSIFICATION_ARTIFACT_PERSISTED_NOT_AVAILABLE = "artifact_persisted_not_available"
 CLASSIFICATION_ARTIFACT_AVAILABLE_NOT_CONSUMED = "artifact_available_not_consumed"
 CLASSIFICATION_ARTIFACT_CONSUMED_NO_BEHAVIOR_CHANGE = "artifact_consumed_no_behavior_change"
+CLASSIFICATION_ARTIFACT_CONSUMED = "artifact_consumed"
 CLASSIFICATION_CAMPAIGN_STATE_NOT_REFRESHED = "campaign_state_not_refreshed"
 CLASSIFICATION_TASK_PROGRESSION_TOO_STEEP = "task_progression_too_steep"
 CLASSIFICATION_EVALUATION_CONTRACT_MISMATCH = "evaluation_contract_mismatch"
@@ -162,9 +163,22 @@ class RemediationLearningTraceService:
         selected_moves = self._selected_moves(battle_id)
         learning_artifacts = self._learning_artifacts(battle_id, learning_cycle)
 
-        # Availability / consumption provenance (D-094G).
+        # Availability / consumption provenance (D-094G / D-095R).
         eligible_artifact_ids = self._eligible_artifacts(task["created_at"])
         consumed_artifact_ids = [m["skill_id"] for m in selected_moves if m["applied"]]
+        if battle_id:
+            consumed_artifact_ids.extend(
+                str(r["lesson_id"])
+                for r in self._sqlite.execute(
+                    """
+                    SELECT lesson_id FROM failure_lesson_retrieval_events
+                    WHERE battle_id = ?
+                    ORDER BY retrieval_rank ASC
+                    """,
+                    (battle_id,),
+                ).fetchall()
+            )
+        consumed_artifact_ids = sorted(set(consumed_artifact_ids))
 
         behavior_metrics = self._behavior_metrics(category, attempt, task_evaluation, truth_audit)
 
@@ -306,11 +320,27 @@ class RemediationLearningTraceService:
                 + int(prob.get("promoted_to_active") or 0)
                 + int(mastery.get("promoted") or 0)
             )
+        lesson_ids: list[str] = []
+        if battle_id:
+            # Historical backfill links evidence to past battles but did not
+            # produce consumable artifacts during those battles (D-095V-Q).
+            lesson_ids = [
+                str(r["lesson_id"])
+                for r in self._sqlite.execute(
+                    """
+                    SELECT DISTINCT fle.lesson_id
+                    FROM failure_lesson_evidence fle
+                    JOIN failure_lessons fl ON fl.lesson_id = fle.lesson_id
+                    WHERE fle.battle_id = ?
+                      AND fl.source_mode != 'historical_trusted_backfill'
+                    ORDER BY fle.lesson_id ASC
+                    """,
+                    (battle_id,),
+                ).fetchall()
+            ]
         return {
-            # Post-battle learning (canonical pipeline) does not write agent
-            # memories from a scored failure; memory generation lives outside this
-            # path, so no memory records are attributable to the battle.
-            "memory_record_ids": [],
+            "memory_record_ids": lesson_ids,
+            "failure_lesson_ids": lesson_ids,
             "unknown_ids": unknown_ids,
             "skill_proposal_ids": [],
             "skill_proposal_count": proposals_created,
@@ -341,13 +371,16 @@ class RemediationLearningTraceService:
         ]
 
     def _eligible_artifacts(self, as_of: str) -> list[str]:
-        """Active/mastered skill moves that existed before this battle ran.
-
-        These are the only learning artifacts the canonical task-execution path
-        can consume (via the skill system addon); agent memories are not injected
-        into main-agent context, so they are never behaviourally eligible.
-        """
-        rows = self._sqlite.execute(
+        """Active failure lessons and skill moves eligible before a battle."""
+        lesson_rows = self._sqlite.execute(
+            """
+            SELECT lesson_id FROM failure_lessons
+            WHERE status = 'active' AND trust_status = 'trusted' AND created_at <= ?
+            ORDER BY lesson_id ASC
+            """,
+            (as_of,),
+        ).fetchall()
+        skill_rows = self._sqlite.execute(
             """
             SELECT id FROM skills
             WHERE status IN ('active', 'mastered') AND created_at <= ?
@@ -355,7 +388,7 @@ class RemediationLearningTraceService:
             """,
             (as_of,),
         ).fetchall()
-        return [r["id"] for r in rows]
+        return [str(r["lesson_id"]) for r in lesson_rows] + [str(r["id"]) for r in skill_rows]
 
     def _behavior_metrics(
         self,
@@ -416,7 +449,8 @@ class RemediationLearningTraceService:
 
     def _link_later_consumption(self, battles: list[dict[str, Any]]) -> None:
         for i, battle in enumerate(battles):
-            produced = set(battle["learning_artifacts"]["skill_proposal_ids"])
+            produced = set(battle["learning_artifacts"]["failure_lesson_ids"])
+            produced |= set(battle["learning_artifacts"]["skill_proposal_ids"])
             if not produced:
                 continue
             consumers: list[str] = []
@@ -442,6 +476,7 @@ class RemediationLearningTraceService:
         # cycle completed
         produced_any = (
             bool(artifacts["memory_record_ids"])
+            or bool(artifacts["failure_lesson_ids"])
             or bool(artifacts["unknown_ids"])
             or artifacts["skill_proposal_count"] > 0
             or artifacts["skill_lifecycle_change_count"] > 0
@@ -449,9 +484,19 @@ class RemediationLearningTraceService:
         if not produced_any:
             return [CLASSIFICATION_NO_LEARNING_ARTIFACT]
 
-        # An artifact was produced. Determine how far down the chain it reached.
-        # Only an active skill-lifecycle change is behaviourally eligible in the
-        # canonical task-execution path.
+        lesson_consumed = any(
+            lid in battle["consumed_artifact_ids"]
+            for lid in artifacts.get("failure_lesson_ids") or []
+        )
+        if artifacts.get("failure_lesson_ids") and lesson_consumed:
+            if battle["behavior_metrics"].get("trusted_success"):
+                return [CLASSIFICATION_BEHAVIOR_IMPROVING]
+            return [CLASSIFICATION_ARTIFACT_CONSUMED_NO_BEHAVIOR_CHANGE]
+
+        if artifacts.get("failure_lesson_ids"):
+            return [CLASSIFICATION_ARTIFACT_PERSISTED_NOT_AVAILABLE]
+
+        # Legacy skill-lifecycle path
         eligible_change = artifacts["skill_lifecycle_change_count"] > 0
         if not eligible_change:
             # Something was created (proposal/unknown) but it never became a

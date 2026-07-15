@@ -3867,6 +3867,79 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/evolve now/i);
   });
 
+  test("agent summary renders Learned Constraints panel without forbidden controls", async ({
+    page,
+  }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/failure-lessons**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 2,
+          lessons: [
+            {
+              lesson_id: "lesson-fmt-1",
+              agent_id: "agent-1",
+              lesson_type: "formatting_constraint",
+              capability_category: "formatting",
+              domain: "formatting",
+              generalized_instruction:
+                "Return syntactically valid JSON when JSON is required.",
+              source_battle_count: 3,
+              trusted_evidence_count: 3,
+              source_mode: "historical_trusted_backfill",
+              status: "active",
+              trust_status: "trusted",
+              rejection_reason: null,
+              retrieval_count: 2,
+              latest_consumed_battle_id: "probe-fmt-2",
+            },
+            {
+              lesson_id: "lesson-fact-1",
+              agent_id: "agent-1",
+              lesson_type: "simple_factual_constraint",
+              capability_category: "simple_factual",
+              domain: "simple_factual",
+              generalized_instruction:
+                "Use only facts supported by the supplied evidence or clearly established context.",
+              source_battle_count: 2,
+              trusted_evidence_count: 2,
+              source_mode: "historical_trusted_backfill",
+              status: "quarantined",
+              trust_status: "trusted",
+              rejection_reason: "conflicting_active_lessons",
+              retrieval_count: 0,
+              latest_consumed_battle_id: null,
+            },
+          ],
+        }),
+      });
+    });
+    await page.goto("/agent-summary");
+    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
+    const panel = page.getByTestId("learned-constraints-panel");
+    await expect(panel).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId("learned-constraints-active-count")).toContainText("1");
+    await expect(page.getByTestId("learned-constraint-lesson-fmt-1")).toContainText("valid JSON");
+    await expect(page.getByTestId("learned-constraint-evidence-count").first()).toContainText("3");
+    await expect(page.getByTestId("learned-constraint-retrieval-count").first()).toContainText("2");
+    await expect(page.getByTestId("learned-constraint-latest-battle").first()).toContainText(
+      "probe-fmt-2",
+    );
+    await expect(page.getByTestId("learned-constraint-quarantined")).toContainText("Quarantined");
+    await expect(panel).not.toContainText(/add lesson/i);
+    await expect(panel).not.toContainText(/edit lesson/i);
+    await expect(panel).not.toContainText(/mark correct/i);
+    await expect(panel).not.toContainText(/activate lesson/i);
+    await expect(panel).not.toContainText(/inject lesson/i);
+    await expect(panel).not.toContainText(/force retrieval/i);
+    await expect(panel).not.toContainText(/delete lesson/i);
+    await expect(panel).not.toContainText(/apply to benchmark/i);
+    await expect(panel).not.toContainText(/grant badge/i);
+    await expect(panel).not.toContainText(/evolve now/i);
+  });
+
   test("renders golden eval confidence trusted state", async ({ page }) => {
     await stubSignalAuditRoutes(page);
     await page.route("**/api/agent/evolution-readiness", (route) =>

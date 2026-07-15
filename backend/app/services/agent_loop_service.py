@@ -47,6 +47,15 @@ from app.services.post_battle_learning_service import (
     load_post_battle_learning_summaries,
     maybe_run_post_battle_learning_cycle,
 )
+from app.services.failure_lesson_retrieval_service import (
+    persist_retrieval_events,
+    retrieve_failure_lessons,
+)
+from app.services.main_agent_context_service import (
+    build_learned_constraints_section,
+    compile_main_agent_system,
+    context_fingerprint,
+)
 from app.services.xp_service import (
     MASTERY_XP_REWARD,
     compute_final_xp,
@@ -350,9 +359,31 @@ class AgentLoopService:
         if task_row is not None:
             sync_task_to_kuzu(self._kuzu, task_row)
 
+        capability_category = str(domain or task_type or "general")
+        retrieved_lessons = retrieve_failure_lessons(
+            self._sqlite,
+            agent_id=str(agent["id"]),
+            capability_category=capability_category,
+            domain=str(domain or capability_category),
+        )
+        learned_constraints_addon = build_learned_constraints_section(retrieved_lessons)
+        lesson_context_fp = context_fingerprint(retrieved_lessons)
+        persist_retrieval_events(
+            self._sqlite,
+            agent_id=str(agent["id"]),
+            battle_id=task_id,
+            task_id=task_id,
+            lessons=retrieved_lessons,
+            context_fingerprint=lesson_context_fp,
+        )
+
         t0 = time.perf_counter()
         main_output = self._run_main_agent(
-            provider, prompt, agent, skill_system_addon=skill_addon
+            provider,
+            prompt,
+            agent,
+            skill_system_addon=skill_addon,
+            learned_constraints_addon=learned_constraints_addon,
         )
         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
@@ -912,10 +943,14 @@ class AgentLoopService:
         agent: sqlite3.Row,
         *,
         skill_system_addon: str = "",
+        learned_constraints_addon: str = "",
     ) -> str:
-        system = f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"
-        if skill_system_addon:
-            system = f"{system}\n\n{skill_system_addon}"
+        system = compile_main_agent_system(
+            base_system=_MAIN_SYSTEM,
+            agent_name=str(agent["name"]),
+            learned_constraints_addon=learned_constraints_addon,
+            skill_system_addon=skill_system_addon,
+        )
         messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},

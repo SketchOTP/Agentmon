@@ -45,6 +45,12 @@ from app.schemas.golden_eval_remediation import (
 from app.schemas.provider_evaluator_confidence import (
     ProviderEvaluatorConfidenceEvidenceResponse,
 )
+from app.schemas.failure_lesson import (
+    FailureLessonListResponse,
+    FailureLessonResponse,
+    FailureLessonRetrievalListResponse,
+    FailureLessonRetrievalEventResponse,
+)
 from app.schemas.evolution_readiness import EvolutionReadinessResponse
 from app.schemas.evolution_signal_integration_audit import (
     EvolutionSignalIntegrationAuditResponse,
@@ -110,6 +116,11 @@ from app.services.golden_eval_remediation_campaign_service import (
 )
 from app.services.remediation_learning_trace_service import (
     RemediationLearningTraceService,
+)
+from app.services.failure_lesson_retrieval_service import (
+    get_lesson,
+    list_lessons,
+    list_retrievals_for_lesson,
 )
 from app.services.agent_loop_service import AgentLoopService
 from app.services.provider_service import ProviderService
@@ -744,6 +755,71 @@ def get_golden_eval_remediation_learning_trace(
             detail=f"golden eval remediation campaign not found: {campaign_id}",
         )
     return trace
+
+
+@router.get("/failure-lessons", response_model=FailureLessonListResponse)
+def list_failure_lessons(
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    capability_category: str | None = None,
+    domain: str | None = None,
+    status: str | None = None,
+    source_mode: str | None = None,
+    battle_id: str | None = None,
+    campaign_id: str | None = None,
+    limit: int = 50,
+) -> FailureLessonListResponse:
+    """Read-only failure lesson inspection (D-095O)."""
+    row = sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    lessons = list_lessons(
+        sqlite,
+        agent_id=str(row["id"]),
+        capability_category=capability_category,
+        domain=domain,
+        status=status,
+        source_mode=source_mode,
+        battle_id=battle_id,
+        campaign_id=campaign_id,
+        limit=min(limit, 100),
+    )
+    return FailureLessonListResponse(
+        lessons=[FailureLessonResponse(**lesson) for lesson in lessons],
+        total=len(lessons),
+    )
+
+
+@router.get("/failure-lessons/{lesson_id}", response_model=FailureLessonResponse)
+def get_failure_lesson(
+    lesson_id: str,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+) -> FailureLessonResponse:
+    """Read-only single failure lesson inspection."""
+    payload = get_lesson(sqlite, lesson_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail=f"failure lesson not found: {lesson_id}")
+    return FailureLessonResponse(**payload)
+
+
+@router.get(
+    "/failure-lessons/{lesson_id}/retrievals",
+    response_model=FailureLessonRetrievalListResponse,
+)
+def get_failure_lesson_retrievals(
+    lesson_id: str,
+    sqlite: sqlite3.Connection = Depends(_sqlite),
+    limit: int = 50,
+) -> FailureLessonRetrievalListResponse:
+    """Read-only retrieval provenance for a failure lesson."""
+    if get_lesson(sqlite, lesson_id) is None:
+        raise HTTPException(status_code=404, detail=f"failure lesson not found: {lesson_id}")
+    rows = list_retrievals_for_lesson(sqlite, lesson_id, limit=min(limit, 100))
+    return FailureLessonRetrievalListResponse(
+        retrievals=[FailureLessonRetrievalEventResponse(**row) for row in rows],
+        total=len(rows),
+    )
 
 
 @router.get("/brain-repair-proposals", response_model=BrainRepairProposalsResponse)

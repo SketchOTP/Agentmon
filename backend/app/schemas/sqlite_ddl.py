@@ -572,6 +572,81 @@ CREATE INDEX IF NOT EXISTS idx_grct_gap
     ON golden_eval_remediation_campaign_tasks(gap_id);
 """
 
+FAILURE_LESSONS_DDL = """
+CREATE TABLE IF NOT EXISTS failure_lessons (
+    lesson_id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    lesson_type TEXT NOT NULL DEFAULT 'failure_lesson',
+    capability_category TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    generalized_instruction TEXT NOT NULL,
+    applicability_tags_json TEXT NOT NULL DEFAULT '[]',
+    output_contract_tags_json TEXT NOT NULL DEFAULT '[]',
+    source_battle_count INTEGER NOT NULL DEFAULT 0,
+    trusted_evidence_count INTEGER NOT NULL DEFAULT 0,
+    source_mode TEXT NOT NULL DEFAULT 'live_post_battle',
+    status TEXT NOT NULL DEFAULT 'active',
+    trust_status TEXT NOT NULL DEFAULT 'trusted',
+    rejection_reason TEXT,
+    created_at TEXT NOT NULL,
+    last_supported_at TEXT NOT NULL,
+    schema_version TEXT NOT NULL DEFAULT '1',
+    content_fingerprint TEXT NOT NULL,
+    FOREIGN KEY (agent_id) REFERENCES agents(id)
+);
+CREATE INDEX IF NOT EXISTS idx_failure_lessons_agent_status
+    ON failure_lessons(agent_id, status);
+CREATE INDEX IF NOT EXISTS idx_failure_lessons_agent_category
+    ON failure_lessons(agent_id, capability_category, status);
+"""
+
+FAILURE_LESSON_EVIDENCE_DDL = """
+CREATE TABLE IF NOT EXISTS failure_lesson_evidence (
+    evidence_link_id TEXT PRIMARY KEY,
+    lesson_id TEXT NOT NULL,
+    battle_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    task_evaluation_id TEXT,
+    truth_audit_id TEXT,
+    task_pece_id TEXT,
+    truth_pece_id TEXT,
+    failure_code TEXT NOT NULL,
+    failure_category TEXT NOT NULL,
+    evidence_fingerprint TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (lesson_id) REFERENCES failure_lessons(lesson_id),
+    FOREIGN KEY (battle_id) REFERENCES tasks(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_failure_lesson_evidence_identity
+    ON failure_lesson_evidence(lesson_id, battle_id, task_evaluation_id, evidence_fingerprint);
+CREATE INDEX IF NOT EXISTS idx_failure_lesson_evidence_lesson
+    ON failure_lesson_evidence(lesson_id);
+CREATE INDEX IF NOT EXISTS idx_failure_lesson_evidence_battle
+    ON failure_lesson_evidence(battle_id);
+"""
+
+FAILURE_LESSON_RETRIEVAL_EVENTS_DDL = """
+CREATE TABLE IF NOT EXISTS failure_lesson_retrieval_events (
+    retrieval_event_id TEXT PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    battle_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    lesson_id TEXT NOT NULL,
+    retrieval_rank INTEGER NOT NULL,
+    relevance_score REAL NOT NULL,
+    retrieval_reason TEXT NOT NULL,
+    context_fingerprint TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    schema_version TEXT NOT NULL DEFAULT '1',
+    FOREIGN KEY (lesson_id) REFERENCES failure_lessons(lesson_id),
+    FOREIGN KEY (battle_id) REFERENCES tasks(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_failure_lesson_retrieval_identity
+    ON failure_lesson_retrieval_events(battle_id, lesson_id, schema_version);
+CREATE INDEX IF NOT EXISTS idx_failure_lesson_retrieval_lesson
+    ON failure_lesson_retrieval_events(lesson_id);
+"""
+
 DOMAIN_BADGE_AWARDS_DDL = """
 CREATE TABLE IF NOT EXISTS domain_badge_awards (
     award_event_id TEXT PRIMARY KEY,
@@ -625,6 +700,9 @@ CORE_DDL: tuple[str, ...] = (
     GOLDEN_EVAL_COMPETENCY_GAPS_DDL,
     GOLDEN_EVAL_REMEDIATION_CAMPAIGNS_DDL,
     GOLDEN_EVAL_REMEDIATION_CAMPAIGN_TASKS_DDL,
+    FAILURE_LESSONS_DDL,
+    FAILURE_LESSON_EVIDENCE_DDL,
+    FAILURE_LESSON_RETRIEVAL_EVENTS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

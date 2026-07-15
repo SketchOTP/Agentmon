@@ -29,11 +29,15 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 **Discovered (AST):** 48 files  
 **Must-include union:** 4 files  
-**Enforced total:** 49 files  
+**Enforced total:** 52 files  
 **Scan roots file count:** 74 `*.py` (excluding canonical DDL)
 
 > D-094 update: added `app/services/remediation_learning_trace_service.py` and
 > `tests/test_remediation_learning_effectiveness.py` (read-only learning trace).
+
+> D-095 update: added `app/services/failure_lesson_service.py`,
+> `app/services/failure_lesson_retrieval_service.py`, and `tests/test_failure_lessons.py`
+> (canonical failure-lesson persistence, retrieval provenance, and proofs).
 
 ### Must-include (previously omitted)
 
@@ -60,6 +64,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/golden_eval_remediation_task_service.py` — D-093 taxonomy task generation + overlap rejection
 - `app/services/golden_eval_remediation_campaign_service.py` — D-093 remediation campaign orchestration
 - `app/services/remediation_learning_trace_service.py` — D-094 read-only learning-effectiveness trace (campaign tasks, tasks, task_attempts, evaluations, truth_audits, PECE, skill_usage, unknowns, skills, audit_log)
+- `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
+- `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
 - `app/services/origin_service.py`
 - `app/services/provider_service.py`
 - `app/services/research_service.py`
@@ -106,6 +112,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
 - `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
+- `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
 - `tests/test_move_lifecycle_proposal.py`
 - `tests/test_move_lifecycle_operator.py`
@@ -485,7 +492,10 @@ _No consumer SQL references found (DDL/registry only)._
 | `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/evolution_domain_badge_evidence_service.py`, `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py`, `tests/test_golden_eval_execution.py` |
 | `golden_eval_competency_gaps` | `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py` |
 | `golden_eval_remediation_campaigns` | `app/services/golden_eval_remediation_campaign_service.py`, `app/api/agent.py`, `scripts/run_golden_eval_remediation.py` |
-| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py` |
+| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py`, `app/services/failure_lesson_service.py` |
+| `failure_lessons` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/api/agent.py`, `app/services/remediation_learning_trace_service.py`, `scripts/backfill_failure_lessons.py` |
+| `failure_lesson_evidence` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/services/remediation_learning_trace_service.py` |
+| `failure_lesson_retrieval_events` | `app/services/failure_lesson_retrieval_service.py`, `app/services/agent_loop_service.py`, `app/services/remediation_learning_trace_service.py`, `app/api/agent.py` |
 | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
 | `origin_sessions` | `app/services/origin_service.py` |
 | `system_state` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |

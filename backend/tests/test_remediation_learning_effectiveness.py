@@ -72,6 +72,27 @@ def _conn() -> sqlite3.Connection:
             id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT, action TEXT,
             resource TEXT, details_json TEXT, outcome TEXT, created_at TEXT
         );
+        CREATE TABLE failure_lessons (
+            lesson_id TEXT PRIMARY KEY, agent_id TEXT, lesson_type TEXT,
+            capability_category TEXT, domain TEXT, generalized_instruction TEXT,
+            applicability_tags_json TEXT, output_contract_tags_json TEXT,
+            source_battle_count INTEGER, trusted_evidence_count INTEGER,
+            source_mode TEXT, status TEXT, trust_status TEXT, rejection_reason TEXT,
+            created_at TEXT, last_supported_at TEXT, schema_version TEXT,
+            content_fingerprint TEXT
+        );
+        CREATE TABLE failure_lesson_evidence (
+            evidence_link_id TEXT PRIMARY KEY, lesson_id TEXT, battle_id TEXT,
+            task_id TEXT, task_evaluation_id TEXT, truth_audit_id TEXT,
+            task_pece_id TEXT, truth_pece_id TEXT, failure_code TEXT,
+            failure_category TEXT, evidence_fingerprint TEXT, created_at TEXT
+        );
+        CREATE TABLE failure_lesson_retrieval_events (
+            retrieval_event_id TEXT PRIMARY KEY, agent_id TEXT, battle_id TEXT,
+            task_id TEXT, lesson_id TEXT, retrieval_rank INTEGER,
+            relevance_score REAL, retrieval_reason TEXT, context_fingerprint TEXT,
+            created_at TEXT, schema_version TEXT
+        );
         """
     )
     conn.execute(
