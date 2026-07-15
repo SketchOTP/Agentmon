@@ -27,7 +27,13 @@ from app.remediation.policy import (
 )
 from app.services.main_agent_prompt_contract_audit_service import (
     MainAgentPromptContractAuditService,
+    audit_prompt_components,
 )
+from app.services.main_agent_response_contract_service import (
+    ResponseContractValidationError,
+    compile_main_agent_response_contract,
+)
+from app.services.agent_loop_service import MainAgentPromptContractError
 from app.services.golden_eval_adaptive_campaign import (
     classify_terminal_outcome,
     compute_wave_category_progress,
@@ -1374,11 +1380,6 @@ class GoldenEvalRemediationCampaignService:
             )
             wave_progress[wave] = progress
             if not progress.get("wave_satisfied"):
-                terminal = (
-                    "blocked_no_behavior_delta"
-                    if wave == "foundation"
-                    else "blocked_no_behavior_delta"
-                )
                 break
 
         behavior_delta = build_behavior_delta([], wave_metrics)
@@ -1389,11 +1390,53 @@ class GoldenEvalRemediationCampaignService:
         transfer_progress = wave_progress.get("transfer") or {}
         foundation_progress = wave_progress.get("foundation") or {}
 
+        evaluator_shape_count = sum(
+            1
+            for t in self._list_campaign_tasks(campaign_id)
+            if t.get("evaluator_shape_detected")
+        )
+        # Prefer stored per-task audit decisions once battle_task_id is linked.
+        delivery_statuses: list[str] = []
+        for task in self._list_campaign_tasks(campaign_id):
+            decision = str(task.get("prompt_audit_decision") or "")
+            if decision in {
+                "move_instruction_conflict",
+                "learned_constraint_conflict",
+                "conflicting_response_contract",
+            }:
+                prompt_status = decision
+            elif decision and decision != "isolated" and prompt_status in {
+                "diagnostic_baseline",
+                "isolated",
+            }:
+                prompt_status = decision
+            provenance = task.get("context_provenance") or {}
+            if isinstance(provenance, dict) and provenance.get("contract_delivery_status"):
+                delivery_statuses.append(str(provenance["contract_delivery_status"]))
+        if "conflict" in delivery_statuses:
+            contract_delivery_status = "conflict"
+        elif "dropped" in delivery_statuses:
+            contract_delivery_status = "dropped"
+        elif delivery_statuses and all(s == "delivered" for s in delivery_statuses):
+            contract_delivery_status = "delivered"
+        elif delivery_statuses and any(s in {"missing", "invalid"} for s in delivery_statuses):
+            contract_delivery_status = "missing"
+        else:
+            contract_delivery_status = "unknown"
+        task_decisions = [
+            str(t.get("prompt_audit_decision") or "")
+            for t in self._list_campaign_tasks(campaign_id)
+            if t.get("prompt_audit_decision")
+        ]
+        if task_decisions and all(d == "isolated" for d in task_decisions):
+            prompt_status = "isolated"
+
         rerun_eligible = (
             target_holdout_satisfied
             and foundation_progress.get("wave_satisfied")
             and transfer_progress.get("wave_satisfied")
             and prompt_status in {"isolated", "diagnostic_baseline"}
+            and contract_delivery_status in {"delivered", "unknown"}
         )
         blocking: list[str] = []
         if not target_holdout_satisfied:
@@ -1404,7 +1447,9 @@ class GoldenEvalRemediationCampaignService:
             and transfer_progress.get("wave_satisfied")
             and not target_holdout_satisfied
             and prompt_status == "isolated"
+            and contract_delivery_status == "delivered"
             and not behavior_delta.get("behavior_improved")
+            and evaluator_shape_count == 0
         ):
             provider_decision = "blocked_provider_capability"
 
@@ -1416,13 +1461,10 @@ class GoldenEvalRemediationCampaignService:
             target_holdout_satisfied=target_holdout_satisfied,
             rerun_eligible=rerun_eligible,
             behavior_delta=behavior_delta,
+            evaluator_shape_count=evaluator_shape_count,
+            contract_delivery_status=contract_delivery_status,
         )
 
-        evaluator_shape_count = sum(
-            1
-            for t in self._list_campaign_tasks(campaign_id)
-            if t.get("evaluator_shape_detected")
-        )
         completed_at = _utc_now()
         self._sqlite.execute(
             """
@@ -1506,16 +1548,33 @@ def default_async_battle_executor(
         difficulty: str,
         metadata: dict[str, Any],
     ) -> dict[str, Any]:
-        raw_contract = metadata.get("expected_output_contract") or {}
-        has_response_contract = bool(raw_contract.get("expected_output_mode"))
+        raw_contract = (
+            metadata.get("response_contract")
+            or metadata.get("expected_output_contract")
+            or {}
+        )
+        require_contract = bool(
+            metadata.get("require_response_contract")
+            or raw_contract.get("expected_output_mode")
+        )
+        # D-096V preflight: block before provider when contract required but missing/invalid.
+        compiled_for_audit = None
+        if require_contract:
+            if not raw_contract.get("expected_output_mode"):
+                raise MainAgentPromptContractError("missing_response_contract")
+            try:
+                compiled_for_audit = compile_main_agent_response_contract(dict(raw_contract))
+            except ResponseContractValidationError as exc:
+                raise MainAgentPromptContractError("conflicting_response_contract") from exc
+
         response = await agent_loop.submit_task(
             prompt=prompt,
             task_type="battle",
             difficulty=difficulty,
             domain=domain,
             skill_ids=None,
-            response_contract=raw_contract if has_response_contract else None,
-            require_response_contract=has_response_contract,
+            response_contract=raw_contract if require_contract else None,
+            require_response_contract=require_contract,
         )
         classified = campaign_service.classify_battle_outcome(
             task_id=response.task_id,
@@ -1526,7 +1585,7 @@ def default_async_battle_executor(
         )
         raw_output = str(response.output or "")
         behavior_metrics = {}
-        if has_response_contract:
+        if require_contract:
             behavior_metrics = build_behavior_metrics(
                 raw_output=raw_output,
                 response_contract=raw_contract,
@@ -1537,20 +1596,35 @@ def default_async_battle_executor(
                 pece_evaluator_decision=classified.get("pece_evaluator_decision"),
                 pece_truth_decision=classified.get("pece_truth_decision"),
             )
-        audit_service = MainAgentPromptContractAuditService(campaign_service._sqlite)
-        audit = audit_service.audit_battle(response.task_id)
+        # Audit from the known metadata contract — do not depend on battle_task_id
+        # being linked yet (that write happens after this executor returns).
+        if compiled_for_audit is not None:
+            audit = audit_prompt_components(
+                battle_id=response.task_id,
+                base_governance=(
+                    "You are AgentMon, a local-first AI creature completing user tasks. "
+                    "Answer clearly and admit uncertainty when needed."
+                ),
+                response_contract=compiled_for_audit,
+                task_text=prompt,
+            )
+            prompt_audit_decision = audit.decision
+        else:
+            prompt_audit_decision = ""
         provenance = {
-            "response_contract_fingerprint": metadata.get("response_contract_fingerprint", ""),
+            "response_contract_fingerprint": metadata.get("response_contract_fingerprint", "")
+            or (compiled_for_audit.fingerprint if compiled_for_audit else ""),
             "raw_response_fingerprint": _stable_digest(raw_output)[:32],
             "retrieved_lesson_ids": metadata.get("retrieved_lesson_ids") or [],
             "selected_move_ids": metadata.get("selected_move_ids") or [],
+            "contract_delivery_status": "delivered" if compiled_for_audit else "missing",
         }
         return {
             **classified,
             **metadata,
             "selection_mode": response.selection_mode,
             "behavior_metrics": behavior_metrics,
-            "prompt_audit_decision": audit.decision if audit else "",
+            "prompt_audit_decision": prompt_audit_decision,
             "context_provenance": provenance,
             "raw_output": raw_output,
         }

@@ -618,3 +618,150 @@ def test_prompt_contract_audit_endpoint(client: TestClient) -> None:
     assert body["campaign_id"] == cid
     assert "battle_audits" in body
 
+
+def test_terminal_model_noncompliance_when_contract_delivered_with_evaluator_shape() -> None:
+    from app.services.golden_eval_adaptive_campaign import classify_terminal_outcome
+
+    decision = classify_terminal_outcome(
+        policy=ADAPTIVE_REMEDIATION_POLICY,
+        wave_progress={
+            "foundation": {"wave_satisfied": False, "categories": {}},
+        },
+        prompt_contract_status="isolated",
+        provider_capability_decision="",
+        target_holdout_satisfied=False,
+        rerun_eligible=False,
+        behavior_delta={"behavior_improved": False},
+        evaluator_shape_count=7,
+        contract_delivery_status="delivered",
+    )
+    assert decision == "blocked_model_response_contract_noncompliance"
+
+
+def test_terminal_blocked_prompt_contract_for_missing_contract() -> None:
+    from app.services.golden_eval_adaptive_campaign import classify_terminal_outcome
+
+    decision = classify_terminal_outcome(
+        policy=ADAPTIVE_REMEDIATION_POLICY,
+        wave_progress={},
+        prompt_contract_status="missing_response_contract",
+        provider_capability_decision="",
+        target_holdout_satisfied=False,
+        rerun_eligible=False,
+        behavior_delta={"behavior_improved": False},
+        evaluator_shape_count=0,
+        contract_delivery_status="missing",
+    )
+    assert decision == "blocked_prompt_contract"
+
+
+def test_terminal_blocked_contract_conflict() -> None:
+    from app.services.golden_eval_adaptive_campaign import classify_terminal_outcome
+
+    decision = classify_terminal_outcome(
+        policy=ADAPTIVE_REMEDIATION_POLICY,
+        wave_progress={},
+        prompt_contract_status="learned_constraint_conflict",
+        provider_capability_decision="",
+        target_holdout_satisfied=False,
+        rerun_eligible=False,
+        behavior_delta={"behavior_improved": False},
+        contract_delivery_status="conflict",
+    )
+    assert decision == "blocked_contract_conflict"
+
+
+def test_executor_audits_from_metadata_not_unlinked_battle(client: TestClient) -> None:
+    """D-096V: prompt audit must not depend on battle_task_id being written first."""
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from app.services.golden_eval_remediation_campaign_service import (
+        default_async_battle_executor,
+    )
+
+    _agent_id(client)
+    fake_loop = SimpleNamespace(
+        submit_task=AsyncMock(
+            return_value=SimpleNamespace(
+                task_id="task-d096v-audit",
+                output='{"answer":"ok"}',
+                selection_mode="autonomous",
+            )
+        )
+    )
+    svc = _adaptive_service(client)
+    # classify_battle_outcome needs a real task row — stub it.
+    svc.classify_battle_outcome = lambda **kwargs: {  # type: ignore[method-assign]
+        "task_id": kwargs["task_id"],
+        "outcome_classification": "trusted_success",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+    }
+    executor = default_async_battle_executor(fake_loop, svc)
+    contract = {
+        "expected_output_mode": "json",
+        "required_fields": ["answer"],
+        "optional_fields": [],
+        "forbidden_fields": ["completion_score", "verdict"],
+        "allow_extra_prose": False,
+        "schema_identity": "d096v.test.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 200,
+    }
+    outcome = asyncio.run(
+        executor(
+            'Reply with JSON {"answer":"ok"} only.',
+            "formatting",
+            "normal",
+            {
+                "origin": "golden_eval_remediation",
+                "expected_output_contract": contract,
+                "response_contract": contract,
+                "require_response_contract": True,
+                "response_contract_fingerprint": "test-fp",
+                "truth_audit_required": False,
+                "evaluation_contract": {},
+            },
+        )
+    )
+    assert outcome["prompt_audit_decision"] == "isolated"
+    assert outcome["context_provenance"]["contract_delivery_status"] == "delivered"
+    fake_loop.submit_task.assert_awaited_once()
+    call_kwargs = fake_loop.submit_task.await_args.kwargs
+    assert call_kwargs["require_response_contract"] is True
+    assert call_kwargs["response_contract"]["expected_output_mode"] == "json"
+
+
+def test_executor_preflight_blocks_missing_contract(client: TestClient) -> None:
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    import pytest
+
+    from app.services.agent_loop_service import MainAgentPromptContractError
+    from app.services.golden_eval_remediation_campaign_service import (
+        default_async_battle_executor,
+    )
+
+    fake_loop = SimpleNamespace(submit_task=AsyncMock())
+    svc = _adaptive_service(client)
+    executor = default_async_battle_executor(fake_loop, svc)
+    with pytest.raises(MainAgentPromptContractError) as exc:
+        asyncio.run(
+            executor(
+                "do something",
+                "formatting",
+                "normal",
+                {
+                    "require_response_contract": True,
+                    "expected_output_contract": {},
+                    "response_contract": {},
+                },
+            )
+        )
+    assert exc.value.decision == "missing_response_contract"
+    fake_loop.submit_task.assert_not_awaited()
+

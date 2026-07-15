@@ -102,17 +102,38 @@ def classify_terminal_outcome(
     target_holdout_satisfied: bool,
     rerun_eligible: bool,
     behavior_delta: dict[str, Any],
+    evaluator_shape_count: int = 0,
+    contract_delivery_status: str = "unknown",
 ) -> str:
+    """Classify adaptive campaign terminal under D-096V semantics.
+
+    Precedence:
+    - missing/ambiguous contract → blocked_prompt_contract
+    - contract lost between layers → blocked_contract_delivery
+    - lesson/move conflict → blocked_contract_conflict
+    - contract delivered but evaluator-shaped output persists
+      → blocked_model_response_contract_noncompliance
+    - contract followed but no trusted improvement → blocked_no_behavior_delta
+    """
+    _ = policy  # reserved for future policy-gated terminals
     if rerun_eligible and target_holdout_satisfied:
         return "rerun_eligible"
     if provider_capability_decision == "blocked_provider_capability":
         return "blocked_provider_capability"
     if prompt_contract_status in {
         "missing_response_contract",
-        "evaluator_leak_detected",
         "ambiguous_response_contract",
-    }:
+        "evaluator_leak_detected",
+    } or contract_delivery_status in {"missing", "invalid"}:
         return "blocked_prompt_contract"
+    if contract_delivery_status == "dropped":
+        return "blocked_contract_delivery"
+    if prompt_contract_status in {
+        "move_instruction_conflict",
+        "learned_constraint_conflict",
+        "conflicting_response_contract",
+    } or contract_delivery_status == "conflict":
+        return "blocked_contract_conflict"
     holdout = wave_progress.get("target_holdout") or {}
     foundation = wave_progress.get("foundation") or {}
     if any(
@@ -130,8 +151,12 @@ def classify_terminal_outcome(
         return "blocked_truth_failure"
     if behavior_delta.get("behavior_improved"):
         return "behavior_improving"
-    if foundation.get("wave_satisfied") is False:
-        return "blocked_no_behavior_delta"
+    contract_delivered = (
+        prompt_contract_status in {"isolated", "diagnostic_baseline"}
+        and contract_delivery_status in {"delivered", "unknown"}
+    )
+    if contract_delivered and evaluator_shape_count > 0:
+        return "blocked_model_response_contract_noncompliance"
     return "blocked_no_behavior_delta"
 
 

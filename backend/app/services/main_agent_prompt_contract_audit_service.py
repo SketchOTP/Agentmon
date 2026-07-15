@@ -341,7 +341,7 @@ class MainAgentPromptContractAuditService:
 
         remediation_task = self._sqlite.execute(
             """
-            SELECT expected_output_contract_json
+            SELECT response_contract_json, expected_output_contract_json
             FROM golden_eval_remediation_campaign_tasks
             WHERE battle_task_id = ?
             LIMIT 1
@@ -351,9 +351,17 @@ class MainAgentPromptContractAuditService:
 
         compiled_contract: CompiledMainAgentResponseContract | None = None
         if remediation_task is not None:
-            raw = json.loads(remediation_task["expected_output_contract_json"] or "{}")
-            if raw:
-                compiled_contract = compile_main_agent_response_contract(raw)
+            # Prefer response_contract_json (D-096); fall back to expected_output_contract_json.
+            raw = json.loads(
+                remediation_task["response_contract_json"]
+                or remediation_task["expected_output_contract_json"]
+                or "{}"
+            )
+            if raw.get("expected_output_mode"):
+                try:
+                    compiled_contract = compile_main_agent_response_contract(raw)
+                except Exception:
+                    compiled_contract = None
 
         lessons = retrieve_failure_lessons(
             self._sqlite,
