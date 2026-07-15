@@ -672,6 +672,124 @@ CREATE INDEX IF NOT EXISTS idx_domain_badge_awards_badge
     ON domain_badge_awards(badge_id, badge_version);
 """
 
+ROUTERBOT_CAPABILITY_COMPARISONS_DDL = """
+CREATE TABLE IF NOT EXISTS routerbot_capability_comparisons (
+    comparison_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    policy_version TEXT NOT NULL DEFAULT 'routerbot-frontier-selection-v1',
+    baseline_route TEXT NOT NULL DEFAULT '',
+    baseline_model TEXT NOT NULL DEFAULT '',
+    baseline_provider TEXT NOT NULL DEFAULT '',
+    decision TEXT,
+    selection_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    global_config_fingerprint TEXT NOT NULL DEFAULT '',
+    routerbot_endpoint TEXT NOT NULL DEFAULT '',
+    estimated_total_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rbc_request
+    ON routerbot_capability_comparisons(request_id);
+"""
+
+ROUTERBOT_CAPABILITY_COMPARISON_CANDIDATES_DDL = """
+CREATE TABLE IF NOT EXISTS routerbot_capability_comparison_candidates (
+    candidate_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    requested_model_id TEXT NOT NULL,
+    resolved_model_id TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    eligibility TEXT NOT NULL DEFAULT 'pending',
+    eligibility_reason TEXT NOT NULL DEFAULT '',
+    context_capacity INTEGER,
+    max_output_capacity INTEGER,
+    structured_output_support INTEGER NOT NULL DEFAULT 0,
+    availability TEXT NOT NULL DEFAULT 'unknown',
+    cost_metadata_json TEXT NOT NULL DEFAULT '{}',
+    is_baseline INTEGER NOT NULL DEFAULT 0,
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    FOREIGN KEY (comparison_id) REFERENCES routerbot_capability_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_rbccc_comparison
+    ON routerbot_capability_comparison_candidates(comparison_id);
+"""
+
+ROUTERBOT_CAPABILITY_COMPARISON_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS routerbot_capability_comparison_tasks (
+    comparison_task_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    task_index INTEGER NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    response_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    frozen_inputs_json TEXT NOT NULL DEFAULT '{}',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    overlap_status TEXT NOT NULL DEFAULT 'accepted',
+    FOREIGN KEY (comparison_id) REFERENCES routerbot_capability_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_rbcct_comparison
+    ON routerbot_capability_comparison_tasks(comparison_id);
+"""
+
+ROUTERBOT_CAPABILITY_COMPARISON_RESULTS_DDL = """
+CREATE TABLE IF NOT EXISTS routerbot_capability_comparison_results (
+    result_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    candidate_id TEXT NOT NULL,
+    raw_output TEXT NOT NULL DEFAULT '',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    validity TEXT NOT NULL DEFAULT 'pending',
+    invalid_reason TEXT NOT NULL DEFAULT '',
+    trusted INTEGER NOT NULL DEFAULT 0,
+    latency_ms REAL,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES routerbot_capability_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES routerbot_capability_comparison_tasks(comparison_task_id),
+    FOREIGN KEY (candidate_id) REFERENCES routerbot_capability_comparison_candidates(candidate_id)
+);
+CREATE INDEX IF NOT EXISTS idx_rbccr_comparison
+    ON routerbot_capability_comparison_results(comparison_id);
+"""
+
+ROUTERBOT_REMEDIATION_AUTHORIZATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS routerbot_remediation_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    requested_model TEXT NOT NULL,
+    resolved_model TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    scope TEXT NOT NULL DEFAULT 'golden_eval_remediation_only',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_tasks INTEGER NOT NULL DEFAULT 16,
+    campaigns_used INTEGER NOT NULL DEFAULT 0,
+    tasks_used INTEGER NOT NULL DEFAULT 0,
+    fallback_policy_json TEXT NOT NULL DEFAULT '{}',
+    confirmation_decision TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES routerbot_capability_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_rbauth_comparison
+    ON routerbot_remediation_authorizations(comparison_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -703,6 +821,11 @@ CORE_DDL: tuple[str, ...] = (
     FAILURE_LESSONS_DDL,
     FAILURE_LESSON_EVIDENCE_DDL,
     FAILURE_LESSON_RETRIEVAL_EVENTS_DDL,
+    ROUTERBOT_CAPABILITY_COMPARISONS_DDL,
+    ROUTERBOT_CAPABILITY_COMPARISON_CANDIDATES_DDL,
+    ROUTERBOT_CAPABILITY_COMPARISON_TASKS_DDL,
+    ROUTERBOT_CAPABILITY_COMPARISON_RESULTS_DDL,
+    ROUTERBOT_REMEDIATION_AUTHORIZATIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

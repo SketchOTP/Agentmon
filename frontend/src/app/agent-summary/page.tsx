@@ -26,6 +26,8 @@ import {
   fetchGoldenEvalRuns,
   type GoldenEvalRemediationCampaignListResponse,
   fetchGoldenEvalRemediationCampaigns,
+  type RouterBotCapabilityComparisonListResponse,
+  fetchRouterBotCapabilityComparisons,
   type FailureLessonListResponse,
   fetchFailureLessons,
   type NeighborhoodNode,
@@ -62,6 +64,7 @@ import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegra
 import EvaluationTrustEvidencePanel from "@/components/EvaluationTrustEvidencePanel";
 import GoldenEvalRunsPanel from "@/components/GoldenEvalRunsPanel";
 import GoldenEvalRemediationPanel from "@/components/GoldenEvalRemediationPanel";
+import RouterBotCapabilitySelectionPanel from "@/components/RouterBotCapabilitySelectionPanel";
 import LearnedConstraintsPanel from "@/components/LearnedConstraintsPanel";
 
 import "./summary.css";
@@ -184,6 +187,8 @@ export default function AgentSummaryPage() {
   const [goldenEvalRuns, setGoldenEvalRuns] = useState<GoldenEvalRunListResponse | null>(null);
   const [goldenEvalRemediation, setGoldenEvalRemediation] =
     useState<GoldenEvalRemediationCampaignListResponse | null>(null);
+  const [routerBotComparisons, setRouterBotComparisons] =
+    useState<RouterBotCapabilityComparisonListResponse | null>(null);
   const [failureLessons, setFailureLessons] = useState<FailureLessonListResponse | null>(null);
   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
   const [avatarGenomeReview, setAvatarGenomeReview] =
@@ -214,6 +219,8 @@ export default function AgentSummaryPage() {
   const [goldenEvalRemediationError, setGoldenEvalRemediationError] = useState<string | null>(
     null,
   );
+  const [routerBotComparisonsLoading, setRouterBotComparisonsLoading] = useState(true);
+  const [routerBotComparisonsError, setRouterBotComparisonsError] = useState<string | null>(null);
   const [failureLessonsLoading, setFailureLessonsLoading] = useState(true);
   const [failureLessonsError, setFailureLessonsError] = useState<string | null>(null);
   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
@@ -386,6 +393,16 @@ export default function AgentSummaryPage() {
       setGoldenEvalRemediationLoading(false);
     }
     try {
+      setRouterBotComparisons(await fetchRouterBotCapabilityComparisons({ limit: 10 }));
+    } catch (err) {
+      setRouterBotComparisonsError(
+        err instanceof Error ? err.message : "Failed to load RouterBot comparisons",
+      );
+      setRouterBotComparisons(null);
+    } finally {
+      setRouterBotComparisonsLoading(false);
+    }
+    try {
       setFailureLessons(await fetchFailureLessons({ limit: 20 }));
     } catch (err) {
       setFailureLessonsError(
@@ -424,6 +441,21 @@ export default function AgentSummaryPage() {
       setGoldenEvalRemediation(null);
     } finally {
       setGoldenEvalRemediationLoading(false);
+    }
+  }, []);
+
+  const refreshRouterBotComparisons = useCallback(async () => {
+    setRouterBotComparisonsLoading(true);
+    setRouterBotComparisonsError(null);
+    try {
+      setRouterBotComparisons(await fetchRouterBotCapabilityComparisons({ limit: 10 }));
+    } catch (err) {
+      setRouterBotComparisonsError(
+        err instanceof Error ? err.message : "Failed to load RouterBot comparisons",
+      );
+      setRouterBotComparisons(null);
+    } finally {
+      setRouterBotComparisonsLoading(false);
     }
   }, []);
 
@@ -697,6 +729,12 @@ export default function AgentSummaryPage() {
               error={goldenEvalRemediationError}
               onRefresh={() => void refreshGoldenEvalRemediation()}
               defaultSourceRunId={remediationSourceRunId}
+            />
+            <RouterBotCapabilitySelectionPanel
+              data={routerBotComparisons}
+              loading={routerBotComparisonsLoading}
+              error={routerBotComparisonsError}
+              onRefresh={() => void refreshRouterBotComparisons()}
             />
             <LearnedConstraintsPanel
               data={failureLessons}

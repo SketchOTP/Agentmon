@@ -17,6 +17,30 @@ class EmbeddingProviderConfig(BaseModel):
     endpoint: str = "/embeddings"
 
 
+class RouterBotConfig(BaseModel):
+    """External RouterBot OpenAI-compatible gateway (D-097)."""
+
+    base_url: str = "https://atlas-2.tail1a5964.ts.net:10000/v1"
+    api_key_env: str = "AGENTMON_ROUTERBOT_API_KEY"
+    api_key_literal: str = "routerbot"
+    health_path: str = "/health"
+    models_path: str = "/v1/models"
+    timeout_seconds: int = 120
+    fallback_route: str = "fallback"
+    baseline_route: str = "review"
+    named_routes: tuple[str, ...] = ("review", "cheap", "research", "fallback")
+    max_additional_candidates: int = 4
+
+
+class LmStudioFailsafeConfig(BaseModel):
+    """Final local fail-safe when RouterBot is unavailable (D-097)."""
+
+    base_url: str = "http://localhost:1234/v1"
+    default_model: str = "local-model"
+    max_context_tokens: int = 8192
+    max_output_tokens: int = 2048
+
+
 class ProviderRoleAssignments(BaseModel):
     main_agent: str | None = None
     task_evaluator: str | None = None
@@ -50,6 +74,8 @@ class AppConfig(BaseSettings):
     mastery_xp_reward: int = 100
     embedding_provider: EmbeddingProviderConfig = Field(default_factory=EmbeddingProviderConfig)
     provider_roles: ProviderRoleAssignments = Field(default_factory=ProviderRoleAssignments)
+    routerbot: RouterBotConfig = Field(default_factory=RouterBotConfig)
+    lm_studio_failsafe: LmStudioFailsafeConfig = Field(default_factory=LmStudioFailsafeConfig)
 
     @property
     def sqlite_path(self) -> Path:

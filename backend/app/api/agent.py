@@ -116,6 +116,14 @@ from app.services.golden_eval_remediation_campaign_service import (
     GoldenEvalRemediationCampaignService,
     default_async_battle_executor,
 )
+from app.schemas.routerbot_capability_comparison import (
+    RouterBotCapabilityComparisonDetailResponse,
+    RouterBotCapabilityComparisonListResponse,
+    RouterBotCapabilityComparisonRequest,
+)
+from app.services.routerbot_capability_comparison_service import (
+    RouterBotCapabilityComparisonService,
+)
 from app.services.remediation_learning_trace_service import (
     RemediationLearningTraceService,
 )
@@ -1314,3 +1322,74 @@ def avatar_evolution_image_review(
         raise HTTPException(status_code=500, detail="avatar evolution image review failed") from exc
 
     return AvatarEvolutionImageReviewResponse(**avatar_evolution_image_to_response(record))
+
+
+def _routerbot_comparison_service(request: Request) -> RouterBotCapabilityComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service: ProviderService = request.app.state.provider_service
+    config: AppConfig = getattr(request.app.state, "config", None) or AppConfig()
+    kuzu_conn = getattr(request.app.state, "kuzu_conn", None)
+    return RouterBotCapabilityComparisonService(
+        sqlite,
+        provider_service,
+        config,
+        kuzu_conn=kuzu_conn,
+    )
+
+
+def _comparison_to_response(payload: dict[str, Any]) -> RouterBotCapabilityComparisonDetailResponse:
+    return RouterBotCapabilityComparisonDetailResponse(**payload)
+
+
+@router.post(
+    "/routerbot-capability-comparisons",
+    response_model=RouterBotCapabilityComparisonDetailResponse,
+)
+def create_routerbot_capability_comparison(
+    body: RouterBotCapabilityComparisonRequest,
+    request: Request,
+    service: RouterBotCapabilityComparisonService = Depends(_routerbot_comparison_service),
+) -> RouterBotCapabilityComparisonDetailResponse:
+    """Shadow RouterBot frontier comparison — no global routing change."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.execute_comparison(
+        request_id=body.request_id,
+        suite_id=body.suite_id,
+        suite_version=body.suite_version,
+        run_confirmation=body.run_confirmation,
+    )
+    return _comparison_to_response(payload)
+
+
+@router.get(
+    "/routerbot-capability-comparisons",
+    response_model=RouterBotCapabilityComparisonListResponse,
+)
+def list_routerbot_capability_comparisons(
+    limit: int = 50,
+    service: RouterBotCapabilityComparisonService = Depends(_routerbot_comparison_service),
+) -> RouterBotCapabilityComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return RouterBotCapabilityComparisonListResponse(
+        comparisons=[_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/routerbot-capability-comparisons/{comparison_id}",
+    response_model=RouterBotCapabilityComparisonDetailResponse,
+)
+def get_routerbot_capability_comparison(
+    comparison_id: str,
+    service: RouterBotCapabilityComparisonService = Depends(_routerbot_comparison_service),
+) -> RouterBotCapabilityComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _comparison_to_response(payload)

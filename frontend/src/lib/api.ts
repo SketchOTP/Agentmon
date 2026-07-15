@@ -1063,6 +1063,85 @@ export function startGoldenEvalRemediationCampaign(
   );
 }
 
+export type RouterBotCapabilityComparisonDetail = {
+  comparison_id: string;
+  request_id: string;
+  suite_id: string;
+  suite_version: string;
+  status: string;
+  policy_version: string;
+  decision?: string | null;
+  baseline_route?: string;
+  baseline_model?: string;
+  baseline_provider?: string;
+  routerbot_endpoint?: string;
+  routerbot_health?: Record<string, unknown>;
+  circuit_state?: Record<string, unknown>;
+  lm_studio_failsafe?: Record<string, unknown>;
+  global_config_invariant?: Record<string, unknown>;
+  candidates?: Array<{
+    candidate_id: string;
+    route: string;
+    eligibility: string;
+    metrics?: Record<string, number>;
+  }>;
+  tasks?: Array<{
+    comparison_task_id: string;
+    task_index: number;
+    taxonomy_category: string;
+    variant_id: string;
+  }>;
+  metrics?: Record<string, unknown>;
+  selected_candidate?: Record<string, unknown> | null;
+  authorization?: {
+    authorization_id: string;
+    status: string;
+    scope: string;
+    route: string;
+    confirmation_decision?: string;
+  } | null;
+  fallback_order?: string[];
+  estimated_total_cost?: number;
+  created_at: string;
+  completed_at?: string | null;
+};
+
+export type RouterBotCapabilityComparisonListResponse = {
+  comparisons: RouterBotCapabilityComparisonDetail[];
+  total: number;
+};
+
+export type RouterBotCapabilityComparisonRequest = {
+  request_id: string;
+  suite_id?: string;
+  suite_version?: string;
+  run_confirmation?: boolean;
+};
+
+export function fetchRouterBotCapabilityComparisons(params?: {
+  limit?: number;
+}): Promise<RouterBotCapabilityComparisonListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<RouterBotCapabilityComparisonListResponse>(
+    `/api/agent/routerbot-capability-comparisons${suffix}`,
+  );
+}
+
+export function startRouterBotCapabilityComparison(
+  body: RouterBotCapabilityComparisonRequest,
+): Promise<RouterBotCapabilityComparisonDetail> {
+  return fetchJson<RouterBotCapabilityComparisonDetail>(
+    "/api/agent/routerbot-capability-comparisons",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

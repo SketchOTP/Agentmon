@@ -44,6 +44,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > `tests/test_adaptive_golden_eval_remediation.py` (adaptive remediation contract audit,
 > behavior metrics, wave campaign proofs).
 
+> D-097 update: added `app/services/routerbot_capability_comparison_service.py` and
+> `tests/test_routerbot_capability_comparison.py` (RouterBot shadow frontier comparison,
+> remediation-only authorization, LM Studio fail-safe proofs).
+
 ### Must-include (previously omitted)
 
 | Path | Role | §10.2 tables referenced |
@@ -71,6 +75,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/main_agent_prompt_contract_audit_service.py` — D-096 read-only prompt/response contract audit (tasks, attempts, remediation tasks, PECE)
 - `app/services/remediation_behavior_metrics_service.py` — D-096 raw-output behavior metrics (task_attempts, evaluations, truth_audits, PECE)
 - `app/services/remediation_learning_trace_service.py` — D-094 read-only learning-effectiveness trace (campaign tasks, tasks, task_attempts, evaluations, truth_audits, PECE, skill_usage, unknowns, skills, audit_log)
+- `app/services/routerbot_capability_comparison_service.py` — D-097 RouterBot shadow comparison + remediation authorization (routerbot_* tables, PECE, agents, skills)
 - `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
 - `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
 - `app/services/origin_service.py`
@@ -119,6 +124,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
 - `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
 - `tests/test_adaptive_golden_eval_remediation.py` — D-096 adaptive remediation contract/metrics/wave proofs
+- `tests/test_routerbot_capability_comparison.py` — D-097 RouterBot frontier comparison + fail-safe proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
@@ -504,6 +510,11 @@ _No consumer SQL references found (DDL/registry only)._
 | `failure_lessons` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/api/agent.py`, `app/services/remediation_learning_trace_service.py`, `scripts/backfill_failure_lessons.py` |
 | `failure_lesson_evidence` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/services/remediation_learning_trace_service.py` |
 | `failure_lesson_retrieval_events` | `app/services/failure_lesson_retrieval_service.py`, `app/services/agent_loop_service.py`, `app/services/remediation_learning_trace_service.py`, `app/api/agent.py` |
+| `routerbot_capability_comparisons` | `app/services/routerbot_capability_comparison_service.py`, `app/api/agent.py`, `scripts/run_routerbot_capability_comparison.py` |
+| `routerbot_capability_comparison_candidates` | `app/services/routerbot_capability_comparison_service.py` |
+| `routerbot_capability_comparison_tasks` | `app/services/routerbot_capability_comparison_service.py` |
+| `routerbot_capability_comparison_results` | `app/services/routerbot_capability_comparison_service.py` |
+| `routerbot_remediation_authorizations` | `app/services/routerbot_capability_comparison_service.py`, `app/api/agent.py` |
 | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
 | `origin_sessions` | `app/services/origin_service.py` |
 | `system_state` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |
