@@ -1145,6 +1145,87 @@ export function startRouterBotCapabilityComparison(
   );
 }
 
+export type ContractEnforcementComparisonDetail = {
+  comparison_id: string;
+  request_id: string;
+  suite_id: string;
+  suite_version: string;
+  status: string;
+  policy_version: string;
+  decision?: string | null;
+  selection_reason?: string;
+  routerbot_endpoint?: string;
+  estimated_total_cost?: number;
+  models?: Array<{
+    model_id: string;
+    route: string;
+    role?: string;
+    capability_summary_json?: string;
+  }>;
+  tasks?: Array<{
+    comparison_task_id: string;
+    task_index: number;
+    taxonomy_category: string;
+    variant_id: string;
+  }>;
+  metrics?: Record<string, unknown>;
+  authorization?: {
+    authorization_id: string;
+    status: string;
+    scope: string;
+    route: string;
+    enforcement_mode?: string;
+  } | null;
+  authorization_id?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+};
+
+export type ContractEnforcementComparisonListResponse = {
+  comparisons: ContractEnforcementComparisonDetail[];
+  total: number;
+};
+
+export type ProviderContractCapability = {
+  capability_id: string;
+  route: string;
+  provider: string;
+  requested_model: string;
+  probe_name: string;
+  status: string;
+  evidence_json?: string;
+  created_at: string;
+};
+
+export type ProviderContractCapabilityListResponse = {
+  capabilities: ProviderContractCapability[];
+  total: number;
+};
+
+export function fetchContractEnforcementComparisons(params?: {
+  limit?: number;
+}): Promise<ContractEnforcementComparisonListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ContractEnforcementComparisonListResponse>(
+    `/api/agent/contract-enforcement-comparisons${suffix}`,
+  );
+}
+
+export function fetchProviderContractCapabilities(params?: {
+  route?: string;
+  limit?: number;
+}): Promise<ProviderContractCapabilityListResponse> {
+  const query = new URLSearchParams();
+  if (params?.route) query.set("route", params.route);
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ProviderContractCapabilityListResponse>(
+    `/api/agent/provider-contract-capabilities${suffix}`,
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

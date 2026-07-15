@@ -21,6 +21,7 @@ _TASK_AUTHORITATIVE_FIELDS = frozenset(
         "schema_identity",
         "content_type",
         "maximum_response_length",
+        "minimum_response_length",
     }
 )
 
@@ -198,5 +199,103 @@ def compile_main_agent_response_contract(
     return CompiledMainAgentResponseContract(
         contract=contract,
         rendered=rendered,
+        fingerprint=fingerprint,
+    )
+
+
+@dataclass(frozen=True)
+class CompiledProviderNativeEnvelopeSchema:
+    envelope_schema: dict[str, Any]
+    task_payload_schema: dict[str, Any] | None
+    response_mode: str
+    fingerprint: str
+
+
+def _task_field_string_schema(
+    *,
+    min_length: int | None = None,
+    max_length: int | None = None,
+) -> dict[str, Any]:
+    schema: dict[str, Any] = {"type": "string"}
+    if min_length is not None:
+        schema["minLength"] = min_length
+    if max_length is not None:
+        schema["maxLength"] = max_length
+    return schema
+
+
+def compile_provider_native_envelope_schema(
+    raw_contract: Mapping[str, Any],
+) -> CompiledProviderNativeEnvelopeSchema:
+    """Compile provider-native envelope JSON Schema from task response contract."""
+    compiled = compile_main_agent_response_contract(raw_contract)
+    contract = compiled.contract
+    mode = contract.expected_output_mode
+    if mode not in {"plain_text", "json"}:
+        raise ResponseContractValidationError(
+            f"provider-native envelope requires plain_text or json mode, got {mode!r}"
+        )
+
+    min_len: int | None = None
+    max_len: int | None = contract.maximum_response_length
+    raw_min = raw_contract.get("minimum_response_length")
+    if isinstance(raw_min, int):
+        min_len = raw_min
+
+    envelope_props: dict[str, Any] = {
+        "envelope_version": {"const": "MainAgentResponseEnvelope@1"},
+        "response_mode": {"enum": [mode]},
+    }
+    task_payload_schema: dict[str, Any] | None = None
+
+    if mode == "plain_text":
+        text_schema = _task_field_string_schema(min_length=min_len, max_length=max_len)
+        envelope_props["answer_text"] = text_schema
+        envelope_props["answer_json"] = {"type": "null"}
+        required = ["envelope_version", "response_mode", "answer_text", "answer_json"]
+    else:
+        task_props: dict[str, Any] = {}
+        for field in contract.required_fields:
+            task_props[field] = _task_field_string_schema(min_length=min_len, max_length=max_len)
+        for field in contract.optional_fields:
+            if field not in task_props:
+                task_props[field] = _task_field_string_schema(
+                    min_length=min_len, max_length=max_len
+                )
+        for field in contract.forbidden_fields:
+            task_props[field] = {"not": {}}
+
+        task_payload_schema = {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": task_props,
+        }
+        if contract.required_fields:
+            task_payload_schema["required"] = list(contract.required_fields)
+
+        envelope_props["answer_text"] = {"type": "null"}
+        envelope_props["answer_json"] = task_payload_schema
+        required = ["envelope_version", "response_mode", "answer_text", "answer_json"]
+
+    envelope_schema: dict[str, Any] = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": required,
+        "properties": envelope_props,
+    }
+
+    fingerprint = _stable_digest(
+        {
+            "envelope_schema": envelope_schema,
+            "task_payload_schema": task_payload_schema,
+            "response_mode": mode,
+            "contract_fingerprint": compiled.fingerprint,
+        }
+    )[:32]
+
+    return CompiledProviderNativeEnvelopeSchema(
+        envelope_schema=envelope_schema,
+        task_payload_schema=task_payload_schema,
+        response_mode=mode,
         fingerprint=fingerprint,
     )

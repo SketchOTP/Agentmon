@@ -56,6 +56,8 @@ class RouterBotChatResult:
     usage: dict[str, Any]
     raw_fingerprint: str
     routerbot_meta: dict[str, Any]
+    raw_message: dict[str, Any] | None = None
+    tool_calls: list[dict[str, Any]] | None = None
 
 
 class RouterBotRuntimeService:
@@ -190,6 +192,9 @@ class RouterBotRuntimeService:
         temperature: float = 0.0,
         top_p: float = 1.0,
         json_object: bool = False,
+        response_format: dict[str, Any] | None = None,
+        tools: list[dict[str, Any]] | None = None,
+        tool_choice: dict[str, Any] | str | None = None,
         allow_fallback: bool = False,
     ) -> RouterBotChatResult:
         import hashlib
@@ -202,8 +207,14 @@ class RouterBotRuntimeService:
             "temperature": temperature,
             "top_p": top_p,
         }
-        if json_object:
+        if response_format is not None:
+            payload["response_format"] = response_format
+        elif json_object:
             payload["response_format"] = {"type": "json_object"}
+        if tools is not None:
+            payload["tools"] = tools
+        if tool_choice is not None:
+            payload["tool_choice"] = tool_choice
 
         t0 = time.perf_counter()
         status, body = self._http_post(
@@ -223,8 +234,12 @@ class RouterBotRuntimeService:
         resolved_model = str(parsed.get("model") or model)
         if resolved_model != model and not allow_fallback:
             raise RuntimeError("resolved_model_mismatch")
-        content = parsed["choices"][0]["message"]["content"]
-        raw = content if isinstance(content, str) else json.dumps(content)
+        message = parsed["choices"][0]["message"]
+        tool_calls = message.get("tool_calls")
+        content = message.get("content")
+        raw = content if isinstance(content, str) else json.dumps(content or "")
+        if tool_calls and not raw:
+            raw = json.dumps({"tool_calls": tool_calls})
         return RouterBotChatResult(
             content=raw,
             request_id=str(parsed.get("id") or ""),
@@ -237,6 +252,8 @@ class RouterBotRuntimeService:
             usage=dict(parsed.get("usage") or {}),
             raw_fingerprint=hashlib.sha256(raw.encode()).hexdigest()[:32],
             routerbot_meta=meta,
+            raw_message=dict(message) if isinstance(message, dict) else None,
+            tool_calls=list(tool_calls) if tool_calls else None,
         )
 
     def is_lm_studio_endpoint(self, base_url: str) -> bool:

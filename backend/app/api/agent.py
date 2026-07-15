@@ -124,6 +124,20 @@ from app.schemas.routerbot_capability_comparison import (
 from app.services.routerbot_capability_comparison_service import (
     RouterBotCapabilityComparisonService,
 )
+from app.schemas.contract_enforcement import (
+    ContractEnforcementComparisonDetailResponse,
+    ContractEnforcementComparisonListResponse,
+    ContractEnforcementComparisonRequest,
+    ProviderContractCapabilityListResponse,
+    ProviderContractCapabilityResponse,
+)
+from app.services.contract_enforcement_comparison_service import (
+    ContractEnforcementComparisonService,
+)
+from app.services.provider_contract_capability_service import (
+    ProviderContractCapabilityService,
+)
+from app.services.routerbot_runtime_service import RouterBotRuntimeService
 from app.services.remediation_learning_trace_service import (
     RemediationLearningTraceService,
 )
@@ -1393,3 +1407,90 @@ def get_routerbot_capability_comparison(
     if payload is None:
         raise HTTPException(status_code=404, detail="comparison not found")
     return _comparison_to_response(payload)
+
+
+def _contract_enforcement_service(request: Request) -> ContractEnforcementComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service = request.app.state.provider_service
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    return ContractEnforcementComparisonService(sqlite, config, provider_service=provider_service)
+
+
+def _provider_capability_service(request: Request) -> ProviderContractCapabilityService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    routerbot = RouterBotRuntimeService(config.routerbot)
+    return ProviderContractCapabilityService(sqlite, routerbot)
+
+
+def _ce_comparison_to_response(payload: dict[str, Any]) -> ContractEnforcementComparisonDetailResponse:
+    return ContractEnforcementComparisonDetailResponse(**payload)
+
+
+@router.post(
+    "/contract-enforcement-comparisons",
+    response_model=ContractEnforcementComparisonDetailResponse,
+)
+def create_contract_enforcement_comparison(
+    body: ContractEnforcementComparisonRequest,
+    request: Request,
+    service: ContractEnforcementComparisonService = Depends(_contract_enforcement_service),
+) -> ContractEnforcementComparisonDetailResponse:
+    """Shadow contract enforcement comparison — no XP, learning, or Golden Eval."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.execute_comparison(
+        request_id=body.request_id,
+        suite_id=body.suite_id,
+        suite_version=body.suite_version,
+    )
+    return _ce_comparison_to_response(payload)
+
+
+@router.get(
+    "/contract-enforcement-comparisons",
+    response_model=ContractEnforcementComparisonListResponse,
+)
+def list_contract_enforcement_comparisons(
+    limit: int = 50,
+    service: ContractEnforcementComparisonService = Depends(_contract_enforcement_service),
+) -> ContractEnforcementComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return ContractEnforcementComparisonListResponse(
+        comparisons=[_ce_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/contract-enforcement-comparisons/{comparison_id}",
+    response_model=ContractEnforcementComparisonDetailResponse,
+)
+def get_contract_enforcement_comparison(
+    comparison_id: str,
+    service: ContractEnforcementComparisonService = Depends(_contract_enforcement_service),
+) -> ContractEnforcementComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _ce_comparison_to_response(payload)
+
+
+@router.get(
+    "/provider-contract-capabilities",
+    response_model=ProviderContractCapabilityListResponse,
+)
+def list_provider_contract_capabilities(
+    route: str | None = None,
+    limit: int = 100,
+    service: ProviderContractCapabilityService = Depends(_provider_capability_service),
+) -> ProviderContractCapabilityListResponse:
+    caps = service.list_capabilities(route=route, limit=limit)
+    return ProviderContractCapabilityListResponse(
+        capabilities=[ProviderContractCapabilityResponse(**c) for c in caps],
+        total=len(caps),
+    )

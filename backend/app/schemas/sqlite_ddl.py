@@ -790,6 +790,121 @@ CREATE INDEX IF NOT EXISTS idx_rbauth_comparison
     ON routerbot_remediation_authorizations(comparison_id);
 """
 
+PROVIDER_CONTRACT_CAPABILITIES_DDL = """
+CREATE TABLE IF NOT EXISTS provider_contract_capabilities (
+    capability_id TEXT PRIMARY KEY,
+    route TEXT NOT NULL,
+    provider TEXT NOT NULL DEFAULT 'routerbot',
+    requested_model TEXT NOT NULL DEFAULT '',
+    probe_name TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pccap_route_probe
+    ON provider_contract_capabilities(route, probe_name);
+"""
+
+CONTRACT_ENFORCEMENT_COMPARISONS_DDL = """
+CREATE TABLE IF NOT EXISTS contract_enforcement_comparisons (
+    comparison_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    policy_version TEXT NOT NULL DEFAULT 'contract-enforcement-selection-v1',
+    decision TEXT,
+    selection_reason TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    global_config_fingerprint TEXT NOT NULL DEFAULT '',
+    routerbot_endpoint TEXT NOT NULL DEFAULT '',
+    estimated_total_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cecmp_request
+    ON contract_enforcement_comparisons(request_id);
+"""
+
+CONTRACT_ENFORCEMENT_COMPARISON_MODELS_DDL = """
+CREATE TABLE IF NOT EXISTS contract_enforcement_comparison_models (
+    model_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    capability_summary_json TEXT NOT NULL DEFAULT '{}',
+    FOREIGN KEY (comparison_id) REFERENCES contract_enforcement_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cecm_comparison
+    ON contract_enforcement_comparison_models(comparison_id);
+"""
+
+CONTRACT_ENFORCEMENT_COMPARISON_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS contract_enforcement_comparison_tasks (
+    comparison_task_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    task_index INTEGER NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    response_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    frozen_inputs_json TEXT NOT NULL DEFAULT '{}',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (comparison_id) REFERENCES contract_enforcement_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cect_comparison
+    ON contract_enforcement_comparison_tasks(comparison_id);
+"""
+
+CONTRACT_ENFORCEMENT_COMPARISON_RESULTS_DDL = """
+CREATE TABLE IF NOT EXISTS contract_enforcement_comparison_results (
+    result_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    raw_output TEXT NOT NULL DEFAULT '',
+    projected_output_json TEXT NOT NULL DEFAULT '',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    validation_outcome TEXT NOT NULL DEFAULT 'pending',
+    accepted INTEGER NOT NULL DEFAULT 0,
+    envelope_fingerprint TEXT NOT NULL DEFAULT '',
+    projected_fingerprint TEXT NOT NULL DEFAULT '',
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES contract_enforcement_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES contract_enforcement_comparison_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cecr_comparison
+    ON contract_enforcement_comparison_results(comparison_id);
+"""
+
+CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS contract_enforcement_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active',
+    scope TEXT NOT NULL DEFAULT 'golden_eval_remediation_contract_enforcement_only',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_tasks INTEGER NOT NULL DEFAULT 20,
+    campaigns_used INTEGER NOT NULL DEFAULT 0,
+    tasks_used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES contract_enforcement_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ceauth_comparison
+    ON contract_enforcement_authorizations(comparison_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -826,6 +941,12 @@ CORE_DDL: tuple[str, ...] = (
     ROUTERBOT_CAPABILITY_COMPARISON_TASKS_DDL,
     ROUTERBOT_CAPABILITY_COMPARISON_RESULTS_DDL,
     ROUTERBOT_REMEDIATION_AUTHORIZATIONS_DDL,
+    PROVIDER_CONTRACT_CAPABILITIES_DDL,
+    CONTRACT_ENFORCEMENT_COMPARISONS_DDL,
+    CONTRACT_ENFORCEMENT_COMPARISON_MODELS_DDL,
+    CONTRACT_ENFORCEMENT_COMPARISON_TASKS_DDL,
+    CONTRACT_ENFORCEMENT_COMPARISON_RESULTS_DDL,
+    CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

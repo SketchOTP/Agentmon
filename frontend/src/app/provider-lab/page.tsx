@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import ContractEnforcementPanel from "@/components/ContractEnforcementPanel";
 import {
   type ProviderLabStatus,
   apiBaseUrl,
@@ -159,6 +160,10 @@ export default function ProviderLabPage() {
               </article>
             ))}
           </div>
+
+          <section className="contract-enforcement-section" data-testid="contract-enforcement-section">
+            <ContractEnforcementPanel />
+          </section>
 
           <section className="capability-history">
             <h2>Capability test history</h2>
