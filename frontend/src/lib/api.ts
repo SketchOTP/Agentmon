@@ -1082,6 +1082,8 @@ export type RouterBotCapabilityComparisonDetail = {
   candidates?: Array<{
     candidate_id: string;
     route: string;
+    requested_model_id?: string;
+    resolved_model_id?: string;
     eligibility: string;
     metrics?: Record<string, number>;
   }>;
@@ -1093,6 +1095,7 @@ export type RouterBotCapabilityComparisonDetail = {
   }>;
   metrics?: Record<string, unknown>;
   selected_candidate?: Record<string, unknown> | null;
+  confirmation_decision?: string;
   authorization?: {
     authorization_id: string;
     status: string;

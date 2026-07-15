@@ -31,6 +31,8 @@ def _default_http_post(url: str, headers: dict[str, str], body: bytes, timeout: 
             return resp.status, resp.read().decode("utf-8", errors="replace")
     except urlerror.HTTPError as exc:
         return exc.code, exc.read().decode("utf-8", errors="replace")
+    except (TimeoutError, urlerror.URLError) as exc:
+        raise RuntimeError(f"RouterBot HTTP request failed: {exc}") from exc
 
 
 def _redact_api_key(value: str) -> str:

@@ -63,12 +63,16 @@ def main() -> int:
         kuzu_conn = None
 
     service = RouterBotCapabilityComparisonService(sqlite, providers, settings, kuzu_conn=kuzu_conn)
-    result = service.execute_comparison(
-        request_id=args.request_id,
-        suite_id=args.suite,
-        suite_version=args.version,
-        run_confirmation=not args.no_confirmation,
-    )
+    try:
+        result = service.execute_comparison(
+            request_id=args.request_id,
+            suite_id=args.suite,
+            suite_version=args.version,
+            run_confirmation=not args.no_confirmation,
+        )
+    except Exception as exc:
+        print(f"comparison failed: {exc}", file=sys.stderr)
+        return 1
 
     print(f"comparison ID: {result.get('comparison_id')}")
     print(f"terminal decision: {result.get('decision')}")

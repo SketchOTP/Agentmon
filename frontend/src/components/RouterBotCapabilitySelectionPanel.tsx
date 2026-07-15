@@ -70,6 +70,12 @@ export default function RouterBotCapabilitySelectionPanel({
           <dd data-testid="routerbot-decision">{latest?.decision ?? "—"}</dd>
         </div>
         <div>
+          <dt>Confirmation</dt>
+          <dd data-testid="routerbot-confirmation">
+            {latest?.confirmation_decision || "—"}
+          </dd>
+        </div>
+        <div>
           <dt>Circuit</dt>
           <dd data-testid="routerbot-circuit">
             {String(latest?.circuit_state?.state ?? "—")}
@@ -92,11 +98,66 @@ export default function RouterBotCapabilitySelectionPanel({
           <h4>Candidates</h4>
           <ul>
             {latest.candidates.map((c) => (
-              <li key={c.candidate_id}>
-                {c.route} — {c.eligibility}
-                {c.metrics?.trusted_success_ratio !== undefined
-                  ? ` — success ${pct(c.metrics.trusted_success_ratio)}`
-                  : ""}
+              <li key={c.candidate_id} data-testid={`routerbot-candidate-${c.route}`}>
+                <span data-testid={`routerbot-candidate-route-${c.route}`}>{c.route}</span>
+                {" — requested "}
+                <span data-testid={`routerbot-requested-model-${c.route}`}>
+                  {c.requested_model_id || c.route}
+                </span>
+                {" / resolved "}
+                <span data-testid={`routerbot-resolved-model-${c.route}`}>
+                  {c.resolved_model_id || c.route}
+                </span>
+                {" — "}
+                <span data-testid={`routerbot-eligibility-${c.route}`}>{c.eligibility}</span>
+                {c.metrics?.trusted_success_ratio !== undefined ? (
+                  <>
+                    {" — success "}
+                    <span data-testid={`routerbot-success-rate-${c.route}`}>
+                      {pct(c.metrics.trusted_success_ratio)}
+                    </span>
+                  </>
+                ) : null}
+                {c.metrics?.response_mode_correct_rate !== undefined ? (
+                  <>
+                    {" — contract "}
+                    <span data-testid={`routerbot-contract-rate-${c.route}`}>
+                      {pct(c.metrics.response_mode_correct_rate)}
+                    </span>
+                  </>
+                ) : null}
+                {c.metrics?.evaluator_shape_rate !== undefined ? (
+                  <>
+                    {" — evaluator-shape "}
+                    <span data-testid={`routerbot-evaluator-shape-rate-${c.route}`}>
+                      {pct(c.metrics.evaluator_shape_rate)}
+                    </span>
+                  </>
+                ) : null}
+                {c.metrics?.critical_truth_failures !== undefined ? (
+                  <>
+                    {" — truth failures "}
+                    <span data-testid={`routerbot-truth-failures-${c.route}`}>
+                      {c.metrics.critical_truth_failures}
+                    </span>
+                  </>
+                ) : null}
+                {c.metrics?.paired_win_rate_excluding_ties !== undefined ? (
+                  <>
+                    {" — paired win "}
+                    <span data-testid={`routerbot-paired-win-rate-${c.route}`}>
+                      {pct(c.metrics.paired_win_rate_excluding_ties)}
+                    </span>
+                  </>
+                ) : null}
+                {c.metrics?.median_latency !== undefined ? (
+                  <>
+                    {" — latency "}
+                    <span data-testid={`routerbot-latency-${c.route}`}>
+                      {c.metrics.median_latency}ms
+                    </span>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -106,7 +167,7 @@ export default function RouterBotCapabilitySelectionPanel({
       {latest?.authorization ? (
         <div className="summary-subsection" data-testid="routerbot-authorization">
           <h4>Remediation authorization</h4>
-          <p>
+          <p data-testid="routerbot-authorization-scope">
             {latest.authorization.status} — {latest.authorization.scope} — route{" "}
             {latest.authorization.route}
           </p>

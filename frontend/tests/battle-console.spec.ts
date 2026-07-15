@@ -3483,6 +3483,78 @@ test.describe("Evolution Signal Integration panel", () => {
         }),
       });
     });
+    await page.route("**/api/agent/failure-lessons**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ total: 0, lessons: [] }),
+      });
+    });
+    await page.route("**/api/agent/routerbot-capability-comparisons**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 1,
+          comparisons: [
+            {
+              comparison_id: "rbcmp-d097v-live",
+              request_id: "d097-routerbot-frontier-1",
+              suite_id: "routerbot-remediation-comparison",
+              suite_version: "1",
+              status: "completed",
+              policy_version: "routerbot-frontier-selection-v1",
+              decision: "all_routerbot_candidates_noncompliant",
+              baseline_route: "review",
+              baseline_model: "review",
+              baseline_provider: "routerbot",
+              routerbot_endpoint: "https://atlas-2.tail1a5964.ts.net:10000/v1",
+              routerbot_health: { health_status: "healthy" },
+              circuit_state: { state: "healthy" },
+              lm_studio_failsafe: { healthy: true },
+              confirmation_decision: "",
+              candidates: [
+                {
+                  candidate_id: "rb-review",
+                  route: "review",
+                  requested_model_id: "review",
+                  resolved_model_id: "review",
+                  eligibility: "eligible",
+                  metrics: {
+                    trusted_success_ratio: 0.5,
+                    response_mode_correct_rate: 0.9,
+                    evaluator_shape_rate: 0.05,
+                    critical_truth_failures: 0,
+                    paired_win_rate_excluding_ties: 0.4,
+                    median_latency: 1200,
+                  },
+                },
+                {
+                  candidate_id: "rb-cheap",
+                  route: "cheap",
+                  requested_model_id: "cheap",
+                  resolved_model_id: "cheap",
+                  eligibility: "eligible",
+                  metrics: {
+                    trusted_success_ratio: 0.4,
+                    response_mode_correct_rate: 0.85,
+                    evaluator_shape_rate: 0.1,
+                    critical_truth_failures: 1,
+                    paired_win_rate_excluding_ties: 0.3,
+                    median_latency: 900,
+                  },
+                },
+              ],
+              authorization: null,
+              fallback_order: ["review", "fallback", "lm_studio_failsafe"],
+              estimated_total_cost: 0.0,
+              created_at: "2026-07-15T00:00:00Z",
+              completed_at: "2026-07-15T01:00:00Z",
+            },
+          ],
+        }),
+      });
+    });
   }
 
   test("renders evolution signal integration panel without action controls", async ({ page }) => {
@@ -4038,6 +4110,39 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/delete lesson/i);
     await expect(panel).not.toContainText(/apply to benchmark/i);
     await expect(panel).not.toContainText(/grant badge/i);
+    await expect(panel).not.toContainText(/evolve now/i);
+  });
+
+  test("agent summary renders RouterBot Capability Selection panel without forbidden controls", async ({
+    page,
+  }) => {
+    await stubSignalAuditRoutes(page);
+    await page.goto("/agent-summary");
+    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
+    const panel = page.getByTestId("routerbot-capability-selection-panel");
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId("routerbot-health")).toContainText("healthy");
+    await expect(page.getByTestId("routerbot-baseline")).toContainText("review");
+    await expect(page.getByTestId("routerbot-decision")).toContainText(
+      "all_routerbot_candidates_noncompliant",
+    );
+    await expect(page.getByTestId("routerbot-routing-note")).toContainText(
+      "Global AgentMon routing is unchanged",
+    );
+    await expect(page.getByTestId("routerbot-requested-model-review")).toContainText("review");
+    await expect(page.getByTestId("routerbot-resolved-model-review")).toContainText("review");
+    await expect(page.getByTestId("routerbot-eligibility-review")).toContainText("eligible");
+    await expect(page.getByTestId("routerbot-contract-rate-review")).toContainText("90%");
+    await expect(page.getByTestId("routerbot-evaluator-shape-rate-review")).toContainText("5%");
+    await expect(page.getByTestId("routerbot-truth-failures-cheap")).toContainText("1");
+    await expect(page.getByTestId("routerbot-paired-win-rate-review")).toContainText("40%");
+    await expect(page.getByTestId("routerbot-latency-review")).toContainText("1200ms");
+    await expect(panel).not.toContainText(/make global default/i);
+    await expect(panel).not.toContainText(/replace all providers/i);
+    await expect(panel).not.toContainText(/mark winner/i);
+    await expect(panel).not.toContainText(/force fallback/i);
+    await expect(panel).not.toContainText(/grant badge/i);
+    await expect(panel).not.toContainText(/run Golden Eval/i);
     await expect(panel).not.toContainText(/evolve now/i);
   });
 

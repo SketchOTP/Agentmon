@@ -76,6 +76,7 @@ class RouterBotCapabilityComparisonDetailResponse(BaseModel):
     authorization: RouterBotRemediationAuthorizationResponse | None = None
     fallback_order: list[str] = Field(default_factory=list)
     estimated_total_cost: float = 0.0
+    confirmation_decision: str = ""
     created_at: str
     completed_at: str | None = None
 

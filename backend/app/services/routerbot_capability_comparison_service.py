@@ -582,6 +582,8 @@ class RouterBotCapabilityComparisonService:
             )
             frozen_tasks.append({**task, "frozen": frozen})
 
+        self._sqlite.commit()
+
         total_cost = 0.0
         for cand in eligible_candidates:
             for task in frozen_tasks:
@@ -602,11 +604,17 @@ class RouterBotCapabilityComparisonService:
         authorization: dict[str, Any] | None = None
         confirmation_decision = ""
         if decision == "routerbot_candidate_selected" and selected:
-            authorization = self._create_authorization(comparison_id, selected)
             if run_confirmation and suite_id == SUITE_ID:
                 confirmation_decision = self._run_confirmation_campaign(
-                    comparison_id, authorization, agent_id
+                    comparison_id,
+                    selected,
+                    agent_id,
+                    request_id="d097-routerbot-confirmation-1",
                 )
+            else:
+                confirmation_decision = "confirmation_blocked"
+            if confirmation_decision == "authorization_confirmed":
+                authorization = self._create_authorization(comparison_id, selected)
                 authorization["confirmation_decision"] = confirmation_decision
                 self._sqlite.execute(
                     """
@@ -624,6 +632,7 @@ class RouterBotCapabilityComparisonService:
             metrics_by_candidate=metrics_by_candidate,
             config_before=config_before,
             total_cost=total_cost,
+            confirmation_decision=confirmation_decision,
         )
         self._sqlite.commit()
         payload = self.get_comparison(comparison_id)
@@ -689,7 +698,7 @@ class RouterBotCapabilityComparisonService:
                         validity = "invalid"
                         invalid_reason = "lm_studio_excluded"
                     self._circuit.record_success()
-            except RuntimeError as exc:
+            except (RuntimeError, TimeoutError, OSError) as exc:
                 self._circuit.record_failure(str(exc))
                 validity = "invalid"
                 invalid_reason = str(exc)
@@ -745,6 +754,7 @@ class RouterBotCapabilityComparisonService:
                 now,
             ),
         )
+        self._sqlite.commit()
         return {
             "result_id": result_id,
             "validity": validity,
@@ -989,16 +999,18 @@ class RouterBotCapabilityComparisonService:
     def _run_confirmation_campaign(
         self,
         comparison_id: str,
-        authorization: dict[str, Any],
+        selected: dict[str, Any],
         agent_id: str,
+        *,
+        request_id: str = "d097-routerbot-confirmation-1",
     ) -> str:
         tasks = build_comparison_suite(
             suite_id=CONFIRMATION_SUITE_ID,
             suite_version=CONFIRMATION_SUITE_VERSION,
         )
         candidate = {
-            "candidate_id": f"confirm-{authorization['authorization_id'][:8]}",
-            "route": authorization["route"],
+            "candidate_id": f"confirm-{request_id}",
+            "route": str(selected["route"]),
         }
         trusted = 0
         for task in tasks:
@@ -1063,6 +1075,7 @@ class RouterBotCapabilityComparisonService:
         metrics_by_candidate: dict[str, dict[str, Any]] | None = None,
         config_before: dict[str, Any] | None = None,
         total_cost: float = 0.0,
+        confirmation_decision: str = "",
     ) -> None:
         config_after = self.snapshot_global_config()
         invariant_ok = (
@@ -1074,8 +1087,11 @@ class RouterBotCapabilityComparisonService:
             "global_config_invariant": invariant_ok,
             "config_before": config_before,
             "config_after": config_after,
+            "confirmation_decision": confirmation_decision,
         }
         selection = {"selected": selected} if selected else {}
+        if confirmation_decision:
+            selection["confirmation_decision"] = confirmation_decision
         self._sqlite.execute(
             """
             UPDATE routerbot_capability_comparisons
@@ -1179,6 +1195,9 @@ class RouterBotCapabilityComparisonService:
             "tasks": tasks,
             "metrics": metrics,
             "selected_candidate": selection.get("selected"),
+            "confirmation_decision": selection.get("confirmation_decision")
+            or metrics.get("confirmation_decision")
+            or (authorization or {}).get("confirmation_decision", ""),
             "authorization": authorization,
             "fallback_order": [
                 row["baseline_route"] or self._config.routerbot.baseline_route,
