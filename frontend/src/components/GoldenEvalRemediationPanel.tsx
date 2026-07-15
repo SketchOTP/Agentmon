@@ -34,6 +34,15 @@ const TRAINING_OBJECTIVES: Record<string, string[]> = {
   ],
 };
 
+function formatWaveProgress(
+  waveProgress: GoldenEvalRemediationCampaignDetail["wave_progress"],
+  wave: string,
+): string {
+  const entry = waveProgress?.[wave] as { wave_satisfied?: boolean } | undefined;
+  if (!entry) return "—";
+  return entry.wave_satisfied ? "satisfied" : "in progress";
+}
+
 export default function GoldenEvalRemediationPanel({
   data,
   loading,
@@ -88,6 +97,74 @@ export default function GoldenEvalRemediationPanel({
         <p data-testid="golden-eval-remediation-empty">No remediation campaigns recorded.</p>
       )}
       {latest && (
+        <>
+        <section data-testid="adaptive-learning-validation">
+          <h4>Adaptive Learning Validation</h4>
+          <dl className="summary-trait-grid">
+            <div>
+              <dt>Policy version</dt>
+              <dd data-testid="adaptive-policy-version">{latest.policy_version ?? "—"}</dd>
+            </div>
+            <div>
+              <dt>Current wave</dt>
+              <dd data-testid="adaptive-current-wave">{latest.current_wave ?? "—"}</dd>
+            </div>
+            <div>
+              <dt>Prompt contract</dt>
+              <dd data-testid="adaptive-prompt-contract-status">
+                {latest.prompt_contract_status ?? "—"}
+              </dd>
+            </div>
+            <div>
+              <dt>Evaluator-shape count</dt>
+              <dd data-testid="adaptive-evaluator-shape-count">
+                {latest.evaluator_shape_count ?? 0}
+              </dd>
+            </div>
+            <div>
+              <dt>Foundation progress</dt>
+              <dd data-testid="adaptive-foundation-progress">
+                {formatWaveProgress(latest.wave_progress, "foundation")}
+              </dd>
+            </div>
+            <div>
+              <dt>Transfer progress</dt>
+              <dd data-testid="adaptive-transfer-progress">
+                {formatWaveProgress(latest.wave_progress, "transfer")}
+              </dd>
+            </div>
+            <div>
+              <dt>Target holdout</dt>
+              <dd data-testid="adaptive-holdout-progress">
+                {formatWaveProgress(latest.wave_progress, "target_holdout")}
+              </dd>
+            </div>
+            <div>
+              <dt>Behavior delta</dt>
+              <dd data-testid="adaptive-behavior-delta">
+                {latest.behavior_delta?.behavior_improved ? "improving" : "not improving"}
+              </dd>
+            </div>
+            <div>
+              <dt>Provider capability</dt>
+              <dd data-testid="adaptive-provider-decision">
+                {latest.provider_capability_decision || "—"}
+              </dd>
+            </div>
+            <div>
+              <dt>Holdout satisfied</dt>
+              <dd data-testid="adaptive-holdout-satisfied">
+                {latest.target_holdout_satisfied ? "yes" : "no"}
+              </dd>
+            </div>
+            <div>
+              <dt>Rerun eligibility</dt>
+              <dd data-testid="adaptive-rerun-eligible">
+                {latest.rerun_eligible ? "eligible" : "not eligible"}
+              </dd>
+            </div>
+          </dl>
+        </section>
         <dl className="summary-trait-grid" data-testid="golden-eval-remediation-latest">
           <div>
             <dt>Source run</dt>
@@ -191,6 +268,7 @@ export default function GoldenEvalRemediationPanel({
             </div>
           )}
         </dl>
+        </>
       )}
       <div className="summary-actions">
         <button

@@ -65,15 +65,19 @@ def compile_main_agent_system(
     *,
     base_system: str,
     agent_name: str,
+    response_contract_addon: str = "",
     learned_constraints_addon: str,
     skill_system_addon: str,
 ) -> str:
-    """Governance-compatible prompt order: base → learned constraints → skills."""
+    """Governance-compatible prompt order: base → contract → learned constraints → skills."""
     system = f"{base_system}\nAgent name: {agent_name}"
-    if learned_constraints_addon.strip():
-        system = f"{system}\n\n{learned_constraints_addon.strip()}"
-    if skill_system_addon.strip():
-        system = f"{system}\n\n{skill_system_addon.strip()}"
+    for addon in (
+        response_contract_addon,
+        learned_constraints_addon,
+        skill_system_addon,
+    ):
+        if addon.strip():
+            system = f"{system}\n\n{addon.strip()}"
     return system
 
 

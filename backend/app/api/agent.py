@@ -37,11 +37,13 @@ from app.schemas.golden_eval_execution import (
     GoldenEvalRunListResponse,
 )
 from app.schemas.golden_eval_remediation import (
+    GoldenEvalPromptContractAuditResponse,
     GoldenEvalRemediationCampaignDetailResponse,
     GoldenEvalRemediationCampaignListResponse,
     GoldenEvalRemediationCampaignRequest,
     GoldenEvalRemediationTaskResponse,
 )
+from app.remediation.policy import get_remediation_policy
 from app.schemas.provider_evaluator_confidence import (
     ProviderEvaluatorConfidenceEvidenceResponse,
 )
@@ -533,11 +535,16 @@ def _campaign_to_response(payload: dict[str, Any]) -> GoldenEvalRemediationCampa
             variant_id=t["variant_id"],
             domain=t["domain"],
             difficulty=t.get("difficulty") or "normal",
+            wave=t.get("wave") or "",
             truth_audit_required=bool(t.get("truth_audit_required")),
             content_overlap_status=t.get("content_overlap_status") or "accepted",
             battle_task_id=t.get("battle_task_id"),
             outcome_classification=t.get("outcome_classification"),
             outcome=t.get("outcome") or {},
+            behavior_metrics=t.get("behavior_metrics") or {},
+            behavior_metrics_trust_status=t.get("behavior_metrics_trust_status") or "",
+            evaluator_shape_detected=bool(t.get("evaluator_shape_detected")),
+            prompt_audit_decision=t.get("prompt_audit_decision") or "",
             created_at=t.get("created_at"),
             completed_at=t.get("completed_at"),
         )
@@ -648,7 +655,6 @@ def get_golden_eval_run(
 def create_golden_eval_remediation_campaign(
     body: GoldenEvalRemediationCampaignRequest,
     request: Request,
-    service: GoldenEvalRemediationCampaignService = Depends(_golden_eval_remediation_service),
 ) -> GoldenEvalRemediationCampaignDetailResponse:
     """Governed remediation campaign — practice battles from failed GE domains."""
     _require_write_agentmon_db("operator")
@@ -658,6 +664,17 @@ def create_golden_eval_remediation_campaign(
     if row is None:
         raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
 
+    policy = get_remediation_policy(body.policy_version)
+    service = GoldenEvalRemediationCampaignService(
+        request.app.state.sqlite,
+        config=getattr(request.app.state, "config", None) or AppConfig(),
+        golden_eval_execution=GoldenEvalExecutionService(
+            request.app.state.sqlite,
+            request.app.state.provider_service,
+            config=getattr(request.app.state, "config", None) or AppConfig(),
+        ),
+        policy=policy,
+    )
     battle_executor = None
     kuzu_conn = getattr(request.app.state, "kuzu", None)
     if kuzu_conn is not None:
@@ -735,6 +752,24 @@ def get_golden_eval_remediation_campaign(
             detail=f"golden eval remediation campaign not found: {campaign_id}",
         )
     return _campaign_to_response(payload)
+
+
+@router.get(
+    "/golden-eval-remediation-campaigns/{campaign_id}/prompt-contract-audit",
+    response_model=GoldenEvalPromptContractAuditResponse,
+)
+def get_golden_eval_prompt_contract_audit(
+    campaign_id: str,
+    service: GoldenEvalRemediationCampaignService = Depends(_golden_eval_remediation_service),
+) -> GoldenEvalPromptContractAuditResponse:
+    """Read-only prompt/response contract audit for a remediation campaign (D-096)."""
+    payload = service.get_prompt_contract_audit(campaign_id)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"golden eval remediation campaign not found: {campaign_id}",
+        )
+    return GoldenEvalPromptContractAuditResponse(**payload)
 
 
 @router.get("/golden-eval-remediation-campaigns/{campaign_id}/learning-trace")

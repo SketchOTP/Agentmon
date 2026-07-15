@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 ## Enforced consumer inventory
 
-**Discovered (AST):** 48 files  
+**Discovered (AST):** 51 files  
 **Must-include union:** 4 files  
-**Enforced total:** 52 files  
+**Enforced total:** 55 files  
 **Scan roots file count:** 74 `*.py` (excluding canonical DDL)
 
 > D-094 update: added `app/services/remediation_learning_trace_service.py` and
@@ -38,6 +38,11 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > D-095 update: added `app/services/failure_lesson_service.py`,
 > `app/services/failure_lesson_retrieval_service.py`, and `tests/test_failure_lessons.py`
 > (canonical failure-lesson persistence, retrieval provenance, and proofs).
+
+> D-096 update: added `app/services/main_agent_prompt_contract_audit_service.py`,
+> `app/services/remediation_behavior_metrics_service.py`, and
+> `tests/test_adaptive_golden_eval_remediation.py` (adaptive remediation contract audit,
+> behavior metrics, wave campaign proofs).
 
 ### Must-include (previously omitted)
 
@@ -62,7 +67,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/golden_eval_execution_service.py` — D-091 governed Golden Eval execution + PECE linkage
 - `app/services/golden_eval_competency_gap_service.py` — D-093 competency gap derivation/resolution
 - `app/services/golden_eval_remediation_task_service.py` — D-093 taxonomy task generation + overlap rejection
-- `app/services/golden_eval_remediation_campaign_service.py` — D-093 remediation campaign orchestration
+- `app/services/golden_eval_remediation_campaign_service.py` — D-093/D-096 remediation campaign orchestration (adaptive waves)
+- `app/services/main_agent_prompt_contract_audit_service.py` — D-096 read-only prompt/response contract audit (tasks, attempts, remediation tasks, PECE)
+- `app/services/remediation_behavior_metrics_service.py` — D-096 raw-output behavior metrics (task_attempts, evaluations, truth_audits, PECE)
 - `app/services/remediation_learning_trace_service.py` — D-094 read-only learning-effectiveness trace (campaign tasks, tasks, task_attempts, evaluations, truth_audits, PECE, skill_usage, unknowns, skills, audit_log)
 - `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
 - `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
@@ -111,6 +118,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_golden_eval.py`
 - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
 - `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
+- `tests/test_adaptive_golden_eval_remediation.py` — D-096 adaptive remediation contract/metrics/wave proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
@@ -491,8 +499,8 @@ _No consumer SQL references found (DDL/registry only)._
 | `domain_badge_awards` | `app/services/evolution_domain_badge_evidence_service.py` (read-only projection; evolution readiness/governance/audit consumers) |
 | `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/evolution_domain_badge_evidence_service.py`, `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py`, `tests/test_golden_eval_execution.py` |
 | `golden_eval_competency_gaps` | `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py` |
-| `golden_eval_remediation_campaigns` | `app/services/golden_eval_remediation_campaign_service.py`, `app/api/agent.py`, `scripts/run_golden_eval_remediation.py` |
-| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py`, `app/services/failure_lesson_service.py` |
+| `golden_eval_remediation_campaigns` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/main_agent_prompt_contract_audit_service.py`, `app/api/agent.py`, `scripts/run_golden_eval_remediation.py` |
+| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py`, `app/services/failure_lesson_service.py`, `app/services/main_agent_prompt_contract_audit_service.py` |
 | `failure_lessons` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/api/agent.py`, `app/services/remediation_learning_trace_service.py`, `scripts/backfill_failure_lessons.py` |
 | `failure_lesson_evidence` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/services/remediation_learning_trace_service.py` |
 | `failure_lesson_retrieval_events` | `app/services/failure_lesson_retrieval_service.py`, `app/services/agent_loop_service.py`, `app/services/remediation_learning_trace_service.py`, `app/api/agent.py` |

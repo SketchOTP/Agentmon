@@ -3867,6 +3867,107 @@ test.describe("Evolution Signal Integration panel", () => {
     await expect(panel).not.toContainText(/evolve now/i);
   });
 
+  test("agent summary renders Adaptive Learning Validation without forbidden controls", async ({
+    page,
+  }) => {
+    await stubSignalAuditRoutes(page);
+    await page.route("**/api/agent/golden-eval-runs**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 1,
+          runs: [
+            {
+              run_id: "ger-failed-source",
+              run_status: "completed",
+              benchmark_passed: false,
+              suite_id: "core-specialist",
+              suite_version: "1",
+              case_counts: { passed: 10, failed: 6, invalid: 0, required: 16 },
+            },
+          ],
+        }),
+      });
+    });
+    await page.route("**/api/agent/golden-eval-remediation-campaigns**", async (route) => {
+      if (route.request().method() === "GET") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            total: 1,
+            campaigns: [
+              {
+                campaign_id: "grc-adaptive-1",
+                governance_decision: "blocked_no_behavior_delta",
+                status: "completed",
+                source_run_id: "ger-failed-source",
+                suite_id: "core-specialist",
+                suite_version: "1",
+                policy_version: "adaptive-remediation-v1",
+                current_wave: "foundation",
+                prompt_contract_status: "isolated",
+                evaluator_shape_count: 3,
+                provider_capability_decision: "",
+                target_holdout_satisfied: false,
+                rerun_eligible: false,
+                task_count: 10,
+                completed_task_count: 10,
+                trusted_success_count: 2,
+                trusted_failure_count: 8,
+                untrusted_result_count: 0,
+                critical_truth_failure_count: 0,
+                behavior_delta: { behavior_improved: false },
+                wave_progress: {
+                  foundation: { wave_satisfied: false },
+                  transfer: { wave_satisfied: false },
+                  target_holdout: { wave_satisfied: false },
+                },
+                progress: {
+                  wave_progress: {
+                    foundation: { wave_satisfied: false },
+                    transfer: { wave_satisfied: false },
+                    target_holdout: { wave_satisfied: false },
+                  },
+                  evaluator_shape_count: 3,
+                },
+                blocking_reasons: ["target_holdout_not_satisfied"],
+              },
+            ],
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ campaign_id: "grc-adaptive-new", status: "running" }),
+      });
+    });
+    await page.goto("/agent-summary");
+    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
+    const adaptive = page.getByTestId("adaptive-learning-validation");
+    await expect(adaptive).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId("adaptive-policy-version")).toContainText(
+      "adaptive-remediation-v1",
+    );
+    await expect(page.getByTestId("adaptive-current-wave")).toContainText("foundation");
+    await expect(page.getByTestId("adaptive-prompt-contract-status")).toContainText("isolated");
+    await expect(page.getByTestId("adaptive-evaluator-shape-count")).toContainText("3");
+    await expect(page.getByTestId("adaptive-foundation-progress")).toContainText("in progress");
+    await expect(page.getByTestId("adaptive-holdout-satisfied")).toContainText("no");
+    await expect(page.getByTestId("adaptive-rerun-eligible")).toContainText("not eligible");
+    await expect(adaptive).not.toContainText(/mark improved/i);
+    await expect(adaptive).not.toContainText(/fix response/i);
+    await expect(adaptive).not.toContainText(/skip foundation/i);
+    await expect(adaptive).not.toContainText(/skip transfer/i);
+    await expect(adaptive).not.toContainText(/override holdout/i);
+    await expect(adaptive).not.toContainText(/change provider/i);
+    await expect(adaptive).not.toContainText(/grant badge/i);
+    await expect(adaptive).not.toContainText(/evolve now/i);
+  });
+
   test("agent summary renders Learned Constraints panel without forbidden controls", async ({
     page,
   }) => {

@@ -18,6 +18,7 @@ sys.path.insert(0, str(REPO_ROOT / "backend"))
 
 from app.config import load_app_config  # noqa: E402
 from app.db.sqlite import bootstrap_sqlite  # noqa: E402
+from app.remediation.policy import get_remediation_policy  # noqa: E402
 from app.services.agent_loop_service import AgentLoopService  # noqa: E402
 from app.services.golden_eval_execution_service import GoldenEvalExecutionService  # noqa: E402
 from app.services.golden_eval_remediation_campaign_service import (  # noqa: E402
@@ -49,6 +50,11 @@ def main() -> int:
         help="path to config.yaml",
     )
     parser.add_argument(
+        "--policy",
+        default="ge-remediation-v1",
+        help="remediation policy version (ge-remediation-v1 or adaptive-remediation-v1)",
+    )
+    parser.add_argument(
         "--data-dir",
         type=Path,
         default=REPO_ROOT / "backend" / "data",
@@ -59,6 +65,7 @@ def main() -> int:
     settings = load_app_config(args.config if args.config.is_file() else None)
     settings.data_dir = args.data_dir
     settings.ensure_data_dir()
+    print(f"resolved database: {settings.sqlite_path}")
     sqlite, _audit = bootstrap_sqlite(settings.sqlite_path)
     providers = ProviderService(sqlite)
     if hasattr(providers, "ensure_default_providers"):
@@ -73,6 +80,7 @@ def main() -> int:
         sqlite,
         config=settings,
         golden_eval_execution=ge_service,
+        policy=get_remediation_policy(args.policy),
     )
 
     agent_loop = AgentLoopService(sqlite, kuzu_conn, providers, config=settings)

@@ -928,6 +928,7 @@ export type GoldenEvalRemediationCampaignDetail = {
   suite_version?: string | null;
   campaign_request_id?: string | null;
   policy_version?: string | null;
+  current_wave?: string;
   task_count?: number;
   completed_task_count?: number;
   trusted_success_count?: number;
@@ -936,6 +937,14 @@ export type GoldenEvalRemediationCampaignDetail = {
   critical_truth_failure_count?: number;
   rerun_eligible?: boolean;
   rerun_run_id?: string | null;
+  prompt_contract_status?: string;
+  response_contract_fingerprint?: string;
+  category_metrics?: Record<string, unknown>;
+  behavior_delta?: Record<string, unknown>;
+  evaluator_shape_count?: number;
+  provider_capability_decision?: string;
+  target_holdout_satisfied?: boolean;
+  wave_progress?: Record<string, unknown>;
   progress?: {
     categories?: Record<
       string,
@@ -946,6 +955,8 @@ export type GoldenEvalRemediationCampaignDetail = {
         decision?: string;
       }
     >;
+    wave_progress?: Record<string, unknown>;
+    evaluator_shape_count?: number;
     progress_fingerprint?: string;
   };
   blocking_reasons?: string[];
@@ -1005,9 +1016,22 @@ export type GoldenEvalRemediationCampaignListResponse = {
 export type GoldenEvalRemediationCampaignRequest = {
   source_run_id: string;
   campaign_request_id: string;
+  policy_version?: string;
   auto_rerun?: boolean;
   rerun_request_id?: string;
 };
+
+export function fetchGoldenEvalPromptContractAudit(
+  campaignId: string,
+): Promise<{
+  campaign_id: string;
+  prompt_contract_status: string;
+  battle_audits: Record<string, unknown>[];
+}> {
+  return fetchJson(
+    `/api/agent/golden-eval-remediation-campaigns/${encodeURIComponent(campaignId)}/prompt-contract-audit`,
+  );
+}
 
 export function fetchGoldenEvalRemediationCampaigns(params?: {
   source_run_id?: string;

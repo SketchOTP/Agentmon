@@ -9,6 +9,7 @@ import sqlite3
 import time
 import uuid
 from datetime import datetime, timezone
+from collections.abc import Mapping
 from typing import Any
 
 import kuzu
@@ -55,6 +56,11 @@ from app.services.main_agent_context_service import (
     build_learned_constraints_section,
     compile_main_agent_system,
     context_fingerprint,
+)
+from app.services.main_agent_prompt_contract_audit_service import audit_prompt_components
+from app.services.main_agent_response_contract_service import (
+    ResponseContractValidationError,
+    compile_main_agent_response_contract,
 )
 from app.services.xp_service import (
     MASTERY_XP_REWARD,
@@ -115,6 +121,44 @@ class AgentNotFoundError(Exception):
 
 class ChatProviderUnavailableError(Exception):
     pass
+
+
+class MainAgentPromptContractError(Exception):
+    """Raised when Main Agent prompt contract audit blocks provider invocation."""
+
+    def __init__(self, decision: str, audit: object | None = None) -> None:
+        self.decision = decision
+        self.audit = audit
+        super().__init__(decision)
+
+
+_CRITICAL_AUDIT_DECISIONS = frozenset(
+    {
+        "evaluator_schema_leak",
+        "evaluator_rubric_leak",
+        "truth_auditor_schema_leak",
+        "message_role_confusion",
+        "conflicting_response_contract",
+        "move_instruction_conflict",
+        "learned_constraint_conflict",
+        "output_mode_mismatch",
+    }
+)
+
+
+def _audit_blocks_provider(
+    decision: str,
+    *,
+    require_response_contract: bool,
+) -> bool:
+    if decision in _CRITICAL_AUDIT_DECISIONS:
+        return True
+    if require_response_contract and decision in {
+        "missing_response_contract",
+        "ambiguous_response_contract",
+    }:
+        return True
+    return False
 
 
 def _utc_now() -> str:
@@ -303,6 +347,8 @@ class AgentLoopService:
         difficulty: str,
         domain: str,
         skill_ids: list[str] | None = None,
+        response_contract: Mapping[str, Any] | None = None,
+        require_response_contract: bool = False,
     ) -> TaskSubmitResponse:
         agent = self._get_active_agent()
         provider = self._get_chat_provider()
@@ -340,6 +386,47 @@ class AgentLoopService:
 
         selected_skills = resolve_selected_skills(self._sqlite, resolved_skill_ids)
         skill_addon = build_skill_system_addon(selected_skills)
+        selected_move_texts = [skill_addon] if skill_addon.strip() else []
+
+        compiled_contract = None
+        if response_contract:
+            try:
+                compiled_contract = compile_main_agent_response_contract(dict(response_contract))
+            except ResponseContractValidationError as exc:
+                raise MainAgentPromptContractError("conflicting_response_contract") from exc
+        elif require_response_contract:
+            raise MainAgentPromptContractError("missing_response_contract")
+
+        capability_category = str(domain or task_type or "general")
+        retrieved_lessons = retrieve_failure_lessons(
+            self._sqlite,
+            agent_id=str(agent["id"]),
+            capability_category=capability_category,
+            domain=str(domain or capability_category),
+        )
+        learned_constraints_addon = build_learned_constraints_section(retrieved_lessons)
+        learned_lines = [
+            line.strip("- ").strip()
+            for line in learned_constraints_addon.splitlines()
+            if line.startswith("- ")
+        ]
+
+        if compiled_contract is not None or require_response_contract:
+            provider_output_mode = str(provider.get("structured_output_mode") or "")
+            audit = audit_prompt_components(
+                base_governance=_MAIN_SYSTEM,
+                response_contract=compiled_contract,
+                learned_constraints=learned_lines,
+                selected_moves=selected_move_texts,
+                task_text=prompt,
+                provider_output_mode=provider_output_mode,
+            )
+            if _audit_blocks_provider(
+                audit.decision,
+                require_response_contract=require_response_contract,
+            ):
+                raise MainAgentPromptContractError(audit.decision, audit)
+
         task_id = str(uuid.uuid4())
         attempt_id = str(uuid.uuid4())
         now = _utc_now()
@@ -359,14 +446,6 @@ class AgentLoopService:
         if task_row is not None:
             sync_task_to_kuzu(self._kuzu, task_row)
 
-        capability_category = str(domain or task_type or "general")
-        retrieved_lessons = retrieve_failure_lessons(
-            self._sqlite,
-            agent_id=str(agent["id"]),
-            capability_category=capability_category,
-            domain=str(domain or capability_category),
-        )
-        learned_constraints_addon = build_learned_constraints_section(retrieved_lessons)
         lesson_context_fp = context_fingerprint(retrieved_lessons)
         persist_retrieval_events(
             self._sqlite,
@@ -382,6 +461,7 @@ class AgentLoopService:
             provider,
             prompt,
             agent,
+            response_contract_addon=compiled_contract.rendered if compiled_contract else "",
             skill_system_addon=skill_addon,
             learned_constraints_addon=learned_constraints_addon,
         )
@@ -942,12 +1022,14 @@ class AgentLoopService:
         prompt: str,
         agent: sqlite3.Row,
         *,
+        response_contract_addon: str = "",
         skill_system_addon: str = "",
         learned_constraints_addon: str = "",
     ) -> str:
         system = compile_main_agent_system(
             base_system=_MAIN_SYSTEM,
             agent_name=str(agent["name"]),
+            response_contract_addon=response_contract_addon,
             learned_constraints_addon=learned_constraints_addon,
             skill_system_addon=skill_system_addon,
         )

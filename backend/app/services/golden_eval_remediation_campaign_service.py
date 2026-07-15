@@ -22,7 +22,21 @@ from app.remediation.policy import (
     DEFAULT_REMEDIATION_POLICY,
     REMEDIATION_ELIGIBLE_DOMAINS,
     SCHEMA_VERSION,
+    AdaptiveRemediationPolicy,
     RemediationCampaignPolicy,
+)
+from app.services.main_agent_prompt_contract_audit_service import (
+    MainAgentPromptContractAuditService,
+)
+from app.services.golden_eval_adaptive_campaign import (
+    classify_terminal_outcome,
+    compute_wave_category_progress,
+    dump_json,
+    wave_policy_for,
+)
+from app.services.remediation_behavior_metrics_service import (
+    build_behavior_delta,
+    build_behavior_metrics,
 )
 from app.remediation.taxonomy import get_category
 from app.services.golden_eval_competency_gap_service import GoldenEvalCompetencyGapService
@@ -94,6 +108,13 @@ def _parse_json(raw: str | None, default: Any) -> Any:
         return default
 
 
+def _row_get(row: sqlite3.Row, key: str, default: Any = None) -> Any:
+    try:
+        return row[key]
+    except (IndexError, KeyError):
+        return default
+
+
 def _row_to_campaign(row: sqlite3.Row) -> dict[str, Any]:
     return {
         "campaign_id": row["campaign_id"],
@@ -120,10 +141,26 @@ def _row_to_campaign(row: sqlite3.Row) -> dict[str, Any]:
         "progress": _parse_json(row["progress_json"], {}),
         "blocking_reasons": _parse_json(row["blocking_reasons_json"], []),
         "schema_version": row["schema_version"],
+        "current_wave": str(_row_get(row, "current_wave") or ""),
+        "prompt_contract_status": str(_row_get(row, "prompt_contract_status") or ""),
+        "prompt_contract_fingerprint": str(_row_get(row, "prompt_contract_fingerprint") or ""),
+        "category_metrics": _parse_json(_row_get(row, "category_metrics_json"), {}),
+        "behavior_delta": _parse_json(_row_get(row, "behavior_delta_json"), {}),
+        "behavior_metrics_fingerprint": str(_row_get(row, "behavior_metrics_fingerprint") or ""),
+        "provider_capability_decision": str(_row_get(row, "provider_capability_decision") or ""),
+        "target_holdout_satisfied": bool(_row_get(row, "target_holdout_satisfied") or 0),
+        "wave_progress": _parse_json(row["progress_json"], {}).get("wave_progress", {}),
+        "evaluator_shape_count": int(
+            _parse_json(row["progress_json"], {}).get("evaluator_shape_count") or 0
+        ),
     }
 
 
 def _row_to_campaign_task(row: sqlite3.Row) -> dict[str, Any]:
+    response_contract = _parse_json(
+        _row_get(row, "response_contract_json") or row["expected_output_contract_json"],
+        {},
+    )
     return {
         "remediation_task_id": row["remediation_task_id"],
         "campaign_id": row["campaign_id"],
@@ -134,7 +171,9 @@ def _row_to_campaign_task(row: sqlite3.Row) -> dict[str, Any]:
         "task_prompt": row["task_prompt"],
         "domain": row["domain"],
         "difficulty": row["difficulty"],
-        "expected_output_contract": _parse_json(row["expected_output_contract_json"], {}),
+        "wave": str(_row_get(row, "wave") or ""),
+        "expected_output_contract": response_contract,
+        "response_contract": response_contract,
         "evaluation_contract": _parse_json(row["evaluation_contract_json"], {}),
         "truth_audit_required": bool(row["truth_audit_required"]),
         "source_fingerprint": row["source_fingerprint"],
@@ -145,6 +184,12 @@ def _row_to_campaign_task(row: sqlite3.Row) -> dict[str, Any]:
         "created_at": row["created_at"],
         "completed_at": row["completed_at"],
         "schema_version": row["schema_version"],
+        "response_contract_fingerprint": str(_row_get(row, "response_contract_fingerprint") or ""),
+        "prompt_audit_decision": str(_row_get(row, "prompt_audit_decision") or ""),
+        "behavior_metrics": _parse_json(_row_get(row, "behavior_metrics_json"), {}),
+        "behavior_metrics_trust_status": str(_row_get(row, "behavior_metrics_trust_status") or ""),
+        "evaluator_shape_detected": bool(_row_get(row, "evaluator_shape_detected") or 0),
+        "context_provenance": _parse_json(_row_get(row, "context_provenance_json"), {}),
     }
 
 
@@ -427,6 +472,17 @@ class GoldenEvalRemediationCampaignService:
             existing["governance_decision"] = "return_existing_campaign"
             return existing
 
+        if isinstance(self._policy, AdaptiveRemediationPolicy):
+            return await self._execute_adaptive_locked_async(
+                source_run_id=source_run_id,
+                campaign_request_id=campaign_request_id,
+                battle_executor=battle_executor,
+                auto_rerun=auto_rerun,
+                rerun_request_id=rerun_request_id,
+                skip_battles=skip_battles,
+                preflight=preflight,
+            )
+
         run = self._sqlite.execute(
             "SELECT * FROM golden_eval_runs WHERE id = ?", (source_run_id,)
         ).fetchone()
@@ -687,10 +743,14 @@ class GoldenEvalRemediationCampaignService:
         self,
         campaign_id: str,
         battle_executor: BattleExecutor,
+        *,
+        wave: str | None = None,
     ) -> None:
         tasks = self._list_campaign_tasks(campaign_id)
         for task in tasks:
             if task.get("battle_task_id"):
+                continue
+            if wave is not None and str(task.get("wave") or "") != wave:
                 continue
             metadata = {
                 "origin": "golden_eval_remediation",
@@ -703,6 +763,16 @@ class GoldenEvalRemediationCampaignService:
                 or task["variant_id"],
                 "truth_audit_required": task["truth_audit_required"],
                 "author": GOVERNANCE_ACTOR,
+                "expected_output_contract": task.get("response_contract")
+                or task.get("expected_output_contract")
+                or {},
+                "evaluation_contract": task.get("evaluation_contract") or {},
+                "response_contract_fingerprint": task.get("response_contract_fingerprint") or "",
+                "require_response_contract": bool(
+                    (task.get("response_contract") or task.get("expected_output_contract") or {}).get(
+                        "expected_output_mode"
+                    )
+                ),
             }
             result = battle_executor(
                 task["task_prompt"],
@@ -716,13 +786,22 @@ class GoldenEvalRemediationCampaignService:
                 outcome = result
             classification = str(outcome.get("outcome_classification") or "incomplete")
             completed_at = _utc_now()
+            behavior_metrics = outcome.get("behavior_metrics") or {}
+            evaluator_shape = bool(
+                (behavior_metrics.get("formatting") or {}).get("evaluator_shape_detected")
+            )
             self._sqlite.execute(
                 """
                 UPDATE golden_eval_remediation_campaign_tasks
                 SET battle_task_id = ?,
                     outcome_classification = ?,
                     outcome_json = ?,
-                    completed_at = ?
+                    completed_at = ?,
+                    behavior_metrics_json = ?,
+                    behavior_metrics_trust_status = ?,
+                    evaluator_shape_detected = ?,
+                    prompt_audit_decision = ?,
+                    context_provenance_json = ?
                 WHERE remediation_task_id = ?
                 """,
                 (
@@ -730,6 +809,11 @@ class GoldenEvalRemediationCampaignService:
                     classification,
                     json.dumps(outcome, separators=(",", ":"), default=str),
                     completed_at,
+                    dump_json(behavior_metrics),
+                    str(behavior_metrics.get("trust_status") or ""),
+                    1 if evaluator_shape else 0,
+                    str(outcome.get("prompt_audit_decision") or ""),
+                    dump_json(outcome.get("context_provenance") or {}),
                     task["remediation_task_id"],
                 ),
             )
@@ -1058,6 +1142,350 @@ class GoldenEvalRemediationCampaignService:
             (campaign_request_id,),
         ).fetchone()
 
+    def get_prompt_contract_audit(self, campaign_id: str) -> dict[str, Any] | None:
+        audit_service = MainAgentPromptContractAuditService(self._sqlite)
+        return audit_service.audit_campaign(campaign_id)
+
+    async def _execute_adaptive_locked_async(
+        self,
+        *,
+        source_run_id: str,
+        campaign_request_id: str,
+        battle_executor: BattleExecutor | None,
+        auto_rerun: bool,
+        rerun_request_id: str,
+        skip_battles: bool,
+        preflight: dict[str, Any],
+    ) -> dict[str, Any]:
+        assert isinstance(self._policy, AdaptiveRemediationPolicy)
+        policy = self._policy
+
+        run = self._sqlite.execute(
+            "SELECT * FROM golden_eval_runs WHERE id = ?", (source_run_id,)
+        ).fetchone()
+        assert run is not None
+        agent_id = str(run["agent_id"])
+        suite_id = str(run["suite_id"])
+        suite_version = str(run["suite_version"])
+        suite = get_suite(suite_id, suite_version)
+        assert suite is not None
+
+        campaign_id = deterministic_campaign_id(
+            agent_id=agent_id,
+            source_run_id=source_run_id,
+            policy_version=policy.policy_version,
+            campaign_request_id=campaign_request_id,
+        )
+        source_fingerprint = _stable_digest(
+            {
+                "source_run_id": source_run_id,
+                "suite_fingerprint": suite_identity_fingerprint(suite),
+                "policy_version": policy.policy_version,
+            }
+        )
+        now = _utc_now()
+        gaps = self._gap_service.derive_gaps_from_run(source_run_id)
+        open_gaps = [
+            g
+            for g in gaps
+            if g["remediation_status"] == "open" and g["domain"] in REMEDIATION_ELIGIBLE_DOMAINS
+        ]
+        if not open_gaps:
+            open_gaps = [
+                g
+                for g in self._gap_service.list_gaps_for_run(
+                    source_run_id=source_run_id, agent_id=agent_id
+                )
+                if g["remediation_status"] in {"open", "campaign_active"}
+                and g["domain"] in REMEDIATION_ELIGIBLE_DOMAINS
+            ]
+        if not open_gaps:
+            # D-096 adaptive campaigns may follow D-093; reuse completed-gap evidence.
+            open_gaps = [
+                g
+                for g in self._gap_service.list_gaps_for_run(
+                    source_run_id=source_run_id, agent_id=agent_id
+                )
+                if g["domain"] in REMEDIATION_ELIGIBLE_DOMAINS
+                and g["remediation_status"] in {"campaign_completed", "rerun_eligible"}
+            ]
+
+        audit_service = MainAgentPromptContractAuditService(self._sqlite)
+        prompt_status = "diagnostic_baseline"
+        prompt_fp = ""
+        excluded_fps: set[str] = set()
+        wave_progress: dict[str, Any] = {"diagnostic": {"reused": True}}
+        all_metrics: list[dict[str, Any]] = []
+        wave_metrics: dict[str, list[dict[str, Any]]] = {}
+        total_tasks = 0
+        rejected: list[dict[str, Any]] = []
+        current_wave = "diagnostic"
+        provider_decision = ""
+        terminal = "blocked_no_behavior_delta"
+
+        try:
+            self._sqlite.execute("BEGIN IMMEDIATE")
+            again = self._find_by_request_id(campaign_request_id)
+            if again is not None:
+                self._sqlite.execute("ROLLBACK")
+                existing = self.get_campaign(str(again["campaign_id"]))
+                assert existing is not None
+                existing["governance_decision"] = "return_existing_campaign"
+                return existing
+
+            self._sqlite.execute(
+                """
+                INSERT INTO golden_eval_remediation_campaigns (
+                    campaign_id, agent_id, source_run_id, suite_id, suite_version,
+                    campaign_request_id, status, governance_decision, policy_version,
+                    task_count, created_at, started_at, source_fingerprint,
+                    current_wave, prompt_contract_status, schema_version
+                ) VALUES (?, ?, ?, ?, ?, ?, 'running', 'execute', ?, 0, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    campaign_id,
+                    agent_id,
+                    source_run_id,
+                    suite_id,
+                    suite_version,
+                    campaign_request_id,
+                    policy.policy_version,
+                    now,
+                    now,
+                    source_fingerprint,
+                    current_wave,
+                    prompt_status,
+                    SCHEMA_VERSION,
+                ),
+            )
+            self._sqlite.execute("COMMIT")
+        except sqlite3.IntegrityError:
+            try:
+                self._sqlite.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+            existing_row = self._find_by_request_id(campaign_request_id)
+            if existing_row is not None:
+                existing = self.get_campaign(str(existing_row["campaign_id"]))
+                assert existing is not None
+                existing["governance_decision"] = "return_existing_campaign"
+                return existing
+            raise
+        for gap in open_gaps:
+            self._gap_service.update_gap_status(str(gap["gap_id"]), "campaign_active")
+
+        if skip_battles or battle_executor is None:
+            payload = self.get_campaign(campaign_id)
+            assert payload is not None
+            payload["governance_decision"] = "blocked_missing_evaluator"
+            return payload
+
+        for wave in ("foundation", "transfer", "target_holdout"):
+            if total_tasks >= policy.maximum_total_tasks:
+                break
+            current_wave = wave
+            wave_policy = wave_policy_for(policy, wave)
+            wave_specs: list[dict[str, Any]] = []
+            for gap in open_gaps:
+                remaining = policy.maximum_total_tasks - total_tasks
+                if remaining <= 0:
+                    break
+                accepted, gap_rejected = self._task_service.generate_tasks_for_gap(
+                    gap=gap,
+                    campaign_id=campaign_id,
+                    suite=suite,
+                    minimum_tasks=wave_policy.minimum_tasks_per_category,
+                    maximum_tasks=min(wave_policy.minimum_tasks_per_category + 1, remaining),
+                    wave=wave,
+                    excluded_fingerprints=frozenset(excluded_fps),
+                    adaptive=True,
+                )
+                rejected.extend(gap_rejected)
+                wave_specs.extend(accepted)
+                for spec in accepted:
+                    excluded_fps.add(str(spec["source_fingerprint"]))
+
+            if not wave_specs:
+                terminal = "blocked_prompt_contract"
+                break
+
+            insert_now = _utc_now()
+            for spec in wave_specs:
+                self._sqlite.execute(
+                    """
+                    INSERT OR IGNORE INTO golden_eval_remediation_campaign_tasks (
+                        remediation_task_id, campaign_id, gap_id, taxonomy_category,
+                        taxonomy_version, variant_id, task_prompt, domain, difficulty,
+                        expected_output_contract_json, evaluation_contract_json,
+                        truth_audit_required, source_fingerprint, content_overlap_status,
+                        created_at, schema_version, wave, response_contract_json,
+                        response_contract_fingerprint
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        spec["remediation_task_id"],
+                        campaign_id,
+                        spec["gap_id"],
+                        spec["taxonomy_category"],
+                        spec["taxonomy_version"],
+                        spec["variant_id"],
+                        spec["task_prompt"],
+                        spec["domain"],
+                        spec["difficulty"],
+                        dump_json(spec["expected_output_contract_json"]),
+                        dump_json(spec["evaluation_contract_json"]),
+                        1 if spec["truth_audit_required"] else 0,
+                        spec["source_fingerprint"],
+                        spec["content_overlap_status"],
+                        insert_now,
+                        SCHEMA_VERSION,
+                        spec.get("wave") or wave,
+                        dump_json(spec.get("response_contract_json") or {}),
+                        spec.get("response_contract_fingerprint") or "",
+                    ),
+                )
+            self._sqlite.commit()
+            total_tasks += len(wave_specs)
+            self._sqlite.execute(
+                "UPDATE golden_eval_remediation_campaigns SET task_count = ?, current_wave = ? WHERE campaign_id = ?",
+                (total_tasks, wave, campaign_id),
+            )
+            self._sqlite.commit()
+
+            await self._run_battles(campaign_id, battle_executor, wave=wave)
+
+            tasks = [
+                t for t in self._list_campaign_tasks(campaign_id) if t.get("wave") == wave
+            ]
+            for task in tasks:
+                if task.get("battle_task_id"):
+                    audit = audit_service.audit_battle(str(task["battle_task_id"]))
+                    if audit is not None:
+                        prompt_fp = audit.prompt_fingerprint
+                        if audit.decision != "isolated":
+                            prompt_status = audit.decision
+                metrics = task.get("behavior_metrics") or {}
+                if metrics:
+                    all_metrics.append(metrics)
+                    wave_metrics.setdefault(wave, []).append(metrics)
+
+            progress = compute_wave_category_progress(
+                tasks=tasks, wave=wave, wave_policy=wave_policy
+            )
+            wave_progress[wave] = progress
+            if not progress.get("wave_satisfied"):
+                terminal = (
+                    "blocked_no_behavior_delta"
+                    if wave == "foundation"
+                    else "blocked_no_behavior_delta"
+                )
+                break
+
+        behavior_delta = build_behavior_delta([], wave_metrics)
+        target_holdout_satisfied = bool(
+            (wave_progress.get("target_holdout") or {}).get("wave_satisfied")
+        )
+        holdout_progress = wave_progress.get("target_holdout") or {}
+        transfer_progress = wave_progress.get("transfer") or {}
+        foundation_progress = wave_progress.get("foundation") or {}
+
+        rerun_eligible = (
+            target_holdout_satisfied
+            and foundation_progress.get("wave_satisfied")
+            and transfer_progress.get("wave_satisfied")
+            and prompt_status in {"isolated", "diagnostic_baseline"}
+        )
+        blocking: list[str] = []
+        if not target_holdout_satisfied:
+            blocking.append("target_holdout_not_satisfied")
+
+        if (
+            foundation_progress.get("wave_satisfied")
+            and transfer_progress.get("wave_satisfied")
+            and not target_holdout_satisfied
+            and prompt_status == "isolated"
+            and not behavior_delta.get("behavior_improved")
+        ):
+            provider_decision = "blocked_provider_capability"
+
+        terminal = classify_terminal_outcome(
+            policy=policy,
+            wave_progress=wave_progress,
+            prompt_contract_status=prompt_status,
+            provider_capability_decision=provider_decision,
+            target_holdout_satisfied=target_holdout_satisfied,
+            rerun_eligible=rerun_eligible,
+            behavior_delta=behavior_delta,
+        )
+
+        evaluator_shape_count = sum(
+            1
+            for t in self._list_campaign_tasks(campaign_id)
+            if t.get("evaluator_shape_detected")
+        )
+        completed_at = _utc_now()
+        self._sqlite.execute(
+            """
+            UPDATE golden_eval_remediation_campaigns
+            SET status = 'completed', completed_at = ?,
+                governance_decision = ?, current_wave = ?,
+                prompt_contract_status = ?, prompt_contract_fingerprint = ?,
+                category_metrics_json = ?, behavior_delta_json = ?,
+                behavior_metrics_fingerprint = ?, provider_capability_decision = ?,
+                target_holdout_satisfied = ?, rerun_eligible = ?,
+                progress_json = ?, blocking_reasons_json = ?
+            WHERE campaign_id = ?
+            """,
+            (
+                completed_at,
+                terminal,
+                current_wave,
+                prompt_status,
+                prompt_fp,
+                dump_json(wave_progress),
+                dump_json(behavior_delta),
+                behavior_delta.get("fingerprint", ""),
+                provider_decision,
+                1 if target_holdout_satisfied else 0,
+                1 if rerun_eligible else 0,
+                dump_json(
+                    {
+                        "wave_progress": wave_progress,
+                        "evaluator_shape_count": evaluator_shape_count,
+                    }
+                ),
+                dump_json(blocking),
+                campaign_id,
+            ),
+        )
+        self._sqlite.commit()
+
+        rerun_run_id = None
+        if auto_rerun and rerun_eligible and self._golden_eval is not None:
+            rerun = self._golden_eval.execute(
+                suite_id=suite_id,
+                suite_version=suite_version,
+                execution_request_id=rerun_request_id,
+                request_reason="golden_eval_remediation_auto_rerun",
+                requested_by=GOVERNANCE_ACTOR,
+            )
+            rerun_run_id = rerun.get("run_id")
+            if rerun_run_id:
+                self._sqlite.execute(
+                    "UPDATE golden_eval_remediation_campaigns SET rerun_run_id = ? WHERE campaign_id = ?",
+                    (rerun_run_id, campaign_id),
+                )
+                self._gap_service.resolve_gaps_from_rerun(str(rerun_run_id))
+                self._sqlite.commit()
+
+        payload = self.get_campaign(campaign_id)
+        assert payload is not None
+        payload["governance_decision"] = terminal
+        payload["blocking_reasons"] = blocking
+        payload["rejected_tasks"] = rejected
+        payload["rerun_run_id"] = rerun_run_id
+        return payload
+
     def _blocked(self, decision: str, reason: str) -> dict[str, Any]:
         return {
             "decision": decision,
@@ -1078,12 +1506,16 @@ def default_async_battle_executor(
         difficulty: str,
         metadata: dict[str, Any],
     ) -> dict[str, Any]:
+        raw_contract = metadata.get("expected_output_contract") or {}
+        has_response_contract = bool(raw_contract.get("expected_output_mode"))
         response = await agent_loop.submit_task(
             prompt=prompt,
             task_type="battle",
             difficulty=difficulty,
             domain=domain,
             skill_ids=None,
+            response_contract=raw_contract if has_response_contract else None,
+            require_response_contract=has_response_contract,
         )
         classified = campaign_service.classify_battle_outcome(
             task_id=response.task_id,
@@ -1092,6 +1524,35 @@ def default_async_battle_executor(
             ),
             target_stage=target_stage,
         )
-        return {**classified, **metadata, "selection_mode": response.selection_mode}
+        raw_output = str(response.output or "")
+        behavior_metrics = {}
+        if has_response_contract:
+            behavior_metrics = build_behavior_metrics(
+                raw_output=raw_output,
+                response_contract=raw_contract,
+                sqlite=campaign_service._sqlite,
+                task_id=response.task_id,
+                evaluation_contract=metadata.get("evaluation_contract") or {},
+                truth_audit_required=bool(metadata.get("truth_audit_required")),
+                pece_evaluator_decision=classified.get("pece_evaluator_decision"),
+                pece_truth_decision=classified.get("pece_truth_decision"),
+            )
+        audit_service = MainAgentPromptContractAuditService(campaign_service._sqlite)
+        audit = audit_service.audit_battle(response.task_id)
+        provenance = {
+            "response_contract_fingerprint": metadata.get("response_contract_fingerprint", ""),
+            "raw_response_fingerprint": _stable_digest(raw_output)[:32],
+            "retrieved_lesson_ids": metadata.get("retrieved_lesson_ids") or [],
+            "selected_move_ids": metadata.get("selected_move_ids") or [],
+        }
+        return {
+            **classified,
+            **metadata,
+            "selection_mode": response.selection_mode,
+            "behavior_metrics": behavior_metrics,
+            "prompt_audit_decision": audit.decision if audit else "",
+            "context_provenance": provenance,
+            "raw_output": raw_output,
+        }
 
     return _execute
