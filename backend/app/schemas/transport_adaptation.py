@@ -64,6 +64,17 @@ class TransportAdaptationRecordResponse(BaseModel):
     adapter_version: str
 
 
+class TransportAdaptationCorrectionResponse(BaseModel):
+    correction_id: str
+    comparison_id: str
+    original_metrics_fingerprint: str = ""
+    corrected_metrics_fingerprint: str = ""
+    correction_reason: str = ""
+    source_evidence_fingerprint: str = ""
+    code_version: str = ""
+    created_at: str
+
+
 class TransportAdaptationComparisonDetailResponse(BaseModel):
     comparison_id: str
     request_id: str
@@ -81,6 +92,11 @@ class TransportAdaptationComparisonDetailResponse(BaseModel):
     metrics: dict[str, Any] = Field(default_factory=dict)
     authorization: TransportAdaptationAuthorizationResponse | None = None
     authorization_id: str | None = None
+    metric_corrections: list[TransportAdaptationCorrectionResponse] = Field(default_factory=list)
+    original_recorded_decision: str | None = None
+    corrected_audited_decision: str | None = None
+    correction_reason: str | None = None
+    correction_timestamp: str | None = None
     created_at: str
     completed_at: str | None = None
 

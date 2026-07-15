@@ -429,3 +429,161 @@ def test_selection_policy_validated_requires_semantics() -> None:
         },
     )
     assert decision == "exact_transport_adapter_validated"
+
+
+def _insert_correction_fixture(sqlite_conn: sqlite3.Connection) -> str:
+    comparison_id = "tacmp-correction-test"
+    correction_id = "tacorr-correction-test"
+    now = "2026-07-15T00:00:00+00:00"
+    sqlite_conn.execute(
+        """
+        INSERT INTO transport_adaptation_comparisons (
+            comparison_id, request_id, suite_id, suite_version, suite_fingerprint,
+            status, policy_version, adapter_version, decision, selection_reason,
+            metrics_json, global_config_fingerprint, routerbot_endpoint,
+            estimated_total_cost, created_at, completed_at
+        ) VALUES (?, ?, ?, ?, '', 'completed', ?, ?, ?, ?, '{}', '', '', 0, ?, ?)
+        """,
+        (
+            comparison_id,
+            "req-correction-test",
+            "transport-adaptation-comparison",
+            "1",
+            "exact-transport-adapter-selection-v1",
+            "exact-transport-adapter-v1",
+            "transport_improved_semantics_failed",
+            "trusted_success_ratio",
+            now,
+            now,
+        ),
+    )
+    sqlite_conn.execute(
+        """
+        INSERT INTO transport_comparison_corrections (
+            correction_id, comparison_id, original_metrics_fingerprint,
+            corrected_metrics_fingerprint, correction_reason,
+            source_evidence_fingerprint, code_version, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            correction_id,
+            comparison_id,
+            "orig-fp",
+            "corr-fp",
+            "calculation_bug_fixed_then_recomputed: test fixture",
+            "evidence-fp",
+            "c8d73b2",
+            now,
+        ),
+    )
+    sqlite_conn.commit()
+    return comparison_id
+
+
+def test_correction_table_created_on_bootstrap(tmp_path) -> None:
+    from app.db.sqlite import bootstrap_sqlite
+
+    db_path = tmp_path / "corr.sqlite"
+    sqlite_conn, _ = bootstrap_sqlite(db_path)
+    row = sqlite_conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='transport_comparison_corrections'"
+    ).fetchone()
+    assert row is not None
+
+
+def test_comparison_detail_exposes_correction_provenance(tmp_path) -> None:
+    from app.config import AppConfig
+    from app.db.sqlite import bootstrap_sqlite
+    from app.services.transport_adaptation_comparison_service import (
+        TransportAdaptationComparisonService,
+    )
+
+    db_path = tmp_path / "corr.sqlite"
+    sqlite_conn, _ = bootstrap_sqlite(db_path)
+    comparison_id = _insert_correction_fixture(sqlite_conn)
+    service = TransportAdaptationComparisonService(sqlite_conn, AppConfig())
+    payload = service.get_comparison(comparison_id)
+    assert payload is not None
+    assert payload["decision"] == "transport_improved_semantics_failed"
+    assert payload["original_recorded_decision"] == "adapter_no_improvement"
+    assert payload["corrected_audited_decision"] == "transport_improved_semantics_failed"
+    assert payload["correction_reason"].startswith("calculation_bug_fixed_then_recomputed")
+    assert payload["correction_timestamp"] == "2026-07-15T00:00:00+00:00"
+    assert len(payload["metric_corrections"]) == 1
+    correction = payload["metric_corrections"][0]
+    assert correction["correction_id"] == "tacorr-correction-test"
+    assert correction["comparison_id"] == comparison_id
+    assert correction["original_metrics_fingerprint"] == "orig-fp"
+    assert correction["corrected_metrics_fingerprint"] == "corr-fp"
+    assert correction["source_evidence_fingerprint"] == "evidence-fp"
+    assert correction["correction_reason"]
+
+
+def test_correction_backfill_is_idempotent(tmp_path, monkeypatch) -> None:
+    import sys
+    from pathlib import Path
+
+    from app.db.sqlite import bootstrap_sqlite
+
+    repo_root = Path(__file__).resolve().parents[2]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    import scripts.d099v_transport_acceptance_closure as closure
+
+    db_path = tmp_path / "corr.sqlite"
+    sqlite_conn, _ = bootstrap_sqlite(db_path)
+    comparison_id = _insert_correction_fixture(sqlite_conn)
+    monkeypatch.setattr(closure, "LIVE_DB", db_path)
+    monkeypatch.setattr(closure, "BACKUP_PATH", tmp_path / "missing-backup.sqlite")
+    monkeypatch.setattr(closure, "COMPARISON_ID", comparison_id)
+
+    before = sqlite_conn.execute(
+        "SELECT COUNT(*) AS c FROM transport_comparison_corrections WHERE comparison_id = ?",
+        (comparison_id,),
+    ).fetchone()["c"]
+    closure._backfill_correction(
+        sqlite_conn,
+        comparison_id,
+        original_metrics={"adapted": {"structural_success_count": 0}},
+        corrected_metrics={"adapted": {"structural_success_count": 12}},
+        evidence_fp="evidence-fp",
+    )
+    after_first = sqlite_conn.execute(
+        "SELECT COUNT(*) AS c FROM transport_comparison_corrections WHERE comparison_id = ?",
+        (comparison_id,),
+    ).fetchone()["c"]
+    closure._backfill_correction(
+        sqlite_conn,
+        comparison_id,
+        original_metrics={"adapted": {"structural_success_count": 0}},
+        corrected_metrics={"adapted": {"structural_success_count": 12}},
+        evidence_fp="evidence-fp",
+    )
+    after_second = sqlite_conn.execute(
+        "SELECT COUNT(*) AS c FROM transport_comparison_corrections WHERE comparison_id = ?",
+        (comparison_id,),
+    ).fetchone()["c"]
+    assert before == 1
+    assert after_first == 1
+    assert after_second == 1
+
+
+def test_correction_does_not_create_authorization(tmp_path) -> None:
+    from app.config import AppConfig
+    from app.db.sqlite import bootstrap_sqlite
+    from app.services.transport_adaptation_comparison_service import (
+        TransportAdaptationComparisonService,
+    )
+
+    db_path = tmp_path / "corr.sqlite"
+    sqlite_conn, _ = bootstrap_sqlite(db_path)
+    comparison_id = _insert_correction_fixture(sqlite_conn)
+    service = TransportAdaptationComparisonService(sqlite_conn, AppConfig())
+    payload = service.get_comparison(comparison_id)
+    assert payload is not None
+    assert payload["authorization"] is None
+    active = sqlite_conn.execute(
+        "SELECT COUNT(*) AS c FROM transport_adaptation_authorizations WHERE status = 'active'"
+    ).fetchone()["c"]
+    assert active == 0
+

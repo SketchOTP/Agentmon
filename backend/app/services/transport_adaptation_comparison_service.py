@@ -838,11 +838,36 @@ class TransportAdaptationComparisonService:
             "SELECT * FROM transport_adaptation_authorizations WHERE comparison_id = ?",
             (comparison_id,),
         ).fetchone()
+        corrections = [
+            dict(r)
+            for r in self._sqlite.execute(
+                """
+                SELECT correction_id, comparison_id, original_metrics_fingerprint,
+                       corrected_metrics_fingerprint, correction_reason,
+                       source_evidence_fingerprint, code_version, created_at
+                FROM transport_comparison_corrections
+                WHERE comparison_id = ?
+                ORDER BY created_at ASC
+                """,
+                (comparison_id,),
+            ).fetchall()
+        ]
         payload = dict(row)
         payload["models"] = models
         payload["tasks"] = tasks
         payload["metrics"] = json.loads(row["metrics_json"] or "{}")
         payload["authorization"] = dict(auth) if auth else None
+        payload["metric_corrections"] = corrections
+        if corrections:
+            latest = corrections[-1]
+            payload["original_recorded_decision"] = (
+                "adapter_no_improvement"
+                if latest.get("correction_reason", "").startswith("calculation_bug")
+                else row["decision"]
+            )
+            payload["corrected_audited_decision"] = row["decision"]
+            payload["correction_reason"] = latest.get("correction_reason")
+            payload["correction_timestamp"] = latest.get("created_at")
         return payload
 
     def list_comparisons(self, *, limit: int = 50) -> tuple[list[dict[str, Any]], int]:

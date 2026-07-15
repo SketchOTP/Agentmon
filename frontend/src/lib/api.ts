@@ -1260,6 +1260,16 @@ export type TransportAdaptationComparisonDetail = {
     enforcement_mode?: string;
   } | null;
   authorization_id?: string | null;
+  metric_corrections?: Array<{
+    correction_id: string;
+    comparison_id: string;
+    correction_reason?: string;
+    created_at: string;
+  }>;
+  original_recorded_decision?: string | null;
+  corrected_audited_decision?: string | null;
+  correction_reason?: string | null;
+  correction_timestamp?: string | null;
   created_at: string;
   completed_at?: string | null;
 };

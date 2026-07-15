@@ -13,6 +13,11 @@ const TRANSPORT_STUB = {
       adapter_version: "exact-transport-adapter-v1",
       decision: "transport_improved_semantics_failed",
       selection_reason: "trusted_success_ratio",
+      original_recorded_decision: "adapter_no_improvement",
+      corrected_audited_decision: "transport_improved_semantics_failed",
+      correction_reason:
+        "calculation_bug_fixed_then_recomputed: adapted arm structural_success_count omitted accepted rows",
+      correction_timestamp: "2026-07-15T23:11:28.546228+00:00",
       routerbot_endpoint: "https://atlas-2.tail1a5964.ts.net:10000/v1",
       estimated_total_cost: 0.15,
       models: [
@@ -120,6 +125,14 @@ test.describe("Transport Adaptation panel", () => {
     await expect(page.getByTestId("ta-terminal-decision")).toContainText(
       "transport_improved_semantics_failed",
     );
+    await expect(page.getByTestId("ta-original-decision")).toContainText("adapter_no_improvement");
+    await expect(page.getByTestId("ta-corrected-decision")).toContainText(
+      "transport_improved_semantics_failed",
+    );
+    await expect(page.getByTestId("ta-correction-reason")).toContainText(
+      "calculation_bug_fixed_then_recomputed",
+    );
+    await expect(page.getByTestId("ta-correction-timestamp")).toContainText("2026-07-15");
     await expect(page.getByTestId("ta-authorization-scope")).toContainText("none");
     await expect(page.getByTestId("ta-no-repair-notice")).toContainText("does not repair answers");
     await expect(page.getByTestId("ta-legend-raw")).toBeVisible();

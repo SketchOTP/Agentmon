@@ -113,6 +113,30 @@ export default function TransportAdaptationPanel() {
           <dt>Terminal decision</dt>
           <dd data-testid="ta-terminal-decision">{latest?.decision ?? "—"}</dd>
         </div>
+        {latest?.original_recorded_decision ? (
+          <div>
+            <dt>Original recorded decision</dt>
+            <dd data-testid="ta-original-decision">{latest.original_recorded_decision}</dd>
+          </div>
+        ) : null}
+        {latest?.corrected_audited_decision ? (
+          <div>
+            <dt>Corrected audited decision</dt>
+            <dd data-testid="ta-corrected-decision">{latest.corrected_audited_decision}</dd>
+          </div>
+        ) : null}
+        {latest?.correction_reason ? (
+          <div>
+            <dt>Metric correction</dt>
+            <dd data-testid="ta-correction-reason">{latest.correction_reason}</dd>
+          </div>
+        ) : null}
+        {latest?.correction_timestamp ? (
+          <div>
+            <dt>Correction timestamp</dt>
+            <dd data-testid="ta-correction-timestamp">{latest.correction_timestamp}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>Authorization scope</dt>
           <dd data-testid="ta-authorization-scope">

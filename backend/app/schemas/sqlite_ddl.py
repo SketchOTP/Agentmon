@@ -1016,6 +1016,22 @@ CREATE INDEX IF NOT EXISTS idx_taauth_comparison
     ON transport_adaptation_authorizations(comparison_id);
 """
 
+TRANSPORT_COMPARISON_CORRECTIONS_DDL = """
+CREATE TABLE IF NOT EXISTS transport_comparison_corrections (
+    correction_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    original_metrics_fingerprint TEXT NOT NULL DEFAULT '',
+    corrected_metrics_fingerprint TEXT NOT NULL DEFAULT '',
+    correction_reason TEXT NOT NULL DEFAULT '',
+    source_evidence_fingerprint TEXT NOT NULL DEFAULT '',
+    code_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES transport_adaptation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_tccmp_correction
+    ON transport_comparison_corrections(comparison_id);
+"""
+
 CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL = """
 CREATE TABLE IF NOT EXISTS contract_enforcement_authorizations (
     authorization_id TEXT PRIMARY KEY,
@@ -1084,6 +1100,7 @@ CORE_DDL: tuple[str, ...] = (
     TRANSPORT_ADAPTATION_COMPARISON_TASKS_DDL,
     TRANSPORT_ADAPTATION_COMPARISON_RESULTS_DDL,
     TRANSPORT_ADAPTATION_AUTHORIZATIONS_DDL,
+    TRANSPORT_COMPARISON_CORRECTIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )
