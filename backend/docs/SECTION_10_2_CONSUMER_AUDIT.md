@@ -51,6 +51,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > (provider-native contract enforcement paired comparison).
 > D-099 update: added `app/services/transport_adaptation_comparison_service.py`
 > (three-arm exact transport adaptation comparison + authorization).
+> D-100 update: added `app/services/semantic_framing_comparison_service.py`
+> (three-arm semantic task framing comparison + authorization).
 
 ### Must-include (previously omitted)
 
@@ -82,6 +84,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/routerbot_capability_comparison_service.py` — D-097 RouterBot shadow comparison + remediation authorization (routerbot_* tables, PECE, agents, skills)
 - `app/services/contract_enforcement_comparison_service.py` — D-098 contract enforcement paired comparison + authorization (contract_enforcement_* tables, PECE, agents)
 - `app/services/transport_adaptation_comparison_service.py` — D-099 transport adaptation three-arm comparison + authorization (transport_adaptation_* tables, main_agent_transport_adaptations, PECE, agents)
+- `app/services/semantic_framing_comparison_service.py` — D-100 semantic framing three-arm comparison + authorization (semantic_framing_* tables, PECE, agents)
 - `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
 - `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
 - `app/services/origin_service.py`
@@ -131,6 +134,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
 - `tests/test_adaptive_golden_eval_remediation.py` — D-096 adaptive remediation contract/metrics/wave proofs
 - `tests/test_routerbot_capability_comparison.py` — D-097 RouterBot frontier comparison + fail-safe proofs
+- `tests/test_semantic_framing.py` — D-100 semantic framing comparison acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

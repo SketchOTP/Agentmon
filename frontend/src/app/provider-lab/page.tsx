@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import ContractEnforcementPanel from "@/components/ContractEnforcementPanel";
+import SemanticFramingPanel from "@/components/SemanticFramingPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
   type ProviderLabStatus,
@@ -168,6 +169,10 @@ export default function ProviderLabPage() {
 
           <section className="transport-adaptation-section" data-testid="transport-adaptation-section">
             <TransportAdaptationPanel />
+          </section>
+
+          <section className="semantic-framing-section" data-testid="semantic-framing-section">
+            <SemanticFramingPanel />
           </section>
 
           <section className="capability-history">

@@ -1032,6 +1032,109 @@ CREATE INDEX IF NOT EXISTS idx_tccmp_correction
     ON transport_comparison_corrections(comparison_id);
 """
 
+SEMANTIC_FRAMING_COMPARISONS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_framing_comparisons (
+    comparison_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    policy_version TEXT NOT NULL DEFAULT 'semantic-framing-selection-v1',
+    adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    decision TEXT,
+    selection_reason TEXT NOT NULL DEFAULT '',
+    fixed_route TEXT NOT NULL DEFAULT '',
+    fixed_model TEXT NOT NULL DEFAULT '',
+    selection_fingerprint TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    paired_results_json TEXT NOT NULL DEFAULT '{}',
+    global_config_fingerprint TEXT NOT NULL DEFAULT '',
+    routerbot_endpoint TEXT NOT NULL DEFAULT '',
+    estimated_total_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sfcmp_request
+    ON semantic_framing_comparisons(request_id);
+"""
+
+SEMANTIC_FRAMING_COMPARISON_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_framing_comparison_tasks (
+    comparison_task_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    task_index INTEGER NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    response_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    frozen_inputs_json TEXT NOT NULL DEFAULT '{}',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (comparison_id) REFERENCES semantic_framing_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_sfct_comparison
+    ON semantic_framing_comparison_tasks(comparison_id);
+"""
+
+SEMANTIC_FRAMING_COMPARISON_RESULTS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_framing_comparison_results (
+    result_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    framing_profile_id TEXT NOT NULL DEFAULT '',
+    framing_profile_fingerprint TEXT NOT NULL DEFAULT '',
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    raw_output TEXT NOT NULL DEFAULT '',
+    projected_output_json TEXT NOT NULL DEFAULT '{}',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    validation_outcome TEXT NOT NULL DEFAULT 'pending',
+    adaptation_decision TEXT NOT NULL DEFAULT '',
+    accepted INTEGER NOT NULL DEFAULT 0,
+    envelope_fingerprint TEXT NOT NULL DEFAULT '',
+    projected_fingerprint TEXT NOT NULL DEFAULT '',
+    adaptation_id TEXT NOT NULL DEFAULT '',
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES semantic_framing_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES semantic_framing_comparison_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_sfcr_comparison
+    ON semantic_framing_comparison_results(comparison_id);
+"""
+
+SEMANTIC_FRAMING_AUTHORIZATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_framing_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL DEFAULT '',
+    framing_profile_id TEXT NOT NULL,
+    framing_profile_version TEXT NOT NULL DEFAULT '1',
+    route TEXT NOT NULL,
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    transport_adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    schema_compiler_version TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active',
+    scope TEXT NOT NULL DEFAULT 'golden_eval_remediation_semantic_framing_only',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_tasks INTEGER NOT NULL DEFAULT 24,
+    campaigns_used INTEGER NOT NULL DEFAULT 0,
+    tasks_used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES semantic_framing_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_sfauth_comparison
+    ON semantic_framing_authorizations(comparison_id);
+"""
+
 CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL = """
 CREATE TABLE IF NOT EXISTS contract_enforcement_authorizations (
     authorization_id TEXT PRIMARY KEY,
@@ -1101,6 +1204,10 @@ CORE_DDL: tuple[str, ...] = (
     TRANSPORT_ADAPTATION_COMPARISON_RESULTS_DDL,
     TRANSPORT_ADAPTATION_AUTHORIZATIONS_DDL,
     TRANSPORT_COMPARISON_CORRECTIONS_DDL,
+    SEMANTIC_FRAMING_COMPARISONS_DDL,
+    SEMANTIC_FRAMING_COMPARISON_TASKS_DDL,
+    SEMANTIC_FRAMING_COMPARISON_RESULTS_DDL,
+    SEMANTIC_FRAMING_AUTHORIZATIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

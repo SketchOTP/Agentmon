@@ -1290,6 +1290,76 @@ export function fetchTransportAdaptationComparisons(params?: {
   );
 }
 
+export type SemanticFramingProfile = {
+  profile_id: string;
+  fingerprint: string;
+  allowed_categories: string[];
+};
+
+export type SemanticFramingProfileListResponse = {
+  profiles: SemanticFramingProfile[];
+};
+
+export type SemanticFramingComparisonDetail = {
+  comparison_id: string;
+  request_id: string;
+  suite_id: string;
+  suite_version: string;
+  status: string;
+  policy_version: string;
+  decision?: string | null;
+  selection_reason?: string;
+  fixed_route?: string;
+  fixed_model?: string;
+  adapter_version?: string;
+  routerbot_endpoint?: string;
+  estimated_total_cost?: number;
+  tasks?: Array<{
+    comparison_task_id: string;
+    task_index: number;
+    taxonomy_category: string;
+    variant_id: string;
+    content_fingerprint?: string;
+  }>;
+  metrics?: Record<string, unknown>;
+  paired_results?: Record<string, unknown>;
+  authorization?: {
+    authorization_id: string;
+    comparison_id: string;
+    framing_profile_id: string;
+    route: string;
+    status: string;
+    scope: string;
+    maximum_campaigns: number;
+    maximum_tasks: number;
+    created_at: string;
+    expires_at: string;
+  } | null;
+  authorization_id?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+};
+
+export type SemanticFramingComparisonListResponse = {
+  comparisons: SemanticFramingComparisonDetail[];
+  total: number;
+};
+
+export function fetchSemanticFramingComparisons(params?: {
+  limit?: number;
+}): Promise<SemanticFramingComparisonListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<SemanticFramingComparisonListResponse>(
+    `/api/agent/semantic-framing-comparisons${suffix}`,
+  );
+}
+
+export function fetchSemanticFramingProfiles(): Promise<SemanticFramingProfileListResponse> {
+  return fetchJson<SemanticFramingProfileListResponse>("/api/agent/semantic-framing-profiles");
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

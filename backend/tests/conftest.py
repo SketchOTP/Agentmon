@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import gc
 import json
+import sqlite3
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.config import AppConfig
+from app.db.sqlite import bootstrap_sqlite
 from app.main import create_app
 from app.services.origin_service import ORIGIN_STEPS
 from app.services.post_battle_learning_service import reset_post_battle_cycle_depth
@@ -120,6 +122,14 @@ def client(app_config: AppConfig) -> TestClient:
         test_client.app.state.kuzu_db = None
         del kuzu_conn, kuzu_db
         gc.collect()
+
+
+@pytest.fixture
+def sqlite_conn(tmp_path: Path) -> sqlite3.Connection:
+    db_path = tmp_path / "test.sqlite"
+    connection, _ = bootstrap_sqlite(db_path)
+    yield connection
+    connection.close()
 
 
 def complete_origin(client: TestClient) -> dict:

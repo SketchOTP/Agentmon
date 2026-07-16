@@ -141,6 +141,19 @@ from app.schemas.transport_adaptation import (
 from app.services.transport_adaptation_comparison_service import (
     TransportAdaptationComparisonService,
 )
+from app.schemas.semantic_framing import (
+    SemanticFramingComparisonDetailResponse,
+    SemanticFramingComparisonListResponse,
+    SemanticFramingComparisonRequest,
+    SemanticFramingProfileListResponse,
+    SemanticFramingProfileResponse,
+    SemanticFramingTaskResponse,
+    SemanticFramingAuthorizationResponse,
+)
+from app.services.semantic_framing_comparison_service import (
+    SemanticFramingComparisonService,
+)
+from app.services.main_agent_semantic_framing_service import list_registered_profiles
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
     ContractEnforcementComparisonService,
@@ -1601,3 +1614,108 @@ def list_main_agent_transport_adaptations(
         for r in rows
     ]
     return TransportAdaptationListResponse(adaptations=adaptations, total=len(adaptations))
+
+
+def _semantic_framing_service(request: Request) -> SemanticFramingComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service = request.app.state.provider_service
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    return SemanticFramingComparisonService(sqlite, config, provider_service=provider_service)
+
+
+def _sf_comparison_to_response(payload: dict[str, Any]) -> SemanticFramingComparisonDetailResponse:
+    return SemanticFramingComparisonDetailResponse(
+        comparison_id=str(payload["comparison_id"]),
+        request_id=str(payload["request_id"]),
+        suite_id=str(payload["suite_id"]),
+        suite_version=str(payload["suite_version"]),
+        status=str(payload["status"]),
+        policy_version=str(payload.get("policy_version") or ""),
+        decision=payload.get("decision"),
+        selection_reason=str(payload.get("selection_reason") or ""),
+        fixed_route=str(payload.get("fixed_route") or ""),
+        fixed_model=str(payload.get("fixed_model") or ""),
+        adapter_version=str(payload.get("adapter_version") or "exact-transport-adapter-v1"),
+        routerbot_endpoint=str(payload.get("routerbot_endpoint") or ""),
+        estimated_total_cost=float(payload.get("estimated_total_cost") or 0),
+        tasks=[SemanticFramingTaskResponse(**task) for task in payload.get("tasks") or []],
+        metrics=payload.get("metrics") or {},
+        paired_results=payload.get("paired_results") or {},
+        authorization=(
+            SemanticFramingAuthorizationResponse(**payload["authorization"])
+            if payload.get("authorization")
+            else None
+        ),
+        authorization_id=payload.get("authorization_id"),
+        created_at=str(payload["created_at"]),
+        completed_at=payload.get("completed_at"),
+    )
+
+
+@router.post(
+    "/semantic-framing-comparisons",
+    response_model=SemanticFramingComparisonDetailResponse,
+)
+def create_semantic_framing_comparison(
+    body: SemanticFramingComparisonRequest,
+    request: Request,
+    service: SemanticFramingComparisonService = Depends(_semantic_framing_service),
+) -> SemanticFramingComparisonDetailResponse:
+    """Shadow semantic framing comparison — no XP, learning, or Golden Eval."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.execute_comparison(
+        request_id=body.request_id,
+        suite_id=body.suite_id,
+        suite_version=body.suite_version,
+    )
+    return _sf_comparison_to_response(payload)
+
+
+@router.get(
+    "/semantic-framing-comparisons",
+    response_model=SemanticFramingComparisonListResponse,
+)
+def list_semantic_framing_comparisons(
+    limit: int = 50,
+    service: SemanticFramingComparisonService = Depends(_semantic_framing_service),
+) -> SemanticFramingComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return SemanticFramingComparisonListResponse(
+        comparisons=[_sf_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/semantic-framing-comparisons/{comparison_id}",
+    response_model=SemanticFramingComparisonDetailResponse,
+)
+def get_semantic_framing_comparison(
+    comparison_id: str,
+    service: SemanticFramingComparisonService = Depends(_semantic_framing_service),
+) -> SemanticFramingComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _sf_comparison_to_response(payload)
+
+
+@router.get(
+    "/semantic-framing-profiles",
+    response_model=SemanticFramingProfileListResponse,
+)
+def list_semantic_framing_profiles() -> SemanticFramingProfileListResponse:
+    profiles = [
+        SemanticFramingProfileResponse(
+            profile_id=item["profile_id"],
+            fingerprint=item["fingerprint"],
+            allowed_categories=item.get("allowed_categories") or [],
+        )
+        for item in list_registered_profiles()
+    ]
+    return SemanticFramingProfileListResponse(profiles=profiles)
