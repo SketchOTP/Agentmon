@@ -15,6 +15,7 @@ const SEMANTIC_FRAMING_STUB = {
       selection_reason: "kiss_direct_answerer_equivalent_or_better",
       fixed_route: "review",
       fixed_model: "review",
+      fixed_provider: "codex",
       routerbot_endpoint: "https://atlas-2.tail1a5964.ts.net:10000/v1",
       estimated_total_cost: 0.54,
       tasks: [],
@@ -170,6 +171,7 @@ test.describe("Semantic Framing panel", () => {
     );
     await expect(page.getByTestId("sf-profile-count")).toHaveText("5");
     await expect(page.getByTestId("sf-fixed-model")).toContainText("review");
+    await expect(page.getByTestId("sf-fixed-provider")).toContainText("codex");
     await expect(page.getByTestId("sf-generic-trusted-rate")).toContainText("%");
     await expect(page.getByTestId("sf-direct-trusted-rate")).toContainText("%");
     await expect(page.getByTestId("sf-category-trusted-rate")).toContainText("%");

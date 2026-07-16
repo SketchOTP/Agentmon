@@ -1635,6 +1635,7 @@ def _sf_comparison_to_response(payload: dict[str, Any]) -> SemanticFramingCompar
         selection_reason=str(payload.get("selection_reason") or ""),
         fixed_route=str(payload.get("fixed_route") or ""),
         fixed_model=str(payload.get("fixed_model") or ""),
+        fixed_provider=str(payload.get("fixed_provider") or ""),
         adapter_version=str(payload.get("adapter_version") or "exact-transport-adapter-v1"),
         routerbot_endpoint=str(payload.get("routerbot_endpoint") or ""),
         estimated_total_cost=float(payload.get("estimated_total_cost") or 0),

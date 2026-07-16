@@ -59,6 +59,7 @@ class SemanticFramingComparisonDetailResponse(BaseModel):
     selection_reason: str = ""
     fixed_route: str = ""
     fixed_model: str = ""
+    fixed_provider: str = ""
     adapter_version: str = "exact-transport-adapter-v1"
     routerbot_endpoint: str = ""
     estimated_total_cost: float = 0.0

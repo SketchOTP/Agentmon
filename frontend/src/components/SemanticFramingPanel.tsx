@@ -91,6 +91,10 @@ export default function SemanticFramingPanel() {
           <dd data-testid="sf-fixed-model">{latest?.fixed_model || latest?.fixed_route || "—"}</dd>
         </div>
         <div>
+          <dt>Resolved provider</dt>
+          <dd data-testid="sf-fixed-provider">{latest?.fixed_provider || "—"}</dd>
+        </div>
+        <div>
           <dt>Generic trusted success</dt>
           <dd data-testid="sf-generic-trusted-rate">{pct(generic.trusted_success_ratio as number)}</dd>
         </div>

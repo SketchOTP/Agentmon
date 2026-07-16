@@ -561,6 +561,8 @@ class SemanticFramingComparisonService:
                     "resolved_provider": chat.resolved_provider,
                     "fallback_used": chat.fallback_used,
                     "raw_fingerprint": chat.raw_fingerprint,
+                    "routerbot_meta": chat.routerbot_meta,
+                    "model_identity_source": "routerbot_response_metadata",
                 }, chat.tool_calls
 
             try:
@@ -984,11 +986,31 @@ class SemanticFramingComparisonService:
             "SELECT * FROM semantic_framing_authorizations WHERE comparison_id = ?",
             (comparison_id,),
         ).fetchone()
+        provenance_rows = self._sqlite.execute(
+            """
+            SELECT provenance_json
+            FROM semantic_framing_comparison_results
+            WHERE comparison_id = ?
+            """,
+            (comparison_id,),
+        ).fetchall()
+        resolved_models: set[str] = set()
+        resolved_providers: set[str] = set()
+        for prov_row in provenance_rows:
+            prov = json.loads(prov_row["provenance_json"] or "{}")
+            if prov.get("resolved_model"):
+                resolved_models.add(str(prov["resolved_model"]))
+            if prov.get("resolved_provider"):
+                resolved_providers.add(str(prov["resolved_provider"]))
         payload = dict(row)
         payload["tasks"] = tasks
         payload["metrics"] = json.loads(row["metrics_json"] or "{}")
         payload["paired_results"] = json.loads(row["paired_results_json"] or "{}")
         payload["authorization"] = dict(auth) if auth else None
+        if len(resolved_models) == 1:
+            payload["fixed_model"] = payload.get("fixed_model") or next(iter(resolved_models))
+        if len(resolved_providers) == 1:
+            payload["fixed_provider"] = next(iter(resolved_providers))
         return payload
 
     def list_comparisons(self, *, limit: int = 50) -> tuple[list[dict[str, Any]], int]:

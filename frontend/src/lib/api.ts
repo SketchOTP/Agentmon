@@ -1311,6 +1311,7 @@ export type SemanticFramingComparisonDetail = {
   selection_reason?: string;
   fixed_route?: string;
   fixed_model?: string;
+  fixed_provider?: string;
   adapter_version?: string;
   routerbot_endpoint?: string;
   estimated_total_cost?: number;
