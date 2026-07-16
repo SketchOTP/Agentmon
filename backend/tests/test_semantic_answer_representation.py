@@ -289,7 +289,23 @@ def sar_service(client: TestClient) -> SemanticAnswerRepresentationComparisonSer
     )
 
 
-def _comparison_patches(sar_service: SemanticAnswerRepresentationComparisonService):
+def _comparison_patches(
+    sar_service: SemanticAnswerRepresentationComparisonService,
+    *,
+    typed_raw: str | None = None,
+):
+    def _chat(**kwargs: Any) -> str:
+        if typed_raw is not None:
+            messages = kwargs.get("messages") or []
+            system = messages[0].get("content", "") if messages else ""
+            if (
+                "SemanticAnswerRepresentation" in system
+                or "TYPED REPRESENTATION" in system
+                or "answer_payload" in system
+            ):
+                return typed_raw
+        return _mock_sar_chat(**kwargs)
+
     return (
         patch.object(
             sar_service._routerbot,
@@ -308,6 +324,7 @@ def _comparison_patches(sar_service: SemanticAnswerRepresentationComparisonServi
             "_run_shadow_evaluation",
             return_value={"trusted": True, "classification": "trusted_success", "unsupported_claim_count": 0},
         ),
+        patch.object(sar_service, "_chat_executor", _chat),
     )
 
 
@@ -598,8 +615,8 @@ def test_proof_29_same_route_all_arms_recorded(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-same-route")
     routes = {
         row["route"]
@@ -618,8 +635,8 @@ def test_proof_30_framing_profile_fixed_direct_answerer(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-framing")
     row = client.app.state.sqlite.execute(
         "SELECT framing_profile_id FROM semantic_answer_representation_comparisons WHERE comparison_id = ?",
@@ -645,8 +662,8 @@ def test_proof_32_representation_and_packet_versions_frozen(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-versions")
     row = client.app.state.sqlite.execute(
         "SELECT representation_version, packet_version, renderer_version FROM semantic_answer_representation_comparisons WHERE comparison_id = ?",
@@ -663,8 +680,8 @@ def test_proof_33_two_arms_per_task(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-two-arms")
     arms = client.app.state.sqlite.execute(
         "SELECT DISTINCT arm FROM semantic_answer_representation_comparison_results WHERE comparison_id = ?",
@@ -690,8 +707,8 @@ def test_proof_36_selection_fingerprint_recorded(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-selection-fp")
     row = client.app.state.sqlite.execute(
         "SELECT selection_fingerprint FROM semantic_answer_representation_comparisons WHERE comparison_id = ?",
@@ -734,8 +751,8 @@ def test_proof_39_shadow_evaluation_receives_rendered_answer(
         captured.append(kwargs.get("raw_output", ""))
         return {"trusted": True, "classification": "trusted_success"}
 
-    p1, p2, _ = _comparison_patches(sar_service)
-    with p1, p2, patch.object(sar_service._rb_compare, "_run_shadow_evaluation", side_effect=_capture_shadow):
+    p1, p2, _, p4 = _comparison_patches(sar_service)
+    with p1, p2, p4, patch.object(sar_service._rb_compare, "_run_shadow_evaluation", side_effect=_capture_shadow):
         sar_service.execute_comparison(request_id="sar-shadow-input")
     assert captured
     assert any(c for c in captured if c)
@@ -747,8 +764,8 @@ def test_proof_40_provenance_recorded_on_results(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-provenance")
     row = client.app.state.sqlite.execute(
         "SELECT provenance_json FROM semantic_answer_representation_comparison_results WHERE comparison_id = ? LIMIT 1",
@@ -831,13 +848,17 @@ def test_policy_semantic_representation_validated() -> None:
     typed = {
         **direct,
         "trusted_success_ratio": 0.85,
+        "representation_valid_count": 19,
         "representation_valid_rate": 0.95,
         "evidence_ref_valid_rate": 0.98,
         "unsupported_evidence_ref_rate": 0.0,
+        "render_success_count": 19,
         "render_success_rate": 0.98,
         "appropriate_uncertainty_rate": 0.9,
         "selected_evidence_supported_rate": 0.9,
         "runtime_payload_mutations": 0,
+        "semantically_evaluated_count": 19,
+        "representation_contract_delivered_count": 20,
     }
     decision, _ = evaluate_representation_arms(
         policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
@@ -856,11 +877,15 @@ def test_policy_representation_harmed_truth() -> None:
         "trusted_success_ratio": 0.2,
         "incorrect_claim_count": 3,
         "unsupported_claim_count": 2,
+        "representation_valid_count": 10,
         "representation_valid_rate": 0.5,
         "evidence_ref_valid_rate": 0.5,
         "unsupported_evidence_ref_rate": 0.1,
+        "render_success_count": 10,
         "render_success_rate": 0.5,
         "runtime_payload_mutations": 0,
+        "semantically_evaluated_count": 10,
+        "representation_contract_delivered_count": 20,
     }
     direct = {**metrics, "critical_truth_failures": 0, "trusted_success_ratio": 0.6}
     typed = metrics
@@ -878,11 +903,15 @@ def test_policy_no_representation_effect() -> None:
         "untrusted_count": 0,
         "critical_truth_failures": 0,
         "trusted_success_ratio": 0.55,
+        "representation_valid_count": 10,
         "representation_valid_rate": 0.5,
         "evidence_ref_valid_rate": 0.5,
         "unsupported_evidence_ref_rate": 0.1,
+        "render_success_count": 10,
         "render_success_rate": 0.5,
         "runtime_payload_mutations": 0,
+        "semantically_evaluated_count": 10,
+        "representation_contract_delivered_count": 20,
     }
     decision, reason = evaluate_representation_arms(
         policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
@@ -904,8 +933,8 @@ def test_proof_46_comparison_writes_no_xp(
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
     xp_before = client.app.state.sqlite.execute("SELECT COUNT(*) AS c FROM xp_ledger").fetchone()["c"]
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         sar_service.execute_comparison(request_id="sar-no-xp")
     xp_after = client.app.state.sqlite.execute("SELECT COUNT(*) AS c FROM xp_ledger").fetchone()["c"]
     assert xp_before == xp_after
@@ -920,8 +949,8 @@ def test_proof_47_comparison_writes_no_lessons(
     before = client.app.state.sqlite.execute(
         "SELECT COUNT(*) AS c FROM failure_lessons"
     ).fetchone()["c"]
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         sar_service.execute_comparison(request_id="sar-no-lessons")
     after = client.app.state.sqlite.execute(
         "SELECT COUNT(*) AS c FROM failure_lessons"
@@ -936,8 +965,8 @@ def test_proof_48_comparison_writes_no_skills(
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
     before = client.app.state.sqlite.execute("SELECT COUNT(*) AS c FROM skills").fetchone()["c"]
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         sar_service.execute_comparison(request_id="sar-no-skills")
     after = client.app.state.sqlite.execute("SELECT COUNT(*) AS c FROM skills").fetchone()["c"]
     assert before == after
@@ -952,8 +981,8 @@ def test_proof_49_shadow_only_no_battle_rows(
     before = client.app.state.sqlite.execute(
         "SELECT COUNT(*) AS c FROM tasks WHERE task_type = 'battle'"
     ).fetchone()["c"]
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         sar_service.execute_comparison(request_id="sar-no-battle")
     after = client.app.state.sqlite.execute(
         "SELECT COUNT(*) AS c FROM tasks WHERE task_type = 'battle'"
@@ -968,8 +997,8 @@ def test_proof_50_global_config_fingerprint_unchanged(
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
     before = sar_service._rb_compare.snapshot_global_config()["fingerprint"]
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         result = sar_service.execute_comparison(request_id="sar-config")
     after = sar_service._rb_compare.snapshot_global_config()["fingerprint"]
     assert before == after
@@ -986,8 +1015,8 @@ def test_proof_51_no_authorization_without_validated_decision(
 ) -> None:
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, patch.object(
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p4, patch.object(
         sar_service._rb_compare,
         "_run_shadow_evaluation",
         return_value={"trusted": False, "classification": "untrusted_evaluation"},
@@ -1007,8 +1036,8 @@ def test_proof_52_comparison_writes_no_unknowns(
     complete_origin(client)
     _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
     before = client.app.state.sqlite.execute("SELECT COUNT(*) AS c FROM unknowns").fetchone()["c"]
-    p1, p2, p3 = _comparison_patches(sar_service)
-    with p1, p2, p3:
+    p1, p2, p3, p4 = _comparison_patches(sar_service)
+    with p1, p2, p3, p4:
         sar_service.execute_comparison(request_id="sar-no-unknowns")
     after = client.app.state.sqlite.execute("SELECT COUNT(*) AS c FROM unknowns").fetchone()["c"]
     assert before == after
@@ -1048,3 +1077,333 @@ def test_sar_api_list_schema_and_comparisons(client: TestClient) -> None:
     listed = client.get("/api/agent/semantic-answer-representation-comparisons")
     assert listed.status_code == 200
     assert "comparisons" in listed.json()
+
+
+# --- D-101V delivery audit proofs ---
+
+
+def test_d101v_01_delivery_stages_recorded_separately(
+    sar_service: SemanticAnswerRepresentationComparisonService,
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
+    valid = _valid_sar()
+    p1, p2, p3, p4 = _comparison_patches(
+        sar_service,
+        typed_raw=json.dumps(valid),
+    )
+    with p1, p2, p3, p4:
+        result = sar_service.execute_comparison(request_id="sar-d101v-stages")
+    row = client.app.state.sqlite.execute(
+        """
+        SELECT metrics_json FROM semantic_answer_representation_comparison_results
+        WHERE comparison_id = ? AND arm = 'typed_representation' LIMIT 1
+        """,
+        (result["comparison_id"],),
+    ).fetchone()
+    stages = json.loads(row["metrics_json"])["delivery_stages"]
+    for key in (
+        "task_packet_valid",
+        "representation_contract_present",
+        "representation_contract_compiled",
+        "context_representation_present",
+        "provider_representation_present",
+        "raw_response_preserved",
+        "envelope_validation_executed",
+        "adapter_executed",
+        "representation_parse_executed",
+        "representation_validation_executed",
+        "renderer_executed",
+        "semantic_evaluation_executed",
+    ):
+        assert key in stages
+
+
+def test_d101v_02_valid_bare_representation_adapter_eligible() -> None:
+    from app.services.semantic_answer_representation_comparison_service import (
+        attempt_typed_representation_adaptation,
+        bare_representation_adapter_eligible,
+    )
+
+    packet = _sample_packet()
+    raw = json.dumps(_valid_sar())
+    assert bare_representation_adapter_eligible(raw, packet=packet) is True
+    adapt = attempt_typed_representation_adaptation(raw, packet=packet)
+    assert adapt.decision == "adapted_exact_json"
+    assert adapt.classification == "valid_bare_json_payload"
+    assert adapt.adapted_envelope is not None
+    assert adapt.adapted_envelope["answer_json"]["representation_version"] == "1"
+
+
+def test_d101v_03_adapter_invocation_uses_representation_schema() -> None:
+    from app.services.semantic_answer_representation_comparison_service import (
+        attempt_typed_representation_adaptation,
+    )
+
+    packet = _sample_packet()
+    raw = json.dumps(_valid_sar())
+    adapt = attempt_typed_representation_adaptation(raw, packet=packet)
+    assert adapt.validation_evidence.get("eligibility") == "SemanticAnswerRepresentation@1"
+    assert adapt.validation_evidence.get("adapter_policy_unchanged") is True
+
+
+def test_d101v_04_direct_task_json_not_accepted_as_representation() -> None:
+    from app.services.semantic_answer_representation_comparison_service import (
+        attempt_typed_representation_adaptation,
+        bare_representation_adapter_eligible,
+    )
+
+    packet = _sample_packet()
+    raw = json.dumps({"city": "Paducah"})
+    assert bare_representation_adapter_eligible(raw, packet=packet) is False
+    adapt = attempt_typed_representation_adaptation(raw, packet=packet)
+    assert not adapt.decision.startswith("adapted")
+
+
+def test_d101v_05_plain_final_answer_not_accepted_as_representation() -> None:
+    from app.services.semantic_answer_representation_comparison_service import (
+        bare_representation_adapter_eligible,
+    )
+
+    assert bare_representation_adapter_eligible("Paducah", packet=_sample_packet()) is False
+
+
+def test_d101v_06_partial_envelope_not_repaired() -> None:
+    from app.services.semantic_answer_representation_comparison_service import (
+        attempt_typed_representation_adaptation,
+    )
+
+    raw = json.dumps({"envelope_version": "MainAgentResponseEnvelope@1", "answer_json": _valid_sar()})
+    adapt = attempt_typed_representation_adaptation(raw, packet=_sample_packet())
+    assert not adapt.decision.startswith("adapted")
+
+
+def test_d101v_07_provider_noncompliance_distinct_from_pipeline() -> None:
+    decision, reason = evaluate_representation_arms(
+        policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
+        direct_metrics={"task_count": 20, "trusted_success_ratio": 0.0, "accepted_count": 14},
+        typed_metrics={
+            "task_count": 20,
+            "trusted_success_ratio": 0.0,
+            "representation_valid_count": 0,
+            "representation_valid_rate": 0.0,
+            "render_success_count": 0,
+            "render_success_rate": 0.0,
+            "representation_contract_delivered_count": 20,
+            "semantically_evaluated_count": 0,
+        },
+    )
+    assert decision == "representation_contract_noncompliance"
+    assert reason == "zero_valid_representations"
+
+
+def test_d101v_08_pipeline_distinct_from_semantic_failure() -> None:
+    decision, _ = evaluate_representation_arms(
+        policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
+        direct_metrics={"task_count": 20, "trusted_success_ratio": 0.0, "accepted_count": 10},
+        typed_metrics={
+            "task_count": 20,
+            "trusted_success_ratio": 0.0,
+            "representation_valid_count": 0,
+            "representation_valid_rate": 0.0,
+            "pipeline_defect_count": 3,
+            "representation_contract_delivered_count": 20,
+        },
+    )
+    assert decision == "representation_pipeline_defect"
+
+
+def test_d101v_09_semantic_failure_requires_rendered_answer() -> None:
+    decision, _ = evaluate_representation_arms(
+        policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
+        direct_metrics={"task_count": 20, "trusted_success_ratio": 0.1, "accepted_count": 10},
+        typed_metrics={
+            "task_count": 20,
+            "trusted_success_ratio": 0.1,
+            "representation_valid_count": 18,
+            "representation_valid_rate": 0.9,
+            "evidence_ref_valid_rate": 0.95,
+            "unsupported_evidence_ref_rate": 0.0,
+            "render_success_count": 0,
+            "render_success_rate": 0.0,
+            "semantically_evaluated_count": 0,
+            "representation_contract_delivered_count": 20,
+        },
+    )
+    assert decision != "representation_structurally_valid_semantics_failed"
+    assert decision == "representation_pipeline_defect"
+
+
+def test_d101v_10_all_semantic_paths_requires_both_arm_evidence() -> None:
+    decision, _ = evaluate_representation_arms(
+        policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
+        direct_metrics={
+            "task_count": 20,
+            "trusted_success_ratio": 0.0,
+            "accepted_count": 14,
+            "semantically_evaluated_count": 14,
+        },
+        typed_metrics={
+            "task_count": 20,
+            "trusted_success_ratio": 0.0,
+            "representation_valid_count": 0,
+            "representation_valid_rate": 0.0,
+            "render_success_count": 0,
+            "semantically_evaluated_count": 0,
+            "representation_contract_delivered_count": 20,
+        },
+    )
+    assert decision != "all_semantic_paths_noncompliant"
+    assert decision == "representation_contract_noncompliance"
+
+
+def test_d101v_11_zero_valid_reps_not_semantic_failure() -> None:
+    decision, _ = evaluate_representation_arms(
+        policy=DEFAULT_SEMANTIC_ANSWER_REPRESENTATION_POLICY,
+        direct_metrics={"task_count": 20, "trusted_success_ratio": 0.0},
+        typed_metrics={
+            "task_count": 20,
+            "trusted_success_ratio": 0.0,
+            "representation_valid_count": 0,
+            "representation_valid_rate": 0.0,
+            "appropriate_uncertainty_rate": 1.0,
+            "representation_contract_delivered_count": 20,
+        },
+    )
+    assert decision not in {
+        "representation_structurally_valid_semantics_failed",
+        "representation_improved_uncertainty_semantics_failed",
+        "all_semantic_paths_noncompliant",
+    }
+
+
+def test_d101v_12_zero_denominator_does_not_produce_one(
+    sar_service: SemanticAnswerRepresentationComparisonService,
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
+    invalid = {
+        "representation_version": "SemanticAnswerRepresentation@1",
+        "answer_intent": "not-an-enum",
+        "answer_status": "success",
+        "evidence_refs": ["E1"],
+        "uncertainty_status": "certain",
+        "answer_payload": {"city": "X"},
+    }
+    p1, p2, p3, p4 = _comparison_patches(sar_service, typed_raw=json.dumps(invalid))
+    with p1, p2, p3, p4:
+        result = sar_service.execute_comparison(request_id="sar-d101v-denom")
+    typed = result["metrics"]["typed_representation"]
+    assert typed["uncertainty_accuracy"]["denominator"] == 0
+    assert typed["uncertainty_accuracy"]["rate"] is None
+    assert typed["uncertainty_accuracy"]["applicability"] == "not_applicable_no_valid_representation"
+    assert typed["appropriate_uncertainty_rate"] == 0.0
+
+
+def test_d101v_13_na_applicability_persisted(
+    sar_service: SemanticAnswerRepresentationComparisonService,
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    _insert_route_evidence(client.app.state.sqlite, route=REQUIRED_FIXED_ROUTE)
+    invalid = {
+        "representation_version": "1",
+        "answer_intent": "bogus",
+        "answer_status": "success",
+        "evidence_refs": ["E1"],
+        "uncertainty_status": "certain",
+        "answer_payload": {"mode": "plain_text", "plain_text": "x", "json": None},
+    }
+    p1, p2, p3, p4 = _comparison_patches(sar_service, typed_raw=json.dumps(invalid))
+    with p1, p2, p3, p4:
+        result = sar_service.execute_comparison(request_id="sar-d101v-na")
+    typed = result["metrics"]["typed_representation"]
+    assert typed["render_success"]["applicability"] == "not_applicable_no_valid_representation"
+    assert typed["trusted_semantic_success"]["applicability"] == "not_applicable_no_trusted_evaluation"
+
+
+def test_d101v_14_15_historical_decision_preserved_with_correction(
+    sar_service: SemanticAnswerRepresentationComparisonService,
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    cid = "sarcmp-d101v-hist-preserve"
+    now = "2026-07-16T00:00:00+00:00"
+    client.app.state.sqlite.execute(
+        """
+        INSERT INTO semantic_answer_representation_comparisons (
+            comparison_id, request_id, suite_id, suite_version, status,
+            policy_version, adapter_version, decision, created_at, completed_at
+        ) VALUES (?, 'req', 'semantic-answer-representation-comparison', '1', 'completed',
+                  'semantic-answer-representation-selection-v1', 'exact-transport-adapter-v1',
+                  'all_semantic_paths_noncompliant', ?, ?)
+        """,
+        (cid, now, now),
+    )
+    client.app.state.sqlite.commit()
+    corr_id = sar_service.ensure_decision_correction(
+        comparison_id=cid,
+        original_decision="all_semantic_paths_noncompliant",
+        corrected_decision="representation_contract_noncompliance",
+        correction_reason="zero_valid_typed_representations",
+        correction_classification="terminal_semantics",
+        source_evidence_fingerprint="abc",
+    )
+    assert corr_id.startswith("sarcorr-")
+    payload = sar_service.get_comparison(cid)
+    assert payload is not None
+    assert payload["decision"] == "all_semantic_paths_noncompliant"
+    assert payload["original_recorded_decision"] == "all_semantic_paths_noncompliant"
+    assert payload["corrected_audited_decision"] == "representation_contract_noncompliance"
+    # Correction cannot create authorization
+    assert payload.get("authorization") is None
+    again = sar_service.ensure_decision_correction(
+        comparison_id=cid,
+        original_decision="all_semantic_paths_noncompliant",
+        corrected_decision="representation_contract_noncompliance",
+        correction_reason="zero_valid_typed_representations",
+        correction_classification="terminal_semantics",
+        source_evidence_fingerprint="abc",
+    )
+    assert again == corr_id
+    count = client.app.state.sqlite.execute(
+        "SELECT COUNT(*) AS c FROM semantic_answer_representation_comparison_corrections WHERE comparison_id=?",
+        (cid,),
+    ).fetchone()["c"]
+    assert count == 1
+
+
+def test_d101v_17_no_representation_field_added_or_relaxed() -> None:
+    schema = representation_json_schema()
+    assert schema["additionalProperties"] is False
+    assert set(schema["required"]) == {
+        "representation_version",
+        "answer_intent",
+        "answer_status",
+        "evidence_refs",
+        "uncertainty_status",
+        "answer_payload",
+    }
+
+
+def test_d101v_18_exact_transport_adapter_behavior_unchanged() -> None:
+    from app.services.main_agent_transport_adapter_service import (
+        ADAPTER_VERSION,
+        attempt_exact_transport_adaptation,
+    )
+
+    assert ADAPTER_VERSION == "exact-transport-adapter-v1"
+    # Stock adapter still rejects valid SAR via string-field contract (unchanged policy).
+    from app.services.semantic_answer_representation_comparison_service import (
+        representation_response_contract,
+    )
+
+    raw = json.dumps(_valid_sar())
+    stock = attempt_exact_transport_adaptation(
+        raw,
+        response_contract=representation_response_contract(),
+        scope="semantic_answer_representation_comparison",
+    )
+    assert not stock.decision.startswith("adapted")

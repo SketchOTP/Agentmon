@@ -33,12 +33,48 @@ const SAR_COMPARISON_STUB = {
         typed_representation: {
           task_count: 20,
           trusted_success_ratio: 0.82,
+          representation_valid_count: 19,
           representation_valid_rate: 0.95,
           evidence_ref_valid_rate: 0.98,
           appropriate_uncertainty_rate: 0.88,
           render_success_rate: 0.97,
+          render_success_count: 19,
+          semantically_evaluated_count: 19,
+          native_envelope_accepted_count: 10,
+          adapter_accepted_count: 9,
+          representation_parsed_count: 19,
           unsupported_claim_count: 0,
           critical_truth_failures: 0,
+          representation_valid: {
+            numerator: 19,
+            denominator: 20,
+            rate: 0.95,
+            applicability: "applicable",
+          },
+          render_success: {
+            numerator: 19,
+            denominator: 19,
+            rate: 1.0,
+            applicability: "applicable",
+          },
+          uncertainty_accuracy: {
+            numerator: 17,
+            denominator: 19,
+            rate: 0.88,
+            applicability: "applicable",
+          },
+          trusted_semantic_success: {
+            numerator: 16,
+            denominator: 19,
+            rate: 0.82,
+            applicability: "applicable",
+          },
+          evidence_ref_validity: {
+            numerator: 18,
+            denominator: 19,
+            rate: 0.98,
+            applicability: "applicable",
+          },
         },
       },
       paired_results: {
@@ -163,13 +199,23 @@ test.describe("Semantic Answer Representation panel", () => {
     await expect(page.getByTestId("sar-representation-version")).toContainText("1");
     await expect(page.getByTestId("sar-packet-version")).toContainText("1");
     await expect(page.getByTestId("sar-fixed-provider")).toContainText("codex");
+    await expect(page.getByTestId("sar-typed-executions")).toContainText("20");
+    await expect(page.getByTestId("sar-native-envelope-accepted")).toContainText("10 / 20");
+    await expect(page.getByTestId("sar-adapter-accepted")).toContainText("9 / 20");
+    await expect(page.getByTestId("sar-representation-parsed")).toContainText("19 / 20");
+    await expect(page.getByTestId("sar-semantically-evaluated")).toContainText("19 / 20");
+    await expect(page.getByTestId("sar-layer-delivery")).toBeVisible();
+    await expect(page.getByTestId("sar-layer-validity")).toBeVisible();
+    await expect(page.getByTestId("sar-layer-render")).toBeVisible();
+    await expect(page.getByTestId("sar-layer-evaluation")).toBeVisible();
+    await expect(page.getByTestId("sar-layer-success")).toBeVisible();
     await expect(page.getByTestId("sar-direct-trusted")).toContainText("%");
-    await expect(page.getByTestId("sar-typed-trusted")).toContainText("%");
-    await expect(page.getByTestId("sar-representation-valid-rate")).toContainText("%");
-    await expect(page.getByTestId("sar-evidence-ref-valid")).toContainText("%");
-    await expect(page.getByTestId("sar-uncertainty-accuracy")).toContainText("%");
-    await expect(page.getByTestId("sar-render-success")).toContainText("%");
-    await expect(page.getByTestId("sar-factual-success")).toContainText("%");
+    await expect(page.getByTestId("sar-typed-trusted")).toContainText("/");
+    await expect(page.getByTestId("sar-representation-valid-rate")).toContainText("/");
+    await expect(page.getByTestId("sar-evidence-ref-valid")).toContainText("/");
+    await expect(page.getByTestId("sar-uncertainty-accuracy")).toContainText("/");
+    await expect(page.getByTestId("sar-render-success")).toContainText("/");
+    await expect(page.getByTestId("sar-factual-success")).toContainText("/");
     await expect(page.getByTestId("sar-unsupported-claims")).toContainText("0");
     await expect(page.getByTestId("sar-truth-failures")).toContainText("0");
     await expect(page.getByTestId("sar-terminal-decision")).toContainText(

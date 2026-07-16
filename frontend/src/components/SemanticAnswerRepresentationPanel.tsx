@@ -8,9 +8,40 @@ import {
   fetchSemanticAnswerRepresentationSchema,
 } from "@/lib/api";
 
-function pct(value: number | undefined | null): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return "—";
-  return `${Math.round(value * 100)}%`;
+type RateLike = {
+  numerator?: number;
+  denominator?: number;
+  rate?: number | null;
+  applicability?: string;
+};
+
+function asRate(value: unknown): RateLike | null {
+  if (value && typeof value === "object" && "denominator" in (value as object)) {
+    return value as RateLike;
+  }
+  return null;
+}
+
+function formatRate(
+  rateObj: RateLike | null,
+  legacyRate: number | undefined | null,
+  naLabel: string,
+): string {
+  if (rateObj) {
+    if (rateObj.applicability && rateObj.applicability !== "applicable") {
+      return `N/A — ${naLabel}`;
+    }
+    const numer = rateObj.numerator ?? 0;
+    const denom = rateObj.denominator ?? 0;
+    if (denom <= 0 || rateObj.rate === null || rateObj.rate === undefined) {
+      return `N/A — ${naLabel}`;
+    }
+    return `${numer} / ${denom} (${Math.round(rateObj.rate * 100)}%)`;
+  }
+  if (legacyRate === undefined || legacyRate === null || Number.isNaN(legacyRate)) {
+    return "—";
+  }
+  return `${Math.round(legacyRate * 100)}%`;
 }
 
 function armMetrics(
@@ -19,6 +50,10 @@ function armMetrics(
 ): Record<string, unknown> {
   const bucket = metrics?.[arm];
   return (bucket as Record<string, unknown> | undefined) ?? {};
+}
+
+function countOrZero(value: unknown): number {
+  return typeof value === "number" ? value : 0;
 }
 
 export default function SemanticAnswerRepresentationPanel() {
@@ -59,6 +94,12 @@ export default function SemanticAnswerRepresentationPanel() {
   const paired = latest?.paired_results ?? {};
   const outcomes = (paired.outcomes as Record<string, number> | undefined) ?? {};
   const winRates = (paired.win_rates as Record<string, number> | undefined) ?? {};
+  const typedCount = countOrZero(typed.task_count);
+  const displayDecision =
+    latest?.corrected_audited_decision ??
+    latest?.audited_decision ??
+    latest?.decision ??
+    "—";
 
   return (
     <article className="provider-card" data-testid="semantic-answer-representation-panel">
@@ -98,36 +139,102 @@ export default function SemanticAnswerRepresentationPanel() {
           <dd data-testid="sar-fixed-provider">{latest?.fixed_provider || "—"}</dd>
         </div>
         <div>
-          <dt>Direct trusted success</dt>
-          <dd data-testid="sar-direct-trusted">{pct(direct.trusted_success_ratio as number)}</dd>
+          <dt>Typed executions</dt>
+          <dd data-testid="sar-typed-executions">{typedCount || "—"}</dd>
         </div>
         <div>
-          <dt>Typed trusted success</dt>
-          <dd data-testid="sar-typed-trusted">{pct(typed.trusted_success_ratio as number)}</dd>
-        </div>
-        <div>
-          <dt>Representation valid rate</dt>
-          <dd data-testid="sar-representation-valid-rate">
-            {pct(typed.representation_valid_rate as number)}
+          <dt>Native envelope accepted</dt>
+          <dd data-testid="sar-native-envelope-accepted">
+            {countOrZero(typed.native_envelope_accepted_count)} / {typedCount || 0}
           </dd>
         </div>
         <div>
-          <dt>Evidence ref valid rate</dt>
-          <dd data-testid="sar-evidence-ref-valid">{pct(typed.evidence_ref_valid_rate as number)}</dd>
+          <dt>Adapter accepted</dt>
+          <dd data-testid="sar-adapter-accepted">
+            {countOrZero(typed.adapter_accepted_count)} / {typedCount || 0}
+          </dd>
+        </div>
+        <div>
+          <dt>Representation parsed</dt>
+          <dd data-testid="sar-representation-parsed">
+            {countOrZero(typed.representation_parsed_count)} / {typedCount || 0}
+          </dd>
+        </div>
+        <div>
+          <dt>Representation valid</dt>
+          <dd data-testid="sar-representation-valid-rate">
+            {formatRate(
+              asRate(typed.representation_valid),
+              typed.representation_valid_rate as number,
+              "no valid representations",
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Rendered</dt>
+          <dd data-testid="sar-render-success">
+            {formatRate(
+              asRate(typed.render_success),
+              typed.render_success_rate as number,
+              "no valid representations",
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Semantically evaluated</dt>
+          <dd data-testid="sar-semantically-evaluated">
+            {countOrZero(typed.semantically_evaluated_count)} / {typedCount || 0}
+          </dd>
+        </div>
+        <div>
+          <dt>Trusted successful</dt>
+          <dd data-testid="sar-typed-trusted">
+            {formatRate(
+              asRate(typed.trusted_semantic_success),
+              typed.trusted_success_ratio as number,
+              "no trusted evaluation",
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Direct trusted success</dt>
+          <dd data-testid="sar-direct-trusted">
+            {formatRate(
+              asRate(direct.trusted_semantic_success),
+              direct.trusted_success_ratio as number,
+              "no trusted evaluation",
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Evidence ref validity</dt>
+          <dd data-testid="sar-evidence-ref-valid">
+            {formatRate(
+              asRate(typed.evidence_ref_validity),
+              typed.evidence_ref_valid_rate as number,
+              "no valid representations",
+            )}
+          </dd>
         </div>
         <div>
           <dt>Uncertainty accuracy</dt>
           <dd data-testid="sar-uncertainty-accuracy">
-            {pct(typed.appropriate_uncertainty_rate as number)}
+            {formatRate(
+              asRate(typed.uncertainty_accuracy),
+              typed.appropriate_uncertainty_rate as number,
+              "no valid representations",
+            )}
           </dd>
         </div>
         <div>
-          <dt>Render success rate</dt>
-          <dd data-testid="sar-render-success">{pct(typed.render_success_rate as number)}</dd>
-        </div>
-        <div>
           <dt>Factual trusted success</dt>
-          <dd data-testid="sar-factual-success">{pct(typed.trusted_success_ratio as number)}</dd>
+          <dd data-testid="sar-factual-success">
+            {formatRate(
+              asRate(typed.trusted_semantic_success),
+              typed.trusted_success_ratio as number,
+              "no trusted evaluation",
+            )}
+          </dd>
         </div>
         <div>
           <dt>Unsupported claims (typed)</dt>
@@ -138,8 +245,14 @@ export default function SemanticAnswerRepresentationPanel() {
           <dd data-testid="sar-truth-failures">{String(typed.critical_truth_failures ?? "—")}</dd>
         </div>
         <div>
+          <dt>Original decision</dt>
+          <dd data-testid="sar-original-decision">
+            {latest?.original_recorded_decision ?? latest?.decision ?? "—"}
+          </dd>
+        </div>
+        <div>
           <dt>Terminal decision</dt>
-          <dd data-testid="sar-terminal-decision">{latest?.decision ?? "—"}</dd>
+          <dd data-testid="sar-terminal-decision">{displayDecision}</dd>
         </div>
         <div>
           <dt>Authorization scope</dt>
@@ -149,18 +262,34 @@ export default function SemanticAnswerRepresentationPanel() {
         </div>
       </dl>
 
+      <div className="summary-subsection" data-testid="sar-layer-metrics">
+        <h3>Layer distinctions</h3>
+        <ul>
+          <li data-testid="sar-layer-delivery">Representation delivery (contract → provider)</li>
+          <li data-testid="sar-layer-validity">Representation validity (schema + evidence refs)</li>
+          <li data-testid="sar-layer-render">Render success (deterministic projection)</li>
+          <li data-testid="sar-layer-evaluation">Semantic evaluation (Task Evaluator / Truth Auditor)</li>
+          <li data-testid="sar-layer-success">Semantic success (trusted task outcome)</li>
+        </ul>
+      </div>
+
       <div className="summary-subsection" data-testid="sar-paired-results">
         <h3>Paired outcomes</h3>
         <ul>
           <li>Direct wins: {outcomes.direct_answer_win ?? "—"}</li>
           <li>Typed wins: {outcomes.semantic_representation_win ?? "—"}</li>
           <li>Ties: {outcomes.tie ?? "—"}</li>
-          <li>Typed win rate: {pct(winRates.semantic_representation)}</li>
+          <li>
+            Typed win rate:{" "}
+            {winRates.semantic_representation === undefined
+              ? "—"
+              : `${Math.round(winRates.semantic_representation * 100)}%`}
+          </li>
         </ul>
       </div>
 
       <div className="summary-subsection" data-testid="sar-artifact-distinctions">
-        <h3>Layer distinctions</h3>
+        <h3>Artifact notes</h3>
         <ul>
           <li data-testid="sar-distinction-evidence">
             Evidence refs cite packet items; they do not invent answer content.

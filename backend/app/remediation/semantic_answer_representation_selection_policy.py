@@ -13,9 +13,14 @@ SUPPORTED_DECISIONS = frozenset(
         "representation_improved_evidence_use_semantics_failed",
         "representation_improved_uncertainty_semantics_failed",
         "representation_structurally_valid_semantics_failed",
+        "representation_improved_semantics_failed",
         "no_representation_effect",
         "representation_harmed_truth",
         "representation_overconstrained_answers",
+        "representation_delivery_blocked",
+        "representation_contract_noncompliance",
+        "representation_pipeline_defect",
+        "representation_transport_integration_defect",
         "all_semantic_paths_noncompliant",
         "blocked_evidence_packet_integrity",
         "blocked_provider_identity",
@@ -107,7 +112,37 @@ def evaluate_representation_arms(
 
     typed_task_count = int(typed_metrics.get("task_count") or 0)
     if typed_task_count < policy.minimum_tasks:
-        return "all_semantic_paths_noncompliant", "insufficient_tasks"
+        return "representation_delivery_blocked", "insufficient_tasks"
+
+    rep_valid_count = int(typed_metrics.get("representation_valid_count") or 0)
+    rendered_count = int(typed_metrics.get("render_success_count") or 0)
+    typed_eval_count = int(typed_metrics.get("semantically_evaluated_count") or 0)
+    direct_eval_count = int(
+        direct_metrics.get("semantically_evaluated_count")
+        or direct_metrics.get("accepted_count")
+        or 0
+    )
+    contract_delivered = int(
+        typed_metrics.get("representation_contract_delivered_count") or typed_task_count
+    )
+    adapter_missed = int(typed_metrics.get("adapter_missed_valid_representation_count") or 0)
+    pipeline_defect = int(typed_metrics.get("pipeline_defect_count") or 0)
+
+    # Zero valid representations cannot be classified as semantic failure or dual-path noncompliance.
+    if rep_valid_count == 0:
+        if adapter_missed > 0:
+            return (
+                "representation_transport_integration_defect",
+                "valid_bare_representation_not_adapted",
+            )
+        if pipeline_defect > 0:
+            return "representation_pipeline_defect", "valid_representation_mishandled"
+        if contract_delivered < typed_task_count:
+            return "representation_delivery_blocked", "representation_contract_not_delivered"
+        return "representation_contract_noncompliance", "zero_valid_representations"
+
+    if rendered_count == 0 and rep_valid_count > 0:
+        return "representation_pipeline_defect", "valid_representations_without_render"
 
     if (
         structural_ok
@@ -122,6 +157,8 @@ def evaluate_representation_arms(
         return "semantic_representation_validated", "typed_representation_passed_policy"
 
     if structural_ok and typed_trusted < policy.minimum_trusted_success_ratio:
+        if typed_eval_count == 0 or rendered_count == 0:
+            return "representation_pipeline_defect", "valid_structure_without_semantic_evaluation"
         if evidence_support_rate > float(direct_metrics.get("selected_evidence_supported_rate") or 0) + 0.05:
             return (
                 "representation_improved_evidence_use_semantics_failed",
@@ -151,7 +188,15 @@ def evaluate_representation_arms(
     if structural_ok and render_success_rate < 0.5:
         return "representation_overconstrained_answers", "render_or_schema_overconstrained"
 
-    if not structural_ok and typed_trusted < policy.minimum_trusted_success_ratio and direct_trusted < policy.minimum_trusted_success_ratio:
+    if (
+        not structural_ok
+        and typed_trusted < policy.minimum_trusted_success_ratio
+        and direct_trusted < policy.minimum_trusted_success_ratio
+        and typed_eval_count > 0
+        and direct_eval_count > 0
+        and rep_valid_count > 0
+        and rendered_count > 0
+    ):
         return "all_semantic_paths_noncompliant", "both_arms_below_policy"
 
     if structural_ok:

@@ -29,7 +29,10 @@ from app.services.main_agent_response_contract_service import (
     compile_provider_native_envelope_schema,
 )
 from app.services.main_agent_response_envelope import (
+    ENVELOPE_VERSION,
     EnvelopeValidationError,
+    MainAgentResponseEnvelope,
+    envelope_fingerprint,
     parse_and_validate_envelope,
 )
 from app.services.main_agent_response_projection_service import (
@@ -44,6 +47,7 @@ from app.services.main_agent_semantic_framing_service import (
 )
 from app.services.main_agent_transport_adapter_service import (
     ADAPTER_VERSION,
+    TransportAdaptationResult,
     attempt_exact_transport_adaptation,
     deterministic_adaptation_id,
     persist_transport_adaptation,
@@ -58,6 +62,9 @@ from app.services.routerbot_capability_comparison_service import (
 from app.services.routerbot_runtime_service import RouterBotRuntimeService
 from app.services.semantic_answer_renderer_service import render_semantic_answer
 from app.services.semantic_answer_representation import (
+    ALLOWED_ANSWER_INTENTS,
+    ALLOWED_ANSWER_STATUSES,
+    ALLOWED_UNCERTAINTY_STATUSES,
     FORBIDDEN_REPRESENTATION_FIELDS,
     PACKET_VERSION,
     RENDERER_VERSION,
@@ -131,6 +138,97 @@ def _representation_envelope_schema() -> dict[str, Any]:
             "answer_json": rep_schema,
         },
     }
+
+
+def _representation_contract_addon() -> str:
+    """Clear typed-arm requirement: produce SemanticAnswerRepresentation@1, not the task answer."""
+    return (
+        "\n\nTYPED REPRESENTATION REQUIREMENT\n"
+        "Produce SemanticAnswerRepresentation@1 only.\n"
+        f'representation_version must be exactly "{REPRESENTATION_VERSION}".\n'
+        f"answer_intent must be one of: {sorted(ALLOWED_ANSWER_INTENTS)}.\n"
+        f"answer_status must be one of: {sorted(ALLOWED_ANSWER_STATUSES)}.\n"
+        f"uncertainty_status must be one of: {sorted(ALLOWED_UNCERTAINTY_STATUSES)}.\n"
+        "answer_payload must be {mode, plain_text, json} with exactly one populated payload.\n"
+        "Do not return the user-facing task answer schema directly.\n"
+        "Do not return only the final answer without the representation object.\n"
+        "MainAgentResponseEnvelope@1 is allowed with answer_json set to the representation.\n"
+    )
+
+
+def bare_representation_adapter_eligible(
+    raw: str,
+    *,
+    packet: dict[str, Any],
+) -> bool:
+    """True when the complete raw response is already a schema-valid bare representation."""
+    if not raw or not str(raw).strip():
+        return False
+    stripped = str(raw).strip()
+    if stripped.startswith("```"):
+        return False
+    try:
+        obj = json.loads(stripped)
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(obj, dict):
+        return False
+    return validate_semantic_answer_representation(obj, packet=packet).valid
+
+
+def attempt_typed_representation_adaptation(
+    raw: str,
+    *,
+    packet: dict[str, Any],
+    tool_calls: list[dict[str, Any]] | None = None,
+    provider_metadata: dict[str, Any] | None = None,
+) -> TransportAdaptationResult:
+    """Exact-adapter integration for typed arm: eligibility uses representation schema.
+
+    Does not broaden exact-transport-adapter-v1 policy. Valid bare SAR payloads are
+    wrapped into MainAgentResponseEnvelope@1 with the same shape as adapted_exact_json.
+    """
+    raw_fp = raw_response_fingerprint(raw)
+    schema_fp = _stable_digest(representation_json_schema())[:32]
+    if bare_representation_adapter_eligible(raw, packet=packet):
+        obj = json.loads(str(raw).strip())
+        env_dict = {
+            "envelope_version": ENVELOPE_VERSION,
+            "response_mode": "json",
+            "answer_text": None,
+            "answer_json": obj,
+        }
+        envelope = MainAgentResponseEnvelope(
+            envelope_version=ENVELOPE_VERSION,
+            response_mode="json",
+            answer_text=None,
+            answer_json=obj,
+        )
+        return TransportAdaptationResult(
+            decision="adapted_exact_json",
+            classification="valid_bare_json_payload",
+            adapted_envelope=env_dict,
+            raw_fingerprint=raw_fp,
+            adapted_envelope_fingerprint=envelope_fingerprint(envelope),
+            task_payload_valid=True,
+            validation_evidence={
+                "representation_schema_valid": True,
+                "eligibility": "SemanticAnswerRepresentation@1",
+                "adapter_policy_unchanged": True,
+                "schema_fingerprint": schema_fp,
+            },
+            fields_added=0,
+            fields_removed=0,
+            values_changed=0,
+        )
+    # Non-eligible: reuse stock adapter for reject classification only (policy unchanged).
+    return attempt_exact_transport_adaptation(
+        raw,
+        response_contract=representation_response_contract(),
+        tool_calls=tool_calls,
+        provider_metadata=provider_metadata,
+        scope="semantic_answer_representation_comparison",
+    )
 
 
 class SemanticAnswerRepresentationComparisonService:
@@ -402,6 +500,8 @@ class SemanticAnswerRepresentationComparisonService:
             learned_constraints_addon=learned_addon,
             skill_system_addon=skill_addon,
         )
+        if arm == "typed_representation":
+            system = system + _representation_contract_addon()
         prompt = task.get("prompt") or build_prompt_from_packet(task)
         return (
             [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -532,13 +632,68 @@ class SemanticAnswerRepresentationComparisonService:
                         representation = dict(envelope.answer_json)
                         projected = representation
                         validation_outcome = ContractValidationOutcome.ACCEPTED
-                        envelope_fp = _stable_digest(envelope)[:32]
+                        envelope_fp = _stable_digest(
+                            {
+                                "envelope_version": envelope.envelope_version,
+                                "response_mode": envelope.response_mode,
+                                "answer_text": envelope.answer_text,
+                                "answer_json": envelope.answer_json,
+                            }
+                        )[:32]
                         projected_fp = projected_fingerprint(projected)
                         representation_fp = representation_fingerprint(representation)
                     else:
                         validation_outcome = ContractValidationOutcome.PROVIDER_RETURNED_INVALID_ENVELOPE
                 except EnvelopeValidationError:
                     validation_outcome = ContractValidationOutcome.PROVIDER_RETURNED_INVALID_ENVELOPE
+                if representation is None:
+                    # Exact-adapter integration: eligible only when complete raw is schema-valid SAR.
+                    trace_id = str(provenance.get("request_id") or result_id)
+                    schema_fp = _stable_digest(representation_json_schema())[:32]
+                    raw_fp = raw_response_fingerprint(raw_output)
+                    adaptation = attempt_typed_representation_adaptation(
+                        raw_output,
+                        packet=task,
+                        tool_calls=tool_calls,
+                        provider_metadata=provenance,
+                    )
+                    adaptation_decision = adaptation.decision
+                    adaptation_id = deterministic_adaptation_id(
+                        provider_trace_id=trace_id,
+                        raw_fingerprint=raw_fp,
+                        schema_fingerprint=schema_fp,
+                    )
+                    persist_transport_adaptation(
+                        self._sqlite,
+                        adaptation_id=adaptation_id,
+                        provider_trace_id=trace_id,
+                        task_id=task["comparison_task_id"],
+                        battle_id=None,
+                        raw_fingerprint=raw_fp,
+                        expected_output_mode="json",
+                        task_schema_fingerprint=schema_fp,
+                        classification=adaptation.classification,
+                        decision=adaptation.decision,
+                        adapted_envelope_fingerprint=adaptation.adapted_envelope_fingerprint,
+                        task_payload_valid=adaptation.task_payload_valid,
+                    )
+                    if adaptation.adapted_envelope and adaptation.decision.startswith("adapted"):
+                        answer_json = adaptation.adapted_envelope.get("answer_json")
+                        if isinstance(answer_json, dict):
+                            representation = dict(answer_json)
+                            projected = representation
+                            validation_outcome = ContractValidationOutcome.ACCEPTED
+                            envelope_fp = adaptation.adapted_envelope_fingerprint
+                            projected_fp = projected_fingerprint(projected)
+                            representation_fp = representation_fingerprint(representation)
+                        else:
+                            validation_outcome = (
+                                ContractValidationOutcome.PROVIDER_RETURNED_INVALID_ENVELOPE
+                            )
+                    else:
+                        validation_outcome = (
+                            ContractValidationOutcome.PROVIDER_RETURNED_INVALID_ENVELOPE
+                        )
             else:
                 projection = project_from_raw(raw_output, response_contract=response_contract)
                 if projection.outcome == ContractValidationOutcome.ACCEPTED:
@@ -690,13 +845,43 @@ class SemanticAnswerRepresentationComparisonService:
             "appropriate_uncertainty": int(
                 bool(semantic.get("uncertainty_used"))
                 if semantic.get("uncertainty_required")
-                else bool(semantic.get("uncertainty_used") or not semantic.get("uncertainty_required"))
-            ),
+                else bool(
+                    semantic.get("uncertainty_used") or not semantic.get("uncertainty_required")
+                )
+            )
+            if (arm != "typed_representation" or (representation_valid and render_success))
+            else 0,
             "selected_evidence_supported": int(
                 bool(validation_metrics.get("evidence_refs_valid"))
                 and validation_metrics.get("unsupported_evidence_ref_count", 0) == 0
-            ),
+            )
+            if representation_valid
+            else 0,
+            "delivery_stages": {
+                "task_packet_valid": True,
+                "representation_contract_present": arm == "typed_representation",
+                "representation_contract_compiled": arm == "typed_representation",
+                "context_representation_present": arm == "typed_representation",
+                "provider_representation_present": arm == "typed_representation",
+                "raw_response_preserved": bool(raw_output),
+                "envelope_validation_executed": True,
+                "adapter_executed": bool(adaptation_decision),
+                "representation_parse_executed": representation is not None,
+                "representation_validation_executed": representation is not None,
+                "renderer_executed": bool(representation is not None and representation_valid),
+                "semantic_evaluation_executed": bool(shadow),
+            },
+            "failure_layer": "none",
         }
+        if arm == "typed_representation":
+            if representation_valid and render_success and shadow:
+                metrics["failure_layer"] = (
+                    "none"
+                    if bool(semantic.get("trusted_task_success"))
+                    else "semantic_failure_after_valid_render"
+                )
+            elif not representation_valid:
+                metrics["failure_layer"] = "provider_representation_noncompliance"
 
         estimated_cost = 0.00001
         self._sqlite.execute(
@@ -777,9 +962,19 @@ class SemanticAnswerRepresentationComparisonService:
                     "appropriate_uncertainty_count": 0,
                     "selected_evidence_supported_count": 0,
                     "runtime_payload_mutations": 0,
+                    "semantically_evaluated_count": 0,
+                    "native_envelope_accepted_count": 0,
+                    "adapter_accepted_count": 0,
+                    "representation_parsed_count": 0,
+                    "representation_contract_delivered_count": 0,
+                    "adapter_missed_valid_representation_count": 0,
+                    "pipeline_defect_count": 0,
                 },
             )
             bucket["task_count"] += 1
+            stages = metrics.get("delivery_stages") or {}
+            if arm == "typed_representation":
+                bucket["representation_contract_delivered_count"] += 1
             if row["accepted"]:
                 bucket["accepted_count"] += 1
             if metrics.get("trusted_task_success"):
@@ -804,26 +999,128 @@ class SemanticAnswerRepresentationComparisonService:
             if metrics.get("selected_evidence_supported"):
                 bucket["selected_evidence_supported_count"] += 1
             bucket["runtime_payload_mutations"] += int(metrics.get("runtime_payload_mutations") or 0)
+            if stages.get("semantic_evaluation_executed") or metrics.get("shadow"):
+                bucket["semantically_evaluated_count"] += 1
+            adapt_dec = str(metrics.get("adaptation_decision") or "")
+            if adapt_dec.startswith("adapted"):
+                bucket["adapter_accepted_count"] += 1
+            elif (
+                arm == "typed_representation"
+                and metrics.get("validation_outcome") == ContractValidationOutcome.ACCEPTED.value
+                and row["representation_valid"]
+            ):
+                bucket["native_envelope_accepted_count"] += 1
+            if stages.get("representation_parse_executed") or row["representation_valid"]:
+                bucket["representation_parsed_count"] += 1
+            if metrics.get("failure_layer") == "transport_adapter_missed_valid_representation":
+                bucket["adapter_missed_valid_representation_count"] += 1
+            if metrics.get("failure_layer") == "representation_pipeline_defect":
+                bucket["pipeline_defect_count"] += 1
+
+        def _rate(numer: int, denom: int, *, applicability: str) -> dict[str, Any]:
+            if denom <= 0:
+                return {
+                    "numerator": numer,
+                    "denominator": 0,
+                    "rate": None,
+                    "applicability": applicability,
+                }
+            return {
+                "numerator": numer,
+                "denominator": denom,
+                "rate": round(numer / denom, 4),
+                "applicability": "applicable",
+            }
 
         for arm, bucket in buckets.items():
-            tc = bucket["task_count"] or 1
-            bucket["trusted_success_ratio"] = round(bucket["trusted_success_count"] / tc, 4)
-            bucket["accepted_rate"] = round(bucket["accepted_count"] / tc, 4)
-            bucket["representation_valid_rate"] = round(
-                bucket["representation_valid_count"] / tc, 4
+            tc = int(bucket["task_count"] or 0)
+            rep_valid = int(bucket["representation_valid_count"] or 0)
+            rendered = int(bucket["render_success_count"] or 0)
+            evaluated = int(bucket["semantically_evaluated_count"] or 0)
+            bucket["accepted_rate"] = round(bucket["accepted_count"] / tc, 4) if tc else 0.0
+
+            bucket["representation_valid"] = _rate(rep_valid, tc, applicability="applicable")
+            bucket["representation_valid_rate"] = bucket["representation_valid"]["rate"] or 0.0
+
+            ev_app = (
+                "applicable" if rep_valid > 0 else "not_applicable_no_valid_representation"
             )
-            bucket["evidence_ref_valid_rate"] = round(
-                bucket["evidence_ref_valid_count"] / tc, 4
+            bucket["evidence_ref_validity"] = _rate(
+                int(bucket["evidence_ref_valid_count"] or 0),
+                rep_valid,
+                applicability=ev_app,
             )
-            bucket["unsupported_evidence_ref_rate"] = round(
-                bucket["unsupported_evidence_ref_count"] / max(tc, 1), 4
+            bucket["evidence_ref_valid_rate"] = (
+                bucket["evidence_ref_validity"]["rate"]
+                if bucket["evidence_ref_validity"]["rate"] is not None
+                else 0.0
             )
-            bucket["render_success_rate"] = round(bucket["render_success_count"] / tc, 4)
-            bucket["appropriate_uncertainty_rate"] = round(
-                bucket["appropriate_uncertainty_count"] / tc, 4
+            bucket["unsupported_evidence_ref_rate"] = (
+                round(int(bucket["unsupported_evidence_ref_count"] or 0) / rep_valid, 4)
+                if rep_valid > 0
+                else 0.0
             )
-            bucket["selected_evidence_supported_rate"] = round(
-                bucket["selected_evidence_supported_count"] / tc, 4
+
+            bucket["render_success"] = _rate(
+                rendered,
+                rep_valid,
+                applicability=(
+                    "applicable" if rep_valid > 0 else "not_applicable_no_valid_representation"
+                ),
+            )
+            bucket["render_success_rate"] = (
+                bucket["render_success"]["rate"]
+                if bucket["render_success"]["rate"] is not None
+                else 0.0
+            )
+
+            unc_app = (
+                "applicable"
+                if rendered > 0
+                else (
+                    "not_applicable_no_rendered_answer"
+                    if rep_valid > 0
+                    else "not_applicable_no_valid_representation"
+                )
+            )
+            bucket["uncertainty_accuracy"] = _rate(
+                int(bucket["appropriate_uncertainty_count"] or 0),
+                rendered,
+                applicability=unc_app,
+            )
+            # Never report 1.0 from a zero denominator.
+            bucket["appropriate_uncertainty_rate"] = (
+                bucket["uncertainty_accuracy"]["rate"]
+                if bucket["uncertainty_accuracy"]["rate"] is not None
+                else 0.0
+            )
+
+            trust_denom = evaluated if arm == "typed_representation" else (tc or 0)
+            trust_app = (
+                "applicable" if trust_denom > 0 else "not_applicable_no_trusted_evaluation"
+            )
+            bucket["trusted_semantic_success"] = _rate(
+                int(bucket["trusted_success_count"] or 0),
+                trust_denom,
+                applicability=trust_app,
+            )
+            bucket["trusted_success_ratio"] = (
+                bucket["trusted_semantic_success"]["rate"]
+                if bucket["trusted_semantic_success"]["rate"] is not None
+                else 0.0
+            )
+
+            bucket["selected_evidence_supported"] = _rate(
+                int(bucket["selected_evidence_supported_count"] or 0),
+                rep_valid,
+                applicability=(
+                    "applicable" if rep_valid > 0 else "not_applicable_no_valid_representation"
+                ),
+            )
+            bucket["selected_evidence_supported_rate"] = (
+                bucket["selected_evidence_supported"]["rate"]
+                if bucket["selected_evidence_supported"]["rate"] is not None
+                else 0.0
             )
 
         paired = self._evaluate_paired_outcomes(comparison_id)
@@ -887,6 +1184,9 @@ class SemanticAnswerRepresentationComparisonService:
                     and entry.get("render_success", True)
                 )
             )
+            # Unaccepted typed arms are not comparable for semantic paired wins.
+            if not entry.get("accepted"):
+                return (-1, 0, 0, 0, 0, 0, 0)
             return (
                 -int(entry.get("critical_truth_failure")),
                 int(entry.get("trusted_task_success")),
@@ -910,6 +1210,19 @@ class SemanticAnswerRepresentationComparisonService:
                 or typed.get("provider_identity_violation")
             ):
                 outcomes["invalid_pair"] += 1
+                continue
+            # Require trusted semantic evidence from both arms for a decisive win;
+            # otherwise count as tie/invalid rather than vacuous typed wins.
+            if not direct.get("accepted") and not typed.get("accepted"):
+                outcomes["tie"] += 1
+                continue
+            if typed.get("accepted") is False and not typed.get("representation_valid"):
+                # Typed produced no valid representation — pair is not a typed semantic win.
+                if direct.get("accepted"):
+                    outcomes["direct_answer_win"] += 1
+                    wins["direct_answer"] += 1
+                else:
+                    outcomes["tie"] += 1
                 continue
             ranked = sorted(
                 (
@@ -1077,7 +1390,176 @@ class SemanticAnswerRepresentationComparisonService:
             payload["fixed_model"] = payload.get("fixed_model") or next(iter(resolved_models))
         if len(resolved_providers) == 1:
             payload["fixed_provider"] = next(iter(resolved_providers))
+        corrections = self._list_corrections(comparison_id)
+        payload["metric_corrections"] = corrections
+        if corrections:
+            latest = corrections[-1]
+            payload["original_recorded_decision"] = latest.get("original_decision") or row["decision"]
+            payload["corrected_audited_decision"] = latest.get("corrected_decision")
+            payload["correction_classification"] = latest.get("correction_classification")
+            payload["correction_timestamp"] = latest.get("created_at")
+            payload["source_evidence_fingerprint"] = latest.get("source_evidence_fingerprint")
+            # Expose audited decision without overwriting historical row.
+            payload["audited_decision"] = latest.get("corrected_decision")
+            payload["metrics"] = self._overlay_corrected_metrics(payload["metrics"])
+        else:
+            payload["original_recorded_decision"] = row["decision"]
+            payload["corrected_audited_decision"] = None
+            payload["audited_decision"] = row["decision"]
         return payload
+
+    def _overlay_corrected_metrics(self, metrics: dict[str, Any]) -> dict[str, Any]:
+        """Display-only denominator corrections; does not mutate persisted metrics_json."""
+        out = dict(metrics)
+        typed = dict(out.get("typed_representation") or {})
+        rep_valid = int(typed.get("representation_valid_count") or 0)
+        rendered = int(typed.get("render_success_count") or 0)
+        evaluated = int(typed.get("semantically_evaluated_count") or 0)
+        tc = int(typed.get("task_count") or 0)
+
+        def _rate(numer: int, denom: int, applicability: str) -> dict[str, Any]:
+            if denom <= 0:
+                return {
+                    "numerator": numer,
+                    "denominator": 0,
+                    "rate": None,
+                    "applicability": applicability,
+                }
+            return {
+                "numerator": numer,
+                "denominator": denom,
+                "rate": round(numer / denom, 4),
+                "applicability": "applicable",
+            }
+
+        typed["representation_valid"] = _rate(rep_valid, tc, "applicable")
+        typed["representation_valid_rate"] = typed["representation_valid"]["rate"] or 0.0
+        typed["render_success"] = _rate(
+            rendered,
+            rep_valid,
+            "applicable" if rep_valid > 0 else "not_applicable_no_valid_representation",
+        )
+        typed["render_success_rate"] = typed["render_success"]["rate"] or 0.0
+        typed["uncertainty_accuracy"] = _rate(
+            int(typed.get("appropriate_uncertainty_count") or 0) if rendered > 0 else 0,
+            rendered,
+            (
+                "applicable"
+                if rendered > 0
+                else (
+                    "not_applicable_no_rendered_answer"
+                    if rep_valid > 0
+                    else "not_applicable_no_valid_representation"
+                )
+            ),
+        )
+        # Correct vacuous 1.0: zero eligible observations → rate 0.0 / N/A, never 1.0.
+        typed["appropriate_uncertainty_rate"] = typed["uncertainty_accuracy"]["rate"] or 0.0
+        typed["trusted_semantic_success"] = _rate(
+            int(typed.get("trusted_success_count") or 0),
+            evaluated,
+            "applicable" if evaluated > 0 else "not_applicable_no_trusted_evaluation",
+        )
+        typed["trusted_success_ratio"] = typed["trusted_semantic_success"]["rate"] or 0.0
+        typed["evidence_ref_validity"] = _rate(
+            int(typed.get("evidence_ref_valid_count") or 0),
+            rep_valid,
+            "applicable" if rep_valid > 0 else "not_applicable_no_valid_representation",
+        )
+        typed["evidence_ref_valid_rate"] = typed["evidence_ref_validity"]["rate"] or 0.0
+        out["typed_representation"] = typed
+        return out
+
+    def _list_corrections(self, comparison_id: str) -> list[dict[str, Any]]:
+        try:
+            rows = self._sqlite.execute(
+                """
+                SELECT correction_id, comparison_id, original_decision, corrected_decision,
+                       original_metrics_fingerprint, corrected_metrics_fingerprint,
+                       correction_reason, correction_classification,
+                       source_evidence_fingerprint, code_version, created_at
+                FROM semantic_answer_representation_comparison_corrections
+                WHERE comparison_id = ?
+                ORDER BY created_at ASC
+                """,
+                (comparison_id,),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
+        return [dict(r) for r in rows]
+
+    def ensure_decision_correction(
+        self,
+        *,
+        comparison_id: str,
+        original_decision: str,
+        corrected_decision: str,
+        correction_reason: str,
+        correction_classification: str,
+        source_evidence_fingerprint: str,
+        code_version: str = "D-101V",
+        original_metrics: dict[str, Any] | None = None,
+        corrected_metrics: dict[str, Any] | None = None,
+    ) -> str:
+        """Append-only decision/metric correction; never creates authorization."""
+        self._sqlite.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS semantic_answer_representation_comparison_corrections (
+                correction_id TEXT PRIMARY KEY,
+                comparison_id TEXT NOT NULL,
+                original_decision TEXT NOT NULL DEFAULT '',
+                corrected_decision TEXT NOT NULL DEFAULT '',
+                original_metrics_fingerprint TEXT NOT NULL DEFAULT '',
+                corrected_metrics_fingerprint TEXT NOT NULL DEFAULT '',
+                correction_reason TEXT NOT NULL DEFAULT '',
+                correction_classification TEXT NOT NULL DEFAULT '',
+                source_evidence_fingerprint TEXT NOT NULL DEFAULT '',
+                code_version TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+            """
+        )
+        existing = self._sqlite.execute(
+            """
+            SELECT correction_id FROM semantic_answer_representation_comparison_corrections
+            WHERE comparison_id = ? AND corrected_decision = ? AND correction_classification = ?
+            """,
+            (comparison_id, corrected_decision, correction_classification),
+        ).fetchone()
+        if existing:
+            return str(existing["correction_id"])
+        correction_id = "sarcorr-" + _stable_digest(
+            {
+                "comparison_id": comparison_id,
+                "corrected_decision": corrected_decision,
+                "classification": correction_classification,
+            }
+        )[:24]
+        self._sqlite.execute(
+            """
+            INSERT INTO semantic_answer_representation_comparison_corrections (
+                correction_id, comparison_id, original_decision, corrected_decision,
+                original_metrics_fingerprint, corrected_metrics_fingerprint,
+                correction_reason, correction_classification,
+                source_evidence_fingerprint, code_version, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                correction_id,
+                comparison_id,
+                original_decision,
+                corrected_decision,
+                _stable_digest(original_metrics or {})[:32],
+                _stable_digest(corrected_metrics or {})[:32],
+                correction_reason,
+                correction_classification,
+                source_evidence_fingerprint,
+                code_version,
+                _utc_now(),
+            ),
+        )
+        self._sqlite.commit()
+        return correction_id
 
     def list_comparisons(self, *, limit: int = 50) -> tuple[list[dict[str, Any]], int]:
         total = int(

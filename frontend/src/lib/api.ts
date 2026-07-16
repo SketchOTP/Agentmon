@@ -1412,6 +1412,13 @@ export type SemanticAnswerRepresentationComparisonDetail = {
     expires_at: string;
   } | null;
   authorization_id?: string | null;
+  metric_corrections?: Array<Record<string, unknown>>;
+  original_recorded_decision?: string | null;
+  corrected_audited_decision?: string | null;
+  audited_decision?: string | null;
+  correction_classification?: string | null;
+  correction_timestamp?: string | null;
+  source_evidence_fingerprint?: string | null;
   created_at: string;
   completed_at?: string | null;
 };

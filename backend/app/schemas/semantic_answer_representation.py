@@ -69,6 +69,13 @@ class SemanticAnswerRepresentationComparisonDetailResponse(BaseModel):
     paired_results: dict[str, Any] = Field(default_factory=dict)
     authorization: SemanticAnswerRepresentationAuthorizationResponse | None = None
     authorization_id: str | None = None
+    metric_corrections: list[dict[str, Any]] = Field(default_factory=list)
+    original_recorded_decision: str | None = None
+    corrected_audited_decision: str | None = None
+    audited_decision: str | None = None
+    correction_classification: str | None = None
+    correction_timestamp: str | None = None
+    source_evidence_fingerprint: str | None = None
     created_at: str
     completed_at: str | None = None
 
