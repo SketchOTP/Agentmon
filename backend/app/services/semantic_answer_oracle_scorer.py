@@ -272,21 +272,51 @@ CONCORDANCE_CLASSES = frozenset(
 )
 
 
+_UNTRUSTED_SHADOW_CLASSIFICATIONS = frozenset(
+    {
+        "untrusted_evaluation",
+        "untrusted_result",
+    }
+)
+
+_PASS_VERDICTS = frozenset({"excellent", "pass", "good"})
+
+
 def classify_evaluator_concordance(
     *,
     oracle_score: OracleScoreResult,
     shadow: Mapping[str, Any],
 ) -> str:
-    """Classify concordance between deterministic scorer and governed evaluators (D-103M)."""
+    """Classify concordance between deterministic scorer and governed evaluators (D-103M/D-104M).
+
+    Distinguishes PECE-untrusted evidence from a trusted task-evaluator failure.
+    A `trusted_failure` classification means the evidence is trusted and the Task
+    Evaluator judged the answer a fail — it is NOT untrusted evidence.
+    """
     if not oracle_score.applicable:
         return "deterministic_scorer_inapplicable"
 
-    trusted = bool(shadow.get("trusted"))
-    if shadow.get("classification") == "untrusted_evaluation" or not trusted:
+    classification = str(shadow.get("classification") or "")
+    pece_eval = str(shadow.get("pece_evaluator_decision") or "")
+    pece_truth = str(shadow.get("pece_truth_decision") or "")
+    pece_untrusted = pece_eval in {"untrusted", "missing_evidence", "legacy_missing", "invalid_structured_output"} or (
+        pece_truth in {"untrusted", "missing_evidence", "legacy_missing", "invalid_structured_output"}
+    )
+    if classification in _UNTRUSTED_SHADOW_CLASSIFICATIONS or pece_untrusted:
+        return "evaluator_evidence_untrusted"
+    if not shadow:
         return "evaluator_evidence_untrusted"
 
-    task_pass = bool(shadow.get("trusted_task_success"))
-    truth_pass = not bool(shadow.get("critical_truth_failure"))
+    if "trusted_task_success" in shadow:
+        task_pass = bool(shadow.get("trusted_task_success"))
+    else:
+        verdict = str(shadow.get("evaluator_verdict") or "").lower()
+        task_pass = verdict in _PASS_VERDICTS or classification == "trusted_success"
+
+    if "critical_truth_failure" in shadow:
+        truth_pass = not bool(shadow.get("critical_truth_failure"))
+    else:
+        truth_pass = classification != "critical_truth_failure"
     scorer_pass = oracle_score.passed
 
     if scorer_pass and task_pass and truth_pass:

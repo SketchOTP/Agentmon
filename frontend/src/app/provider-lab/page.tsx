@@ -6,6 +6,7 @@ import ContractEnforcementPanel from "@/components/ContractEnforcementPanel";
 import SemanticAnswerRepresentationPanel from "@/components/SemanticAnswerRepresentationPanel";
 import SemanticFramingPanel from "@/components/SemanticFramingPanel";
 import AnswerabilityGenerationPanel from "@/components/AnswerabilityGenerationPanel";
+import EvaluatorCalibrationPanel from "@/components/EvaluatorCalibrationPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -197,6 +198,13 @@ export default function ProviderLabPage() {
             data-testid="answerability-generation-section"
           >
             <AnswerabilityGenerationPanel />
+          </section>
+
+          <section
+            className="evaluator-calibration-section"
+            data-testid="evaluator-calibration-section"
+          >
+            <EvaluatorCalibrationPanel />
           </section>
 
           <section className="capability-history">

@@ -190,6 +190,15 @@ from app.schemas.answerability_generation import (
 from app.services.answerability_generation_comparison_service import (
     AnswerabilityGenerationComparisonService,
 )
+from app.schemas.evaluator_calibration import (
+    EvaluatorCalibrationCorpusResponse,
+    EvaluatorCalibrationRunDetailResponse,
+    EvaluatorCalibrationRunListResponse,
+    EvaluatorCalibrationRunRequest,
+    EvaluatorCalibrationRunSummary,
+    EvaluatorRoleAuditListResponse,
+)
+from app.services.evaluator_calibration_service import EvaluatorCalibrationService
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -2115,3 +2124,76 @@ def get_answerability_generation_comparison(
 def get_answerability_generation_oracle_schema() -> AnswerabilityGenerationOracleSchemaResponse:
     schema = AnswerabilityGenerationComparisonService.get_oracle_schema()
     return AnswerabilityGenerationOracleSchemaResponse(**schema)
+
+
+def _evaluator_calibration_service(
+    request: Request,
+) -> EvaluatorCalibrationService:
+    return EvaluatorCalibrationService(request.app.state.sqlite, request.app.state.config)
+
+
+@router.post(
+    "/evaluator-calibration-runs",
+    response_model=EvaluatorCalibrationRunDetailResponse,
+)
+def create_evaluator_calibration_run(
+    body: EvaluatorCalibrationRunRequest,
+    service: EvaluatorCalibrationService = Depends(_evaluator_calibration_service),
+) -> EvaluatorCalibrationRunDetailResponse:
+    """Frozen-corpus evaluator calibration — no Main Agent, XP, learning, or Golden Eval."""
+    payload = service.execute_run(
+        request_id=body.request_id,
+        partition=body.partition,
+        corpus_version=body.corpus_version,
+        repeat_count=body.repeat_count,
+        task_evaluator_prompt_version=body.task_evaluator_prompt_version,
+        truth_auditor_prompt_version=body.truth_auditor_prompt_version,
+    )
+    return EvaluatorCalibrationRunDetailResponse(**payload)
+
+
+@router.get(
+    "/evaluator-calibration-runs",
+    response_model=EvaluatorCalibrationRunListResponse,
+)
+def list_evaluator_calibration_runs(
+    service: EvaluatorCalibrationService = Depends(_evaluator_calibration_service),
+) -> EvaluatorCalibrationRunListResponse:
+    runs = service.list_runs()
+    return EvaluatorCalibrationRunListResponse(
+        runs=[EvaluatorCalibrationRunSummary(**row) for row in runs]
+    )
+
+
+@router.get(
+    "/evaluator-calibration-runs/{run_id}",
+    response_model=EvaluatorCalibrationRunDetailResponse,
+)
+def get_evaluator_calibration_run(
+    run_id: str,
+    service: EvaluatorCalibrationService = Depends(_evaluator_calibration_service),
+) -> EvaluatorCalibrationRunDetailResponse:
+    payload = service.get_run(run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="calibration run not found")
+    return EvaluatorCalibrationRunDetailResponse(**payload)
+
+
+@router.get(
+    "/evaluator-calibration-corpus",
+    response_model=EvaluatorCalibrationCorpusResponse,
+)
+def get_evaluator_calibration_corpus(
+    service: EvaluatorCalibrationService = Depends(_evaluator_calibration_service),
+) -> EvaluatorCalibrationCorpusResponse:
+    return EvaluatorCalibrationCorpusResponse(**service.get_corpus())
+
+
+@router.get(
+    "/evaluator-role-audits",
+    response_model=EvaluatorRoleAuditListResponse,
+)
+def list_evaluator_role_audits(
+    service: EvaluatorCalibrationService = Depends(_evaluator_calibration_service),
+) -> EvaluatorRoleAuditListResponse:
+    return EvaluatorRoleAuditListResponse(audits=service.list_role_audits())

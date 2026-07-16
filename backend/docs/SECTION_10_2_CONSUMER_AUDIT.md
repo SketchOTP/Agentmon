@@ -62,6 +62,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > D-103 update: added `app/services/answerability_generation_comparison_service.py`
 > and `tests/test_answerability_generation.py` (three-arm answerability-generation
 > isolation comparison + authorization).
+> D-104 update: added `tests/test_evaluator_calibration.py` (evaluator calibration
+> concordance audit, frozen corpus replay, and authorization proofs).
 
 ### Must-include (previously omitted)
 
@@ -150,6 +152,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_semantic_answer_representation.py` — D-101 typed semantic answer representation acceptance proofs
 - `tests/test_semantic_micro_operations.py` — D-102 semantic micro-operation acceptance proofs
 - `tests/test_answerability_generation.py` — D-103 answerability-generation isolation acceptance proofs
+- `tests/test_evaluator_calibration.py` — D-104 evaluator calibration concordance and policy proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

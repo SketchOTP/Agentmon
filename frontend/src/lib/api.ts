@@ -2373,3 +2373,70 @@ export function fetchBrainMap(params: BrainMapQuery = {}): Promise<BrainMapRespo
   const query = qs.toString();
   return fetchJson<BrainMapResponse>(`/api/brain-map${query ? `?${query}` : ""}`);
 }
+
+export type EvaluatorCalibrationRunSummary = {
+  run_id: string;
+  request_id: string;
+  corpus_version: string;
+  partition: string;
+  terminal_decision: string;
+  authorization_id?: string | null;
+  created_at: string;
+  task_evaluator_metrics?: Record<string, unknown>;
+  truth_auditor_metrics?: Record<string, unknown>;
+};
+
+export type EvaluatorCalibrationRunDetail = EvaluatorCalibrationRunSummary & {
+  corpus_id: string;
+  corpus_fingerprint?: string;
+  repeat_count?: number;
+  diagnostic_case_count?: number;
+  confirmation_case_count?: number;
+  task_evaluator_identity?: Record<string, unknown>;
+  truth_auditor_identity?: Record<string, unknown>;
+  task_evaluator_prompt_version?: string;
+  truth_auditor_prompt_version?: string;
+  stability?: Record<string, unknown>;
+  role_leakage?: Record<string, unknown>;
+  oracle_validation?: Record<string, unknown>;
+  denominator?: Record<string, unknown>;
+  estimated_calls?: number;
+  estimated_cost?: number;
+  scored_fallback_count?: number;
+  confusion?: Array<Record<string, unknown>>;
+  role_audits?: Array<Record<string, unknown>>;
+  notice?: string;
+};
+
+export type EvaluatorCalibrationRunListResponse = {
+  runs: EvaluatorCalibrationRunDetail[];
+  notice?: string;
+};
+
+export type EvaluatorCalibrationCorpusResponse = {
+  corpus_id: string;
+  corpus_version: string;
+  corpus_fingerprint: string;
+  diagnostic_case_count: number;
+  confirmation_case_count: number;
+  class_balance?: Record<string, unknown>;
+  cases?: Array<Record<string, unknown>>;
+  notice?: string;
+};
+
+export function fetchEvaluatorCalibrationRuns(params?: {
+  limit?: number;
+}): Promise<EvaluatorCalibrationRunListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<EvaluatorCalibrationRunListResponse>(
+    `/api/agent/evaluator-calibration-runs${suffix}`,
+  );
+}
+
+export function fetchEvaluatorCalibrationCorpus(): Promise<EvaluatorCalibrationCorpusResponse> {
+  return fetchJson<EvaluatorCalibrationCorpusResponse>(
+    "/api/agent/evaluator-calibration-corpus",
+  );
+}

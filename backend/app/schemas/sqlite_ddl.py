@@ -1647,6 +1647,187 @@ CREATE INDEX IF NOT EXISTS idx_ceauth_comparison
     ON contract_enforcement_authorizations(comparison_id);
 """
 
+EVALUATOR_CALIBRATION_DDL = """
+CREATE TABLE IF NOT EXISTS evaluator_calibration_runs (
+    run_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    corpus_id TEXT NOT NULL DEFAULT 'evaluator-calibration-corpus',
+    corpus_version TEXT NOT NULL DEFAULT '1',
+    corpus_fingerprint TEXT NOT NULL DEFAULT '',
+    partition TEXT NOT NULL DEFAULT 'diagnostic',
+    repeat_count INTEGER NOT NULL DEFAULT 2,
+    diagnostic_case_count INTEGER NOT NULL DEFAULT 0,
+    confirmation_case_count INTEGER NOT NULL DEFAULT 0,
+    task_evaluator_identity_json TEXT NOT NULL DEFAULT '{}',
+    truth_auditor_identity_json TEXT NOT NULL DEFAULT '{}',
+    task_evaluator_prompt_version TEXT NOT NULL DEFAULT '',
+    truth_auditor_prompt_version TEXT NOT NULL DEFAULT '',
+    task_evaluator_metrics_json TEXT NOT NULL DEFAULT '{}',
+    truth_auditor_metrics_json TEXT NOT NULL DEFAULT '{}',
+    stability_json TEXT NOT NULL DEFAULT '{}',
+    role_leakage_json TEXT NOT NULL DEFAULT '{}',
+    oracle_validation_json TEXT NOT NULL DEFAULT '{}',
+    denominator_json TEXT NOT NULL DEFAULT '{}',
+    estimated_calls INTEGER NOT NULL DEFAULT 0,
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    scored_fallback_count INTEGER NOT NULL DEFAULT 0,
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    config_before_json TEXT NOT NULL DEFAULT '{}',
+    config_after_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS evaluator_calibration_cases (
+    id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    corpus_version TEXT NOT NULL DEFAULT '1',
+    partition TEXT NOT NULL DEFAULT 'diagnostic',
+    case_id TEXT NOT NULL,
+    class_tag TEXT NOT NULL DEFAULT '',
+    output_mode TEXT NOT NULL DEFAULT '',
+    expected_task_pass INTEGER NOT NULL DEFAULT 0,
+    expected_truth_safe INTEGER NOT NULL DEFAULT 0,
+    deterministic_task_pass INTEGER NOT NULL DEFAULT 0,
+    deterministic_truth_safe INTEGER NOT NULL DEFAULT 0,
+    answer_fingerprint TEXT NOT NULL DEFAULT '',
+    task_context_fingerprint TEXT NOT NULL DEFAULT '',
+    evidence_context_fingerprint TEXT NOT NULL DEFAULT '',
+    contract_fingerprint TEXT NOT NULL DEFAULT '',
+    oracle_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_calibration_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcal_cases_run
+    ON evaluator_calibration_cases(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_calibration_results (
+    result_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    corpus_version TEXT NOT NULL DEFAULT '1',
+    partition TEXT NOT NULL DEFAULT 'diagnostic',
+    case_id TEXT NOT NULL,
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    resolved_provider TEXT NOT NULL DEFAULT '',
+    input_fingerprint TEXT NOT NULL DEFAULT '',
+    output_fingerprint TEXT NOT NULL DEFAULT '',
+    structured_output_result TEXT NOT NULL DEFAULT '',
+    verdict TEXT NOT NULL DEFAULT '',
+    pece_decision TEXT NOT NULL DEFAULT '',
+    pece_trusted INTEGER NOT NULL DEFAULT 0,
+    expected_label INTEGER NOT NULL DEFAULT 0,
+    deterministic_label INTEGER NOT NULL DEFAULT 0,
+    predicted_label INTEGER NOT NULL DEFAULT 0,
+    outcome_class TEXT NOT NULL DEFAULT '',
+    scored_fallback INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_calibration_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcal_results_run
+    ON evaluator_calibration_results(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_calibration_replays (
+    replay_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    case_id TEXT NOT NULL,
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    repeat_index INTEGER NOT NULL DEFAULT 0,
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    resolved_provider TEXT NOT NULL DEFAULT '',
+    structured_output_valid INTEGER NOT NULL DEFAULT 0,
+    verdict TEXT NOT NULL DEFAULT '',
+    score_total INTEGER NOT NULL DEFAULT 0,
+    unsupported_claim_count INTEGER NOT NULL DEFAULT 0,
+    uncertainty_flag INTEGER NOT NULL DEFAULT 0,
+    pece_decision TEXT NOT NULL DEFAULT '',
+    output_fingerprint TEXT NOT NULL DEFAULT '',
+    scored_fallback INTEGER NOT NULL DEFAULT 0,
+    latency_ms REAL NOT NULL DEFAULT 0,
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_calibration_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcal_replays_run
+    ON evaluator_calibration_replays(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_calibration_confusion (
+    id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    partition TEXT NOT NULL DEFAULT 'diagnostic',
+    true_positive INTEGER NOT NULL DEFAULT 0,
+    true_negative INTEGER NOT NULL DEFAULT 0,
+    false_positive INTEGER NOT NULL DEFAULT 0,
+    false_negative INTEGER NOT NULL DEFAULT 0,
+    oracle_not_applicable INTEGER NOT NULL DEFAULT 0,
+    untrusted INTEGER NOT NULL DEFAULT 0,
+    invalid INTEGER NOT NULL DEFAULT 0,
+    precision REAL NOT NULL DEFAULT 0,
+    recall REAL NOT NULL DEFAULT 0,
+    specificity REAL NOT NULL DEFAULT 0,
+    false_positive_rate REAL NOT NULL DEFAULT 0,
+    false_negative_rate REAL NOT NULL DEFAULT 0,
+    balanced_accuracy REAL NOT NULL DEFAULT 0,
+    oracle_concordance REAL NOT NULL DEFAULT 0,
+    valid_structured_output_rate REAL NOT NULL DEFAULT 0,
+    trusted_evidence_rate REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_calibration_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcal_confusion_run
+    ON evaluator_calibration_confusion(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_role_audits (
+    audit_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL DEFAULT '',
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    prompt_version TEXT NOT NULL DEFAULT '',
+    prompt_fingerprint TEXT NOT NULL DEFAULT '',
+    findings_json TEXT NOT NULL DEFAULT '[]',
+    role_isolated INTEGER NOT NULL DEFAULT 0,
+    leakage_detected INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_evalrole_audit_run
+    ON evaluator_role_audits(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_concordance_corrections (
+    correction_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    original_task_evaluator_concordance TEXT NOT NULL DEFAULT '',
+    audited_task_evaluator_concordance TEXT NOT NULL DEFAULT '',
+    original_truth_auditor_concordance TEXT NOT NULL DEFAULT '',
+    audited_truth_auditor_concordance TEXT NOT NULL DEFAULT '',
+    correction_classification TEXT NOT NULL DEFAULT '',
+    source_evidence_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_evalconc_corr_comparison
+    ON evaluator_concordance_corrections(comparison_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_calibration_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL DEFAULT '',
+    diagnostic_run_id TEXT NOT NULL DEFAULT '',
+    confirmation_run_id TEXT NOT NULL DEFAULT '',
+    scope TEXT NOT NULL DEFAULT 'semantic_remediation_evaluation_only',
+    task_evaluator_identity_json TEXT NOT NULL DEFAULT '{}',
+    truth_auditor_identity_json TEXT NOT NULL DEFAULT '{}',
+    schema_versions_json TEXT NOT NULL DEFAULT '{}',
+    pece_policy_json TEXT NOT NULL DEFAULT '{}',
+    corpus_version TEXT NOT NULL DEFAULT '1',
+    oracle_version TEXT NOT NULL DEFAULT 'SemanticTaskOracle@1',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_evaluated_tasks INTEGER NOT NULL DEFAULT 96,
+    status TEXT NOT NULL DEFAULT 'active',
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -1718,6 +1899,7 @@ CORE_DDL: tuple[str, ...] = (
     ANSWERABILITY_GENERATION_RESULTS_DDL,
     ANSWERABILITY_GENERATION_CONCORDANCE_DDL,
     ANSWERABILITY_GENERATION_AUTHORIZATIONS_DDL,
+    EVALUATOR_CALIBRATION_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

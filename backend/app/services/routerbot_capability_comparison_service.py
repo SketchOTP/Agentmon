@@ -414,9 +414,14 @@ class RouterBotCapabilityComparisonService:
             pece_eval_id=eval_id,
             pece_truth_id=truth_id,
         )
+        # D-104M pipeline repair: expose the keys concordance/metrics consumers expect.
+        # trusted_task_success is true only for a PECE-trusted task-evaluator pass.
+        # critical_truth_failure is true only when the Truth Auditor raised a critical flag.
         return {
             "classification": classification,
             "trusted": trusted,
+            "trusted_task_success": classification == "trusted_success",
+            "critical_truth_failure": classification == "critical_truth_failure",
             "evaluator_verdict": str(eval_result.verdict) if eval_result else None,
             "pece_evaluator_decision": validate_evaluation_confidence(
                 self._sqlite, evaluation_type="task_evaluator", evaluation_id=eval_id
