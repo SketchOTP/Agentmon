@@ -38,6 +38,7 @@ ALLOWED_SCOPES = frozenset(
         "shadow_contract_enforcement_comparison",
         "bounded_remediation_validation",
         "transport_adaptation_comparison",
+        "semantic_answer_representation_comparison",
     }
 )
 

@@ -154,6 +154,18 @@ from app.services.semantic_framing_comparison_service import (
     SemanticFramingComparisonService,
 )
 from app.services.main_agent_semantic_framing_service import list_registered_profiles
+from app.schemas.semantic_answer_representation import (
+    SemanticAnswerRepresentationComparisonDetailResponse,
+    SemanticAnswerRepresentationComparisonListResponse,
+    SemanticAnswerRepresentationComparisonRequest,
+    SemanticAnswerRepresentationSchemaResponse,
+    SemanticAnswerRepresentationAuthorizationResponse,
+    SemanticAnswerRepresentationTaskResponse,
+)
+from app.services.semantic_answer_representation_comparison_service import (
+    SemanticAnswerRepresentationComparisonService,
+)
+from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
     ContractEnforcementComparisonService,
@@ -1720,3 +1732,124 @@ def list_semantic_framing_profiles() -> SemanticFramingProfileListResponse:
         for item in list_registered_profiles()
     ]
     return SemanticFramingProfileListResponse(profiles=profiles)
+
+
+def _semantic_answer_representation_service(
+    request: Request,
+) -> SemanticAnswerRepresentationComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service = request.app.state.provider_service
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    return SemanticAnswerRepresentationComparisonService(
+        sqlite, config, provider_service=provider_service
+    )
+
+
+def _sar_comparison_to_response(
+    payload: dict[str, Any],
+) -> SemanticAnswerRepresentationComparisonDetailResponse:
+    return SemanticAnswerRepresentationComparisonDetailResponse(
+        comparison_id=str(payload["comparison_id"]),
+        request_id=str(payload["request_id"]),
+        suite_id=str(payload["suite_id"]),
+        suite_version=str(payload["suite_version"]),
+        status=str(payload["status"]),
+        policy_version=str(payload.get("policy_version") or ""),
+        decision=payload.get("decision"),
+        selection_reason=str(payload.get("selection_reason") or ""),
+        fixed_route=str(payload.get("fixed_route") or ""),
+        fixed_model=str(payload.get("fixed_model") or ""),
+        fixed_provider=str(payload.get("fixed_provider") or ""),
+        framing_profile_id=str(payload.get("framing_profile_id") or "direct-answerer@1"),
+        representation_version=str(payload.get("representation_version") or "1"),
+        packet_version=str(payload.get("packet_version") or "1"),
+        renderer_version=str(payload.get("renderer_version") or "semantic-answer-renderer-v1"),
+        adapter_version=str(payload.get("adapter_version") or "exact-transport-adapter-v1"),
+        routerbot_endpoint=str(payload.get("routerbot_endpoint") or ""),
+        estimated_total_cost=float(payload.get("estimated_total_cost") or 0),
+        tasks=[
+            SemanticAnswerRepresentationTaskResponse(**task)
+            for task in payload.get("tasks") or []
+        ],
+        metrics=payload.get("metrics") or {},
+        paired_results=payload.get("paired_results") or {},
+        authorization=(
+            SemanticAnswerRepresentationAuthorizationResponse(**payload["authorization"])
+            if payload.get("authorization")
+            else None
+        ),
+        authorization_id=payload.get("authorization_id"),
+        created_at=str(payload["created_at"]),
+        completed_at=payload.get("completed_at"),
+    )
+
+
+@router.post(
+    "/semantic-answer-representation-comparisons",
+    response_model=SemanticAnswerRepresentationComparisonDetailResponse,
+)
+def create_semantic_answer_representation_comparison(
+    body: SemanticAnswerRepresentationComparisonRequest,
+    request: Request,
+    service: SemanticAnswerRepresentationComparisonService = Depends(
+        _semantic_answer_representation_service
+    ),
+) -> SemanticAnswerRepresentationComparisonDetailResponse:
+    """Shadow semantic answer representation comparison — no XP, learning, or Golden Eval."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.execute_comparison(
+        request_id=body.request_id,
+        suite_id=body.suite_id,
+        suite_version=body.suite_version,
+    )
+    return _sar_comparison_to_response(payload)
+
+
+@router.get(
+    "/semantic-answer-representation-comparisons",
+    response_model=SemanticAnswerRepresentationComparisonListResponse,
+)
+def list_semantic_answer_representation_comparisons(
+    limit: int = 50,
+    service: SemanticAnswerRepresentationComparisonService = Depends(
+        _semantic_answer_representation_service
+    ),
+) -> SemanticAnswerRepresentationComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return SemanticAnswerRepresentationComparisonListResponse(
+        comparisons=[_sar_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/semantic-answer-representation-comparisons/{comparison_id}",
+    response_model=SemanticAnswerRepresentationComparisonDetailResponse,
+)
+def get_semantic_answer_representation_comparison(
+    comparison_id: str,
+    service: SemanticAnswerRepresentationComparisonService = Depends(
+        _semantic_answer_representation_service
+    ),
+) -> SemanticAnswerRepresentationComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _sar_comparison_to_response(payload)
+
+
+@router.get(
+    "/semantic-answer-representation-schema",
+    response_model=SemanticAnswerRepresentationSchemaResponse,
+)
+def get_semantic_answer_representation_schema() -> SemanticAnswerRepresentationSchemaResponse:
+    return SemanticAnswerRepresentationSchemaResponse(
+        representation_id=REPRESENTATION_ID,
+        representation_version=REPRESENTATION_VERSION,
+        representation_json_schema=representation_json_schema(),
+    )

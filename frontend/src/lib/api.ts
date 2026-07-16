@@ -1361,6 +1361,83 @@ export function fetchSemanticFramingProfiles(): Promise<SemanticFramingProfileLi
   return fetchJson<SemanticFramingProfileListResponse>("/api/agent/semantic-framing-profiles");
 }
 
+export type SemanticAnswerRepresentationSchemaResponse = {
+  representation_id: string;
+  representation_version: string;
+  representation_json_schema: Record<string, unknown>;
+};
+
+export type SemanticAnswerRepresentationComparisonDetail = {
+  comparison_id: string;
+  request_id: string;
+  suite_id: string;
+  suite_version: string;
+  status: string;
+  policy_version: string;
+  decision?: string | null;
+  selection_reason?: string;
+  fixed_route?: string;
+  fixed_model?: string;
+  fixed_provider?: string;
+  framing_profile_id?: string;
+  representation_version?: string;
+  packet_version?: string;
+  renderer_version?: string;
+  adapter_version?: string;
+  routerbot_endpoint?: string;
+  estimated_total_cost?: number;
+  tasks?: Array<{
+    comparison_task_id: string;
+    task_index: number;
+    taxonomy_category: string;
+    variant_id: string;
+    content_fingerprint?: string;
+    packet_fingerprint?: string;
+  }>;
+  metrics?: Record<string, unknown>;
+  paired_results?: Record<string, unknown>;
+  authorization?: {
+    authorization_id: string;
+    comparison_id: string;
+    agent_id?: string;
+    representation_version?: string;
+    packet_version?: string;
+    framing_profile_id?: string;
+    route: string;
+    status: string;
+    scope: string;
+    maximum_campaigns: number;
+    maximum_tasks: number;
+    created_at: string;
+    expires_at: string;
+  } | null;
+  authorization_id?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+};
+
+export type SemanticAnswerRepresentationComparisonListResponse = {
+  comparisons: SemanticAnswerRepresentationComparisonDetail[];
+  total: number;
+};
+
+export function fetchSemanticAnswerRepresentationComparisons(params?: {
+  limit?: number;
+}): Promise<SemanticAnswerRepresentationComparisonListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<SemanticAnswerRepresentationComparisonListResponse>(
+    `/api/agent/semantic-answer-representation-comparisons${suffix}`,
+  );
+}
+
+export function fetchSemanticAnswerRepresentationSchema(): Promise<SemanticAnswerRepresentationSchemaResponse> {
+  return fetchJson<SemanticAnswerRepresentationSchemaResponse>(
+    "/api/agent/semantic-answer-representation-schema",
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;
