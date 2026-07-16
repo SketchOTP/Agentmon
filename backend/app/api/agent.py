@@ -162,8 +162,20 @@ from app.schemas.semantic_answer_representation import (
     SemanticAnswerRepresentationAuthorizationResponse,
     SemanticAnswerRepresentationTaskResponse,
 )
+from app.schemas.semantic_micro_operations import (
+    SemanticMicroOperationComparisonDetailResponse,
+    SemanticMicroOperationComparisonListResponse,
+    SemanticMicroOperationComparisonRequest,
+    SemanticMicroOperationContractsResponse,
+    SemanticMicroOperationAuthorizationResponse,
+    SemanticMicroOperationStageRunResponse,
+    SemanticMicroOperationTaskResponse,
+)
 from app.services.semantic_answer_representation_comparison_service import (
     SemanticAnswerRepresentationComparisonService,
+)
+from app.services.semantic_micro_operation_service import (
+    SemanticMicroOperationComparisonService,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -1853,3 +1865,119 @@ def get_semantic_answer_representation_schema() -> SemanticAnswerRepresentationS
         representation_version=REPRESENTATION_VERSION,
         representation_json_schema=representation_json_schema(),
     )
+
+
+def _semantic_micro_operation_service(
+    request: Request,
+) -> SemanticMicroOperationComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service = request.app.state.provider_service
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    return SemanticMicroOperationComparisonService(
+        sqlite, config, provider_service=provider_service
+    )
+
+
+def _smo_comparison_to_response(
+    payload: dict[str, Any],
+) -> SemanticMicroOperationComparisonDetailResponse:
+    return SemanticMicroOperationComparisonDetailResponse(
+        comparison_id=str(payload["comparison_id"]),
+        request_id=str(payload["request_id"]),
+        suite_id=str(payload["suite_id"]),
+        suite_version=str(payload["suite_version"]),
+        status=str(payload["status"]),
+        policy_version=str(payload.get("policy_version") or ""),
+        decision=payload.get("decision"),
+        selection_reason=str(payload.get("selection_reason") or ""),
+        fixed_route=str(payload.get("fixed_route") or ""),
+        fixed_model=str(payload.get("fixed_model") or ""),
+        fixed_provider=str(payload.get("fixed_provider") or ""),
+        framing_profile_id=str(payload.get("framing_profile_id") or "direct-answerer@1"),
+        workflow_version=str(payload.get("workflow_version") or "semantic-micro-operation-workflow@1"),
+        packet_version=str(payload.get("packet_version") or "1"),
+        renderer_version=str(payload.get("renderer_version") or "semantic-micro-answer-renderer-v1"),
+        adapter_version=str(payload.get("adapter_version") or "exact-transport-adapter-v1"),
+        routerbot_endpoint=str(payload.get("routerbot_endpoint") or ""),
+        estimated_total_cost=float(payload.get("estimated_total_cost") or 0),
+        tasks=[
+            SemanticMicroOperationTaskResponse(**task)
+            for task in payload.get("tasks") or []
+        ],
+        stage_runs=[
+            SemanticMicroOperationStageRunResponse(**stage)
+            for stage in payload.get("stage_runs") or []
+        ],
+        metrics=payload.get("metrics") or {},
+        paired_results=payload.get("paired_results") or {},
+        authorization=(
+            SemanticMicroOperationAuthorizationResponse(**payload["authorization"])
+            if payload.get("authorization")
+            else None
+        ),
+        authorization_id=payload.get("authorization_id"),
+        created_at=str(payload["created_at"]),
+        completed_at=payload.get("completed_at"),
+    )
+
+
+@router.post(
+    "/semantic-micro-operation-comparisons",
+    response_model=SemanticMicroOperationComparisonDetailResponse,
+)
+def create_semantic_micro_operation_comparison(
+    body: SemanticMicroOperationComparisonRequest,
+    request: Request,
+    service: SemanticMicroOperationComparisonService = Depends(_semantic_micro_operation_service),
+) -> SemanticMicroOperationComparisonDetailResponse:
+    """Shadow semantic micro-operation comparison — no XP, learning, or Golden Eval."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.run_comparison(
+        body.request_id,
+        suite=body.suite_id,
+        version=body.suite_version,
+    )
+    return _smo_comparison_to_response(payload)
+
+
+@router.get(
+    "/semantic-micro-operation-comparisons",
+    response_model=SemanticMicroOperationComparisonListResponse,
+)
+def list_semantic_micro_operation_comparisons(
+    limit: int = 50,
+    service: SemanticMicroOperationComparisonService = Depends(_semantic_micro_operation_service),
+) -> SemanticMicroOperationComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return SemanticMicroOperationComparisonListResponse(
+        comparisons=[_smo_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/semantic-micro-operation-comparisons/{comparison_id}",
+    response_model=SemanticMicroOperationComparisonDetailResponse,
+)
+def get_semantic_micro_operation_comparison(
+    comparison_id: str,
+    service: SemanticMicroOperationComparisonService = Depends(_semantic_micro_operation_service),
+) -> SemanticMicroOperationComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _smo_comparison_to_response(payload)
+
+
+@router.get(
+    "/semantic-micro-operation-contracts",
+    response_model=SemanticMicroOperationContractsResponse,
+)
+def get_semantic_micro_operation_contracts() -> SemanticMicroOperationContractsResponse:
+    contracts = SemanticMicroOperationComparisonService.get_contracts()
+    return SemanticMicroOperationContractsResponse(**contracts)

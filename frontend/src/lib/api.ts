@@ -1445,6 +1445,107 @@ export function fetchSemanticAnswerRepresentationSchema(): Promise<SemanticAnswe
   );
 }
 
+export type SemanticMicroOperationContractsResponse = {
+  workflow_version: string;
+  evidence_selection_id: string;
+  evidence_selection_version: string;
+  answerability_id: string;
+  answerability_version: string;
+  answer_payload_id: string;
+  answer_payload_version: string;
+  renderer_version: string;
+  evidence_selection_json_schema: Record<string, unknown>;
+  answerability_decision_json_schema: Record<string, unknown>;
+  semantic_answer_payload_json_schema: Record<string, unknown>;
+};
+
+export type SemanticMicroOperationStageRun = {
+  stage_run_id: string;
+  comparison_task_id: string;
+  arm: string;
+  stage: string;
+  contract_version?: string;
+  schema_fingerprint?: string;
+  raw_response_fingerprint?: string;
+  parsed_payload_fingerprint?: string;
+  validation_result?: string;
+  evaluator_pece_id?: string;
+  status: string;
+  created_at: string;
+};
+
+export type SemanticMicroOperationComparisonDetail = {
+  comparison_id: string;
+  request_id: string;
+  suite_id: string;
+  suite_version: string;
+  status: string;
+  policy_version: string;
+  decision?: string | null;
+  selection_reason?: string;
+  fixed_route?: string;
+  fixed_model?: string;
+  fixed_provider?: string;
+  framing_profile_id?: string;
+  workflow_version?: string;
+  packet_version?: string;
+  renderer_version?: string;
+  adapter_version?: string;
+  routerbot_endpoint?: string;
+  estimated_total_cost?: number;
+  tasks?: Array<{
+    comparison_task_id: string;
+    task_index: number;
+    taxonomy_category: string;
+    variant_id: string;
+    content_fingerprint?: string;
+    packet_fingerprint?: string;
+  }>;
+  stage_runs?: SemanticMicroOperationStageRun[];
+  metrics?: Record<string, unknown>;
+  paired_results?: Record<string, unknown>;
+  authorization?: {
+    authorization_id: string;
+    comparison_id: string;
+    agent_id?: string;
+    workflow_version?: string;
+    packet_version?: string;
+    framing_profile_id?: string;
+    route: string;
+    status: string;
+    scope: string;
+    maximum_campaigns: number;
+    maximum_tasks: number;
+    created_at: string;
+    expires_at: string;
+  } | null;
+  authorization_id?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+};
+
+export type SemanticMicroOperationComparisonListResponse = {
+  comparisons: SemanticMicroOperationComparisonDetail[];
+  total: number;
+};
+
+export function fetchSemanticMicroOperationComparisons(params?: {
+  limit?: number;
+}): Promise<SemanticMicroOperationComparisonListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<SemanticMicroOperationComparisonListResponse>(
+    `/api/agent/semantic-micro-operation-comparisons${suffix}`,
+  );
+}
+
+export function fetchSemanticMicroOperationContracts(): Promise<SemanticMicroOperationContractsResponse> {
+  return fetchJson<SemanticMicroOperationContractsResponse>(
+    "/api/agent/semantic-micro-operation-contracts",
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

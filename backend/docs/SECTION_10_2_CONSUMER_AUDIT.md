@@ -56,6 +56,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > D-101 update: added `app/services/semantic_answer_representation_comparison_service.py`
 > and `tests/test_semantic_answer_representation.py` (typed semantic answer representation
 > two-arm comparison + authorization).
+> D-102 update: added `app/services/semantic_micro_operation_service.py`
+> and `tests/test_semantic_micro_operations.py` (independently evaluated semantic
+> micro-operation two-arm comparison + authorization).
 
 ### Must-include (previously omitted)
 
@@ -89,6 +92,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/transport_adaptation_comparison_service.py` — D-099 transport adaptation three-arm comparison + authorization (transport_adaptation_* tables, main_agent_transport_adaptations, PECE, agents)
 - `app/services/semantic_framing_comparison_service.py` — D-100 semantic framing three-arm comparison + authorization (semantic_framing_* tables, PECE, agents)
 - `app/services/semantic_answer_representation_comparison_service.py` — D-101 typed semantic answer representation two-arm comparison + authorization (semantic_answer_representation_* tables, PECE, agents)
+- `app/services/semantic_micro_operation_service.py` — D-102 semantic micro-operation two-arm comparison + stage runs/evaluations + authorization (semantic_micro_operation_* tables, PECE, agents)
 - `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
 - `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
 - `app/services/origin_service.py`
@@ -140,6 +144,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_routerbot_capability_comparison.py` — D-097 RouterBot frontier comparison + fail-safe proofs
 - `tests/test_semantic_framing.py` — D-100 semantic framing comparison acceptance proofs
 - `tests/test_semantic_answer_representation.py` — D-101 typed semantic answer representation acceptance proofs
+- `tests/test_semantic_micro_operations.py` — D-102 semantic micro-operation acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

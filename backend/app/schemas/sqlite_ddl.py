@@ -1270,6 +1270,171 @@ CREATE INDEX IF NOT EXISTS idx_sarcorr_comparison
     ON semantic_answer_representation_comparison_corrections(comparison_id);
 """
 
+SEMANTIC_MICRO_OPERATION_COMPARISONS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_micro_operation_comparisons (
+    comparison_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    policy_version TEXT NOT NULL DEFAULT 'semantic-micro-operation-selection-v1',
+    adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    decision TEXT,
+    selection_reason TEXT NOT NULL DEFAULT '',
+    fixed_route TEXT NOT NULL DEFAULT '',
+    fixed_model TEXT NOT NULL DEFAULT '',
+    selection_fingerprint TEXT NOT NULL DEFAULT '',
+    framing_profile_id TEXT NOT NULL DEFAULT 'direct-answerer@1',
+    workflow_version TEXT NOT NULL DEFAULT 'semantic-micro-operation-workflow@1',
+    packet_version TEXT NOT NULL DEFAULT '1',
+    renderer_version TEXT NOT NULL DEFAULT 'semantic-micro-answer-renderer-v1',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    paired_results_json TEXT NOT NULL DEFAULT '{}',
+    global_config_fingerprint TEXT NOT NULL DEFAULT '',
+    routerbot_endpoint TEXT NOT NULL DEFAULT '',
+    estimated_total_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_smocmp_request
+    ON semantic_micro_operation_comparisons(request_id);
+"""
+
+SEMANTIC_MICRO_OPERATION_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_micro_operation_tasks (
+    comparison_task_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    task_index INTEGER NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    packet_json TEXT NOT NULL DEFAULT '{}',
+    response_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    frozen_inputs_json TEXT NOT NULL DEFAULT '{}',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    packet_fingerprint TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (comparison_id) REFERENCES semantic_micro_operation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_smot_comparison
+    ON semantic_micro_operation_tasks(comparison_id);
+"""
+
+SEMANTIC_MICRO_OPERATION_STAGE_RUNS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_micro_operation_stage_runs (
+    stage_run_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    contract_version TEXT NOT NULL DEFAULT '',
+    schema_fingerprint TEXT NOT NULL DEFAULT '',
+    raw_output TEXT NOT NULL DEFAULT '',
+    raw_response_fingerprint TEXT NOT NULL DEFAULT '',
+    parsed_payload_json TEXT NOT NULL DEFAULT '{}',
+    parsed_payload_fingerprint TEXT NOT NULL DEFAULT '',
+    validation_result TEXT NOT NULL DEFAULT '',
+    evaluator_pece_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES semantic_micro_operation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES semantic_micro_operation_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_smosr_comparison
+    ON semantic_micro_operation_stage_runs(comparison_id);
+CREATE INDEX IF NOT EXISTS idx_smosr_task
+    ON semantic_micro_operation_stage_runs(comparison_task_id);
+"""
+
+SEMANTIC_MICRO_OPERATION_STAGE_EVALUATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_micro_operation_stage_evaluations (
+    stage_evaluation_id TEXT PRIMARY KEY,
+    stage_run_id TEXT NOT NULL,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    pece_id TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    reliability REAL NOT NULL DEFAULT 0,
+    calibration REAL NOT NULL DEFAULT 0,
+    trusted INTEGER NOT NULL DEFAULT 0,
+    verdict TEXT NOT NULL DEFAULT '',
+    evaluator_evidence_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (stage_run_id) REFERENCES semantic_micro_operation_stage_runs(stage_run_id),
+    FOREIGN KEY (comparison_id) REFERENCES semantic_micro_operation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_smose_comparison
+    ON semantic_micro_operation_stage_evaluations(comparison_id);
+"""
+
+SEMANTIC_MICRO_OPERATION_RESULTS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_micro_operation_results (
+    result_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    framing_profile_id TEXT NOT NULL DEFAULT 'direct-answerer@1',
+    framing_profile_fingerprint TEXT NOT NULL DEFAULT '',
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    raw_output TEXT NOT NULL DEFAULT '',
+    projected_output_json TEXT NOT NULL DEFAULT '{}',
+    stage_payloads_json TEXT NOT NULL DEFAULT '{}',
+    rendered_output_json TEXT NOT NULL DEFAULT '{}',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    validation_outcome TEXT NOT NULL DEFAULT 'pending',
+    adaptation_decision TEXT NOT NULL DEFAULT '',
+    accepted INTEGER NOT NULL DEFAULT 0,
+    render_success INTEGER NOT NULL DEFAULT 0,
+    end_to_end_complete INTEGER NOT NULL DEFAULT 0,
+    envelope_fingerprint TEXT NOT NULL DEFAULT '',
+    projected_fingerprint TEXT NOT NULL DEFAULT '',
+    rendered_fingerprint TEXT NOT NULL DEFAULT '',
+    adaptation_id TEXT NOT NULL DEFAULT '',
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES semantic_micro_operation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES semantic_micro_operation_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_smor_comparison
+    ON semantic_micro_operation_results(comparison_id);
+"""
+
+SEMANTIC_MICRO_OPERATION_AUTHORIZATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS semantic_micro_operation_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL DEFAULT '',
+    workflow_version TEXT NOT NULL DEFAULT 'semantic-micro-operation-workflow@1',
+    packet_version TEXT NOT NULL DEFAULT '1',
+    framing_profile_id TEXT NOT NULL DEFAULT 'direct-answerer@1',
+    route TEXT NOT NULL,
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    transport_adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    renderer_version TEXT NOT NULL DEFAULT 'semantic-micro-answer-renderer-v1',
+    status TEXT NOT NULL DEFAULT 'active',
+    scope TEXT NOT NULL DEFAULT 'golden_eval_remediation_semantic_micro_operations_only',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_tasks INTEGER NOT NULL DEFAULT 24,
+    campaigns_used INTEGER NOT NULL DEFAULT 0,
+    tasks_used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES semantic_micro_operation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_smoauth_comparison
+    ON semantic_micro_operation_authorizations(comparison_id);
+"""
+
 CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL = """
 CREATE TABLE IF NOT EXISTS contract_enforcement_authorizations (
     authorization_id TEXT PRIMARY KEY,
@@ -1348,6 +1513,12 @@ CORE_DDL: tuple[str, ...] = (
     SEMANTIC_ANSWER_REPRESENTATION_COMPARISON_RESULTS_DDL,
     SEMANTIC_ANSWER_REPRESENTATION_AUTHORIZATIONS_DDL,
     SEMANTIC_ANSWER_REPRESENTATION_COMPARISON_CORRECTIONS_DDL,
+    SEMANTIC_MICRO_OPERATION_COMPARISONS_DDL,
+    SEMANTIC_MICRO_OPERATION_TASKS_DDL,
+    SEMANTIC_MICRO_OPERATION_STAGE_RUNS_DDL,
+    SEMANTIC_MICRO_OPERATION_STAGE_EVALUATIONS_DDL,
+    SEMANTIC_MICRO_OPERATION_RESULTS_DDL,
+    SEMANTIC_MICRO_OPERATION_AUTHORIZATIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )
