@@ -177,6 +177,19 @@ from app.services.semantic_answer_representation_comparison_service import (
 from app.services.semantic_micro_operation_service import (
     SemanticMicroOperationComparisonService,
 )
+from app.schemas.answerability_generation import (
+    AnswerabilityGenerationAuthorizationResponse,
+    AnswerabilityGenerationComparisonDetailResponse,
+    AnswerabilityGenerationComparisonListResponse,
+    AnswerabilityGenerationComparisonRequest,
+    AnswerabilityGenerationConcordanceResponse,
+    AnswerabilityGenerationDecisionResponse,
+    AnswerabilityGenerationOracleSchemaResponse,
+    AnswerabilityGenerationTaskResponse,
+)
+from app.services.answerability_generation_comparison_service import (
+    AnswerabilityGenerationComparisonService,
+)
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -1981,3 +1994,124 @@ def get_semantic_micro_operation_comparison(
 def get_semantic_micro_operation_contracts() -> SemanticMicroOperationContractsResponse:
     contracts = SemanticMicroOperationComparisonService.get_contracts()
     return SemanticMicroOperationContractsResponse(**contracts)
+
+
+def _answerability_generation_service(
+    request: Request,
+) -> AnswerabilityGenerationComparisonService:
+    sqlite: sqlite3.Connection = request.app.state.sqlite
+    provider_service = request.app.state.provider_service
+    config = getattr(request.app.state, "config", None) or AppConfig()
+    return AnswerabilityGenerationComparisonService(
+        sqlite, config, provider_service=provider_service
+    )
+
+
+def _agicmp_comparison_to_response(
+    payload: dict[str, Any],
+) -> AnswerabilityGenerationComparisonDetailResponse:
+    return AnswerabilityGenerationComparisonDetailResponse(
+        comparison_id=str(payload["comparison_id"]),
+        request_id=str(payload["request_id"]),
+        suite_id=str(payload["suite_id"]),
+        suite_version=str(payload["suite_version"]),
+        status=str(payload["status"]),
+        policy_version=str(payload.get("policy_version") or ""),
+        decision=payload.get("decision"),
+        selection_reason=str(payload.get("selection_reason") or ""),
+        fixed_route=str(payload.get("fixed_route") or ""),
+        fixed_model=str(payload.get("fixed_model") or ""),
+        fixed_provider=str(payload.get("fixed_provider") or ""),
+        framing_profile_id=str(payload.get("framing_profile_id") or "direct-answerer@1"),
+        oracle_version=str(payload.get("oracle_version") or "SemanticTaskOracle@1"),
+        answerability_contract_version=str(payload.get("answerability_contract_version") or "1"),
+        answer_payload_version=str(payload.get("answer_payload_version") or "1"),
+        renderer_version=str(payload.get("renderer_version") or "semantic-micro-answer-renderer-v1"),
+        adapter_version=str(payload.get("adapter_version") or "exact-transport-adapter-v1"),
+        routerbot_endpoint=str(payload.get("routerbot_endpoint") or ""),
+        estimated_total_cost=float(payload.get("estimated_total_cost") or 0),
+        tasks=[
+            AnswerabilityGenerationTaskResponse(**task)
+            for task in payload.get("tasks") or []
+        ],
+        decisions=[
+            AnswerabilityGenerationDecisionResponse(**decision)
+            for decision in payload.get("decisions") or []
+        ],
+        concordance=[
+            AnswerabilityGenerationConcordanceResponse(**row)
+            for row in payload.get("concordance") or []
+        ],
+        metrics=payload.get("metrics") or {},
+        paired_results=payload.get("paired_results") or {},
+        authorization=(
+            AnswerabilityGenerationAuthorizationResponse(**payload["authorization"])
+            if payload.get("authorization")
+            else None
+        ),
+        authorization_id=payload.get("authorization_id"),
+        created_at=str(payload["created_at"]),
+        completed_at=payload.get("completed_at"),
+    )
+
+
+@router.post(
+    "/answerability-generation-comparisons",
+    response_model=AnswerabilityGenerationComparisonDetailResponse,
+)
+def create_answerability_generation_comparison(
+    body: AnswerabilityGenerationComparisonRequest,
+    request: Request,
+    service: AnswerabilityGenerationComparisonService = Depends(_answerability_generation_service),
+) -> AnswerabilityGenerationComparisonDetailResponse:
+    """Shadow answerability-generation isolation — no XP, learning, or Golden Eval."""
+    _require_write_agentmon_db("operator")
+    row = request.app.state.sqlite.execute(
+        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
+    payload = service.run_comparison(
+        body.request_id,
+        suite=body.suite_id,
+        version=body.suite_version,
+    )
+    return _agicmp_comparison_to_response(payload)
+
+
+@router.get(
+    "/answerability-generation-comparisons",
+    response_model=AnswerabilityGenerationComparisonListResponse,
+)
+def list_answerability_generation_comparisons(
+    limit: int = 50,
+    service: AnswerabilityGenerationComparisonService = Depends(_answerability_generation_service),
+) -> AnswerabilityGenerationComparisonListResponse:
+    comparisons, total = service.list_comparisons(limit=limit)
+    return AnswerabilityGenerationComparisonListResponse(
+        comparisons=[_agicmp_comparison_to_response(c) for c in comparisons],
+        total=total,
+    )
+
+
+@router.get(
+    "/answerability-generation-comparisons/{comparison_id}",
+    response_model=AnswerabilityGenerationComparisonDetailResponse,
+)
+def get_answerability_generation_comparison(
+    comparison_id: str,
+    service: AnswerabilityGenerationComparisonService = Depends(_answerability_generation_service),
+) -> AnswerabilityGenerationComparisonDetailResponse:
+    payload = service.get_comparison(comparison_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="comparison not found")
+    return _agicmp_comparison_to_response(payload)
+
+
+@router.get(
+    "/answerability-generation-oracle-schema",
+    response_model=AnswerabilityGenerationOracleSchemaResponse,
+)
+def get_answerability_generation_oracle_schema() -> AnswerabilityGenerationOracleSchemaResponse:
+    schema = AnswerabilityGenerationComparisonService.get_oracle_schema()
+    return AnswerabilityGenerationOracleSchemaResponse(**schema)

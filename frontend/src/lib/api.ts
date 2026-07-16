@@ -1546,6 +1546,115 @@ export function fetchSemanticMicroOperationContracts(): Promise<SemanticMicroOpe
   );
 }
 
+export type AnswerabilityGenerationOracleSchemaResponse = {
+  oracle_id: string;
+  oracle_version: string;
+  oracle_json_schema: Record<string, unknown>;
+};
+
+export type AnswerabilityGenerationDecision = {
+  decision_id: string;
+  comparison_task_id: string;
+  model_answerable?: boolean;
+  model_evidence_conflict?: boolean;
+  model_uncertainty_required?: boolean;
+  oracle_answerable?: boolean;
+  oracle_evidence_conflict?: boolean;
+  oracle_uncertainty_required?: boolean;
+  deterministic_match?: boolean;
+  evaluator_verdict?: string;
+  evaluator_trusted?: boolean;
+  evaluator_oracle_concordance?: boolean;
+  validation_result?: string;
+  status?: string;
+  created_at: string;
+};
+
+export type AnswerabilityGenerationConcordance = {
+  concordance_id: string;
+  comparison_task_id: string;
+  arm: string;
+  concordance_class: string;
+  deterministic_passed?: boolean;
+  task_evaluator_passed?: boolean;
+  truth_auditor_passed?: boolean;
+  pece_trusted?: boolean;
+  created_at: string;
+};
+
+export type AnswerabilityGenerationComparisonDetail = {
+  comparison_id: string;
+  request_id: string;
+  suite_id: string;
+  suite_version: string;
+  status: string;
+  policy_version: string;
+  decision?: string | null;
+  selection_reason?: string;
+  fixed_route?: string;
+  fixed_model?: string;
+  fixed_provider?: string;
+  framing_profile_id?: string;
+  oracle_version?: string;
+  answerability_contract_version?: string;
+  answer_payload_version?: string;
+  renderer_version?: string;
+  adapter_version?: string;
+  routerbot_endpoint?: string;
+  estimated_total_cost?: number;
+  tasks?: Array<{
+    comparison_task_id: string;
+    task_index: number;
+    taxonomy_category: string;
+    variant_id: string;
+    content_fingerprint?: string;
+    packet_fingerprint?: string;
+    selection_fingerprint?: string;
+  }>;
+  decisions?: AnswerabilityGenerationDecision[];
+  concordance?: AnswerabilityGenerationConcordance[];
+  metrics?: Record<string, unknown>;
+  paired_results?: Record<string, unknown>;
+  authorization?: {
+    authorization_id: string;
+    comparison_id: string;
+    agent_id?: string;
+    oracle_version?: string;
+    route: string;
+    status: string;
+    scope: string;
+    maximum_campaigns: number;
+    maximum_tasks: number;
+    created_at: string;
+    expires_at: string;
+  } | null;
+  authorization_id?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+};
+
+export type AnswerabilityGenerationComparisonListResponse = {
+  comparisons: AnswerabilityGenerationComparisonDetail[];
+  total: number;
+};
+
+export function fetchAnswerabilityGenerationComparisons(params?: {
+  limit?: number;
+}): Promise<AnswerabilityGenerationComparisonListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<AnswerabilityGenerationComparisonListResponse>(
+    `/api/agent/answerability-generation-comparisons${suffix}`,
+  );
+}
+
+export function fetchAnswerabilityGenerationOracleSchema(): Promise<AnswerabilityGenerationOracleSchemaResponse> {
+  return fetchJson<AnswerabilityGenerationOracleSchemaResponse>(
+    "/api/agent/answerability-generation-oracle-schema",
+  );
+}
+
 export type LivingStateTimelineEvent = {
   kind: string;
   label: string;

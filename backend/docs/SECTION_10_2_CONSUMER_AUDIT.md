@@ -29,7 +29,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 **Discovered (AST):** 51 files  
 **Must-include union:** 4 files  
-**Enforced total:** 55 files  
+**Enforced total:** 56 files  
 **Scan roots file count:** 74 `*.py` (excluding canonical DDL)
 
 > D-094 update: added `app/services/remediation_learning_trace_service.py` and
@@ -59,6 +59,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > D-102 update: added `app/services/semantic_micro_operation_service.py`
 > and `tests/test_semantic_micro_operations.py` (independently evaluated semantic
 > micro-operation two-arm comparison + authorization).
+> D-103 update: added `app/services/answerability_generation_comparison_service.py`
+> and `tests/test_answerability_generation.py` (three-arm answerability-generation
+> isolation comparison + authorization).
 
 ### Must-include (previously omitted)
 
@@ -93,6 +96,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/semantic_framing_comparison_service.py` — D-100 semantic framing three-arm comparison + authorization (semantic_framing_* tables, PECE, agents)
 - `app/services/semantic_answer_representation_comparison_service.py` — D-101 typed semantic answer representation two-arm comparison + authorization (semantic_answer_representation_* tables, PECE, agents)
 - `app/services/semantic_micro_operation_service.py` — D-102 semantic micro-operation two-arm comparison + stage runs/evaluations + authorization (semantic_micro_operation_* tables, PECE, agents)
+- `app/services/answerability_generation_comparison_service.py` — D-103 three-arm answerability-generation isolation comparison + oracle/decisions/concordance + authorization (answerability_generation_* tables, PECE, agents)
 - `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
 - `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
 - `app/services/origin_service.py`
@@ -145,6 +149,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_semantic_framing.py` — D-100 semantic framing comparison acceptance proofs
 - `tests/test_semantic_answer_representation.py` — D-101 typed semantic answer representation acceptance proofs
 - `tests/test_semantic_micro_operations.py` — D-102 semantic micro-operation acceptance proofs
+- `tests/test_answerability_generation.py` — D-103 answerability-generation isolation acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

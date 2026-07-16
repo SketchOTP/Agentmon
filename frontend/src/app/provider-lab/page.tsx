@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import ContractEnforcementPanel from "@/components/ContractEnforcementPanel";
 import SemanticAnswerRepresentationPanel from "@/components/SemanticAnswerRepresentationPanel";
 import SemanticFramingPanel from "@/components/SemanticFramingPanel";
+import AnswerabilityGenerationPanel from "@/components/AnswerabilityGenerationPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -189,6 +190,13 @@ export default function ProviderLabPage() {
             data-testid="semantic-micro-operations-section"
           >
             <SemanticMicroOperationsPanel />
+          </section>
+
+          <section
+            className="answerability-generation-section"
+            data-testid="answerability-generation-section"
+          >
+            <AnswerabilityGenerationPanel />
           </section>
 
           <section className="capability-history">

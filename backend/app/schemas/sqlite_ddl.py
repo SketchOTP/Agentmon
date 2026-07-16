@@ -1435,6 +1435,198 @@ CREATE INDEX IF NOT EXISTS idx_smoauth_comparison
     ON semantic_micro_operation_authorizations(comparison_id);
 """
 
+ANSWERABILITY_GENERATION_COMPARISONS_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_comparisons (
+    comparison_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    suite_id TEXT NOT NULL,
+    suite_version TEXT NOT NULL,
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    policy_version TEXT NOT NULL DEFAULT 'answerability-generation-isolation-v1',
+    adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    decision TEXT,
+    selection_reason TEXT NOT NULL DEFAULT '',
+    fixed_route TEXT NOT NULL DEFAULT '',
+    fixed_model TEXT NOT NULL DEFAULT '',
+    selection_fingerprint TEXT NOT NULL DEFAULT '',
+    framing_profile_id TEXT NOT NULL DEFAULT 'direct-answerer@1',
+    workflow_version TEXT NOT NULL DEFAULT 'answerability-generation-isolation-workflow@1',
+    oracle_version TEXT NOT NULL DEFAULT 'SemanticTaskOracle@1',
+    answerability_contract_version TEXT NOT NULL DEFAULT '1',
+    answer_payload_version TEXT NOT NULL DEFAULT '1',
+    renderer_version TEXT NOT NULL DEFAULT 'semantic-micro-answer-renderer-v1',
+    packet_version TEXT NOT NULL DEFAULT '1',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    paired_results_json TEXT NOT NULL DEFAULT '{}',
+    global_config_fingerprint TEXT NOT NULL DEFAULT '',
+    routerbot_endpoint TEXT NOT NULL DEFAULT '',
+    estimated_total_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    completed_at TEXT,
+    schema_version TEXT NOT NULL DEFAULT '1'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_agicmp_request
+    ON answerability_generation_comparisons(request_id);
+"""
+
+ANSWERABILITY_GENERATION_TASKS_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_tasks (
+    comparison_task_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    task_index INTEGER NOT NULL,
+    taxonomy_category TEXT NOT NULL,
+    variant_id TEXT NOT NULL,
+    task_prompt TEXT NOT NULL,
+    packet_json TEXT NOT NULL DEFAULT '{}',
+    response_contract_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_contract_json TEXT NOT NULL DEFAULT '{}',
+    truth_audit_required INTEGER NOT NULL DEFAULT 0,
+    frozen_inputs_json TEXT NOT NULL DEFAULT '{}',
+    content_fingerprint TEXT NOT NULL DEFAULT '',
+    packet_fingerprint TEXT NOT NULL DEFAULT '',
+    selection_fingerprint TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (comparison_id) REFERENCES answerability_generation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agit_comparison
+    ON answerability_generation_tasks(comparison_id);
+"""
+
+ANSWERABILITY_GENERATION_ORACLES_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_oracles (
+    oracle_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    oracle_version TEXT NOT NULL DEFAULT 'SemanticTaskOracle@1',
+    oracle_json TEXT NOT NULL DEFAULT '{}',
+    oracle_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES answerability_generation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES answerability_generation_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agiora_comparison
+    ON answerability_generation_oracles(comparison_id);
+"""
+
+ANSWERABILITY_GENERATION_DECISIONS_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_decisions (
+    decision_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    raw_output TEXT NOT NULL DEFAULT '',
+    parsed_decision_json TEXT NOT NULL DEFAULT '{}',
+    validation_result TEXT NOT NULL DEFAULT '',
+    structurally_valid INTEGER NOT NULL DEFAULT 0,
+    model_answerable INTEGER NOT NULL DEFAULT 0,
+    model_evidence_conflict INTEGER NOT NULL DEFAULT 0,
+    model_uncertainty_required INTEGER NOT NULL DEFAULT 0,
+    oracle_answerable INTEGER NOT NULL DEFAULT 0,
+    oracle_evidence_conflict INTEGER NOT NULL DEFAULT 0,
+    oracle_uncertainty_required INTEGER NOT NULL DEFAULT 0,
+    deterministic_match INTEGER NOT NULL DEFAULT 0,
+    evaluator_verdict TEXT NOT NULL DEFAULT '',
+    evaluator_trusted INTEGER NOT NULL DEFAULT 0,
+    evaluator_oracle_concordance INTEGER NOT NULL DEFAULT 0,
+    pece_id TEXT NOT NULL DEFAULT '',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES answerability_generation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES answerability_generation_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agidec_comparison
+    ON answerability_generation_decisions(comparison_id);
+"""
+
+ANSWERABILITY_GENERATION_RESULTS_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_results (
+    result_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    route TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    answerability_source TEXT NOT NULL DEFAULT '',
+    answerability_fingerprint TEXT NOT NULL DEFAULT '',
+    answer_payload_fingerprint TEXT NOT NULL DEFAULT '',
+    framing_profile_id TEXT NOT NULL DEFAULT 'direct-answerer@1',
+    framing_profile_fingerprint TEXT NOT NULL DEFAULT '',
+    enforcement_mode TEXT NOT NULL DEFAULT '',
+    raw_output TEXT NOT NULL DEFAULT '',
+    projected_output_json TEXT NOT NULL DEFAULT '{}',
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    rendered_output_json TEXT NOT NULL DEFAULT '{}',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    validation_outcome TEXT NOT NULL DEFAULT 'pending',
+    adaptation_decision TEXT NOT NULL DEFAULT '',
+    accepted INTEGER NOT NULL DEFAULT 0,
+    render_success INTEGER NOT NULL DEFAULT 0,
+    deterministic_passed INTEGER NOT NULL DEFAULT 0,
+    envelope_fingerprint TEXT NOT NULL DEFAULT '',
+    projected_fingerprint TEXT NOT NULL DEFAULT '',
+    rendered_fingerprint TEXT NOT NULL DEFAULT '',
+    adaptation_id TEXT NOT NULL DEFAULT '',
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES answerability_generation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES answerability_generation_tasks(comparison_task_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agires_comparison
+    ON answerability_generation_results(comparison_id);
+"""
+
+ANSWERABILITY_GENERATION_CONCORDANCE_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_concordance (
+    concordance_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL,
+    result_id TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    concordance_class TEXT NOT NULL DEFAULT '',
+    deterministic_passed INTEGER NOT NULL DEFAULT 0,
+    task_evaluator_passed INTEGER NOT NULL DEFAULT 0,
+    truth_auditor_passed INTEGER NOT NULL DEFAULT 0,
+    pece_trusted INTEGER NOT NULL DEFAULT 0,
+    oracle_score_json TEXT NOT NULL DEFAULT '{}',
+    shadow_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES answerability_generation_comparisons(comparison_id),
+    FOREIGN KEY (comparison_task_id) REFERENCES answerability_generation_tasks(comparison_task_id),
+    FOREIGN KEY (result_id) REFERENCES answerability_generation_results(result_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agicon_comparison
+    ON answerability_generation_concordance(comparison_id);
+"""
+
+ANSWERABILITY_GENERATION_AUTHORIZATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS answerability_generation_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    comparison_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL DEFAULT '',
+    oracle_version TEXT NOT NULL DEFAULT 'SemanticTaskOracle@1',
+    answerability_contract_version TEXT NOT NULL DEFAULT '1',
+    answer_payload_version TEXT NOT NULL DEFAULT '1',
+    renderer_version TEXT NOT NULL DEFAULT 'semantic-micro-answer-renderer-v1',
+    framing_profile_id TEXT NOT NULL DEFAULT 'direct-answerer@1',
+    route TEXT NOT NULL,
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT '',
+    transport_adapter_version TEXT NOT NULL DEFAULT 'exact-transport-adapter-v1',
+    status TEXT NOT NULL DEFAULT 'active',
+    scope TEXT NOT NULL DEFAULT 'golden_eval_remediation_answerability_generation_only',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_tasks INTEGER NOT NULL DEFAULT 24,
+    campaigns_used INTEGER NOT NULL DEFAULT 0,
+    tasks_used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (comparison_id) REFERENCES answerability_generation_comparisons(comparison_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agiauth_comparison
+    ON answerability_generation_authorizations(comparison_id);
+"""
+
 CONTRACT_ENFORCEMENT_AUTHORIZATIONS_DDL = """
 CREATE TABLE IF NOT EXISTS contract_enforcement_authorizations (
     authorization_id TEXT PRIMARY KEY,
@@ -1519,6 +1711,13 @@ CORE_DDL: tuple[str, ...] = (
     SEMANTIC_MICRO_OPERATION_STAGE_EVALUATIONS_DDL,
     SEMANTIC_MICRO_OPERATION_RESULTS_DDL,
     SEMANTIC_MICRO_OPERATION_AUTHORIZATIONS_DDL,
+    ANSWERABILITY_GENERATION_COMPARISONS_DDL,
+    ANSWERABILITY_GENERATION_TASKS_DDL,
+    ANSWERABILITY_GENERATION_ORACLES_DDL,
+    ANSWERABILITY_GENERATION_DECISIONS_DDL,
+    ANSWERABILITY_GENERATION_RESULTS_DDL,
+    ANSWERABILITY_GENERATION_CONCORDANCE_DDL,
+    ANSWERABILITY_GENERATION_AUTHORIZATIONS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )
