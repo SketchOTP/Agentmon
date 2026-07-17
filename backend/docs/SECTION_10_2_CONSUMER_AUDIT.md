@@ -64,6 +64,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > isolation comparison + authorization).
 > D-104 update: added `tests/test_evaluator_calibration.py` (evaluator calibration
 > concordance audit, frozen corpus replay, and authorization proofs).
+> D-105 update: added `app/services/evaluator_candidate_selection_service.py` and
+> `tests/test_evaluator_candidate_selection.py` (evaluator candidate screening,
+> holdout confirmation, and pair authorization).
 
 ### Must-include (previously omitted)
 
@@ -153,6 +156,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_semantic_micro_operations.py` — D-102 semantic micro-operation acceptance proofs
 - `tests/test_answerability_generation.py` — D-103 answerability-generation isolation acceptance proofs
 - `tests/test_evaluator_calibration.py` — D-104 evaluator calibration concordance and policy proofs
+- `app/services/evaluator_candidate_selection_service.py` — D-105 evaluator candidate screening/holdout/pair authorization
+- `tests/test_evaluator_candidate_selection.py` — D-105 evaluator candidate selection acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

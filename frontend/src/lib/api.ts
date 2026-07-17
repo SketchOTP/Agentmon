@@ -2440,3 +2440,74 @@ export function fetchEvaluatorCalibrationCorpus(): Promise<EvaluatorCalibrationC
     "/api/agent/evaluator-calibration-corpus",
   );
 }
+
+export type EvaluatorCandidateRunSummary = {
+  run_id: string;
+  request_id: string;
+  partition: string;
+  corpus_id?: string;
+  corpus_version?: string;
+  terminal_decision?: string;
+  authorization_id?: string | null;
+  pair_selection_id?: string | null;
+  created_at?: string;
+  rankings?: Record<string, unknown>;
+  finalists?: Record<string, unknown>;
+};
+
+export type EvaluatorCandidateRunListResponse = {
+  runs: EvaluatorCandidateRunSummary[];
+  notice?: string;
+};
+
+export type EvaluatorCandidateCatalogResponse = {
+  main_agent_identity?: Record<string, unknown>;
+  manifest_fingerprint?: string | null;
+  frozen_before_screening?: boolean;
+  screening_cases?: number;
+  holdout_cases?: number;
+  candidates: Array<Record<string, unknown>>;
+  notice?: string;
+};
+
+export type EvaluatorPairSelectionResponse = {
+  selection_id: string;
+  holdout_run_id: string;
+  screening_run_id: string;
+  task_evaluator_candidate_id: string;
+  truth_auditor_candidate_id: string;
+  te_metrics?: Record<string, unknown>;
+  ta_metrics?: Record<string, unknown>;
+  te_rank?: number;
+  ta_rank?: number;
+  te_selection_passed?: boolean;
+  ta_selection_passed?: boolean;
+  terminal_decision?: string;
+  created_at?: string;
+  authorization?: Record<string, unknown> | null;
+  notice?: string;
+};
+
+export function fetchEvaluatorCandidateRuns(params?: {
+  limit?: number;
+}): Promise<EvaluatorCandidateRunListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<EvaluatorCandidateRunListResponse>(
+    `/api/agent/evaluator-candidate-runs${suffix}`,
+  );
+}
+
+export function fetchEvaluatorCandidates(): Promise<EvaluatorCandidateCatalogResponse> {
+  return fetchJson<EvaluatorCandidateCatalogResponse>("/api/agent/evaluator-candidates");
+}
+
+export function fetchEvaluatorPairSelection(
+  selectionId: string,
+): Promise<EvaluatorPairSelectionResponse> {
+  const query = new URLSearchParams({ selection_id: selectionId });
+  return fetchJson<EvaluatorPairSelectionResponse>(
+    `/api/agent/evaluator-pair-selection?${query.toString()}`,
+  );
+}

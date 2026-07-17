@@ -1828,6 +1828,193 @@ CREATE TABLE IF NOT EXISTS evaluator_calibration_authorizations (
 );
 """
 
+EVALUATOR_CANDIDATE_DDL = """
+CREATE TABLE IF NOT EXISTS evaluator_candidate_runs (
+    run_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    partition TEXT NOT NULL DEFAULT 'screening',
+    corpus_id TEXT NOT NULL DEFAULT '',
+    corpus_version TEXT NOT NULL DEFAULT '',
+    corpus_fingerprint TEXT NOT NULL DEFAULT '',
+    repeat_count INTEGER NOT NULL DEFAULT 2,
+    case_count INTEGER NOT NULL DEFAULT 0,
+    manifest_fingerprint TEXT NOT NULL DEFAULT '',
+    screening_run_id TEXT NOT NULL DEFAULT '',
+    finalists_json TEXT NOT NULL DEFAULT '[]',
+    candidate_ids_json TEXT NOT NULL DEFAULT '[]',
+    rankings_json TEXT NOT NULL DEFAULT '{}',
+    pair_selection_id TEXT NOT NULL DEFAULT '',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    config_before_json TEXT NOT NULL DEFAULT '{}',
+    config_after_json TEXT NOT NULL DEFAULT '{}',
+    estimated_calls INTEGER NOT NULL DEFAULT 0,
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    scored_fallback_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_evalcand_runs_request
+    ON evaluator_candidate_runs(request_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_candidates (
+    candidate_id TEXT PRIMARY KEY,
+    manifest_fingerprint TEXT NOT NULL DEFAULT '',
+    requested_route_or_model TEXT NOT NULL DEFAULT '',
+    concrete_resolved_model TEXT NOT NULL DEFAULT '',
+    resolved_provider TEXT NOT NULL DEFAULT '',
+    model_identity_source TEXT NOT NULL DEFAULT '',
+    structured_output_mode TEXT NOT NULL DEFAULT '',
+    independence_class TEXT NOT NULL DEFAULT '',
+    is_stub INTEGER NOT NULL DEFAULT 0,
+    is_negative_control INTEGER NOT NULL DEFAULT 0,
+    eligible INTEGER NOT NULL DEFAULT 0,
+    exclusion_reason TEXT NOT NULL DEFAULT '',
+    candidate_json TEXT NOT NULL DEFAULT '{}',
+    frozen_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_evalcand_manifest
+    ON evaluator_candidates(manifest_fingerprint);
+
+CREATE TABLE IF NOT EXISTS evaluator_candidate_results (
+    result_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    candidate_id TEXT NOT NULL DEFAULT '',
+    corpus_version TEXT NOT NULL DEFAULT '',
+    partition TEXT NOT NULL DEFAULT '',
+    case_id TEXT NOT NULL,
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    resolved_provider TEXT NOT NULL DEFAULT '',
+    input_fingerprint TEXT NOT NULL DEFAULT '',
+    output_fingerprint TEXT NOT NULL DEFAULT '',
+    structured_output_result TEXT NOT NULL DEFAULT '',
+    verdict TEXT NOT NULL DEFAULT '',
+    pece_decision TEXT NOT NULL DEFAULT '',
+    pece_trusted INTEGER NOT NULL DEFAULT 0,
+    expected_label INTEGER NOT NULL DEFAULT 0,
+    deterministic_label INTEGER NOT NULL DEFAULT 0,
+    predicted_label INTEGER NOT NULL DEFAULT 0,
+    outcome_class TEXT NOT NULL DEFAULT '',
+    scored_fallback INTEGER NOT NULL DEFAULT 0,
+    role_foreign_keys_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_candidate_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcand_results_run
+    ON evaluator_candidate_results(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_candidate_replays (
+    replay_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    candidate_id TEXT NOT NULL DEFAULT '',
+    case_id TEXT NOT NULL,
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    repeat_index INTEGER NOT NULL DEFAULT 0,
+    requested_model TEXT NOT NULL DEFAULT '',
+    resolved_model TEXT NOT NULL DEFAULT '',
+    resolved_provider TEXT NOT NULL DEFAULT '',
+    structured_output_valid INTEGER NOT NULL DEFAULT 0,
+    verdict TEXT NOT NULL DEFAULT '',
+    score_total INTEGER NOT NULL DEFAULT 0,
+    unsupported_claim_count INTEGER NOT NULL DEFAULT 0,
+    uncertainty_flag INTEGER NOT NULL DEFAULT 0,
+    pece_decision TEXT NOT NULL DEFAULT '',
+    output_fingerprint TEXT NOT NULL DEFAULT '',
+    scored_fallback INTEGER NOT NULL DEFAULT 0,
+    latency_ms REAL NOT NULL DEFAULT 0,
+    estimated_cost REAL NOT NULL DEFAULT 0,
+    role_foreign_keys_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_candidate_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcand_replays_run
+    ON evaluator_candidate_replays(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_candidate_confusion (
+    id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    candidate_id TEXT NOT NULL DEFAULT '',
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    partition TEXT NOT NULL DEFAULT '',
+    true_positive INTEGER NOT NULL DEFAULT 0,
+    true_negative INTEGER NOT NULL DEFAULT 0,
+    false_positive INTEGER NOT NULL DEFAULT 0,
+    false_negative INTEGER NOT NULL DEFAULT 0,
+    oracle_not_applicable INTEGER NOT NULL DEFAULT 0,
+    untrusted INTEGER NOT NULL DEFAULT 0,
+    invalid INTEGER NOT NULL DEFAULT 0,
+    precision REAL NOT NULL DEFAULT 0,
+    recall REAL NOT NULL DEFAULT 0,
+    specificity REAL NOT NULL DEFAULT 0,
+    false_positive_rate REAL NOT NULL DEFAULT 0,
+    false_negative_rate REAL NOT NULL DEFAULT 0,
+    balanced_accuracy REAL NOT NULL DEFAULT 0,
+    oracle_concordance REAL NOT NULL DEFAULT 0,
+    valid_structured_output_rate REAL NOT NULL DEFAULT 0,
+    trusted_evidence_rate REAL NOT NULL DEFAULT 0,
+    extended_metrics_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_candidate_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcand_confusion_run
+    ON evaluator_candidate_confusion(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_candidate_role_leakage (
+    id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    candidate_id TEXT NOT NULL DEFAULT '',
+    evaluator_role TEXT NOT NULL DEFAULT '',
+    truth_role_leakage_rate REAL NOT NULL DEFAULT 0,
+    task_role_leakage_rate REAL NOT NULL DEFAULT 0,
+    leakage_count INTEGER NOT NULL DEFAULT 0,
+    valid_count INTEGER NOT NULL DEFAULT 0,
+    details_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES evaluator_candidate_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalcand_leakage_run
+    ON evaluator_candidate_role_leakage(run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_pair_selections (
+    selection_id TEXT PRIMARY KEY,
+    holdout_run_id TEXT NOT NULL DEFAULT '',
+    screening_run_id TEXT NOT NULL DEFAULT '',
+    task_evaluator_candidate_id TEXT NOT NULL DEFAULT '',
+    truth_auditor_candidate_id TEXT NOT NULL DEFAULT '',
+    te_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_metrics_json TEXT NOT NULL DEFAULT '{}',
+    te_rank INTEGER NOT NULL DEFAULT 0,
+    ta_rank INTEGER NOT NULL DEFAULT 0,
+    te_selection_passed INTEGER NOT NULL DEFAULT 0,
+    ta_selection_passed INTEGER NOT NULL DEFAULT 0,
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (holdout_run_id) REFERENCES evaluator_candidate_runs(run_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalpair_sel_holdout
+    ON evaluator_pair_selections(holdout_run_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_pair_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    selection_id TEXT NOT NULL DEFAULT '',
+    holdout_run_id TEXT NOT NULL DEFAULT '',
+    scope TEXT NOT NULL DEFAULT 'd103_semantic_evaluation_rerun_only',
+    task_evaluator_identity_json TEXT NOT NULL DEFAULT '{}',
+    truth_auditor_identity_json TEXT NOT NULL DEFAULT '{}',
+    schema_versions_json TEXT NOT NULL DEFAULT '{}',
+    pece_policy_json TEXT NOT NULL DEFAULT '{}',
+    corpus_version TEXT NOT NULL DEFAULT '',
+    oracle_version TEXT NOT NULL DEFAULT 'SemanticTaskOracle@1',
+    maximum_campaigns INTEGER NOT NULL DEFAULT 1,
+    maximum_evaluated_tasks INTEGER NOT NULL DEFAULT 72,
+    status TEXT NOT NULL DEFAULT 'active',
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (holdout_run_id) REFERENCES evaluator_candidate_runs(run_id)
+);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -1900,6 +2087,7 @@ CORE_DDL: tuple[str, ...] = (
     ANSWERABILITY_GENERATION_CONCORDANCE_DDL,
     ANSWERABILITY_GENERATION_AUTHORIZATIONS_DDL,
     EVALUATOR_CALIBRATION_DDL,
+    EVALUATOR_CANDIDATE_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

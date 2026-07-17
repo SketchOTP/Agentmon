@@ -198,7 +198,18 @@ from app.schemas.evaluator_calibration import (
     EvaluatorCalibrationRunSummary,
     EvaluatorRoleAuditListResponse,
 )
+from app.schemas.evaluator_candidate_selection import (
+    EvaluatorCandidateListResponse,
+    EvaluatorCandidateRunDetailResponse,
+    EvaluatorCandidateRunListResponse,
+    EvaluatorCandidateRunRequest,
+    EvaluatorCandidateRunSummary,
+    EvaluatorPairSelectionResponse,
+)
 from app.services.evaluator_calibration_service import EvaluatorCalibrationService
+from app.services.evaluator_candidate_selection_service import (
+    EvaluatorCandidateSelectionService,
+)
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -2197,3 +2208,92 @@ def list_evaluator_role_audits(
     service: EvaluatorCalibrationService = Depends(_evaluator_calibration_service),
 ) -> EvaluatorRoleAuditListResponse:
     return EvaluatorRoleAuditListResponse(audits=service.list_role_audits())
+
+
+def _evaluator_candidate_service(
+    request: Request,
+) -> EvaluatorCandidateSelectionService:
+    return EvaluatorCandidateSelectionService(
+        request.app.state.sqlite, request.app.state.config
+    )
+
+
+@router.post(
+    "/evaluator-candidate-runs",
+    response_model=EvaluatorCandidateRunDetailResponse,
+)
+def create_evaluator_candidate_run(
+    body: EvaluatorCandidateRunRequest,
+    service: EvaluatorCandidateSelectionService = Depends(_evaluator_candidate_service),
+) -> EvaluatorCandidateRunDetailResponse:
+    """Screen or confirm evaluator candidates on frozen answers — no Main Agent."""
+    if service.get_frozen_manifest() is None:
+        service.discover_catalog(auto_freeze=True)
+    payload = service.execute_run(
+        request_id=body.request_id,
+        partition=body.partition,
+        corpus=body.corpus,
+        version=body.version,
+        finalists_only=body.finalists_only,
+        candidate_ids=body.candidate_ids,
+        repeat_count=body.repeat_count,
+        allow_authorization=body.allow_authorization,
+        screening_run_id=body.screening_run_id,
+    )
+    return EvaluatorCandidateRunDetailResponse(**payload)
+
+
+@router.get(
+    "/evaluator-candidate-runs",
+    response_model=EvaluatorCandidateRunListResponse,
+)
+def list_evaluator_candidate_runs(
+    service: EvaluatorCandidateSelectionService = Depends(_evaluator_candidate_service),
+) -> EvaluatorCandidateRunListResponse:
+    runs = service.list_runs()
+    return EvaluatorCandidateRunListResponse(
+        runs=[EvaluatorCandidateRunSummary(**row) for row in runs]
+    )
+
+
+@router.get(
+    "/evaluator-candidate-runs/{run_id}",
+    response_model=EvaluatorCandidateRunDetailResponse,
+)
+def get_evaluator_candidate_run(
+    run_id: str,
+    service: EvaluatorCandidateSelectionService = Depends(_evaluator_candidate_service),
+) -> EvaluatorCandidateRunDetailResponse:
+    payload = service.get_run(run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator candidate run not found")
+    return EvaluatorCandidateRunDetailResponse(**payload)
+
+
+@router.get(
+    "/evaluator-candidates",
+    response_model=EvaluatorCandidateListResponse,
+)
+def list_evaluator_candidates(
+    manifest_fingerprint: str | None = None,
+    service: EvaluatorCandidateSelectionService = Depends(_evaluator_candidate_service),
+) -> EvaluatorCandidateListResponse:
+    catalog = service.get_catalog()
+    if manifest_fingerprint and manifest_fingerprint != catalog.get("manifest_fingerprint"):
+        candidates = service.list_candidates(manifest_fingerprint=manifest_fingerprint)
+        catalog["candidates"] = candidates
+    return EvaluatorCandidateListResponse(**catalog)
+
+
+@router.get(
+    "/evaluator-pair-selection",
+    response_model=EvaluatorPairSelectionResponse,
+)
+def get_evaluator_pair_selection(
+    selection_id: str,
+    service: EvaluatorCandidateSelectionService = Depends(_evaluator_candidate_service),
+) -> EvaluatorPairSelectionResponse:
+    payload = service.get_pair_selection(selection_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator pair selection not found")
+    return EvaluatorPairSelectionResponse(**payload)
