@@ -245,6 +245,17 @@ from app.services.authorized_evaluation_replay_service import (
 from app.services.evaluator_transfer_audit_service import EvaluatorTransferAuditService
 from app.services.evaluator_transfer_retest_service import EvaluatorTransferRetestService
 from app.services.task_evaluator_reselection_service import TaskEvaluatorReselectionService
+from app.services.hybrid_task_evaluator_service import HybridTaskEvaluatorService
+from app.schemas.hybrid_task_evaluator import (
+    HybridEvaluatorPairHoldoutDetail,
+    HybridTaskEvaluatorRunDetail,
+    HybridTaskEvaluatorSelectionDetail,
+    HybridTaskEvaluatorSelectionList,
+    HybridTaskEvaluatorSelectionRequest,
+    hybrid_detail_from_result,
+    hybrid_detail_from_row,
+    hybrid_pair_holdout_detail_from_row,
+)
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -2708,3 +2719,88 @@ def get_evaluator_pair_holdout(
     if payload is None:
         raise HTTPException(status_code=404, detail="evaluator pair holdout not found")
     return pair_holdout_detail_from_row(payload)
+
+
+def _hybrid_task_evaluator_service(request: Request) -> HybridTaskEvaluatorService:
+    return HybridTaskEvaluatorService(request.app.state.sqlite)
+
+
+@router.get(
+    "/hybrid-task-evaluator-selections",
+    response_model=HybridTaskEvaluatorSelectionList,
+)
+def list_hybrid_task_evaluator_selections(
+    limit: int = 20,
+    service: HybridTaskEvaluatorService = Depends(_hybrid_task_evaluator_service),
+) -> HybridTaskEvaluatorSelectionList:
+    rows = service.list_selections(limit=limit)
+    return HybridTaskEvaluatorSelectionList(
+        selections=[hybrid_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/hybrid-task-evaluator-selections/{selection_id}",
+    response_model=HybridTaskEvaluatorSelectionDetail,
+)
+def get_hybrid_task_evaluator_selection(
+    selection_id: str,
+    service: HybridTaskEvaluatorService = Depends(_hybrid_task_evaluator_service),
+) -> HybridTaskEvaluatorSelectionDetail:
+    payload = service.get_selection(selection_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="hybrid task evaluator selection not found")
+    return hybrid_detail_from_row(payload)
+
+
+@router.post(
+    "/hybrid-task-evaluator-selections",
+    response_model=HybridTaskEvaluatorSelectionDetail,
+)
+def run_hybrid_task_evaluator_selection(
+    body: HybridTaskEvaluatorSelectionRequest,
+    service: HybridTaskEvaluatorService = Depends(_hybrid_task_evaluator_service),
+) -> HybridTaskEvaluatorSelectionDetail:
+    result = service.run_selection(request_id=body.request_id)
+    stored = service.get_selection(str(result.get("selection_id") or ""))
+    if stored is None:
+        return hybrid_detail_from_result(result)
+    return hybrid_detail_from_row(stored)
+
+
+@router.get(
+    "/hybrid-task-evaluator-runs/{run_id}",
+    response_model=HybridTaskEvaluatorRunDetail,
+)
+def get_hybrid_task_evaluator_run(
+    run_id: str,
+    service: HybridTaskEvaluatorService = Depends(_hybrid_task_evaluator_service),
+) -> HybridTaskEvaluatorRunDetail:
+    payload = service.get_run(run_id)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail="hybrid task evaluator run not found for run_id",
+        )
+    return HybridTaskEvaluatorRunDetail(
+        run_id=str(payload.get("run_id") or run_id),
+        selection_id=str(payload.get("selection_id") or ""),
+        phase=str(payload.get("phase") or ""),
+        candidate_id=str(payload.get("candidate_id") or ""),
+        metrics=dict(payload.get("metrics") or {}),
+        notice=str(payload.get("notice") or ""),
+    )
+
+
+@router.get(
+    "/hybrid-evaluator-pair-holdouts/{holdout_run_id}",
+    response_model=HybridEvaluatorPairHoldoutDetail,
+)
+def get_hybrid_evaluator_pair_holdout(
+    holdout_run_id: str,
+    service: HybridTaskEvaluatorService = Depends(_hybrid_task_evaluator_service),
+) -> HybridEvaluatorPairHoldoutDetail:
+    payload = service.get_pair_holdout(holdout_run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="hybrid evaluator pair holdout not found")
+    return hybrid_pair_holdout_detail_from_row(payload)

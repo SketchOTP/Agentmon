@@ -2374,6 +2374,96 @@ CREATE INDEX IF NOT EXISTS idx_teresel_created ON task_evaluator_reselections(cr
 CREATE INDEX IF NOT EXISTS idx_teresel_holdout_selection ON evaluator_pair_holdouts(selection_id);
 """
 
+HYBRID_TASK_EVALUATOR_DDL = """
+CREATE TABLE IF NOT EXISTS hybrid_task_evaluator_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    scope TEXT NOT NULL DEFAULT 'hybrid_task_evaluator_pair_holdout_only',
+    selection_id TEXT NOT NULL DEFAULT '',
+    screen_id TEXT NOT NULL DEFAULT '',
+    screen_fingerprint TEXT NOT NULL DEFAULT '',
+    challenge_id TEXT NOT NULL DEFAULT '',
+    challenge_fingerprint TEXT NOT NULL DEFAULT '',
+    holdout_id TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    te_identity_json TEXT NOT NULL DEFAULT '{}',
+    ta_identity_json TEXT NOT NULL DEFAULT '{}',
+    field_mapping_version TEXT NOT NULL DEFAULT '',
+    te_schema_version TEXT NOT NULL DEFAULT '',
+    ta_schema_version TEXT NOT NULL DEFAULT '',
+    hybrid_architecture_version TEXT NOT NULL DEFAULT '',
+    deterministic_gate_version TEXT NOT NULL DEFAULT '',
+    aggregation_policy_version TEXT NOT NULL DEFAULT '',
+    semantic_candidates_json TEXT NOT NULL DEFAULT '[]',
+    deterministic_fixture_status_json TEXT NOT NULL DEFAULT '{}',
+    pece_policy_json TEXT NOT NULL DEFAULT '{}',
+    maximum_te_holdout_calls INTEGER NOT NULL DEFAULT 0,
+    maximum_ta_holdout_calls INTEGER NOT NULL DEFAULT 0,
+    maximum_main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'created',
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    claimed_at TEXT,
+    consumed_at TEXT,
+    claim_id TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS hybrid_task_evaluator_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL UNIQUE,
+    selection_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS hybrid_task_evaluator_selections (
+    selection_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    screen_id TEXT NOT NULL DEFAULT '',
+    screen_fingerprint TEXT NOT NULL DEFAULT '',
+    challenge_fingerprint TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    candidate_pool_fingerprint TEXT NOT NULL DEFAULT '',
+    hybrid_architecture_version TEXT NOT NULL DEFAULT '',
+    deterministic_gate_version TEXT NOT NULL DEFAULT '',
+    aggregation_policy_version TEXT NOT NULL DEFAULT '',
+    deterministic_fixture_status_json TEXT NOT NULL DEFAULT '{}',
+    semantic_candidates_json TEXT NOT NULL DEFAULT '[]',
+    screen_metrics_json TEXT NOT NULL DEFAULT '{}',
+    challenge_metrics_json TEXT NOT NULL DEFAULT '{}',
+    selected_candidate_json TEXT NOT NULL DEFAULT '{}',
+    incumbent_ta_json TEXT NOT NULL DEFAULT '{}',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    claim_id TEXT NOT NULL DEFAULT '',
+    holdout_run_id TEXT NOT NULL DEFAULT '',
+    te_holdout_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_holdout_metrics_json TEXT NOT NULL DEFAULT '{}',
+    selection_decision TEXT NOT NULL DEFAULT '',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    pair_status TEXT NOT NULL DEFAULT '',
+    promotion_status TEXT NOT NULL DEFAULT 'promotion_not_authorized',
+    main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    evaluator_calls INTEGER NOT NULL DEFAULT 0,
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS hybrid_evaluator_pair_holdouts (
+    holdout_run_id TEXT PRIMARY KEY,
+    selection_id TEXT NOT NULL DEFAULT '',
+    holdout_id TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    te_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_metrics_json TEXT NOT NULL DEFAULT '{}',
+    te_qualified INTEGER NOT NULL DEFAULT 0,
+    ta_qualified INTEGER NOT NULL DEFAULT 0,
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_hybte_created ON hybrid_task_evaluator_selections(created_at);
+CREATE INDEX IF NOT EXISTS idx_hybte_holdout_selection ON hybrid_evaluator_pair_holdouts(selection_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2451,6 +2541,7 @@ CORE_DDL: tuple[str, ...] = (
     EVALUATOR_TRANSFER_AUDIT_DDL,
     EVALUATOR_TRANSFER_RETEST_DDL,
     TASK_EVALUATOR_RESELECTION_DDL,
+    HYBRID_TASK_EVALUATOR_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

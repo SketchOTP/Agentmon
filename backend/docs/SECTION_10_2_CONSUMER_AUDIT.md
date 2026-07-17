@@ -75,6 +75,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > (holdout/transfer falsification audit; append-only replay integrity; no replacement auth).
 > D-109 update: added `tests/test_task_evaluator_reselection.py` (Task Evaluator
 > reselection screen/challenge/pair-holdout acceptance proofs; no global promotion).
+> D-110 update: added `app/services/hybrid_task_evaluator_service.py` (hybrid
+> deterministic+semantic TE selection; hybrid_task_evaluator_* / hybrid_evaluator_pair_holdouts tables).
+> D-110 wire update: added `tests/test_hybrid_task_evaluator.py`, hybrid API routes,
+> CLI `scripts/run_hybrid_task_evaluator_selection.py`, and Provider Lab panel.
 
 ### Must-include (previously omitted)
 
@@ -172,6 +176,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_authorized_evaluation_replay.py` — D-106 authorized evaluation replay acceptance proofs
 - `tests/test_evaluator_transfer_audit.py` — D-107 transfer audit acceptance proofs
 - `tests/test_task_evaluator_reselection.py` — D-109 Task Evaluator reselection acceptance proofs
+- `app/services/hybrid_task_evaluator_service.py` — D-110 hybrid TE selection orchestrator
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
