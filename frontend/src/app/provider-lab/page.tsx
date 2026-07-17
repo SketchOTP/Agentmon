@@ -8,6 +8,7 @@ import SemanticFramingPanel from "@/components/SemanticFramingPanel";
 import AnswerabilityGenerationPanel from "@/components/AnswerabilityGenerationPanel";
 import EvaluatorCalibrationPanel from "@/components/EvaluatorCalibrationPanel";
 import EvaluatorCandidateSelectionPanel from "@/components/EvaluatorCandidateSelectionPanel";
+import AuthorizedEvaluationReplayPanel from "@/components/AuthorizedEvaluationReplayPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -213,6 +214,13 @@ export default function ProviderLabPage() {
             data-testid="evaluator-candidate-selection-section"
           >
             <EvaluatorCandidateSelectionPanel />
+          </section>
+
+          <section
+            className="authorized-evaluation-replay-section"
+            data-testid="authorized-evaluation-replay-section"
+          >
+            <AuthorizedEvaluationReplayPanel />
           </section>
 
           <section className="capability-history">

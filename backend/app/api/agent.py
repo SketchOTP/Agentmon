@@ -206,9 +206,17 @@ from app.schemas.evaluator_candidate_selection import (
     EvaluatorCandidateRunSummary,
     EvaluatorPairSelectionResponse,
 )
+from app.schemas.authorized_evaluation_replay import (
+    AuthorizedEvaluationReplayDetail,
+    AuthorizedEvaluationReplayListResponse,
+    AuthorizedEvaluationReplayRequest,
+)
 from app.services.evaluator_calibration_service import EvaluatorCalibrationService
 from app.services.evaluator_candidate_selection_service import (
     EvaluatorCandidateSelectionService,
+)
+from app.services.authorized_evaluation_replay_service import (
+    AuthorizedEvaluationReplayService,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2297,3 +2305,69 @@ def get_evaluator_pair_selection(
     if payload is None:
         raise HTTPException(status_code=404, detail="evaluator pair selection not found")
     return EvaluatorPairSelectionResponse(**payload)
+
+
+def _authorized_evaluation_replay_service(
+    request: Request,
+) -> AuthorizedEvaluationReplayService:
+    return AuthorizedEvaluationReplayService(
+        request.app.state.sqlite, request.app.state.config
+    )
+
+
+@router.post(
+    "/answerability-generation-evaluation-replays",
+    response_model=AuthorizedEvaluationReplayDetail,
+)
+def create_authorized_evaluation_replay(
+    body: AuthorizedEvaluationReplayRequest,
+    service: AuthorizedEvaluationReplayService = Depends(
+        _authorized_evaluation_replay_service
+    ),
+) -> AuthorizedEvaluationReplayDetail:
+    """Replay D-103 answers with the D-105-authorized evaluator pair — no Main Agent."""
+    payload = service.execute_replay(
+        request_id=body.request_id,
+        comparison_id=body.comparison_id,
+        authorization_id=body.authorization_id,
+    )
+    if not payload.get("replay_id"):
+        raise HTTPException(
+            status_code=400,
+            detail=payload.get("audited_reason")
+            or payload.get("audited_replay_terminal")
+            or "replay_blocked",
+        )
+    return AuthorizedEvaluationReplayDetail(**payload)
+
+
+@router.get(
+    "/answerability-generation-evaluation-replays",
+    response_model=AuthorizedEvaluationReplayListResponse,
+)
+def list_authorized_evaluation_replays(
+    limit: int = 20,
+    service: AuthorizedEvaluationReplayService = Depends(
+        _authorized_evaluation_replay_service
+    ),
+) -> AuthorizedEvaluationReplayListResponse:
+    replays = service.list_replays(limit=limit)
+    return AuthorizedEvaluationReplayListResponse(
+        replays=[AuthorizedEvaluationReplayDetail(**row) for row in replays]
+    )
+
+
+@router.get(
+    "/answerability-generation-evaluation-replays/{replay_id}",
+    response_model=AuthorizedEvaluationReplayDetail,
+)
+def get_authorized_evaluation_replay(
+    replay_id: str,
+    service: AuthorizedEvaluationReplayService = Depends(
+        _authorized_evaluation_replay_service
+    ),
+) -> AuthorizedEvaluationReplayDetail:
+    payload = service.get_replay(replay_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluation replay not found")
+    return AuthorizedEvaluationReplayDetail(**payload)

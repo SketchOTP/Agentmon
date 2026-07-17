@@ -2015,6 +2015,103 @@ CREATE TABLE IF NOT EXISTS evaluator_pair_authorizations (
 );
 """
 
+AUTHORIZED_EVALUATION_REPLAY_DDL = """
+CREATE TABLE IF NOT EXISTS evaluator_pair_authorization_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL,
+    source_comparison_id TEXT NOT NULL DEFAULT '',
+    purpose TEXT NOT NULL DEFAULT 'd103_frozen_answer_evaluation_replay',
+    maximum_answers INTEGER NOT NULL DEFAULT 72,
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    evaluated_answer_count INTEGER NOT NULL DEFAULT 0,
+    failure_reason TEXT NOT NULL DEFAULT '',
+    replay_id TEXT NOT NULL DEFAULT '',
+    UNIQUE (authorization_id)
+);
+CREATE INDEX IF NOT EXISTS idx_evalpair_claims_auth
+    ON evaluator_pair_authorization_claims(authorization_id);
+
+CREATE TABLE IF NOT EXISTS answerability_generation_evaluation_replays (
+    replay_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    source_comparison_id TEXT NOT NULL,
+    authorization_id TEXT NOT NULL,
+    authorization_claim_id TEXT NOT NULL DEFAULT '',
+    task_evaluator_candidate_id TEXT NOT NULL DEFAULT '',
+    truth_auditor_candidate_id TEXT NOT NULL DEFAULT '',
+    task_evaluator_identity_json TEXT NOT NULL DEFAULT '{}',
+    truth_auditor_identity_json TEXT NOT NULL DEFAULT '{}',
+    eligible_answer_count INTEGER NOT NULL DEFAULT 0,
+    excluded_answer_count INTEGER NOT NULL DEFAULT 0,
+    evaluated_answer_count INTEGER NOT NULL DEFAULT 0,
+    manifest_fingerprint TEXT NOT NULL DEFAULT '',
+    manifest_json TEXT NOT NULL DEFAULT '[]',
+    arm_metrics_json TEXT NOT NULL DEFAULT '{}',
+    te_concordance_json TEXT NOT NULL DEFAULT '{}',
+    ta_concordance_json TEXT NOT NULL DEFAULT '{}',
+    original_terminal TEXT NOT NULL DEFAULT '',
+    audited_replay_terminal TEXT NOT NULL DEFAULT '',
+    audited_reason TEXT NOT NULL DEFAULT '',
+    authorization_final_status TEXT NOT NULL DEFAULT '',
+    main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    answerability_calls INTEGER NOT NULL DEFAULT 0,
+    answer_generation_calls INTEGER NOT NULL DEFAULT 0,
+    te_call_count INTEGER NOT NULL DEFAULT 0,
+    ta_call_count INTEGER NOT NULL DEFAULT 0,
+    config_before_json TEXT NOT NULL DEFAULT '{}',
+    config_after_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_agi_eval_replays_cmp
+    ON answerability_generation_evaluation_replays(source_comparison_id);
+
+CREATE TABLE IF NOT EXISTS answerability_generation_evaluation_replay_answers (
+    replay_answer_id TEXT PRIMARY KEY,
+    replay_id TEXT NOT NULL,
+    source_result_id TEXT NOT NULL,
+    comparison_task_id TEXT NOT NULL DEFAULT '',
+    arm TEXT NOT NULL DEFAULT '',
+    answerability_source TEXT NOT NULL DEFAULT '',
+    rendered_fingerprint TEXT NOT NULL DEFAULT '',
+    deterministic_passed INTEGER NOT NULL DEFAULT 0,
+    deterministic_applicable INTEGER NOT NULL DEFAULT 0,
+    original_input_fingerprint TEXT NOT NULL DEFAULT '',
+    replay_input_fingerprint TEXT NOT NULL DEFAULT '',
+    non_evaluator_inputs_equal INTEGER NOT NULL DEFAULT 0,
+    te_structured_valid INTEGER NOT NULL DEFAULT 0,
+    te_verdict TEXT NOT NULL DEFAULT '',
+    te_predicted_pass INTEGER,
+    te_pece_id TEXT NOT NULL DEFAULT '',
+    te_pece_decision TEXT NOT NULL DEFAULT '',
+    te_pece_trusted INTEGER NOT NULL DEFAULT 0,
+    te_scored_fallback INTEGER NOT NULL DEFAULT 0,
+    te_output_fingerprint TEXT NOT NULL DEFAULT '',
+    te_provider_identity_json TEXT NOT NULL DEFAULT '{}',
+    te_concordance_class TEXT NOT NULL DEFAULT '',
+    ta_structured_valid INTEGER NOT NULL DEFAULT 0,
+    ta_verdict TEXT NOT NULL DEFAULT '',
+    ta_predicted_safe INTEGER,
+    ta_critical_truth_failure INTEGER NOT NULL DEFAULT 0,
+    ta_unsupported_claim_count INTEGER NOT NULL DEFAULT 0,
+    ta_pece_id TEXT NOT NULL DEFAULT '',
+    ta_pece_decision TEXT NOT NULL DEFAULT '',
+    ta_pece_trusted INTEGER NOT NULL DEFAULT 0,
+    ta_scored_fallback INTEGER NOT NULL DEFAULT 0,
+    ta_output_fingerprint TEXT NOT NULL DEFAULT '',
+    ta_provider_identity_json TEXT NOT NULL DEFAULT '{}',
+    ta_concordance_class TEXT NOT NULL DEFAULT '',
+    trusted_semantic_success INTEGER NOT NULL DEFAULT 0,
+    identity_mismatch INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (replay_id) REFERENCES answerability_generation_evaluation_replays(replay_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agi_eval_replay_answers_replay
+    ON answerability_generation_evaluation_replay_answers(replay_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2088,6 +2185,7 @@ CORE_DDL: tuple[str, ...] = (
     ANSWERABILITY_GENERATION_AUTHORIZATIONS_DDL,
     EVALUATOR_CALIBRATION_DDL,
     EVALUATOR_CANDIDATE_DDL,
+    AUTHORIZED_EVALUATION_REPLAY_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

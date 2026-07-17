@@ -2511,3 +2511,75 @@ export function fetchEvaluatorPairSelection(
     `/api/agent/evaluator-pair-selection?${query.toString()}`,
   );
 }
+
+export type EvaluatorCandidateIdentity = {
+  candidate_id?: string;
+  requested_route_or_model?: string;
+  concrete_resolved_model?: string;
+  resolved_provider?: string;
+};
+
+export type EvaluationReplayConditionedMetrics = {
+  eligible?: number;
+  trusted_semantic_success?: number;
+  deterministic_success?: number;
+  te_valid?: number;
+  ta_valid?: number;
+  both_pece_trusted?: number;
+};
+
+export type EvaluationReplayConcordance = {
+  agree?: number;
+  eligible?: number;
+  rate?: number;
+};
+
+export type EvaluationReplayDirectArm = {
+  accepted_answers?: string;
+  semantic_metrics?: string;
+};
+
+export type AnswerabilityGenerationEvaluationReplayDetail = {
+  replay_id: string;
+  source_comparison_id?: string;
+  authorization_id?: string;
+  authorization_claim_id?: string;
+  authorization_status?: string;
+  task_evaluator_identity?: EvaluatorCandidateIdentity;
+  truth_auditor_identity?: EvaluatorCandidateIdentity;
+  eligible_answer_count?: number;
+  excluded_answer_count?: number;
+  model_conditioned?: EvaluationReplayConditionedMetrics;
+  oracle_conditioned?: EvaluationReplayConditionedMetrics;
+  direct_arm?: EvaluationReplayDirectArm;
+  task_evaluator_concordance?: EvaluationReplayConcordance;
+  truth_auditor_concordance?: EvaluationReplayConcordance;
+  original_terminal?: string;
+  audited_replay_terminal?: string;
+  created_at?: string;
+  notice?: string;
+};
+
+export type AnswerabilityGenerationEvaluationReplayListResponse = {
+  replays: AnswerabilityGenerationEvaluationReplayDetail[];
+  notice?: string;
+};
+
+export function fetchAnswerabilityGenerationEvaluationReplays(params?: {
+  limit?: number;
+}): Promise<AnswerabilityGenerationEvaluationReplayListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<AnswerabilityGenerationEvaluationReplayListResponse>(
+    `/api/agent/answerability-generation-evaluation-replays${suffix}`,
+  );
+}
+
+export function fetchAnswerabilityGenerationEvaluationReplay(
+  replayId: string,
+): Promise<AnswerabilityGenerationEvaluationReplayDetail> {
+  return fetchJson<AnswerabilityGenerationEvaluationReplayDetail>(
+    `/api/agent/answerability-generation-evaluation-replays/${encodeURIComponent(replayId)}`,
+  );
+}
