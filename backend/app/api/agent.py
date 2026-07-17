@@ -246,6 +246,7 @@ from app.services.evaluator_transfer_audit_service import EvaluatorTransferAudit
 from app.services.evaluator_transfer_retest_service import EvaluatorTransferRetestService
 from app.services.task_evaluator_reselection_service import TaskEvaluatorReselectionService
 from app.services.hybrid_task_evaluator_service import HybridTaskEvaluatorService
+from app.services.task_obligation_adjudication_service import TaskObligationAdjudicationService
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -255,6 +256,16 @@ from app.schemas.hybrid_task_evaluator import (
     hybrid_detail_from_result,
     hybrid_detail_from_row,
     hybrid_pair_holdout_detail_from_row,
+)
+from app.schemas.task_obligation_adjudication import (
+    TaskObligationEvaluatorRunDetail,
+    TaskObligationEvaluatorSelectionDetail,
+    TaskObligationEvaluatorSelectionList,
+    TaskObligationEvaluatorSelectionRequest,
+    TaskObligationPairHoldoutDetail,
+    obligation_detail_from_result,
+    obligation_detail_from_row,
+    obligation_pair_holdout_detail_from_row,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2804,3 +2815,88 @@ def get_hybrid_evaluator_pair_holdout(
     if payload is None:
         raise HTTPException(status_code=404, detail="hybrid evaluator pair holdout not found")
     return hybrid_pair_holdout_detail_from_row(payload)
+
+
+def _task_obligation_adjudication_service(request: Request) -> TaskObligationAdjudicationService:
+    return TaskObligationAdjudicationService(request.app.state.sqlite)
+
+
+@router.get(
+    "/task-obligation-evaluator-selections",
+    response_model=TaskObligationEvaluatorSelectionList,
+)
+def list_task_obligation_evaluator_selections(
+    limit: int = 20,
+    service: TaskObligationAdjudicationService = Depends(_task_obligation_adjudication_service),
+) -> TaskObligationEvaluatorSelectionList:
+    rows = service.list_selections(limit=limit)
+    return TaskObligationEvaluatorSelectionList(
+        selections=[obligation_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/task-obligation-evaluator-selections/{selection_id}",
+    response_model=TaskObligationEvaluatorSelectionDetail,
+)
+def get_task_obligation_evaluator_selection(
+    selection_id: str,
+    service: TaskObligationAdjudicationService = Depends(_task_obligation_adjudication_service),
+) -> TaskObligationEvaluatorSelectionDetail:
+    payload = service.get_selection(selection_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task obligation evaluator selection not found")
+    return obligation_detail_from_row(payload)
+
+
+@router.post(
+    "/task-obligation-evaluator-selections",
+    response_model=TaskObligationEvaluatorSelectionDetail,
+)
+def run_task_obligation_evaluator_selection(
+    body: TaskObligationEvaluatorSelectionRequest,
+    service: TaskObligationAdjudicationService = Depends(_task_obligation_adjudication_service),
+) -> TaskObligationEvaluatorSelectionDetail:
+    result = service.run_selection(request_id=body.request_id)
+    stored = service.get_selection(str(result.get("selection_id") or ""))
+    if stored is None:
+        return obligation_detail_from_result(result)
+    return obligation_detail_from_row(stored)
+
+
+@router.get(
+    "/task-obligation-evaluator-runs/{run_id}",
+    response_model=TaskObligationEvaluatorRunDetail,
+)
+def get_task_obligation_evaluator_run(
+    run_id: str,
+    service: TaskObligationAdjudicationService = Depends(_task_obligation_adjudication_service),
+) -> TaskObligationEvaluatorRunDetail:
+    payload = service.get_run(run_id)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail="task obligation evaluator run not found for run_id",
+        )
+    return TaskObligationEvaluatorRunDetail(
+        run_id=str(payload.get("run_id") or run_id),
+        selection_id=str(payload.get("selection_id") or ""),
+        phase=str(payload.get("phase") or ""),
+        candidate_id=str(payload.get("candidate_id") or ""),
+        metrics=dict(payload.get("metrics") or {}),
+        notice=str(payload.get("notice") or ""),
+    )
+
+
+@router.get(
+    "/task-obligation-pair-holdouts/{holdout_run_id}",
+    response_model=TaskObligationPairHoldoutDetail,
+)
+def get_task_obligation_pair_holdout(
+    holdout_run_id: str,
+    service: TaskObligationAdjudicationService = Depends(_task_obligation_adjudication_service),
+) -> TaskObligationPairHoldoutDetail:
+    payload = service.get_pair_holdout(holdout_run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task obligation pair holdout not found")
+    return obligation_pair_holdout_detail_from_row(payload)

@@ -79,6 +79,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > deterministic+semantic TE selection; hybrid_task_evaluator_* / hybrid_evaluator_pair_holdouts tables).
 > D-110 wire update: added `tests/test_hybrid_task_evaluator.py`, hybrid API routes,
 > CLI `scripts/run_hybrid_task_evaluator_selection.py`, and Provider Lab panel.
+> D-111 update: added `app/services/task_obligation_adjudication_service.py` (task-obligation
+> compiler + atomic semantic adjudication; task_obligation_evaluator_* / task_obligation_pair_holdouts).
+> D-111 wire: `tests/test_task_obligation_adjudication.py`, API routes, CLI `scripts/run_task_obligation_evaluator_selection.py`, Provider Lab panel.
 
 ### Must-include (previously omitted)
 
@@ -177,6 +180,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evaluator_transfer_audit.py` — D-107 transfer audit acceptance proofs
 - `tests/test_task_evaluator_reselection.py` — D-109 Task Evaluator reselection acceptance proofs
 - `app/services/hybrid_task_evaluator_service.py` — D-110 hybrid TE selection orchestrator
+- `app/services/task_obligation_adjudication_service.py` — D-111 task-obligation atomic TE selection
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

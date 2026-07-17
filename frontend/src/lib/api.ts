@@ -2991,3 +2991,61 @@ export function fetchHybridEvaluatorPairHoldout(
     `/api/agent/hybrid-evaluator-pair-holdouts/${encodeURIComponent(holdoutRunId)}`,
   );
 }
+
+export type TaskObligationEvaluatorSelectionDetail = {
+  selection_id?: string;
+  request_id?: string;
+  screen_id?: string;
+  screen_fingerprint?: string;
+  challenge_id?: string;
+  challenge_fingerprint?: string;
+  holdout_id?: string;
+  holdout_fingerprint?: string;
+  architecture_version?: string;
+  obligation_compiler_version?: string;
+  atomic_protocol_version?: string;
+  deterministic_gate_version?: string;
+  aggregation_policy_version?: string;
+  selection_policy_version?: string;
+  d110_diagnosis?: Record<string, unknown>;
+  compiler_fixture_status?: Record<string, unknown>;
+  atomic_fixture_status?: Record<string, unknown>;
+  semantic_candidates?: Array<Record<string, unknown>>;
+  screen_metrics?: Record<string, unknown>;
+  challenge_metrics?: Record<string, unknown>;
+  selected_candidate?: Record<string, unknown>;
+  incumbent_ta?: Record<string, unknown>;
+  authorization_id?: string;
+  claim_id?: string;
+  holdout_run_id?: string;
+  te_holdout_metrics?: Record<string, unknown>;
+  ta_holdout_metrics?: Record<string, unknown>;
+  selection_decision?: string;
+  terminal_decision?: string;
+  pair_status?: string;
+  promotion_status?: string;
+  authorization_scope?: string;
+  main_agent_calls?: number;
+  evaluator_calls?: number;
+  notice?: string;
+  evidence?: Record<string, unknown>;
+  created_at?: string;
+  completed_at?: string;
+};
+
+export type TaskObligationEvaluatorSelectionListResponse = {
+  selections: TaskObligationEvaluatorSelectionDetail[];
+  notice?: string;
+  promotion_status?: string;
+};
+
+export function fetchTaskObligationEvaluatorSelections(params?: {
+  limit?: number;
+}): Promise<TaskObligationEvaluatorSelectionListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskObligationEvaluatorSelectionListResponse>(
+    `/api/agent/task-obligation-evaluator-selections${suffix}`,
+  );
+}
