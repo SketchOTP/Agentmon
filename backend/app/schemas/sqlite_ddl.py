@@ -2566,6 +2566,70 @@ CREATE INDEX IF NOT EXISTS idx_toae_created ON task_obligation_evaluator_selecti
 CREATE INDEX IF NOT EXISTS idx_toae_holdout_selection ON task_obligation_pair_holdouts(selection_id);
 """
 
+TASK_VERIFICATION_DDL = """
+CREATE TABLE IF NOT EXISTS task_verification_plans (
+    plan_id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL DEFAULT '',
+    request_id TEXT NOT NULL DEFAULT '',
+    compiler_version TEXT NOT NULL DEFAULT '',
+    plan_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    plan_valid INTEGER NOT NULL DEFAULT 1,
+    coverage TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_verifications (
+    verification_id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    request_id TEXT NOT NULL DEFAULT '',
+    terminal_state TEXT NOT NULL DEFAULT '',
+    coverage TEXT NOT NULL DEFAULT '',
+    result_json TEXT NOT NULL DEFAULT '{}',
+    bundle_id TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_verification_evidence_bundles (
+    bundle_id TEXT PRIMARY KEY,
+    verification_id TEXT NOT NULL DEFAULT '',
+    plan_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    bundle_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_verification_benchmark_runs (
+    run_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    suite_id TEXT NOT NULL DEFAULT '',
+    suite_version TEXT NOT NULL DEFAULT '',
+    suite_fingerprint TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    adapter_versions_json TEXT NOT NULL DEFAULT '{}',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_verification_coverage_audits (
+    audit_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    audit_json TEXT NOT NULL DEFAULT '{}',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_verification_research_line (
+    record_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT '',
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tvp_created ON task_verification_plans(created_at);
+CREATE INDEX IF NOT EXISTS idx_tvp_fingerprint ON task_verification_plans(fingerprint);
+CREATE INDEX IF NOT EXISTS idx_tv_created ON task_verifications(created_at);
+CREATE INDEX IF NOT EXISTS idx_tvb_created ON task_verification_benchmark_runs(created_at);
+CREATE INDEX IF NOT EXISTS idx_tvca_created ON task_verification_coverage_audits(created_at);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2645,6 +2709,7 @@ CORE_DDL: tuple[str, ...] = (
     TASK_EVALUATOR_RESELECTION_DDL,
     HYBRID_TASK_EVALUATOR_DDL,
     TASK_OBLIGATION_ADJUDICATION_DDL,
+    TASK_VERIFICATION_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

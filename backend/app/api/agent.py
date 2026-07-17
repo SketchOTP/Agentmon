@@ -247,6 +247,7 @@ from app.services.evaluator_transfer_retest_service import EvaluatorTransferRete
 from app.services.task_evaluator_reselection_service import TaskEvaluatorReselectionService
 from app.services.hybrid_task_evaluator_service import HybridTaskEvaluatorService
 from app.services.task_obligation_adjudication_service import TaskObligationAdjudicationService
+from app.services.task_verification_service import TaskVerificationService
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -266,6 +267,25 @@ from app.schemas.task_obligation_adjudication import (
     obligation_detail_from_result,
     obligation_detail_from_row,
     obligation_pair_holdout_detail_from_row,
+)
+from app.schemas.task_verification import (
+    TaskVerificationAttemptRequest,
+    TaskVerificationBenchmarkRunDetail,
+    TaskVerificationBenchmarkRunList,
+    TaskVerificationCoverageAuditList,
+    TaskVerificationDetail,
+    TaskVerificationEvidenceBundleDetail,
+    TaskVerificationList,
+    TaskVerificationPlanDetail,
+    TaskVerificationPlanList,
+    TaskVerificationPlanRequest,
+    benchmark_run_detail_from_row,
+    coverage_audit_detail_from_row,
+    evidence_bundle_detail_from_row,
+    plan_detail_from_result,
+    plan_detail_from_row,
+    verification_detail_from_result,
+    verification_detail_from_row,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2900,3 +2920,152 @@ def get_task_obligation_pair_holdout(
     if payload is None:
         raise HTTPException(status_code=404, detail="task obligation pair holdout not found")
     return obligation_pair_holdout_detail_from_row(payload)
+
+
+def _task_verification_service(request: Request) -> TaskVerificationService:
+    return TaskVerificationService(request.app.state.sqlite)
+
+
+@router.post(
+    "/task-verification-plans",
+    response_model=TaskVerificationPlanDetail,
+)
+def create_task_verification_plan(
+    body: TaskVerificationPlanRequest,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationPlanDetail:
+    result = service.compile_and_store_plan(
+        body.task_authoritative,
+        request_id=body.request_id,
+    )
+    stored = service.get_plan(str(result.get("storage_plan_id") or result.get("plan_id") or ""))
+    if stored is None:
+        return plan_detail_from_result(result)
+    return plan_detail_from_row(stored)
+
+
+@router.get(
+    "/task-verification-plans",
+    response_model=TaskVerificationPlanList,
+)
+def list_task_verification_plans(
+    limit: int = 20,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationPlanList:
+    rows = service.list_plans(limit=limit)
+    return TaskVerificationPlanList(plans=[plan_detail_from_row(row) for row in rows])
+
+
+@router.get(
+    "/task-verification-plans/{plan_id}",
+    response_model=TaskVerificationPlanDetail,
+)
+def get_task_verification_plan(
+    plan_id: str,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationPlanDetail:
+    payload = service.get_plan(plan_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task verification plan not found")
+    return plan_detail_from_row(payload)
+
+
+@router.post(
+    "/task-verifications",
+    response_model=TaskVerificationDetail,
+)
+def create_task_verification(
+    body: TaskVerificationAttemptRequest,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationDetail:
+    result = service.verify_attempt(
+        body.task_authoritative,
+        body.attempt_context,
+        request_id=body.request_id,
+    )
+    stored = service.get_verification(str(result.get("verification_id") or ""))
+    if stored is None:
+        return verification_detail_from_result(result)
+    return verification_detail_from_row(stored)
+
+
+@router.get(
+    "/task-verifications",
+    response_model=TaskVerificationList,
+)
+def list_task_verifications(
+    limit: int = 20,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationList:
+    rows = service.list_verifications(limit=limit)
+    return TaskVerificationList(verifications=[verification_detail_from_row(row) for row in rows])
+
+
+@router.get(
+    "/task-verifications/{verification_id}",
+    response_model=TaskVerificationDetail,
+)
+def get_task_verification(
+    verification_id: str,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationDetail:
+    payload = service.get_verification(verification_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task verification not found")
+    return verification_detail_from_row(payload)
+
+
+@router.get(
+    "/task-verification-evidence/{bundle_id}",
+    response_model=TaskVerificationEvidenceBundleDetail,
+)
+def get_task_verification_evidence_bundle(
+    bundle_id: str,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationEvidenceBundleDetail:
+    payload = service.get_evidence_bundle(bundle_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task verification evidence bundle not found")
+    return evidence_bundle_detail_from_row(payload)
+
+
+@router.get(
+    "/task-verification-coverage-audits",
+    response_model=TaskVerificationCoverageAuditList,
+)
+def list_task_verification_coverage_audits(
+    limit: int = 20,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationCoverageAuditList:
+    rows = service.list_coverage_audits(limit=limit)
+    return TaskVerificationCoverageAuditList(
+        audits=[coverage_audit_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/task-verification-benchmarks",
+    response_model=TaskVerificationBenchmarkRunList,
+)
+def list_task_verification_benchmarks(
+    limit: int = 20,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationBenchmarkRunList:
+    rows = service.list_benchmark_runs(limit=limit)
+    return TaskVerificationBenchmarkRunList(
+        runs=[benchmark_run_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/task-verification-benchmarks/{run_id}",
+    response_model=TaskVerificationBenchmarkRunDetail,
+)
+def get_task_verification_benchmark(
+    run_id: str,
+    service: TaskVerificationService = Depends(_task_verification_service),
+) -> TaskVerificationBenchmarkRunDetail:
+    payload = service.get_benchmark_run(run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task verification benchmark run not found")
+    return benchmark_run_detail_from_row(payload)

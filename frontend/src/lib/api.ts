@@ -3049,3 +3049,142 @@ export function fetchTaskObligationEvaluatorSelections(params?: {
     `/api/agent/task-obligation-evaluator-selections${suffix}`,
   );
 }
+
+export type TaskVerificationRequirementSummary = {
+  requirement_id?: string;
+  verification_mode?: string;
+  verifier_id?: string;
+  criticality?: string;
+  status?: string;
+  verification_status?: string;
+  source_reference?: string;
+};
+
+export type TaskVerificationAdapterInfo = {
+  adapter_id: string;
+  adapter_version: string;
+  supported_modes?: string[];
+};
+
+export type TaskVerificationEvidenceBundleSummary = {
+  bundle_id?: string;
+  bundle_fingerprint?: string;
+  attempt_id?: string;
+  evidence_count?: number;
+  freshness?: string;
+  bundle_status?: string;
+};
+
+export type TaskVerificationPlanSummary = {
+  plan_id?: string;
+  plan_fingerprint?: string;
+  compiler_version?: string;
+  plan_valid?: boolean;
+  requirements?: Array<Record<string, unknown>>;
+  unsupported_requirements?: Array<Record<string, unknown>>;
+  requirement_count?: number;
+  unsupported_count?: number;
+};
+
+export type TaskVerificationDetail = {
+  verification_id?: string;
+  attempt_id?: string;
+  plan_id?: string;
+  terminal_state?: string;
+  coverage?: string;
+  notice?: string;
+  plan?: TaskVerificationPlanSummary;
+  adapters?: TaskVerificationAdapterInfo[];
+  evidence_bundle?: TaskVerificationEvidenceBundleSummary;
+  verified_requirements?: TaskVerificationRequirementSummary[];
+  failed_requirements?: TaskVerificationRequirementSummary[];
+  unsupported_requirements?: TaskVerificationRequirementSummary[];
+  research_line_status?: string;
+  research_line_closure?: Record<string, unknown>;
+  aggregation_service_version?: string;
+  reasons?: string[];
+  created_at?: string;
+  completed_at?: string;
+};
+
+export type TaskVerificationListResponse = {
+  verifications: TaskVerificationDetail[];
+  notice?: string;
+};
+
+export type TaskVerificationPlanListResponse = {
+  plans: TaskVerificationPlanSummary[];
+};
+
+export type TaskVerificationEvidenceBundleDetail = {
+  bundle: Record<string, unknown>;
+  evidence_items?: Array<Record<string, unknown>>;
+};
+
+export type TaskVerificationCoverageAuditDetail = {
+  audit_version?: string;
+  task_count?: number;
+  category_counts?: Record<string, number>;
+  adapter_usage?: Record<string, number>;
+  unsupported_types?: Record<string, number>;
+  terminal_conclusion?: string;
+};
+
+export type TaskVerificationBenchmarkDetail = {
+  suite_id?: string;
+  suite_version?: number;
+  fixture_count?: number;
+  expected_state_accuracy?: number;
+  false_verified_pass_count?: number;
+  false_verified_fail_count?: number;
+  correct_count?: number;
+  by_category?: Record<string, { total: number; correct: number }>;
+};
+
+export function fetchTaskVerifications(params?: {
+  limit?: number;
+}): Promise<TaskVerificationListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskVerificationListResponse>(`/api/agent/task-verifications${suffix}`);
+}
+
+export function fetchTaskVerificationPlans(params?: {
+  limit?: number;
+}): Promise<TaskVerificationPlanListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskVerificationPlanListResponse>(`/api/agent/task-verification-plans${suffix}`);
+}
+
+export function fetchTaskVerificationEvidence(
+  bundleId: string,
+): Promise<TaskVerificationEvidenceBundleDetail> {
+  return fetchJson<TaskVerificationEvidenceBundleDetail>(
+    `/api/agent/task-verification-evidence/${encodeURIComponent(bundleId)}`,
+  );
+}
+
+export function fetchTaskVerificationCoverageAudits(params?: {
+  limit?: number;
+}): Promise<{ audits: TaskVerificationCoverageAuditDetail[] }> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<{ audits: TaskVerificationCoverageAuditDetail[] }>(
+    `/api/agent/task-verification-coverage-audits${suffix}`,
+  );
+}
+
+export function fetchTaskVerificationBenchmarks(params?: {
+  limit?: number;
+}): Promise<{ benchmarks: TaskVerificationBenchmarkDetail[] }> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<{ benchmarks: TaskVerificationBenchmarkDetail[] }>(
+    `/api/agent/task-verification-benchmarks${suffix}`,
+  );
+}
