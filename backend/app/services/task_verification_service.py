@@ -184,9 +184,21 @@ class TaskVerificationService:
         attempt_context: dict[str, Any],
         *,
         request_id: str | None = None,
+        safe_adapters_only: bool = False,
     ) -> dict[str, Any]:
         ctx = _prepare_context(dict(attempt_context))
         plan = compile_task_verification_plan(task_authoritative)
+        if safe_adapters_only:
+            from app.task_outcome_shadow_governance.models import is_safe_adapter_mode
+
+            plan = {
+                **plan,
+                "requirements": [
+                    req
+                    for req in list(plan.get("requirements") or [])
+                    if is_safe_adapter_mode(str(req.get("verification_mode") or ""))
+                ],
+            }
         coverage = classify_coverage(plan)
         attempt_id = str(ctx.get("attempt_id") or "")
         task_id = _task_id_from_authoritative(task_authoritative)

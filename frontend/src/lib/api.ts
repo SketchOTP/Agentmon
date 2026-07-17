@@ -3188,3 +3188,123 @@ export function fetchTaskVerificationBenchmarks(params?: {
     `/api/agent/task-verification-benchmarks${suffix}`,
   );
 }
+
+export type TaskOutcomeShadowGovernanceMetrics = {
+  coverage_rate?: number;
+  verifiable_coverage_rate?: number;
+  verified_pass_count?: number;
+  verified_fail_count?: number;
+  unverified_count?: number;
+  invalid_evidence_count?: number;
+  verification_blocked_count?: number;
+  concordance_counts?: Record<string, number>;
+  combined_truth_counts?: Record<string, number>;
+  governance_candidate_counts?: Record<string, number>;
+  by_category?: Record<string, Record<string, number>>;
+  high_severity_tag_count?: number;
+  [key: string]: unknown;
+};
+
+export type TaskOutcomeShadowGovernanceDetail = {
+  shadow_id?: string;
+  task_id?: string;
+  attempt_id?: string;
+  verification_plan_id?: string;
+  verification_result_id?: string;
+  legacy_evaluation_id?: string;
+  legacy_truth_audit_id?: string;
+  verification_state?: string;
+  coverage_state?: string;
+  legacy_task_verdict?: string;
+  legacy_truth_status?: string;
+  concordance_classification?: string;
+  combined_truth_state?: string;
+  governance_effect?: string;
+  governance_candidate_state?: string;
+  authority_status?: string;
+  fingerprint?: string;
+  category?: string;
+  eligibility_decision?: string;
+  shadow_execution_state?: string;
+  high_severity_tags?: string[];
+  severity_explanation?: string;
+  record?: Record<string, unknown>;
+  record_id?: string;
+  architecture_version?: string;
+  notice?: string;
+  unverified_notice?: string;
+  created_at?: string;
+};
+
+export type TaskOutcomeShadowGovernanceListResponse = {
+  shadows: TaskOutcomeShadowGovernanceDetail[];
+  notice?: string;
+  unverified_notice?: string;
+};
+
+export type TaskOutcomeShadowCohortDetail = {
+  cohort_id?: string;
+  request_id?: string;
+  cohort_version?: number;
+  selection_policy_version?: string;
+  cohort_fingerprint?: string;
+  selected_attempt_ids?: string[];
+  category_distribution?: Record<string, unknown>;
+  metrics?: TaskOutcomeShadowGovernanceMetrics;
+  terminal_decision?: string;
+  pre_invariants?: Record<string, unknown>;
+  post_invariants?: Record<string, unknown>;
+  notice?: string;
+  unverified_notice?: string;
+  created_at?: string;
+};
+
+export type TaskOutcomeShadowCohortListResponse = {
+  cohorts: TaskOutcomeShadowCohortDetail[];
+  notice?: string;
+  unverified_notice?: string;
+};
+
+export function fetchTaskOutcomeShadowGovernance(params?: {
+  limit?: number;
+}): Promise<TaskOutcomeShadowGovernanceListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskOutcomeShadowGovernanceListResponse>(
+    `/api/agent/task-outcome-shadow-governance${suffix}`,
+  );
+}
+
+export function fetchTaskOutcomeShadowCohorts(params?: {
+  limit?: number;
+}): Promise<TaskOutcomeShadowCohortListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskOutcomeShadowCohortListResponse>(
+    `/api/agent/task-outcome-shadow-cohorts${suffix}`,
+  );
+}
+
+export function fetchTaskOutcomeShadowConcordance(params?: {
+  limit?: number;
+}): Promise<TaskOutcomeShadowGovernanceListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskOutcomeShadowGovernanceListResponse>(
+    `/api/agent/task-outcome-shadow-concordance${suffix}`,
+  );
+}
+
+export function fetchTaskOutcomeShadowDisagreements(params?: {
+  limit?: number;
+}): Promise<TaskOutcomeShadowGovernanceListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskOutcomeShadowGovernanceListResponse>(
+    `/api/agent/task-outcome-shadow-disagreements${suffix}`,
+  );
+}

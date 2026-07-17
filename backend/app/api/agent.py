@@ -248,6 +248,7 @@ from app.services.task_evaluator_reselection_service import TaskEvaluatorReselec
 from app.services.hybrid_task_evaluator_service import HybridTaskEvaluatorService
 from app.services.task_obligation_adjudication_service import TaskObligationAdjudicationService
 from app.services.task_verification_service import TaskVerificationService
+from app.services.task_outcome_shadow_governance_service import TaskOutcomeShadowGovernanceService
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -286,6 +287,17 @@ from app.schemas.task_verification import (
     plan_detail_from_row,
     verification_detail_from_result,
     verification_detail_from_row,
+)
+from app.schemas.task_outcome_shadow_governance import (
+    TaskOutcomeShadowCohortDetail,
+    TaskOutcomeShadowCohortList,
+    TaskOutcomeShadowCohortRunRequest,
+    TaskOutcomeShadowCohortRunResult,
+    TaskOutcomeShadowGovernanceDetail,
+    TaskOutcomeShadowGovernanceList,
+    cohort_detail_from_row,
+    cohort_run_result_from_dict,
+    shadow_detail_from_row,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2924,6 +2936,107 @@ def get_task_obligation_pair_holdout(
 
 def _task_verification_service(request: Request) -> TaskVerificationService:
     return TaskVerificationService(request.app.state.sqlite)
+
+
+def _task_outcome_shadow_governance_service(request: Request) -> TaskOutcomeShadowGovernanceService:
+    return TaskOutcomeShadowGovernanceService(request.app.state.sqlite)
+
+
+@router.get(
+    "/task-outcome-shadow-governance",
+    response_model=TaskOutcomeShadowGovernanceList,
+)
+def list_task_outcome_shadow_governance(
+    limit: int = 20,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowGovernanceList:
+    rows = service.list_shadows(limit=limit)
+    return TaskOutcomeShadowGovernanceList(
+        shadows=[shadow_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/task-outcome-shadow-governance/{shadow_id}",
+    response_model=TaskOutcomeShadowGovernanceDetail,
+)
+def get_task_outcome_shadow_governance(
+    shadow_id: str,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowGovernanceDetail:
+    payload = service.get_shadow(shadow_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="shadow governance record not found")
+    return shadow_detail_from_row(payload)
+
+
+@router.get(
+    "/task-outcome-shadow-cohorts",
+    response_model=TaskOutcomeShadowCohortList,
+)
+def list_task_outcome_shadow_cohorts(
+    limit: int = 20,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowCohortList:
+    rows = service.list_cohorts(limit=limit)
+    return TaskOutcomeShadowCohortList(cohorts=[cohort_detail_from_row(row) for row in rows])
+
+
+@router.get(
+    "/task-outcome-shadow-cohorts/{cohort_id}",
+    response_model=TaskOutcomeShadowCohortDetail,
+)
+def get_task_outcome_shadow_cohort(
+    cohort_id: str,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowCohortDetail:
+    payload = service.get_cohort(cohort_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="shadow cohort not found")
+    return cohort_detail_from_row(payload)
+
+
+@router.get(
+    "/task-outcome-shadow-concordance",
+    response_model=TaskOutcomeShadowGovernanceList,
+)
+def list_task_outcome_shadow_concordance(
+    limit: int = 20,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowGovernanceList:
+    rows = service.list_concordance(limit=limit)
+    return TaskOutcomeShadowGovernanceList(
+        shadows=[shadow_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/task-outcome-shadow-disagreements",
+    response_model=TaskOutcomeShadowGovernanceList,
+)
+def list_task_outcome_shadow_disagreements(
+    limit: int = 20,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowGovernanceList:
+    rows = service.list_disagreements(limit=limit)
+    return TaskOutcomeShadowGovernanceList(
+        shadows=[shadow_detail_from_row(row) for row in rows]
+    )
+
+
+@router.post(
+    "/task-outcome-shadow-cohorts",
+    response_model=TaskOutcomeShadowCohortRunResult,
+)
+def run_task_outcome_shadow_cohort(
+    body: TaskOutcomeShadowCohortRunRequest,
+    service: TaskOutcomeShadowGovernanceService = Depends(_task_outcome_shadow_governance_service),
+) -> TaskOutcomeShadowCohortRunResult:
+    result = service.freeze_and_run_cohort(
+        request_id=body.request_id,
+        version=body.version,
+    )
+    return cohort_run_result_from_dict(result)
 
 
 @router.post(

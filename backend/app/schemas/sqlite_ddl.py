@@ -2630,6 +2630,74 @@ CREATE INDEX IF NOT EXISTS idx_tvb_created ON task_verification_benchmark_runs(c
 CREATE INDEX IF NOT EXISTS idx_tvca_created ON task_verification_coverage_audits(created_at);
 """
 
+TASK_OUTCOME_SHADOW_GOVERNANCE_DDL = """
+CREATE TABLE IF NOT EXISTS task_outcome_shadow_governance (
+    shadow_id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    verification_plan_id TEXT NOT NULL DEFAULT '',
+    verification_result_id TEXT NOT NULL DEFAULT '',
+    legacy_evaluation_id TEXT NOT NULL DEFAULT '',
+    legacy_truth_audit_id TEXT NOT NULL DEFAULT '',
+    verification_state TEXT NOT NULL DEFAULT '',
+    coverage_state TEXT NOT NULL DEFAULT '',
+    legacy_task_verdict TEXT NOT NULL DEFAULT '',
+    legacy_truth_status TEXT NOT NULL DEFAULT '',
+    concordance_classification TEXT NOT NULL DEFAULT '',
+    combined_truth_state TEXT NOT NULL DEFAULT '',
+    governance_effect TEXT NOT NULL DEFAULT 'shadow_only',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT '',
+    eligibility_decision TEXT NOT NULL DEFAULT '',
+    shadow_execution_state TEXT NOT NULL DEFAULT '',
+    high_severity_json TEXT NOT NULL DEFAULT '[]',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    architecture_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_outcome_governance_candidates (
+    candidate_record_id TEXT PRIMARY KEY,
+    shadow_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL DEFAULT '',
+    authority_status TEXT NOT NULL DEFAULT 'shadow_only',
+    candidate_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_outcome_shadow_cohorts (
+    cohort_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    cohort_version INTEGER NOT NULL DEFAULT 1,
+    selection_policy_version TEXT NOT NULL DEFAULT '',
+    cohort_fingerprint TEXT NOT NULL DEFAULT '',
+    selected_attempt_ids_json TEXT NOT NULL DEFAULT '[]',
+    category_distribution_json TEXT NOT NULL DEFAULT '{}',
+    eligibility_exclusions_json TEXT NOT NULL DEFAULT '[]',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    pre_invariants_json TEXT NOT NULL DEFAULT '{}',
+    post_invariants_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS task_outcome_shadow_internal_failures (
+    failure_id TEXT PRIMARY KEY,
+    attempt_id TEXT NOT NULL DEFAULT '',
+    request_id TEXT NOT NULL DEFAULT '',
+    error_class TEXT NOT NULL DEFAULT '',
+    error_message TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tosg_created ON task_outcome_shadow_governance(created_at);
+CREATE INDEX IF NOT EXISTS idx_tosg_attempt ON task_outcome_shadow_governance(attempt_id);
+CREATE INDEX IF NOT EXISTS idx_tosg_fingerprint ON task_outcome_shadow_governance(fingerprint);
+CREATE INDEX IF NOT EXISTS idx_togc_shadow ON task_outcome_governance_candidates(shadow_id);
+CREATE INDEX IF NOT EXISTS idx_togc_attempt ON task_outcome_governance_candidates(attempt_id);
+CREATE INDEX IF NOT EXISTS idx_tosc_created ON task_outcome_shadow_cohorts(created_at);
+CREATE INDEX IF NOT EXISTS idx_tosif_attempt ON task_outcome_shadow_internal_failures(attempt_id);
+CREATE INDEX IF NOT EXISTS idx_tosif_created ON task_outcome_shadow_internal_failures(created_at);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2710,6 +2778,7 @@ CORE_DDL: tuple[str, ...] = (
     HYBRID_TASK_EVALUATOR_DDL,
     TASK_OBLIGATION_ADJUDICATION_DDL,
     TASK_VERIFICATION_DDL,
+    TASK_OUTCOME_SHADOW_GOVERNANCE_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

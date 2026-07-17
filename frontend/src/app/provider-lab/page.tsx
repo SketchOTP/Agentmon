@@ -15,6 +15,7 @@ import TaskEvaluatorReselectionPanel from "@/components/TaskEvaluatorReselection
 import HybridTaskEvaluatorPanel from "@/components/HybridTaskEvaluatorPanel";
 import TaskObligationAdjudicationPanel from "@/components/TaskObligationAdjudicationPanel";
 import TaskVerificationPanel from "@/components/TaskVerificationPanel";
+import TaskOutcomeShadowGovernancePanel from "@/components/TaskOutcomeShadowGovernancePanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -269,6 +270,13 @@ export default function ProviderLabPage() {
             data-testid="task-verification-section"
           >
             <TaskVerificationPanel />
+          </section>
+
+          <section
+            className="task-outcome-shadow-governance-section"
+            data-testid="task-outcome-shadow-governance-section"
+          >
+            <TaskOutcomeShadowGovernancePanel />
           </section>
 
           <section className="capability-history">

@@ -830,6 +830,19 @@ class AgentLoopService:
                 "post-battle learning cycle failed task_id=%s", task_id
             )
 
+        try:
+            from app.services.task_outcome_shadow_governance_service import (
+                TaskOutcomeShadowGovernanceService,
+            )
+
+            TaskOutcomeShadowGovernanceService(self._sqlite).run_shadow_after_battle(
+                attempt_id=attempt_id,
+                task_id=task_id,
+                request_id=f"shadow-live-{attempt_id}",
+            )
+        except Exception:
+            logger.exception("shadow task-outcome governance failed attempt_id=%s", attempt_id)
+
         move_usage = _move_usage_for_tasks(self._sqlite, [task_id]).get(task_id, [])
 
         return TaskSubmitResponse(
