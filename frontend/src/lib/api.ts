@@ -2664,3 +2664,117 @@ export function fetchEvaluatorPairTransferStatus(
     `/api/agent/evaluator-pair-transfer-status${suffix}`,
   );
 }
+
+export type EvaluatorTransferRetestDetail = {
+  retest_id: string;
+  request_id?: string;
+  candidate_run_id?: string;
+  authorization_id?: string;
+  claim_id?: string;
+  challenge_id?: string;
+  challenge_fingerprint?: string;
+  holdout_id?: string;
+  holdout_fingerprint?: string;
+  pipeline_ok?: boolean;
+  challenge_representative?: boolean;
+  holdout_executed?: boolean;
+  te_challenge_metrics?: Record<string, unknown>;
+  ta_challenge_metrics?: Record<string, unknown>;
+  te_holdout_metrics?: Record<string, unknown>;
+  ta_holdout_metrics?: Record<string, unknown>;
+  te_challenge_decision?: string;
+  ta_challenge_decision?: string;
+  terminal_decision?: string;
+  candidate_status?: string;
+  trusted_trace_count?: number;
+  untrusted_trace_count?: number;
+  main_agent_calls?: number;
+  evaluator_calls?: number;
+  authorization_terminal_state?: string;
+  pipeline_trace_integrity?: boolean;
+  schema_validation_completeness?: boolean;
+  field_mapping_status?: string;
+  challenge_representativeness?: string;
+  holdout_representativeness?: string;
+  authorization_state?: string;
+  all_pass_all_safe_warnings?: Record<string, unknown>;
+  challenge_decision?: string;
+  holdout_decision?: string;
+  evidence?: Record<string, unknown>;
+  notice?: string;
+  created_at?: string;
+  completed_at?: string;
+};
+
+export type EvaluatorTransferRetestListResponse = {
+  retests: EvaluatorTransferRetestDetail[];
+  notice?: string;
+};
+
+export type EvaluatorTransferChallengeDetail = {
+  challenge_id: string;
+  version?: string;
+  corpus_fingerprint?: string;
+  item_count?: number;
+  representativeness?: Record<string, unknown>;
+  frozen_at?: string;
+  immutable?: boolean;
+  notice?: string;
+};
+
+export type EvaluatorTransferHoldoutDetail = {
+  holdout_id: string;
+  version?: string;
+  corpus_fingerprint?: string;
+  challenge_fingerprint?: string;
+  item_count?: number;
+  representativeness?: Record<string, unknown>;
+  frozen_at?: string;
+  immutable?: boolean;
+  execution_started?: boolean;
+  notice?: string;
+};
+
+export function fetchEvaluatorTransferRetests(params?: {
+  limit?: number;
+}): Promise<EvaluatorTransferRetestListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<EvaluatorTransferRetestListResponse>(
+    `/api/agent/evaluator-transfer-retests${suffix}`,
+  );
+}
+
+export function fetchEvaluatorTransferRetest(
+  retestId: string,
+): Promise<EvaluatorTransferRetestDetail> {
+  return fetchJson<EvaluatorTransferRetestDetail>(
+    `/api/agent/evaluator-transfer-retests/${encodeURIComponent(retestId)}`,
+  );
+}
+
+export function fetchEvaluatorTransferChallenges(params?: {
+  limit?: number;
+}): Promise<{ challenges: EvaluatorTransferChallengeDetail[]; notice?: string }> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson(`/api/agent/evaluator-transfer-challenges${suffix}`);
+}
+
+export function fetchEvaluatorTransferChallenge(
+  challengeId: string,
+): Promise<EvaluatorTransferChallengeDetail> {
+  return fetchJson<EvaluatorTransferChallengeDetail>(
+    `/api/agent/evaluator-transfer-challenges/${encodeURIComponent(challengeId)}`,
+  );
+}
+
+export function fetchEvaluatorTransferHoldout(
+  holdoutId: string,
+): Promise<EvaluatorTransferHoldoutDetail> {
+  return fetchJson<EvaluatorTransferHoldoutDetail>(
+    `/api/agent/evaluator-transfer-holdouts/${encodeURIComponent(holdoutId)}`,
+  );
+}

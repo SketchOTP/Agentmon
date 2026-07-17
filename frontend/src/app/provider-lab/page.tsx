@@ -10,6 +10,7 @@ import EvaluatorCalibrationPanel from "@/components/EvaluatorCalibrationPanel";
 import EvaluatorCandidateSelectionPanel from "@/components/EvaluatorCandidateSelectionPanel";
 import AuthorizedEvaluationReplayPanel from "@/components/AuthorizedEvaluationReplayPanel";
 import EvaluatorTransferAuditPanel from "@/components/EvaluatorTransferAuditPanel";
+import EvaluatorTransferRetestPanel from "@/components/EvaluatorTransferRetestPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -229,6 +230,13 @@ export default function ProviderLabPage() {
             data-testid="evaluator-transfer-audit-section"
           >
             <EvaluatorTransferAuditPanel />
+          </section>
+
+          <section
+            className="evaluator-transfer-retest-section"
+            data-testid="evaluator-transfer-retest-section"
+          >
+            <EvaluatorTransferRetestPanel />
           </section>
 
           <section className="capability-history">

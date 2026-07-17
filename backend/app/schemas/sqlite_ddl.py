@@ -2176,6 +2176,116 @@ CREATE INDEX IF NOT EXISTS idx_xfer_pair_status_sel
     ON evaluator_pair_transfer_status(pair_selection_id);
 """
 
+EVALUATOR_TRANSFER_RETEST_DDL = """
+CREATE TABLE IF NOT EXISTS evaluator_transfer_challenges (
+    challenge_id TEXT PRIMARY KEY,
+    version TEXT NOT NULL,
+    corpus_fingerprint TEXT NOT NULL,
+    item_count INTEGER NOT NULL DEFAULT 0,
+    representativeness_json TEXT NOT NULL DEFAULT '{}',
+    items_json TEXT NOT NULL DEFAULT '[]',
+    frozen_at TEXT NOT NULL,
+    immutable INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS evaluator_transfer_holdouts (
+    holdout_id TEXT PRIMARY KEY,
+    version TEXT NOT NULL,
+    corpus_fingerprint TEXT NOT NULL,
+    challenge_fingerprint TEXT NOT NULL DEFAULT '',
+    item_count INTEGER NOT NULL DEFAULT 0,
+    representativeness_json TEXT NOT NULL DEFAULT '{}',
+    items_json TEXT NOT NULL DEFAULT '[]',
+    frozen_at TEXT NOT NULL,
+    immutable INTEGER NOT NULL DEFAULT 1,
+    execution_started INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS evaluator_transfer_retest_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    scope TEXT NOT NULL,
+    candidate_run_id TEXT NOT NULL,
+    challenge_id TEXT NOT NULL,
+    challenge_version TEXT NOT NULL,
+    holdout_id TEXT NOT NULL,
+    holdout_version TEXT NOT NULL,
+    te_identity_json TEXT NOT NULL DEFAULT '{}',
+    ta_identity_json TEXT NOT NULL DEFAULT '{}',
+    maximum_evaluator_calls INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'created',
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    claimed_at TEXT,
+    consumed_at TEXT,
+    claim_id TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS evaluator_transfer_retest_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL UNIQUE,
+    retest_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS evaluator_transfer_retests (
+    retest_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    candidate_run_id TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    claim_id TEXT NOT NULL DEFAULT '',
+    challenge_id TEXT NOT NULL DEFAULT '',
+    challenge_fingerprint TEXT NOT NULL DEFAULT '',
+    holdout_id TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    te_identity_json TEXT NOT NULL DEFAULT '{}',
+    ta_identity_json TEXT NOT NULL DEFAULT '{}',
+    pipeline_ok INTEGER NOT NULL DEFAULT 0,
+    challenge_representative INTEGER NOT NULL DEFAULT 0,
+    holdout_executed INTEGER NOT NULL DEFAULT 0,
+    te_challenge_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_challenge_metrics_json TEXT NOT NULL DEFAULT '{}',
+    te_holdout_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_holdout_metrics_json TEXT NOT NULL DEFAULT '{}',
+    te_challenge_decision TEXT NOT NULL DEFAULT '',
+    ta_challenge_decision TEXT NOT NULL DEFAULT '',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    candidate_status TEXT NOT NULL DEFAULT '',
+    trusted_trace_count INTEGER NOT NULL DEFAULT 0,
+    untrusted_trace_count INTEGER NOT NULL DEFAULT 0,
+    main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    evaluator_calls INTEGER NOT NULL DEFAULT 0,
+    authorization_terminal_state TEXT NOT NULL DEFAULT '',
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS evaluator_transfer_invocation_traces (
+    trace_id TEXT PRIMARY KEY,
+    retest_id TEXT NOT NULL,
+    challenge_item_id TEXT NOT NULL DEFAULT '',
+    phase TEXT NOT NULL DEFAULT 'challenge',
+    evaluation_role TEXT NOT NULL,
+    candidate_id TEXT NOT NULL DEFAULT '',
+    trace_json TEXT NOT NULL DEFAULT '{}',
+    preflight_decision TEXT NOT NULL DEFAULT '',
+    trusted INTEGER NOT NULL DEFAULT 0,
+    predicted_positive INTEGER,
+    expected_positive INTEGER,
+    raw_response_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS evaluator_pair_transfer_status_events (
+    event_id TEXT PRIMARY KEY,
+    pair_selection_id TEXT NOT NULL,
+    retest_id TEXT NOT NULL DEFAULT '',
+    transfer_status TEXT NOT NULL,
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_xfer_retest_created ON evaluator_transfer_retests(created_at);
+CREATE INDEX IF NOT EXISTS idx_xfer_inv_traces_retest ON evaluator_transfer_invocation_traces(retest_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2251,6 +2361,7 @@ CORE_DDL: tuple[str, ...] = (
     EVALUATOR_CANDIDATE_DDL,
     AUTHORIZED_EVALUATION_REPLAY_DDL,
     EVALUATOR_TRANSFER_AUDIT_DDL,
+    EVALUATOR_TRANSFER_RETEST_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

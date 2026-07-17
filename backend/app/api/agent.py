@@ -216,6 +216,15 @@ from app.schemas.evaluator_transfer_audit import (
     EvaluatorTransferAuditDetail,
     EvaluatorTransferAuditListResponse,
 )
+from app.schemas.evaluator_transfer_retest import (
+    EvaluatorTransferChallengeDetail,
+    EvaluatorTransferChallengeListResponse,
+    EvaluatorTransferHoldoutDetail,
+    EvaluatorTransferRetestDetail,
+    EvaluatorTransferRetestListResponse,
+    EvaluatorTransferRetestRequest,
+    retest_detail_from_row,
+)
 from app.services.evaluator_calibration_service import EvaluatorCalibrationService
 from app.services.evaluator_candidate_selection_service import (
     EvaluatorCandidateSelectionService,
@@ -224,6 +233,7 @@ from app.services.authorized_evaluation_replay_service import (
     AuthorizedEvaluationReplayService,
 )
 from app.services.evaluator_transfer_audit_service import EvaluatorTransferAuditService
+from app.services.evaluator_transfer_retest_service import EvaluatorTransferRetestService
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -2474,3 +2484,127 @@ def get_evaluator_pair_transfer_status(
             replacement_authorization=None,
         )
     return EvaluatorPairTransferStatusResponse(**payload)
+
+
+def _evaluator_transfer_retest_service(
+    request: Request,
+) -> EvaluatorTransferRetestService:
+    return EvaluatorTransferRetestService(request.app.state.sqlite)
+
+
+def _challenge_detail(payload: dict[str, Any]) -> EvaluatorTransferChallengeDetail:
+    return EvaluatorTransferChallengeDetail(
+        challenge_id=str(payload.get("challenge_id") or ""),
+        version=str(payload.get("version") or ""),
+        corpus_fingerprint=str(payload.get("corpus_fingerprint") or ""),
+        item_count=int(payload.get("item_count") or len(payload.get("items") or [])),
+        representativeness=payload.get("representativeness") or {},
+        frozen_at=str(payload.get("frozen_at") or ""),
+        immutable=bool(payload.get("immutable", True)),
+    )
+
+
+def _holdout_detail(payload: dict[str, Any]) -> EvaluatorTransferHoldoutDetail:
+    return EvaluatorTransferHoldoutDetail(
+        holdout_id=str(payload.get("holdout_id") or ""),
+        version=str(payload.get("version") or ""),
+        corpus_fingerprint=str(payload.get("corpus_fingerprint") or ""),
+        challenge_fingerprint=str(payload.get("challenge_fingerprint") or ""),
+        item_count=int(payload.get("item_count") or len(payload.get("items") or [])),
+        representativeness=payload.get("representativeness") or {},
+        frozen_at=str(payload.get("frozen_at") or ""),
+        immutable=bool(payload.get("immutable", True)),
+        execution_started=bool(payload.get("execution_started")),
+    )
+
+
+@router.get(
+    "/evaluator-transfer-challenges",
+    response_model=EvaluatorTransferChallengeListResponse,
+)
+def list_evaluator_transfer_challenges(
+    limit: int = 20,
+    service: EvaluatorTransferRetestService = Depends(_evaluator_transfer_retest_service),
+) -> EvaluatorTransferChallengeListResponse:
+    service.freeze_challenge()
+    rows = service.list_challenges(limit=limit)
+    return EvaluatorTransferChallengeListResponse(
+        challenges=[_challenge_detail(row) for row in rows]
+    )
+
+
+@router.get(
+    "/evaluator-transfer-challenges/{challenge_id}",
+    response_model=EvaluatorTransferChallengeDetail,
+)
+def get_evaluator_transfer_challenge(
+    challenge_id: str,
+    service: EvaluatorTransferRetestService = Depends(_evaluator_transfer_retest_service),
+) -> EvaluatorTransferChallengeDetail:
+    service.freeze_challenge()
+    payload = service.get_challenge(challenge_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator transfer challenge not found")
+    return _challenge_detail(payload)
+
+
+@router.get(
+    "/evaluator-transfer-holdouts/{holdout_id}",
+    response_model=EvaluatorTransferHoldoutDetail,
+)
+def get_evaluator_transfer_holdout(
+    holdout_id: str,
+    service: EvaluatorTransferRetestService = Depends(_evaluator_transfer_retest_service),
+) -> EvaluatorTransferHoldoutDetail:
+    challenge = service.freeze_challenge()
+    service.freeze_holdout(challenge)
+    payload = service.get_holdout(holdout_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator transfer holdout not found")
+    return _holdout_detail(payload)
+
+
+@router.get(
+    "/evaluator-transfer-retests",
+    response_model=EvaluatorTransferRetestListResponse,
+)
+def list_evaluator_transfer_retests(
+    limit: int = 20,
+    service: EvaluatorTransferRetestService = Depends(_evaluator_transfer_retest_service),
+) -> EvaluatorTransferRetestListResponse:
+    rows = service.list_retests(limit=limit)
+    return EvaluatorTransferRetestListResponse(
+        retests=[retest_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/evaluator-transfer-retests/{retest_id}",
+    response_model=EvaluatorTransferRetestDetail,
+)
+def get_evaluator_transfer_retest(
+    retest_id: str,
+    service: EvaluatorTransferRetestService = Depends(_evaluator_transfer_retest_service),
+) -> EvaluatorTransferRetestDetail:
+    payload = service.get_retest(retest_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator transfer retest not found")
+    return retest_detail_from_row(payload)
+
+
+@router.post(
+    "/evaluator-transfer-retests",
+    response_model=EvaluatorTransferRetestDetail,
+)
+def run_evaluator_transfer_retest(
+    body: EvaluatorTransferRetestRequest,
+    service: EvaluatorTransferRetestService = Depends(_evaluator_transfer_retest_service),
+) -> EvaluatorTransferRetestDetail:
+    result = service.run_retest(
+        request_id=body.request_id,
+        candidate_run_id=body.candidate_run,
+    )
+    stored = service.get_retest(str(result.get("retest_id") or ""))
+    if stored is None:
+        return retest_detail_from_row(result)
+    return retest_detail_from_row(stored)
