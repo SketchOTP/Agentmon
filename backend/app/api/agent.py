@@ -211,6 +211,11 @@ from app.schemas.authorized_evaluation_replay import (
     AuthorizedEvaluationReplayListResponse,
     AuthorizedEvaluationReplayRequest,
 )
+from app.schemas.evaluator_transfer_audit import (
+    EvaluatorPairTransferStatusResponse,
+    EvaluatorTransferAuditDetail,
+    EvaluatorTransferAuditListResponse,
+)
 from app.services.evaluator_calibration_service import EvaluatorCalibrationService
 from app.services.evaluator_candidate_selection_service import (
     EvaluatorCandidateSelectionService,
@@ -218,6 +223,7 @@ from app.services.evaluator_candidate_selection_service import (
 from app.services.authorized_evaluation_replay_service import (
     AuthorizedEvaluationReplayService,
 )
+from app.services.evaluator_transfer_audit_service import EvaluatorTransferAuditService
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -2371,3 +2377,100 @@ def get_authorized_evaluation_replay(
     if payload is None:
         raise HTTPException(status_code=404, detail="evaluation replay not found")
     return AuthorizedEvaluationReplayDetail(**payload)
+
+
+def _evaluator_transfer_audit_service(
+    request: Request,
+) -> EvaluatorTransferAuditService:
+    return EvaluatorTransferAuditService(request.app.state.sqlite)
+
+
+@router.get(
+    "/evaluator-transfer-audits",
+    response_model=EvaluatorTransferAuditListResponse,
+)
+def list_evaluator_transfer_audits(
+    limit: int = 20,
+    service: EvaluatorTransferAuditService = Depends(_evaluator_transfer_audit_service),
+) -> EvaluatorTransferAuditListResponse:
+    audits = service.list_audits(limit=limit)
+    return EvaluatorTransferAuditListResponse(
+        audits=[EvaluatorTransferAuditDetail(**row) for row in audits]
+    )
+
+
+@router.get(
+    "/evaluator-transfer-audits/{audit_id}",
+    response_model=EvaluatorTransferAuditDetail,
+)
+def get_evaluator_transfer_audit(
+    audit_id: str,
+    service: EvaluatorTransferAuditService = Depends(_evaluator_transfer_audit_service),
+) -> EvaluatorTransferAuditDetail:
+    payload = service.get_audit(audit_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator transfer audit not found")
+    return EvaluatorTransferAuditDetail(
+        audit_id=str(payload.get("audit_id") or audit_id),
+        request_id=str(payload.get("request_id") or ""),
+        holdout_run_id=str((payload.get("d105_holdout") or {}).get("run_id") or ""),
+        replay_id=str((payload.get("d106_transfer") or {}).get("replay_id") or ""),
+        terminal_decision=str(payload.get("terminal_decision") or ""),
+        pair_transfer_status=str(
+            (payload.get("pair_transfer_status") or {}).get("transfer_status") or ""
+        ),
+        te_transfer_classification=str(
+            payload.get("task_evaluator_transfer_classification") or ""
+        ),
+        ta_transfer_classification=str(
+            payload.get("truth_auditor_transfer_classification") or ""
+        ),
+        representativeness=str(
+            (payload.get("distribution") or {}).get("representativeness") or ""
+        ),
+        pece_trace_complete=bool(
+            (payload.get("d106_integrity") or {}).get("pece_trace_complete")
+        ),
+        pece_trace_completeness=bool(
+            (payload.get("d106_integrity") or {}).get("pece_trace_complete")
+        ),
+        input_parity_classification=str(
+            (payload.get("input_builder_parity") or {}).get("classification") or ""
+        ),
+        transport_parity_classification=str(
+            (payload.get("transport_parity") or {}).get("classification") or ""
+        ),
+        input_builder_parity=payload.get("input_builder_parity") or {},
+        transport_parity=payload.get("transport_parity") or {},
+        schema_parity=payload.get("field_mapping") or {},
+        d105_holdout_performance=payload.get("d105_holdout"),
+        d106_transfer_behavior=payload.get("d106_transfer"),
+        holdout_taxonomy_coverage=(payload.get("coverage_matrix") or {}).get("classes"),
+        transfer_taxonomy_coverage=payload.get("coverage_matrix"),
+        pair_transfer=payload.get("pair_transfer_status"),
+        replacement_authorization=None,
+        replacement_authorization_status="none",
+        notice=str(payload.get("notice") or ""),
+        created_at=str(payload.get("created_at") or ""),
+    )
+
+
+@router.get(
+    "/evaluator-pair-transfer-status",
+    response_model=EvaluatorPairTransferStatusResponse,
+)
+def get_evaluator_pair_transfer_status(
+    selection_id: str | None = None,
+    service: EvaluatorTransferAuditService = Depends(_evaluator_transfer_audit_service),
+) -> EvaluatorPairTransferStatusResponse:
+    payload = service.get_pair_transfer_status(
+        selection_id=selection_id or "evalpair-be87bd42e5fab0f23e7c9126"
+    )
+    if payload is None:
+        return EvaluatorPairTransferStatusResponse(
+            pair_selection_id=selection_id or "evalpair-be87bd42e5fab0f23e7c9126",
+            transfer_status="not_audited",
+            authorization_eligible=False,
+            replacement_authorization=None,
+        )
+    return EvaluatorPairTransferStatusResponse(**payload)

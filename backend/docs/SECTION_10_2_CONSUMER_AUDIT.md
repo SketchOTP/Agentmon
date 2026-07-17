@@ -70,6 +70,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > D-106 update: added `app/services/authorized_evaluation_replay_service.py` and
 > `tests/test_authorized_evaluation_replay.py` (authorized D-103 semantic evaluation
 > replay with calibrated evaluator pair + authorization claim consumption).
+> D-107 update: added `app/services/evaluator_transfer_audit_service.py`,
+> `app/evaluator_transfer/pece_fixtures.py`, and `tests/test_evaluator_transfer_audit.py`
+> (holdout/transfer falsification audit; append-only replay integrity; no replacement auth).
 
 ### Must-include (previously omitted)
 
@@ -161,8 +164,11 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evaluator_calibration.py` — D-104 evaluator calibration concordance and policy proofs
 - `app/services/evaluator_candidate_selection_service.py` — D-105 evaluator candidate screening/holdout/pair authorization
 - `app/services/authorized_evaluation_replay_service.py` — D-106 authorized D-103 evaluation replay + authorization claims
+- `app/services/evaluator_transfer_audit_service.py` — D-107 evaluator transfer validity / holdout representativeness audit
+- `app/evaluator_transfer/pece_fixtures.py` — D-107 PECE schema-validation trust fixture helpers
 - `tests/test_evaluator_candidate_selection.py` — D-105 evaluator candidate selection acceptance proofs
 - `tests/test_authorized_evaluation_replay.py` — D-106 authorized evaluation replay acceptance proofs
+- `tests/test_evaluator_transfer_audit.py` — D-107 transfer audit acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

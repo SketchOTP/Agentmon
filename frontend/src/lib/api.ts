@@ -2583,3 +2583,84 @@ export function fetchAnswerabilityGenerationEvaluationReplay(
     `/api/agent/answerability-generation-evaluation-replays/${encodeURIComponent(replayId)}`,
   );
 }
+
+export type EvaluatorTransferAuditDetail = {
+  audit_id: string;
+  request_id?: string;
+  holdout_run_id?: string;
+  replay_id?: string;
+  terminal_decision?: string;
+  pair_transfer_status?: string;
+  te_transfer_classification?: string;
+  ta_transfer_classification?: string;
+  task_evaluator_transfer_classification?: string;
+  truth_auditor_transfer_classification?: string;
+  representativeness?: string;
+  pece_trace_complete?: boolean;
+  pece_trace_completeness?: boolean;
+  input_parity_classification?: string;
+  transport_parity_classification?: string;
+  input_builder_parity?: Record<string, unknown>;
+  transport_parity?: Record<string, unknown>;
+  schema_parity?: Record<string, unknown>;
+  d105_holdout_performance?: Record<string, unknown> | null;
+  d106_transfer_behavior?: Record<string, unknown> | null;
+  holdout_taxonomy_coverage?: Record<string, unknown> | null;
+  transfer_taxonomy_coverage?: Record<string, unknown> | null;
+  pair_transfer?: Record<string, unknown> | null;
+  replacement_authorization?: unknown;
+  replacement_authorization_status?: string;
+  notice?: string;
+  created_at?: string;
+};
+
+export type EvaluatorTransferAuditListResponse = {
+  audits: EvaluatorTransferAuditDetail[];
+  notice?: string;
+};
+
+export type EvaluatorPairTransferStatusResponse = {
+  status_id?: string;
+  pair_selection_id?: string;
+  task_evaluator_candidate_id?: string;
+  truth_auditor_candidate_id?: string;
+  d105_holdout_run_id?: string;
+  d106_replay_id?: string;
+  transfer_audit_id?: string;
+  transfer_status?: string;
+  blocking_reason?: string;
+  authorization_eligible?: boolean;
+  replacement_authorization?: unknown;
+  notice?: string;
+  created_at?: string;
+};
+
+export function fetchEvaluatorTransferAudits(params?: {
+  limit?: number;
+}): Promise<EvaluatorTransferAuditListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<EvaluatorTransferAuditListResponse>(
+    `/api/agent/evaluator-transfer-audits${suffix}`,
+  );
+}
+
+export function fetchEvaluatorTransferAudit(
+  auditId: string,
+): Promise<EvaluatorTransferAuditDetail> {
+  return fetchJson<EvaluatorTransferAuditDetail>(
+    `/api/agent/evaluator-transfer-audits/${encodeURIComponent(auditId)}`,
+  );
+}
+
+export function fetchEvaluatorPairTransferStatus(
+  selectionId?: string,
+): Promise<EvaluatorPairTransferStatusResponse> {
+  const query = new URLSearchParams();
+  if (selectionId) query.set("selection_id", selectionId);
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<EvaluatorPairTransferStatusResponse>(
+    `/api/agent/evaluator-pair-transfer-status${suffix}`,
+  );
+}

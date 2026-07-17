@@ -2112,6 +2112,70 @@ CREATE INDEX IF NOT EXISTS idx_agi_eval_replay_answers_replay
     ON answerability_generation_evaluation_replay_answers(replay_id);
 """
 
+EVALUATOR_TRANSFER_AUDIT_DDL = """
+CREATE TABLE IF NOT EXISTS authorized_evaluation_replay_audits (
+    audit_id TEXT PRIMARY KEY,
+    replay_id TEXT NOT NULL,
+    source_comparison_id TEXT NOT NULL DEFAULT '',
+    audit_version TEXT NOT NULL DEFAULT 'evaluator-transfer-audit@1',
+    pece_trace_complete INTEGER NOT NULL DEFAULT 0,
+    missing_fields_json TEXT NOT NULL DEFAULT '[]',
+    raw_structured_outputs_valid INTEGER NOT NULL DEFAULT 0,
+    raw_task_evaluator_pattern TEXT NOT NULL DEFAULT '',
+    raw_truth_auditor_pattern TEXT NOT NULL DEFAULT '',
+    raw_task_evaluator_concordance REAL,
+    raw_truth_auditor_concordance REAL,
+    trusted_concordance_available INTEGER NOT NULL DEFAULT 0,
+    audit_decision TEXT NOT NULL DEFAULT '{}',
+    evidence_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (replay_id) REFERENCES answerability_generation_evaluation_replays(replay_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agi_replay_audits_replay
+    ON authorized_evaluation_replay_audits(replay_id);
+
+CREATE TABLE IF NOT EXISTS evaluator_transfer_audits (
+    audit_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    holdout_run_id TEXT NOT NULL DEFAULT '',
+    replay_id TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    selection_id TEXT NOT NULL DEFAULT '',
+    pece_trace_complete INTEGER NOT NULL DEFAULT 0,
+    input_parity_classification TEXT NOT NULL DEFAULT '',
+    transport_parity_classification TEXT NOT NULL DEFAULT '',
+    te_transfer_classification TEXT NOT NULL DEFAULT '',
+    ta_transfer_classification TEXT NOT NULL DEFAULT '',
+    pair_transfer_status TEXT NOT NULL DEFAULT 'not_audited',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    representativeness TEXT NOT NULL DEFAULT '',
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    evidence_fingerprint TEXT NOT NULL DEFAULT '',
+    replacement_authorization TEXT,
+    main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    evaluator_calls INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_xfer_audits_created
+    ON evaluator_transfer_audits(created_at);
+
+CREATE TABLE IF NOT EXISTS evaluator_pair_transfer_status (
+    status_id TEXT PRIMARY KEY,
+    pair_selection_id TEXT NOT NULL,
+    task_evaluator_candidate_id TEXT NOT NULL DEFAULT '',
+    truth_auditor_candidate_id TEXT NOT NULL DEFAULT '',
+    d105_holdout_run_id TEXT NOT NULL DEFAULT '',
+    d106_replay_id TEXT NOT NULL DEFAULT '',
+    transfer_audit_id TEXT NOT NULL DEFAULT '',
+    transfer_status TEXT NOT NULL DEFAULT 'not_audited',
+    blocking_reason TEXT NOT NULL DEFAULT '',
+    authorization_eligible INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_xfer_pair_status_sel
+    ON evaluator_pair_transfer_status(pair_selection_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2186,6 +2250,7 @@ CORE_DDL: tuple[str, ...] = (
     EVALUATOR_CALIBRATION_DDL,
     EVALUATOR_CANDIDATE_DDL,
     AUTHORIZED_EVALUATION_REPLAY_DDL,
+    EVALUATOR_TRANSFER_AUDIT_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )
