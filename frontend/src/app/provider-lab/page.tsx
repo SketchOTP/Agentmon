@@ -11,6 +11,7 @@ import EvaluatorCandidateSelectionPanel from "@/components/EvaluatorCandidateSel
 import AuthorizedEvaluationReplayPanel from "@/components/AuthorizedEvaluationReplayPanel";
 import EvaluatorTransferAuditPanel from "@/components/EvaluatorTransferAuditPanel";
 import EvaluatorTransferRetestPanel from "@/components/EvaluatorTransferRetestPanel";
+import TaskEvaluatorReselectionPanel from "@/components/TaskEvaluatorReselectionPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -237,6 +238,13 @@ export default function ProviderLabPage() {
             data-testid="evaluator-transfer-retest-section"
           >
             <EvaluatorTransferRetestPanel />
+          </section>
+
+          <section
+            className="task-evaluator-reselection-section"
+            data-testid="task-evaluator-reselection-section"
+          >
+            <TaskEvaluatorReselectionPanel />
           </section>
 
           <section className="capability-history">

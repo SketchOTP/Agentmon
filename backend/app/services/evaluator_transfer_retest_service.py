@@ -705,6 +705,7 @@ class EvaluatorTransferRetestService:
                 "item": item["challenge_item_id"],
                 "role": role,
                 "phase": phase,
+                "candidate_id": candidate_id,
                 "raw": trace.raw_response_fingerprint,
             }
         )[:24]

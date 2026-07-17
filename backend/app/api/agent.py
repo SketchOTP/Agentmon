@@ -225,6 +225,16 @@ from app.schemas.evaluator_transfer_retest import (
     EvaluatorTransferRetestRequest,
     retest_detail_from_row,
 )
+from app.schemas.task_evaluator_reselection import (
+    EvaluatorPairHoldoutDetail,
+    TaskEvaluatorReselectionDetail,
+    TaskEvaluatorReselectionListResponse,
+    TaskEvaluatorReselectionRequest,
+    TaskEvaluatorScreenDetail,
+    pair_holdout_detail_from_row,
+    reselection_detail_from_result,
+    reselection_detail_from_row,
+)
 from app.services.evaluator_calibration_service import EvaluatorCalibrationService
 from app.services.evaluator_candidate_selection_service import (
     EvaluatorCandidateSelectionService,
@@ -234,6 +244,7 @@ from app.services.authorized_evaluation_replay_service import (
 )
 from app.services.evaluator_transfer_audit_service import EvaluatorTransferAuditService
 from app.services.evaluator_transfer_retest_service import EvaluatorTransferRetestService
+from app.services.task_evaluator_reselection_service import TaskEvaluatorReselectionService
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
 from app.services.contract_enforcement_comparison_service import (
@@ -2608,3 +2619,92 @@ def run_evaluator_transfer_retest(
     if stored is None:
         return retest_detail_from_row(result)
     return retest_detail_from_row(stored)
+
+
+def _task_evaluator_reselection_service(
+    request: Request,
+) -> TaskEvaluatorReselectionService:
+    return TaskEvaluatorReselectionService(request.app.state.sqlite)
+
+
+def _screen_detail(payload: dict[str, Any]) -> TaskEvaluatorScreenDetail:
+    return TaskEvaluatorScreenDetail(
+        screen_id=str(payload.get("screen_id") or ""),
+        version=str(payload.get("version") or ""),
+        corpus_fingerprint=str(payload.get("corpus_fingerprint") or ""),
+        item_count=int(payload.get("item_count") or len(payload.get("items") or [])),
+        frozen_at=str(payload.get("frozen_at") or ""),
+        immutable=bool(payload.get("immutable", True)),
+    )
+
+
+@router.get(
+    "/task-evaluator-candidate-screens/{screen_id}",
+    response_model=TaskEvaluatorScreenDetail,
+)
+def get_task_evaluator_candidate_screen(
+    screen_id: str,
+    service: TaskEvaluatorReselectionService = Depends(_task_evaluator_reselection_service),
+) -> TaskEvaluatorScreenDetail:
+    service.freeze_screen()
+    payload = service.get_screen(screen_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task evaluator candidate screen not found")
+    return _screen_detail(payload)
+
+
+@router.get(
+    "/task-evaluator-reselections",
+    response_model=TaskEvaluatorReselectionListResponse,
+)
+def list_task_evaluator_reselections(
+    limit: int = 20,
+    service: TaskEvaluatorReselectionService = Depends(_task_evaluator_reselection_service),
+) -> TaskEvaluatorReselectionListResponse:
+    rows = service.list_selections(limit=limit)
+    return TaskEvaluatorReselectionListResponse(
+        selections=[reselection_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/task-evaluator-reselections/{selection_id}",
+    response_model=TaskEvaluatorReselectionDetail,
+)
+def get_task_evaluator_reselection(
+    selection_id: str,
+    service: TaskEvaluatorReselectionService = Depends(_task_evaluator_reselection_service),
+) -> TaskEvaluatorReselectionDetail:
+    payload = service.get_selection(selection_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="task evaluator reselection not found")
+    return reselection_detail_from_row(payload)
+
+
+@router.post(
+    "/task-evaluator-reselections",
+    response_model=TaskEvaluatorReselectionDetail,
+)
+def run_task_evaluator_reselection(
+    body: TaskEvaluatorReselectionRequest,
+    service: TaskEvaluatorReselectionService = Depends(_task_evaluator_reselection_service),
+) -> TaskEvaluatorReselectionDetail:
+    result = service.run_reselection(request_id=body.request_id)
+    stored = service.get_selection(str(result.get("selection_id") or ""))
+    if stored is None:
+        return reselection_detail_from_result(result)
+    return reselection_detail_from_row(stored)
+
+
+@router.get(
+    "/evaluator-pair-holdouts/{holdout_run_id}",
+    response_model=EvaluatorPairHoldoutDetail,
+)
+def get_evaluator_pair_holdout(
+    holdout_run_id: str,
+    service: TaskEvaluatorReselectionService = Depends(_task_evaluator_reselection_service),
+) -> EvaluatorPairHoldoutDetail:
+    payload = service.get_pair_holdout(holdout_run_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="evaluator pair holdout not found")
+    return pair_holdout_detail_from_row(payload)

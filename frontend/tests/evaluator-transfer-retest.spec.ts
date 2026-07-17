@@ -115,7 +115,11 @@ test.describe("Evaluator Transfer Retest panel", () => {
     const section = page.getByTestId("evaluator-transfer-retest-section");
     await expect(section).toBeVisible();
     await expect(page.getByTestId("evaluator-transfer-retest-panel")).toBeVisible();
-    await expect(page.getByTestId("global-evaluator-unchanged-notice")).toHaveText(
+    await expect(
+      page
+        .getByTestId("evaluator-transfer-retest-panel")
+        .getByTestId("global-evaluator-unchanged-notice"),
+    ).toHaveText(
       "Transfer validation does not change the global evaluator configuration.",
     );
     await expect(page.getByTestId("pipeline-trace-integrity")).toHaveText("yes");

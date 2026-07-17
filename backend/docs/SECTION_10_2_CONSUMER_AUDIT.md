@@ -73,6 +73,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > D-107 update: added `app/services/evaluator_transfer_audit_service.py`,
 > `app/evaluator_transfer/pece_fixtures.py`, and `tests/test_evaluator_transfer_audit.py`
 > (holdout/transfer falsification audit; append-only replay integrity; no replacement auth).
+> D-109 update: added `tests/test_task_evaluator_reselection.py` (Task Evaluator
+> reselection screen/challenge/pair-holdout acceptance proofs; no global promotion).
 
 ### Must-include (previously omitted)
 
@@ -169,6 +171,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_evaluator_candidate_selection.py` — D-105 evaluator candidate selection acceptance proofs
 - `tests/test_authorized_evaluation_replay.py` — D-106 authorized evaluation replay acceptance proofs
 - `tests/test_evaluator_transfer_audit.py` — D-107 transfer audit acceptance proofs
+- `tests/test_task_evaluator_reselection.py` — D-109 Task Evaluator reselection acceptance proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

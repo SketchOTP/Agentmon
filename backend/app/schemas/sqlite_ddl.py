@@ -2286,6 +2286,94 @@ CREATE INDEX IF NOT EXISTS idx_xfer_retest_created ON evaluator_transfer_retests
 CREATE INDEX IF NOT EXISTS idx_xfer_inv_traces_retest ON evaluator_transfer_invocation_traces(retest_id);
 """
 
+TASK_EVALUATOR_RESELECTION_DDL = """
+CREATE TABLE IF NOT EXISTS task_evaluator_candidate_screens (
+    screen_id TEXT PRIMARY KEY,
+    version TEXT NOT NULL,
+    corpus_fingerprint TEXT NOT NULL,
+    item_count INTEGER NOT NULL DEFAULT 0,
+    items_json TEXT NOT NULL DEFAULT '[]',
+    frozen_at TEXT NOT NULL,
+    immutable INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS task_evaluator_reselection_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    scope TEXT NOT NULL DEFAULT 'selected_task_evaluator_pair_holdout_only',
+    selection_id TEXT NOT NULL DEFAULT '',
+    screen_id TEXT NOT NULL DEFAULT '',
+    screen_fingerprint TEXT NOT NULL DEFAULT '',
+    challenge_id TEXT NOT NULL DEFAULT '',
+    challenge_fingerprint TEXT NOT NULL DEFAULT '',
+    holdout_id TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    te_identity_json TEXT NOT NULL DEFAULT '{}',
+    ta_identity_json TEXT NOT NULL DEFAULT '{}',
+    field_mapping_version TEXT NOT NULL DEFAULT '',
+    pece_policy_json TEXT NOT NULL DEFAULT '{}',
+    maximum_te_holdout_calls INTEGER NOT NULL DEFAULT 0,
+    maximum_ta_holdout_calls INTEGER NOT NULL DEFAULT 0,
+    maximum_main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'created',
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    claimed_at TEXT,
+    consumed_at TEXT,
+    claim_id TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS task_evaluator_reselection_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL UNIQUE,
+    selection_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS task_evaluator_reselections (
+    selection_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    screen_id TEXT NOT NULL DEFAULT '',
+    screen_fingerprint TEXT NOT NULL DEFAULT '',
+    challenge_fingerprint TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    candidate_pool_fingerprint TEXT NOT NULL DEFAULT '',
+    candidates_json TEXT NOT NULL DEFAULT '[]',
+    screen_metrics_json TEXT NOT NULL DEFAULT '{}',
+    challenge_metrics_json TEXT NOT NULL DEFAULT '{}',
+    selected_candidate_json TEXT NOT NULL DEFAULT '{}',
+    incumbent_ta_json TEXT NOT NULL DEFAULT '{}',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    claim_id TEXT NOT NULL DEFAULT '',
+    holdout_run_id TEXT NOT NULL DEFAULT '',
+    te_holdout_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_holdout_metrics_json TEXT NOT NULL DEFAULT '{}',
+    selection_decision TEXT NOT NULL DEFAULT '',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    pair_status TEXT NOT NULL DEFAULT '',
+    promotion_status TEXT NOT NULL DEFAULT 'promotion_not_authorized',
+    main_agent_calls INTEGER NOT NULL DEFAULT 0,
+    evaluator_calls INTEGER NOT NULL DEFAULT 0,
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS evaluator_pair_holdouts (
+    holdout_run_id TEXT PRIMARY KEY,
+    selection_id TEXT NOT NULL DEFAULT '',
+    holdout_id TEXT NOT NULL DEFAULT '',
+    holdout_fingerprint TEXT NOT NULL DEFAULT '',
+    te_metrics_json TEXT NOT NULL DEFAULT '{}',
+    ta_metrics_json TEXT NOT NULL DEFAULT '{}',
+    te_qualified INTEGER NOT NULL DEFAULT 0,
+    ta_qualified INTEGER NOT NULL DEFAULT 0,
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_teresel_created ON task_evaluator_reselections(created_at);
+CREATE INDEX IF NOT EXISTS idx_teresel_holdout_selection ON evaluator_pair_holdouts(selection_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2362,6 +2450,7 @@ CORE_DDL: tuple[str, ...] = (
     AUTHORIZED_EVALUATION_REPLAY_DDL,
     EVALUATOR_TRANSFER_AUDIT_DDL,
     EVALUATOR_TRANSFER_RETEST_DDL,
+    TASK_EVALUATOR_RESELECTION_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

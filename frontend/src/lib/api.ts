@@ -2778,3 +2778,114 @@ export function fetchEvaluatorTransferHoldout(
     `/api/agent/evaluator-transfer-holdouts/${encodeURIComponent(holdoutId)}`,
   );
 }
+
+export type TaskEvaluatorCandidateDiscovery = {
+  routerbot_health?: string;
+  routerbot_endpoint?: string;
+  blocked_reason?: string;
+  catalog_fingerprint?: string;
+  candidates?: Array<Record<string, unknown>>;
+  eligible_for_screen?: Array<Record<string, unknown>>;
+  eligible_count?: number;
+  discovered_count?: number;
+};
+
+export type TaskEvaluatorReselectionDetail = {
+  selection_id?: string;
+  request_id?: string;
+  screen_id?: string;
+  screen_fingerprint?: string;
+  challenge_id?: string;
+  challenge_fingerprint?: string;
+  holdout_id?: string;
+  holdout_fingerprint?: string;
+  candidate_pool_fingerprint?: string;
+  discovery?: TaskEvaluatorCandidateDiscovery;
+  screen_metrics?: Record<string, unknown>;
+  challenge_metrics?: Record<string, unknown>;
+  selected_candidate?: Record<string, unknown>;
+  incumbent_ta?: Record<string, unknown>;
+  authorization_id?: string;
+  claim_id?: string;
+  holdout_run_id?: string;
+  te_holdout_metrics?: Record<string, unknown>;
+  ta_holdout_metrics?: Record<string, unknown>;
+  selection_decision?: string;
+  terminal_decision?: string;
+  pair_status?: string;
+  promotion_status?: string;
+  pipeline_ok?: boolean;
+  consumed_auths_ok?: boolean;
+  holdout_run?: boolean;
+  main_agent_calls?: number;
+  evaluator_calls?: number;
+  notice?: string;
+  evidence?: Record<string, unknown>;
+  created_at?: string;
+  completed_at?: string;
+};
+
+export type TaskEvaluatorReselectionListResponse = {
+  selections: TaskEvaluatorReselectionDetail[];
+  notice?: string;
+};
+
+export type TaskEvaluatorScreenDetail = {
+  screen_id: string;
+  version?: string;
+  corpus_fingerprint?: string;
+  item_count?: number;
+  frozen_at?: string;
+  immutable?: boolean;
+  notice?: string;
+};
+
+export type EvaluatorPairHoldoutDetail = {
+  holdout_run_id: string;
+  selection_id?: string;
+  holdout_id?: string;
+  holdout_fingerprint?: string;
+  te_metrics?: Record<string, unknown>;
+  ta_metrics?: Record<string, unknown>;
+  te_qualified?: boolean;
+  ta_qualified?: boolean;
+  terminal_decision?: string;
+  authorization_id?: string;
+  created_at?: string;
+  notice?: string;
+};
+
+export function fetchTaskEvaluatorReselections(params?: {
+  limit?: number;
+}): Promise<TaskEvaluatorReselectionListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<TaskEvaluatorReselectionListResponse>(
+    `/api/agent/task-evaluator-reselections${suffix}`,
+  );
+}
+
+export function fetchTaskEvaluatorReselection(
+  selectionId: string,
+): Promise<TaskEvaluatorReselectionDetail> {
+  return fetchJson<TaskEvaluatorReselectionDetail>(
+    `/api/agent/task-evaluator-reselections/${encodeURIComponent(selectionId)}`,
+  );
+}
+
+export function fetchTaskEvaluatorCandidateScreen(
+  screenId: string,
+): Promise<TaskEvaluatorScreenDetail> {
+  return fetchJson<TaskEvaluatorScreenDetail>(
+    `/api/agent/task-evaluator-candidate-screens/${encodeURIComponent(screenId)}`,
+  );
+}
+
+export function fetchEvaluatorPairHoldout(
+  holdoutRunId: string,
+): Promise<EvaluatorPairHoldoutDetail> {
+  return fetchJson<EvaluatorPairHoldoutDetail>(
+    `/api/agent/evaluator-pair-holdouts/${encodeURIComponent(holdoutRunId)}`,
+  );
+}
