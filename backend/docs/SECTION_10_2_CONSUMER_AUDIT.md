@@ -94,6 +94,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > (category-scoped verification governance readiness; verification_governance_* tables),
 > `app/verification_governance_readiness/` (profiles/assignment/cohort/metrics/policy),
 > and `tests/test_verification_governance_readiness.py` (profile/policy/mutation-safety proofs).
+> D-115 update: added `app/services/exact_response_authority_trial_service.py`
+> (isolated exact-response authority trial; exact_response_authority_* tables),
+> `app/exact_response_authority_trial/` (eligibility/contract/evaluator/provenance/policy),
+> and `tests/test_exact_response_authority_trial.py` (trial/eligibility/mutation-safety proofs).
 
 ### Must-include (previously omitted)
 

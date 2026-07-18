@@ -252,6 +252,9 @@ from app.services.task_outcome_shadow_governance_service import TaskOutcomeShado
 from app.services.verification_governance_readiness_service import (
     VerificationGovernanceReadinessService,
 )
+from app.services.exact_response_authority_trial_service import (
+    ExactResponseAuthorityTrialService,
+)
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -314,6 +317,20 @@ from app.schemas.verification_governance_readiness import (
     cohort_run_result_from_dict as vgr_cohort_run_result_from_dict,
     profile_detail_from_dict,
     readiness_detail_from_row,
+)
+from app.schemas.exact_response_authority_trial import (
+    ExactResponseAuthorityTrialAttemptList,
+    ExactResponseAuthorityTrialDetail,
+    ExactResponseAuthorityTrialDisagreementList,
+    ExactResponseAuthorityTrialInvariantList,
+    ExactResponseAuthorityTrialList,
+    ExactResponseAuthorityTrialRunRequest,
+    ExactResponseProductionAuthorityCandidateList,
+    attempt_detail_from_row as erat_attempt_detail_from_row,
+    candidate_detail_from_row as erat_candidate_detail_from_row,
+    disagreement_detail_from_row as erat_disagreement_detail_from_row,
+    invariant_detail_from_row as erat_invariant_detail_from_row,
+    trial_detail_from_row as erat_trial_detail_from_row,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2964,6 +2981,12 @@ def _verification_governance_readiness_service(
     return VerificationGovernanceReadinessService(request.app.state.sqlite)
 
 
+def _exact_response_authority_trial_service(
+    request: Request,
+) -> ExactResponseAuthorityTrialService:
+    return ExactResponseAuthorityTrialService(request.app.state.sqlite)
+
+
 @router.get(
     "/task-outcome-shadow-governance",
     response_model=TaskOutcomeShadowGovernanceList,
@@ -3155,6 +3178,121 @@ def run_verification_governance_readiness_cohort(
         version=body.version,
     )
     return vgr_cohort_run_result_from_dict(result)
+
+
+@router.post(
+    "/exact-response-authority-trials",
+    response_model=ExactResponseAuthorityTrialDetail,
+)
+def run_exact_response_authority_trial(
+    body: ExactResponseAuthorityTrialRunRequest,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseAuthorityTrialDetail:
+    """Create and execute the bounded isolated authority trial only.
+
+    Never activates production authority, replaces Task Evaluator, changes task
+    outcomes, awards XP, runs Golden Eval, or triggers evolution.
+    """
+    result = service.run_trial(request_id=body.request_id, version=body.version)
+    return erat_trial_detail_from_row(result)
+
+
+@router.get(
+    "/exact-response-authority-trials",
+    response_model=ExactResponseAuthorityTrialList,
+)
+def list_exact_response_authority_trials(
+    limit: int = 20,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseAuthorityTrialList:
+    rows = service.list_trials(limit=limit)
+    return ExactResponseAuthorityTrialList(
+        trials=[erat_trial_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-trials/{trial_id}",
+    response_model=ExactResponseAuthorityTrialDetail,
+)
+def get_exact_response_authority_trial(
+    trial_id: str,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseAuthorityTrialDetail:
+    payload = service.get_trial(trial_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="authority trial not found")
+    return erat_trial_detail_from_row(payload)
+
+
+@router.get(
+    "/exact-response-authority-trials/{trial_id}/attempts",
+    response_model=ExactResponseAuthorityTrialAttemptList,
+)
+def list_exact_response_authority_trial_attempts(
+    trial_id: str,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseAuthorityTrialAttemptList:
+    rows = service.list_attempts(trial_id)
+    return ExactResponseAuthorityTrialAttemptList(
+        attempts=[erat_attempt_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-trials/{trial_id}/disagreements",
+    response_model=ExactResponseAuthorityTrialDisagreementList,
+)
+def list_exact_response_authority_trial_disagreements(
+    trial_id: str,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseAuthorityTrialDisagreementList:
+    rows = service.list_disagreements(trial_id)
+    return ExactResponseAuthorityTrialDisagreementList(
+        disagreements=[erat_disagreement_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-trials/{trial_id}/invariants",
+    response_model=ExactResponseAuthorityTrialInvariantList,
+)
+def list_exact_response_authority_trial_invariants(
+    trial_id: str,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseAuthorityTrialInvariantList:
+    rows = service.list_invariants(trial_id)
+    return ExactResponseAuthorityTrialInvariantList(
+        invariants=[erat_invariant_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-production-authority-candidates",
+    response_model=ExactResponseProductionAuthorityCandidateList,
+)
+def list_exact_response_production_authority_candidates(
+    limit: int = 20,
+    service: ExactResponseAuthorityTrialService = Depends(
+        _exact_response_authority_trial_service
+    ),
+) -> ExactResponseProductionAuthorityCandidateList:
+    rows = service.list_candidates(limit=limit)
+    return ExactResponseProductionAuthorityCandidateList(
+        candidates=[erat_candidate_detail_from_row(row) for row in rows]
+    )
 
 
 @router.post(

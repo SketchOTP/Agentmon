@@ -17,6 +17,7 @@ import TaskObligationAdjudicationPanel from "@/components/TaskObligationAdjudica
 import TaskVerificationPanel from "@/components/TaskVerificationPanel";
 import TaskOutcomeShadowGovernancePanel from "@/components/TaskOutcomeShadowGovernancePanel";
 import VerificationGovernanceReadinessPanel from "@/components/VerificationGovernanceReadinessPanel";
+import ExactResponseAuthorityTrialPanel from "@/components/ExactResponseAuthorityTrialPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -285,6 +286,13 @@ export default function ProviderLabPage() {
             data-testid="verification-governance-readiness-section"
           >
             <VerificationGovernanceReadinessPanel />
+          </section>
+
+          <section
+            className="exact-response-authority-trial-section"
+            data-testid="exact-response-authority-trial-section"
+          >
+            <ExactResponseAuthorityTrialPanel />
           </section>
 
           <section className="capability-history">

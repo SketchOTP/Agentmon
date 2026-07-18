@@ -2756,6 +2756,104 @@ CREATE INDEX IF NOT EXISTS idx_vgpa_cohort ON verification_governance_profile_as
 CREATE INDEX IF NOT EXISTS idx_vgpa_attempt ON verification_governance_profile_assignments(attempt_id);
 """
 
+EXACT_RESPONSE_AUTHORITY_TRIAL_DDL = """
+CREATE TABLE IF NOT EXISTS exact_response_authority_trials (
+    trial_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    profile TEXT NOT NULL DEFAULT '',
+    profile_version TEXT NOT NULL DEFAULT '1',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    cohort_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'created',
+    authority_scope TEXT NOT NULL DEFAULT 'isolated_trial_only',
+    production_authority INTEGER NOT NULL DEFAULT 0,
+    maximum_tasks INTEGER NOT NULL DEFAULT 32,
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    pre_invariants_json TEXT NOT NULL DEFAULT '{}',
+    post_invariants_json TEXT NOT NULL DEFAULT '{}',
+    candidate_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_trial_attempts (
+    attempt_id TEXT PRIMARY KEY,
+    trial_id TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT '',
+    authority_outcome TEXT NOT NULL DEFAULT '',
+    combined_outcome TEXT NOT NULL DEFAULT '',
+    provenance_decision TEXT NOT NULL DEFAULT '',
+    legacy_comparison TEXT NOT NULL DEFAULT '',
+    raw_response_fingerprint TEXT NOT NULL DEFAULT '',
+    contract_fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_trial_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    trial_id TEXT NOT NULL DEFAULT '',
+    scope TEXT NOT NULL DEFAULT '',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    cohort_fingerprint TEXT NOT NULL DEFAULT '',
+    bound_versions_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'created',
+    claim_id TEXT NOT NULL DEFAULT '',
+    maximum_tasks INTEGER NOT NULL DEFAULT 32,
+    maximum_main_agent_calls INTEGER NOT NULL DEFAULT 16,
+    maximum_legacy_te_calls INTEGER NOT NULL DEFAULT 16,
+    maximum_truth_calls INTEGER NOT NULL DEFAULT 16,
+    expires_at TEXT NOT NULL DEFAULT '',
+    claimed_at TEXT,
+    consumed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT '',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_trial_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL,
+    trial_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_trial_disagreements (
+    disagreement_id TEXT PRIMARY KEY,
+    trial_id TEXT NOT NULL,
+    attempt_id TEXT NOT NULL DEFAULT '',
+    classification TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_candidates (
+    candidate_id TEXT PRIMARY KEY,
+    trial_id TEXT NOT NULL DEFAULT '',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    candidate_status TEXT NOT NULL DEFAULT '',
+    authority_status TEXT NOT NULL DEFAULT 'not_authorized_for_production',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_trial_invariants (
+    invariant_id TEXT PRIMARY KEY,
+    trial_id TEXT NOT NULL,
+    phase TEXT NOT NULL DEFAULT '',
+    invariants_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_erat_created ON exact_response_authority_trials(created_at);
+CREATE INDEX IF NOT EXISTS idx_erat_attempt_trial ON exact_response_authority_trial_attempts(trial_id);
+CREATE INDEX IF NOT EXISTS idx_erat_auth_status ON exact_response_authority_trial_authorizations(status);
+CREATE INDEX IF NOT EXISTS idx_erat_cand_trial ON exact_response_authority_candidates(trial_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2838,6 +2936,7 @@ CORE_DDL: tuple[str, ...] = (
     TASK_VERIFICATION_DDL,
     TASK_OUTCOME_SHADOW_GOVERNANCE_DDL,
     VERIFICATION_GOVERNANCE_READINESS_DDL,
+    EXACT_RESPONSE_AUTHORITY_TRIAL_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

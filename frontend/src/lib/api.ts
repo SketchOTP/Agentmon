@@ -3417,3 +3417,174 @@ export function fetchVerificationGovernanceReadinessCohorts(params?: {
     `/api/agent/verification-governance-readiness-cohorts${suffix}`,
   );
 }
+
+export type ExactResponseAuthorityTrialMetrics = {
+  total_attempts?: number;
+  positive_control_count?: number;
+  negative_control_count?: number;
+  forward_attempt_count?: number;
+  positive_controls_correct?: number;
+  negative_controls_correct?: number;
+  false_authoritative_pass_count?: number;
+  false_authoritative_fail_count?: number;
+  forward_provenance_verified_count?: number;
+  forward_provenance_integrity_rate?: number;
+  trial_authoritative_pass_count?: number;
+  trial_authoritative_fail_count?: number;
+  authority_legacy_agreement_count?: number;
+  authority_legacy_disagreement_count?: number;
+  authority_pass_truth_blocked?: number;
+  rollback_trigger_count?: number;
+  product_state_invariant_violation_count?: number;
+  [key: string]: unknown;
+};
+
+export type ExactResponseAuthorityTrialDetail = {
+  trial_id: string;
+  request_id?: string;
+  profile?: string;
+  profile_version?: string;
+  readiness_id?: string;
+  authorization_id?: string;
+  cohort_id?: string;
+  status?: string;
+  authority_scope?: string;
+  production_authority?: boolean;
+  maximum_tasks?: number;
+  terminal_decision?: string;
+  metrics?: ExactResponseAuthorityTrialMetrics;
+  fingerprint?: string;
+  created_at?: string;
+  completed_at?: string | null;
+  record_id?: string;
+  architecture_version?: string;
+  authority_status?: string;
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseAuthorityTrialListResponse = {
+  trials: ExactResponseAuthorityTrialDetail[];
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseAuthorityTrialAttemptDetail = {
+  attempt_id: string;
+  trial_id?: string;
+  kind?: string;
+  task_id?: string;
+  status?: string;
+  authority_outcome?: string;
+  combined_outcome?: string;
+  provenance_decision?: string;
+  legacy_comparison?: string;
+  raw_response_fingerprint?: string;
+  contract_fingerprint?: string;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityTrialAttemptList = {
+  attempts: ExactResponseAuthorityTrialAttemptDetail[];
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseAuthorityTrialDisagreementDetail = {
+  disagreement_id: string;
+  trial_id?: string;
+  attempt_id?: string;
+  classification?: string;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityTrialDisagreementList = {
+  disagreements: ExactResponseAuthorityTrialDisagreementDetail[];
+  notice?: string;
+};
+
+export type ExactResponseAuthorityTrialInvariantDetail = {
+  invariant_id: string;
+  trial_id?: string;
+  phase?: string;
+  invariants?: Record<string, unknown>;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityTrialInvariantList = {
+  invariants: ExactResponseAuthorityTrialInvariantDetail[];
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseProductionAuthorityCandidateDetail = {
+  candidate_id: string;
+  trial_id?: string;
+  readiness_id?: string;
+  candidate_status?: string;
+  authority_status?: string;
+  fingerprint?: string;
+  created_at?: string;
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseProductionAuthorityCandidateList = {
+  candidates: ExactResponseProductionAuthorityCandidateDetail[];
+  notice?: string;
+  product_notice?: string;
+};
+
+export function fetchExactResponseAuthorityTrials(params?: {
+  limit?: number;
+}): Promise<ExactResponseAuthorityTrialListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ExactResponseAuthorityTrialListResponse>(
+    `/api/agent/exact-response-authority-trials${suffix}`,
+  );
+}
+
+export function fetchExactResponseAuthorityTrial(
+  trialId: string,
+): Promise<ExactResponseAuthorityTrialDetail> {
+  return fetchJson<ExactResponseAuthorityTrialDetail>(
+    `/api/agent/exact-response-authority-trials/${encodeURIComponent(trialId)}`,
+  );
+}
+
+export function fetchExactResponseAuthorityTrialAttempts(
+  trialId: string,
+): Promise<ExactResponseAuthorityTrialAttemptList> {
+  return fetchJson<ExactResponseAuthorityTrialAttemptList>(
+    `/api/agent/exact-response-authority-trials/${encodeURIComponent(trialId)}/attempts`,
+  );
+}
+
+export function fetchExactResponseAuthorityTrialDisagreements(
+  trialId: string,
+): Promise<ExactResponseAuthorityTrialDisagreementList> {
+  return fetchJson<ExactResponseAuthorityTrialDisagreementList>(
+    `/api/agent/exact-response-authority-trials/${encodeURIComponent(trialId)}/disagreements`,
+  );
+}
+
+export function fetchExactResponseAuthorityTrialInvariants(
+  trialId: string,
+): Promise<ExactResponseAuthorityTrialInvariantList> {
+  return fetchJson<ExactResponseAuthorityTrialInvariantList>(
+    `/api/agent/exact-response-authority-trials/${encodeURIComponent(trialId)}/invariants`,
+  );
+}
+
+export function fetchExactResponseProductionAuthorityCandidates(params?: {
+  limit?: number;
+}): Promise<ExactResponseProductionAuthorityCandidateList> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ExactResponseProductionAuthorityCandidateList>(
+    `/api/agent/exact-response-production-authority-candidates${suffix}`,
+  );
+}
