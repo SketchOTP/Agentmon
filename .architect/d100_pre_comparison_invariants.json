@@ -1,0 +1,15 @@
+{
+  "agent_level": 7,
+  "agent_xp": 3623,
+  "config_fingerprint": "5e5f548d63b6136c48b29fb1848943f45fbcbf4f7e200a555bc38b8e6e465d20",
+  "default_main_agent_model": "local-model",
+  "default_main_agent_provider": "local_lmstudio_chat",
+  "evolution_stage": "Trained",
+  "failure_lesson_count": 5,
+  "golden_eval_run_count": 1,
+  "schema_version": "d100.pre_comparison_invariants.v1",
+  "skill_count": 1,
+  "timestamp": "2026-07-16T00:25:56.100639+00:00",
+  "transport_comparison_count": 1,
+  "unknown_count": 1
+}

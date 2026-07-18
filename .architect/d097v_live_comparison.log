@@ -1,0 +1,13 @@
+resolved AgentMon database: backend/data/agentmon.sqlite
+RouterBot endpoint: https://atlas-2.tail1a5964.ts.net:10000/v1
+available routes: review, cheap, research, fallback
+baseline model: review
+eligible candidates: 5
+  - review
+  - cheap
+  - research
+  - fallback
+  - routerbot-local
+comparison ID: rbcmp-6443cd3eaa57034a9bcde9e2a62a
+terminal decision: all_routerbot_candidates_noncompliant
+estimated total cost: 0.0

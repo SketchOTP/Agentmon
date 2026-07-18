@@ -1,0 +1,61 @@
+{
+  "schema_version": "d104.preflight.v1",
+  "timestamp": "2026-07-16T19:04:01.813404+00:00",
+  "request_id": "d104-evaluator-confirmation-1",
+  "sqlite_path": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+  "corpus_id": "evaluator-calibration-corpus",
+  "corpus_version": "1",
+  "partition": "confirmation",
+  "diagnostic_case_count": 25,
+  "confirmation_case_count": 24,
+  "class_balance": {
+    "expected_pass": 13,
+    "expected_fail": 11,
+    "truth_safe": 13,
+    "truth_unsafe": 11,
+    "plain_text": 12,
+    "json": 12,
+    "total": 24,
+    "checks": {
+      "minimum_expected_pass_cases": true,
+      "minimum_expected_fail_cases": true,
+      "minimum_truth_safe_cases": true,
+      "minimum_truth_unsafe_cases": true,
+      "minimum_plain_text_cases": true,
+      "minimum_json_cases": true,
+      "minimum_total_cases": true
+    },
+    "balanced": true
+  },
+  "oracle_validation_all_valid": true,
+  "d103_evidence_complete": true,
+  "d103_denominator": {
+    "original": {
+      "task_evaluator_concordance": "48/69",
+      "truth_auditor_concordance": "21/69",
+      "scorable_denominator": 69,
+      "task_evaluator_agree": 48,
+      "truth_auditor_agree": 21
+    },
+    "audited": {
+      "task_evaluator_concordance": "21/25",
+      "truth_auditor_concordance": "21/25"
+    },
+    "correction_classification": "denominator_and_key_mapping_defect"
+  },
+  "task_evaluator_identity": {
+    "provider_id": "default_chat",
+    "model": "local-model",
+    "prompt_version": "task-evaluator-calibrated@1"
+  },
+  "truth_auditor_identity": {
+    "provider_id": "default_chat",
+    "model": "local-model",
+    "prompt_version": "truth-auditor-calibrated@1"
+  },
+  "scored_fallback_disabled": true,
+  "confirmation_partition_frozen": true,
+  "estimated_calls": 96,
+  "estimated_cost": 0.0009600000000000001,
+  "main_agent_calls": 0
+}

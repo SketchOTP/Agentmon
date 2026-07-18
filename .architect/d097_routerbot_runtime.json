@@ -1,0 +1,45 @@
+{
+  "schema_version": "d097.routerbot_runtime.v1",
+  "base_url": "https://atlas-2.tail1a5964.ts.net:10000/v1",
+  "health_endpoint": "https://atlas-2.tail1a5964.ts.net:10000/health",
+  "models_endpoint": "https://atlas-2.tail1a5964.ts.net:10000/v1/models",
+  "authentication_mode": "bearer_or_x_api_key",
+  "api_key_configured": true,
+  "api_key_fingerprint": "ro***ot",
+  "configured_route_names": [
+    "review",
+    "cheap",
+    "research",
+    "fallback"
+  ],
+  "exposed_model": "routerbot-local",
+  "fallback_route": "fallback",
+  "request_timeout_seconds": 120,
+  "retry_behavior": "no_retry_during_comparison",
+  "provider_identity_exposure": "routerbot.provider",
+  "resolved_model_identity_exposure": "response.model",
+  "fallback_used_exposure": "routerbot.fallback",
+  "available_models": [
+    {
+      "id": "routerbot-local",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "cheap",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "review",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "research",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "fallback",
+      "owned_by": "routerbot"
+    }
+  ],
+  "health_status": "healthy"
+}

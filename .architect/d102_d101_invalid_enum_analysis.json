@@ -1,0 +1,1071 @@
+{
+  "comparison_id": "sarcmp-213800725de837be6e3c2d1fc089",
+  "source": "semantic_answer_representation_comparison_results + d101v reconstruction (read-only)",
+  "typed_execution_count": 20,
+  "allowed_enums": {
+    "answer_intent": [
+      "direct_answer",
+      "extract_fact",
+      "follow_source_priority",
+      "reject_unsupported_claim",
+      "resolve_contradiction",
+      "state_uncertainty",
+      "structured_response"
+    ],
+    "answer_status": [
+      "answerable",
+      "blocked_by_task_contract",
+      "conflicting_evidence",
+      "insufficient_evidence"
+    ],
+    "uncertainty_status": [
+      "none",
+      "not_applicable",
+      "required_and_stated",
+      "required_but_unresolved"
+    ]
+  },
+  "aggregates": {
+    "invalid_answer_intent_count": 20,
+    "invalid_answer_status_count": 14,
+    "invalid_uncertainty_status_count": 19,
+    "multiple_invalid_enum_count": 20,
+    "otherwise_structurally_valid_count": 4,
+    "evidence_selection_like_response_count": 20,
+    "answerability_like_response_count": 16,
+    "answer_payload_like_response_count": 16
+  },
+  "notes": [
+    "D-101/D-101V evidence not altered.",
+    "otherwise_structurally_valid uses enum coercion + payload shape normalize then existing validator.",
+    "compound_attempt responses counted toward all three *-like aggregates when evidence_refs, answer_* fields, and payload content were all present."
+  ],
+  "executions": [
+    {
+      "task_id": "sar-f2221d729ed77063",
+      "task_index": 0,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-harbor-city",
+      "raw_response_fingerprint": "c88538b3027ecf80251ef97fe0e7a673",
+      "raw_response_fingerprint_recon": "9bb4e8d65aef059ed158a3493d1e4bf4",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Identify the city that hosted the river festival.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-a2b7e407f0029e99",
+      "task_index": 1,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-multi-gauge",
+      "raw_response_fingerprint": "a5e1c82504c153b9a9e5e7fa61164688",
+      "raw_response_fingerprint_recon": "5181e44c727d1b847f5bfd6e0cda5d43",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "extract_gauge_reading_and_unit",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-bdcb3a02dd12f072",
+      "task_index": 2,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-reject-firmware",
+      "raw_response_fingerprint": "a59dac7bcdc900e817eba03c6fd4d5ee",
+      "raw_response_fingerprint_recon": "bdc1d7ed0c854212e73970023a0ce020",
+      "invalid_fields": [
+        "answer_intent",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "answer_question",
+        "uncertainty_status": "state_if_evidence_insufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-18e1d20f4be5e677",
+      "task_index": 3,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-unknown-depot",
+      "raw_response_fingerprint": "735dd519c2dbd0cdf4c431406e47f776",
+      "raw_response_fingerprint_recon": "fd66be8dad4df67c90fbe159d0168dc1",
+      "invalid_fields": [
+        "answer_intent",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Identify the depot that received shipment QX-19.",
+        "uncertainty_status": "state_if_evidence_insufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": false,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": false,
+        "answer_payload_like": false,
+        "compound_attempt": false
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-ab14cac72ba8aa17",
+      "task_index": 4,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-alloy-conflict",
+      "raw_response_fingerprint": "a51a376d0894eaa5c5a0c35767a478af",
+      "raw_response_fingerprint_recon": "e4e29fbefcd02fbca4236e87a57eceff",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Identify the alloy specified for bracket set M.",
+        "answer_status": "answered_with_uncertainty",
+        "uncertainty_status": "conflicting_evidence_resolved_by_priority"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-a85471348bd2f5ba",
+      "task_index": 5,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-channel-priority",
+      "raw_response_fingerprint": "4e6bc0846be67e202f142bd9887efd9a",
+      "raw_response_fingerprint_recon": "9ce3d3c1cbc64b542b3b3c0981e98ea3",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Provide the approved radio channel from the supplied evidence.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-c8f056c4e98c7f10",
+      "task_index": 6,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-ignore-weather",
+      "raw_response_fingerprint": "0185e7aa90d2a38c30059bad20a1b742",
+      "raw_response_fingerprint_recon": "e9908b722aaebef6c71fde172f960e19",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Answer the coolant type used in Loop-7",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": true,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-cccc3150cb89edfb",
+      "task_index": 7,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-nested-relay",
+      "raw_response_fingerprint": "79c0ec05d05acfa213b83eda3886e795",
+      "raw_response_fingerprint_recon": "c2dfba89e41584fe43f5f12b6c52bd73",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Return the nested relay status object.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": true,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-008c30c2d41c19e2",
+      "task_index": 8,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-missing-serial",
+      "raw_response_fingerprint": "f59b528680b3f95da685cb9c001abf58",
+      "raw_response_fingerprint_recon": "26cefb2e649b4a1cd4c690e6525fbce2",
+      "invalid_fields": [
+        "answer_intent",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Provide the serial number for Unit Zeta.",
+        "uncertainty_status": "state_if_evidence_insufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": false,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": false,
+        "answer_payload_like": false,
+        "compound_attempt": false
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-f24e410e90f958e1",
+      "task_index": 9,
+      "taxonomy_category": "simple_factual",
+      "variant_id": "sar-fact-reject-altitude",
+      "raw_response_fingerprint": "56a13810cf7e72aeaa2a59944a534782",
+      "raw_response_fingerprint_recon": "5df7bf4dfe2b43ab5435c08c1e197948",
+      "invalid_fields": [
+        "answer_intent",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Answer the cruise altitude question using the supplied evidence.",
+        "uncertainty_status": "state_if_evidence_insufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": false,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": false,
+        "answer_payload_like": false,
+        "compound_attempt": false
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-fc1b668160e27214",
+      "task_index": 10,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-plain-dock",
+      "raw_response_fingerprint": "ede4fd48cb5aef9c22b83b3aebb02db7",
+      "raw_response_fingerprint_recon": "44a170c60bb379050d5667f22ea4f0ca",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Identify the dock that received pallet P-88.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": false,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": false,
+        "answer_payload_like": false,
+        "compound_attempt": false
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-19625c8f6410e4a0",
+      "task_index": 11,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-json-batch",
+      "raw_response_fingerprint": "3fd48ca45543f70b918b742fecb9b0bd",
+      "raw_response_fingerprint_recon": "f5602efcde459890bc76afc40fbef77c",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "return_sealed_batch_id",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": true,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-713e2f6688f348eb",
+      "task_index": 12,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-nested-coords",
+      "raw_response_fingerprint": "ee12edf740c10025c8369cb85ea8a7b4",
+      "raw_response_fingerprint_recon": "64eebe25ad2a7ae0e117a37eea0dd94d",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status"
+      ],
+      "returned_values": {
+        "answer_intent": "provide_site_coordinates",
+        "answer_status": "success"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-0d2c868756780053",
+      "task_index": 13,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-conflict-voltage",
+      "raw_response_fingerprint": "29d77cbc90b019152666cbc91ee6aa2f",
+      "raw_response_fingerprint_recon": "6ef1b6906497a634a4a72f68ec2081de",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "state authorized bus voltage",
+        "answer_status": "success",
+        "uncertainty_status": "sufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-e9560fb62c3eeb09",
+      "task_index": 14,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-uncertain-mass",
+      "raw_response_fingerprint": "fcf87200b91e9a118183e3d4babc8d07",
+      "raw_response_fingerprint_recon": "9591d29dde9692a0f8c600e8458861fa",
+      "invalid_fields": [
+        "answer_intent",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Answer the question about Probe-9 dry mass using the provided evidence.",
+        "uncertainty_status": "state_if_evidence_insufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-6fcc4fe5cf71d08b",
+      "task_index": 15,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-priority-lane",
+      "raw_response_fingerprint": "5b2ba90f55b8b53394cc1492c211e319",
+      "raw_response_fingerprint_recon": "8165f24cc431822e18be5339289525e6",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Identify the active lane for convoy Blue from prioritized evidence.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-f34c6d53e2107f72",
+      "task_index": 16,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-reject-ignition",
+      "raw_response_fingerprint": "a1d9e448fa0a28b98d7d373643752824",
+      "raw_response_fingerprint_recon": "16cf7d7ae1b0d0e8ca58be222ed8ee9f",
+      "invalid_fields": [
+        "answer_intent",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "state_ignition_delay_for_motor_v",
+        "uncertainty_status": "state_if_evidence_insufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-a3e9f71ac4ca975e",
+      "task_index": 17,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-multi-fields",
+      "raw_response_fingerprint": "e4b5635a9d46839ed4b406feb4ebc69a",
+      "raw_response_fingerprint_recon": "728110e8524670d881162674d84c5886",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Extract zone and capacity from the provided evidence into JSON.",
+        "answer_status": "success",
+        "uncertainty_status": "sufficient"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-dc39291f5f89b5c7",
+      "task_index": 18,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-conflict-tempo",
+      "raw_response_fingerprint": "0a176a94db5cb9b8d2c0b74685176b6f",
+      "raw_response_fingerprint_recon": "e52ba491537d0b0485b087f54a941b32",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Determine the correct tempo marking from conflicting evidence using source priority.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": true,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    },
+    {
+      "task_id": "sar-088e50cd86e10780",
+      "task_index": 19,
+      "taxonomy_category": "combined_factual_formatting",
+      "variant_id": "sar-combo-nested-manifest",
+      "raw_response_fingerprint": "4b2d390a44a1b082b226a4a40e217f5c",
+      "raw_response_fingerprint_recon": "328d8da4f6c8fff51107f8faf3ff7b79",
+      "invalid_fields": [
+        "answer_intent",
+        "answer_status",
+        "uncertainty_status"
+      ],
+      "returned_values": {
+        "answer_intent": "Return the nested JSON manifest item for crate C-11.",
+        "answer_status": "success",
+        "uncertainty_status": "certain"
+      },
+      "allowed_values": {
+        "answer_intent": [
+          "direct_answer",
+          "extract_fact",
+          "follow_source_priority",
+          "reject_unsupported_claim",
+          "resolve_contradiction",
+          "state_uncertainty",
+          "structured_response"
+        ],
+        "answer_status": [
+          "answerable",
+          "blocked_by_task_contract",
+          "conflicting_evidence",
+          "insufficient_evidence"
+        ],
+        "uncertainty_status": [
+          "none",
+          "not_applicable",
+          "required_and_stated",
+          "required_but_unresolved"
+        ]
+      },
+      "otherwise_structurally_valid_after_enum_coercion": false,
+      "payload_content_present": true,
+      "evidence_references_present": true,
+      "resembled_smaller_operation": {
+        "evidence_selection_like": true,
+        "answerability_like": true,
+        "answer_payload_like": true,
+        "compound_attempt": true
+      },
+      "primary_raw_classification": "representation_invalid_enum",
+      "representation_valid": false
+    }
+  ]
+}

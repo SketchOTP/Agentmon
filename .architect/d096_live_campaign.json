@@ -1,0 +1,28 @@
+{
+  "schema_version": "d096.live_campaign.v2",
+  "status": "completed",
+  "campaign_id": "grc-9936899f37c12637a8e5a58ec8d26fad",
+  "campaign_request_id": "d096-adaptive-remediation-2",
+  "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+  "resolved_database": "backend/data/agentmon.sqlite",
+  "policy_version": "adaptive-remediation-v1",
+  "governance_decision": "blocked_no_behavior_delta",
+  "terminal_classification": "blocked_no_behavior_delta",
+  "current_wave": "foundation",
+  "task_count": 10,
+  "foundation_wave_satisfied": false,
+  "evaluator_shape_count": 7,
+  "prompt_contract_status": "diagnostic_baseline",
+  "prompt_contract_fingerprint": "1cc043d40575273c73c8d6a3a322b39b",
+  "target_holdout_satisfied": false,
+  "rerun_eligible": false,
+  "behavior_improved": false,
+  "blocking_reasons": ["target_holdout_not_satisfied"],
+  "fix_applied": "reuse campaign_completed gaps for adaptive policy after D-093",
+  "prior_attempt": {
+    "campaign_request_id": "d096-adaptive-remediation-1",
+    "issue": "zero tasks because gaps were campaign_completed",
+    "governance_decision": "blocked_no_behavior_delta"
+  },
+  "golden_eval_rerun": "skipped — rerun_eligible false (foundation failed, evaluator-shaped output)"
+}

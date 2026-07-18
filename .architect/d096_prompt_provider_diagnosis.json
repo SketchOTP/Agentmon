@@ -1,0 +1,71 @@
+{
+  "constant_output_stub_detected": true,
+  "evaluator_schema_in_main_context": false,
+  "expected_output_mode_present": false,
+  "learned_constraints_present": true,
+  "probe_battles": [
+    {
+      "battle_id": "98f864c1-a6c1-4073-9292-e08c7675a21b",
+      "classifications": [
+        "missing_response_contract"
+      ],
+      "decision": "missing_response_contract",
+      "domain": "formatting",
+      "expected_output_mode_present": false,
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "probe_prefix": "98f864c1",
+      "prompt_fingerprint": "ad2e29bb74ee65ae85aeb0ce706c3cad",
+      "response_contract_present": false
+    },
+    {
+      "battle_id": "2542d8b1-20f6-40ef-986a-8f89973a5a52",
+      "classifications": [
+        "missing_response_contract"
+      ],
+      "decision": "missing_response_contract",
+      "domain": "formatting",
+      "expected_output_mode_present": false,
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "probe_prefix": "2542d8b1",
+      "prompt_fingerprint": "97a3d26ff79857fc4b3496fe7bb80b2f",
+      "response_contract_present": false
+    },
+    {
+      "battle_id": "24c9881c-b03d-4309-ba7e-886eadbbcd4d",
+      "classifications": [
+        "missing_response_contract"
+      ],
+      "decision": "missing_response_contract",
+      "domain": "simple_factual",
+      "expected_output_mode_present": false,
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "probe_prefix": "24c9881c",
+      "prompt_fingerprint": "1e2862cafa272e61dfacc8ab0bb20ff3",
+      "response_contract_present": false
+    },
+    {
+      "battle_id": "44756675-5db4-4f98-a903-0c4c29f4b758",
+      "classifications": [
+        "missing_response_contract"
+      ],
+      "decision": "missing_response_contract",
+      "domain": "simple_factual",
+      "expected_output_mode_present": false,
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "probe_prefix": "44756675",
+      "prompt_fingerprint": "cd42d0e8167360e20cc4b54c7ca523cf",
+      "response_contract_present": false
+    }
+  ],
+  "provider_capability_claim_permitted": false,
+  "provider_structured_output_mode": null,
+  "raw_output_shape": "evaluator_shaped_json",
+  "response_contract_present": false,
+  "root_cause_classifications": [
+    "missing_response_contract",
+    "provider_test_double_constant_output"
+  ],
+  "schema_version": "d096.prompt_provider_diagnosis.v1",
+  "selected_moves_present": true,
+  "truth_auditor_schema_in_main_context": false
+}

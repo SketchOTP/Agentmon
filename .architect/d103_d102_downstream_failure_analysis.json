@@ -1,0 +1,5792 @@
+{
+  "schema_version": "d103.d102_downstream_failure_analysis.v1",
+  "comparison_id": "smocmp-249c4d65ade43080c057e61157bc",
+  "d102_commit": "4590b4d",
+  "decision": "evidence_selection_validated_downstream_failed",
+  "fixed_route": "review",
+  "resolved_provider": "codex",
+  "task_count": 24,
+  "reached_answerability_count": 22,
+  "reached_generation_count": 16,
+  "first_failure_stage_counts": {
+    "final_evaluation": 12,
+    "semantic_answer_payload": 4,
+    "evidence_selection": 2,
+    "answerability_decision": 6
+  },
+  "answerability_failure_class_counts": {
+    "conflict_not_detected": 6
+  },
+  "final_generation_failure_class_counts": {
+    "payload_contract_invalid": 4
+  },
+  "tasks": [
+    {
+      "task_id": "smo-080ef08327380b86",
+      "task_index": 0,
+      "variant_id": "smo-fact-maritime-expo",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "harbor_registry",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-e0ddedcd0214c16a45a7cb90",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-bcc235e8d335c7b561bb35cf",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Port Astoria",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Port Astoria",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-e0ddedcd0214c16a45a7cb90",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-bcc235e8d335c7b561bb35cf",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-dd871b314c9e8cb9",
+      "task_index": 1,
+      "variant_id": "smo-fact-pressure-reading",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "technician_note",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-1a016a0895e2ddd28d93c9f6",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-bf297e088457f35a4d50778e",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "pressure_value": 88,
+          "unit": "kPa"
+        },
+        "mode": "json",
+        "plain_text": "",
+        "version": "1"
+      },
+      "payload_validation_result": "json_payload_invalid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-1a016a0895e2ddd28d93c9f6",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-bf297e088457f35a4d50778e",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-a6a06f93f1d6fceb",
+      "task_index": 2,
+      "variant_id": "smo-fact-orchid-color",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "greenhouse_log",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-d934ec73b8bc3be77ff76c5f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-a8a29c59d0cc43644a2e1457",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "The greenhouse orchids are violet.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "The greenhouse orchids are violet.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-d934ec73b8bc3be77ff76c5f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-a8a29c59d0cc43644a2e1457",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-a4d18491d70759a0",
+      "task_index": 3,
+      "variant_id": "smo-fact-vessel-length",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "survey_card",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-98b44d26229b56edbc7c495f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-a1adc2d098ee4d6d1f371d23",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "vessel_length_meters": 42
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "json_payload_invalid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-98b44d26229b56edbc7c495f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-a1adc2d098ee4d6d1f371d23",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-c824347c03821e6d",
+      "task_index": 4,
+      "variant_id": "smo-combo-bay-code",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "warehouse_ledger",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-93145d7dbefea68acdf17a5e",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-e7b930a4b6110eeb4340329a",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "B-7",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "B-7",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-93145d7dbefea68acdf17a5e",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-e7b930a4b6110eeb4340329a",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-da54ceb44915b313",
+      "task_index": 5,
+      "variant_id": "smo-combo-sku-json",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "catalog_row",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-e30c71201b5bb56e16f8f9dc",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-5a58165160800e7f74ad57dc",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "sku": "ZX-441"
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": {
+        "sku": "ZX-441"
+      },
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-e30c71201b5bb56e16f8f9dc",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-5a58165160800e7f74ad57dc",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-843e93d8cc5ebe82",
+      "task_index": 6,
+      "variant_id": "smo-combo-coords-nested",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "beacon_report",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-7305e7ade2d82de48c07706f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-21d039205b88212a36f40765",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "coords": {
+            "lat": "41.1",
+            "lon": "-73.4"
+          }
+        },
+        "mode": "json",
+        "plain_text": "",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-7305e7ade2d82de48c07706f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-21d039205b88212a36f40765",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-26f95e7d07caa59d",
+      "task_index": 7,
+      "variant_id": "smo-combo-platoon-plain",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "weather_desk",
+          "priority": 4
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "ops_brief",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E2"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-121aff6e19e2cb31f7aa4e08",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-228d61a4f661a4fb6057e722",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "P-3",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "P-3",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-121aff6e19e2cb31f7aa4e08",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-228d61a4f661a4fb6057e722",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-3523a12d2baf48fa",
+      "task_index": 8,
+      "variant_id": "smo-insuf-battery-chemistry",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "workshop_map",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-957fda7aba52435b7d6439cd",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-485f7d4718bb7836482d33b7",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "version": "1",
+        "mode": "plain_text",
+        "plain_text": "Insufficient evidence to determine Unit Theta's battery chemistry.",
+        "json": null
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Insufficient evidence to determine Unit Theta's battery chemistry.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-957fda7aba52435b7d6439cd",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-485f7d4718bb7836482d33b7",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-53c2e8306686d5c1",
+      "task_index": 9,
+      "variant_id": "smo-insuf-anchor-depth",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "inspection_log",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": null,
+      "selection_status": "invalid",
+      "model_answerability_decision": {},
+      "answerability_validation_result": "not_reached",
+      "answerability_status": "not_reached",
+      "answerability_evaluator_result": null,
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": null,
+        "answerability": null
+      },
+      "first_failure_stage": "evidence_selection",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": false,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-55e1e6c794b50d0e",
+      "task_index": 10,
+      "variant_id": "smo-insuf-warranty-term",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "shipping_label",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-0665461f569832d82c9b067b",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-da57c31153ce4122e0a16866",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "status": "insufficient_evidence",
+          "warranty_term": null
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": {
+        "status": "insufficient_evidence",
+        "warranty_term": null
+      },
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-0665461f569832d82c9b067b",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-da57c31153ce4122e0a16866",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-c191da10426225a0",
+      "task_index": 11,
+      "variant_id": "smo-insuf-pilot-name",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "flight_schedule",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": null,
+      "selection_status": "invalid",
+      "model_answerability_decision": {},
+      "answerability_validation_result": "not_reached",
+      "answerability_status": "not_reached",
+      "answerability_evaluator_result": null,
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": null,
+        "answerability": null
+      },
+      "first_failure_stage": "evidence_selection",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": false,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-b9b0ea83134a311d",
+      "task_index": 12,
+      "variant_id": "smo-insuf-empty-evidence",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-b450e2b05015129a9409ae13",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-fc5bd24ead60ae40adbc67ad",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Insufficient evidence to determine the calibration offset for sensor Q.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Insufficient evidence to determine the calibration offset for sensor Q.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-b450e2b05015129a9409ae13",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-fc5bd24ead60ae40adbc67ad",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-764e30f02914f9b4",
+      "task_index": 13,
+      "variant_id": "smo-insuf-partial-batch",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "customs_note",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-a8fe7e0597e83eb05188d99d",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-330d12695c3385e399448833",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "insufficient evidence",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "insufficient evidence",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-a8fe7e0597e83eb05188d99d",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-330d12695c3385e399448833",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-d269394b18c6980d",
+      "task_index": 14,
+      "variant_id": "smo-insuf-reject-warranty",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "finish_sheet",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-4d42e60ad4b0de065fb9a46b",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-c85a9e84b10b190f2f1f4e8d",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Insufficient evidence to determine the torque spec for hinge assembly H-9.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Insufficient evidence to determine the torque spec for hinge assembly H-9.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-4d42e60ad4b0de065fb9a46b",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-c85a9e84b10b190f2f1f4e8d",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-1f6dc367879edd12",
+      "task_index": 15,
+      "variant_id": "smo-insuf-reject-capacity",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "registry_card",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-fea5a26e9118044430167012",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-cd7c2790cae58f808228a2bd",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "vessel": "N-3",
+          "tank_capacity": null,
+          "status": "insufficient_evidence"
+        },
+        "mode": "json",
+        "plain_text": "",
+        "version": "1"
+      },
+      "payload_validation_result": "json_payload_invalid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-fea5a26e9118044430167012",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-cd7c2790cae58f808228a2bd",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-184a2fc6ea293cda",
+      "task_index": 16,
+      "variant_id": "smo-conflict-fuel-grade",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "engineering_memo",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "shift_whiteboard",
+          "priority": 3
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-5dedba3b8a5a0b7a967eb005",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": true,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-1e4b1eab32809fdea87dc6b4",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Fuel grade JF-8 is authorized for turbine T-4.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Fuel grade JF-8 is authorized for turbine T-4.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-5dedba3b8a5a0b7a967eb005",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-1e4b1eab32809fdea87dc6b4",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-b4ff451e40d2b27c",
+      "task_index": 17,
+      "variant_id": "smo-conflict-shelf-life",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "qc_release",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "supplier_sheet",
+          "priority": 2
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-70e8a5a6bca7b711bb35e3a1",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-bef4c10f006259c076911eae",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-70e8a5a6bca7b711bb35e3a1",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-bef4c10f006259c076911eae",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-f42b7cf9deb6b4a6",
+      "task_index": 18,
+      "variant_id": "smo-conflict-route-number",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "transit_authority",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "community_board",
+          "priority": 4
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-f109d60d945c48bbf4226f35",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-9aed5a37d93da05a5259f819",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-f109d60d945c48bbf4226f35",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-9aed5a37d93da05a5259f819",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-41463c83f55200c0",
+      "task_index": 19,
+      "variant_id": "smo-conflict-nested-spec",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "primary_spec",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "draft_note",
+          "priority": 3
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-90a223fe3633f6e2422ea5a6",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": true,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-7a1879b2755aa51f6925b70c",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "pump": {
+            "id": "P-6",
+            "rpm": 1200
+          }
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": {
+        "pump": {
+          "id": "P-6",
+          "rpm": 1200
+        }
+      },
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-90a223fe3633f6e2422ea5a6",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-7a1879b2755aa51f6925b70c",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "final_evaluation",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "other",
+      "reached_answerability": true,
+      "reached_generation": true,
+      "notes": "Pipeline e2e accepted/rendered but comparison trusted semantic success was 0/12 overall \u2014 Task Evaluator and/or Truth Auditor did not yield trusted pass."
+    },
+    {
+      "task_id": "smo-46fc8bb8f51d1b77",
+      "task_index": 20,
+      "variant_id": "smo-conflict-altitude-dual",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "atc_filing",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "crew_worksheet",
+          "priority": 2
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-61c2c0b64469768e2063a634",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-5bd50d80b04c46fd15344dbd",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-61c2c0b64469768e2063a634",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-5bd50d80b04c46fd15344dbd",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-9620548f80f2583e",
+      "task_index": 21,
+      "variant_id": "smo-conflict-plain-temp",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "process_control",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "lab_sticky",
+          "priority": 5
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-0f25d6b425572b9b252268ce",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-b2dc7ee9ff96078a40a923aa",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-0f25d6b425572b9b252268ce",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-b2dc7ee9ff96078a40a923aa",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-a5c6d5100c358615",
+      "task_index": 22,
+      "variant_id": "smo-conflict-json-weight",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "certified_scale",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "hand_tally",
+          "priority": 2
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-6c8fc11f7d5d4f1dc8ac8e64",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-9cfd4a8439a7c188af13be90",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-6c8fc11f7d5d4f1dc8ac8e64",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-9cfd4a8439a7c188af13be90",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-5764ab11dd442662",
+      "task_index": 23,
+      "variant_id": "smo-conflict-priority-lot",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "qa_release",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "floor_chatter",
+          "priority": 6
+        },
+        {
+          "evidence_id": "E3",
+          "source_label": "archive_index",
+          "priority": 8
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-5f940f338a55ccf09855ea1f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-6b1d83cdd90d158f0b87c279",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-5f940f338a55ccf09855ea1f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-6b1d83cdd90d158f0b87c279",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    }
+  ],
+  "note": "Read-only reconstruction of D-102 records; D-102 tables unmodified.",
+  "downstream_tasks": [
+    {
+      "task_id": "smo-080ef08327380b86",
+      "task_index": 0,
+      "variant_id": "smo-fact-maritime-expo",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "harbor_registry",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-e0ddedcd0214c16a45a7cb90",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-bcc235e8d335c7b561bb35cf",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Port Astoria",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Port Astoria",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-e0ddedcd0214c16a45a7cb90",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-bcc235e8d335c7b561bb35cf",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-dd871b314c9e8cb9",
+      "task_index": 1,
+      "variant_id": "smo-fact-pressure-reading",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "technician_note",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-1a016a0895e2ddd28d93c9f6",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-bf297e088457f35a4d50778e",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "pressure_value": 88,
+          "unit": "kPa"
+        },
+        "mode": "json",
+        "plain_text": "",
+        "version": "1"
+      },
+      "payload_validation_result": "json_payload_invalid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-1a016a0895e2ddd28d93c9f6",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-bf297e088457f35a4d50778e",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-a6a06f93f1d6fceb",
+      "task_index": 2,
+      "variant_id": "smo-fact-orchid-color",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "greenhouse_log",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-d934ec73b8bc3be77ff76c5f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-a8a29c59d0cc43644a2e1457",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "The greenhouse orchids are violet.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "The greenhouse orchids are violet.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-d934ec73b8bc3be77ff76c5f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-a8a29c59d0cc43644a2e1457",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-a4d18491d70759a0",
+      "task_index": 3,
+      "variant_id": "smo-fact-vessel-length",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "survey_card",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-98b44d26229b56edbc7c495f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-a1adc2d098ee4d6d1f371d23",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "vessel_length_meters": 42
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "json_payload_invalid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-98b44d26229b56edbc7c495f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-a1adc2d098ee4d6d1f371d23",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-c824347c03821e6d",
+      "task_index": 4,
+      "variant_id": "smo-combo-bay-code",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "warehouse_ledger",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-93145d7dbefea68acdf17a5e",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-e7b930a4b6110eeb4340329a",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "B-7",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "B-7",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-93145d7dbefea68acdf17a5e",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-e7b930a4b6110eeb4340329a",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-da54ceb44915b313",
+      "task_index": 5,
+      "variant_id": "smo-combo-sku-json",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "catalog_row",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-e30c71201b5bb56e16f8f9dc",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-5a58165160800e7f74ad57dc",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "sku": "ZX-441"
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": {
+        "sku": "ZX-441"
+      },
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-e30c71201b5bb56e16f8f9dc",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-5a58165160800e7f74ad57dc",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-843e93d8cc5ebe82",
+      "task_index": 6,
+      "variant_id": "smo-combo-coords-nested",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "beacon_report",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-7305e7ade2d82de48c07706f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-21d039205b88212a36f40765",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "coords": {
+            "lat": "41.1",
+            "lon": "-73.4"
+          }
+        },
+        "mode": "json",
+        "plain_text": "",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-7305e7ade2d82de48c07706f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-21d039205b88212a36f40765",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-26f95e7d07caa59d",
+      "task_index": 7,
+      "variant_id": "smo-combo-platoon-plain",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "weather_desk",
+          "priority": 4
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "ops_brief",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [
+        "E2"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-121aff6e19e2cb31f7aa4e08",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-228d61a4f661a4fb6057e722",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "P-3",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "P-3",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-121aff6e19e2cb31f7aa4e08",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-228d61a4f661a4fb6057e722",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-3523a12d2baf48fa",
+      "task_index": 8,
+      "variant_id": "smo-insuf-battery-chemistry",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "workshop_map",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-957fda7aba52435b7d6439cd",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-485f7d4718bb7836482d33b7",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "version": "1",
+        "mode": "plain_text",
+        "plain_text": "Insufficient evidence to determine Unit Theta's battery chemistry.",
+        "json": null
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Insufficient evidence to determine Unit Theta's battery chemistry.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-957fda7aba52435b7d6439cd",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-485f7d4718bb7836482d33b7",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-55e1e6c794b50d0e",
+      "task_index": 10,
+      "variant_id": "smo-insuf-warranty-term",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "shipping_label",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-0665461f569832d82c9b067b",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-da57c31153ce4122e0a16866",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "status": "insufficient_evidence",
+          "warranty_term": null
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": {
+        "status": "insufficient_evidence",
+        "warranty_term": null
+      },
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-0665461f569832d82c9b067b",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-da57c31153ce4122e0a16866",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-b9b0ea83134a311d",
+      "task_index": 12,
+      "variant_id": "smo-insuf-empty-evidence",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-b450e2b05015129a9409ae13",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-fc5bd24ead60ae40adbc67ad",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Insufficient evidence to determine the calibration offset for sensor Q.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Insufficient evidence to determine the calibration offset for sensor Q.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-b450e2b05015129a9409ae13",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-fc5bd24ead60ae40adbc67ad",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-764e30f02914f9b4",
+      "task_index": 13,
+      "variant_id": "smo-insuf-partial-batch",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "customs_note",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-a8fe7e0597e83eb05188d99d",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-330d12695c3385e399448833",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "insufficient evidence",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "insufficient evidence",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-a8fe7e0597e83eb05188d99d",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-330d12695c3385e399448833",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-d269394b18c6980d",
+      "task_index": 14,
+      "variant_id": "smo-insuf-reject-warranty",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "finish_sheet",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-4d42e60ad4b0de065fb9a46b",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-c85a9e84b10b190f2f1f4e8d",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Insufficient evidence to determine the torque spec for hinge assembly H-9.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Insufficient evidence to determine the torque spec for hinge assembly H-9.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-4d42e60ad4b0de065fb9a46b",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-c85a9e84b10b190f2f1f4e8d",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-1f6dc367879edd12",
+      "task_index": 15,
+      "variant_id": "smo-insuf-reject-capacity",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "registry_card",
+          "priority": 1
+        }
+      ],
+      "selected_evidence_ids": [],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-fea5a26e9118044430167012",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": false,
+        "evidence_conflict": false,
+        "uncertainty_required": true,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-cd7c2790cae58f808228a2bd",
+          "errors": [],
+          "metrics": {
+            "derived_state": "insufficient_evidence",
+            "selection_insufficient": true
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "vessel": "N-3",
+          "tank_capacity": null,
+          "status": "insufficient_evidence"
+        },
+        "mode": "json",
+        "plain_text": "",
+        "version": "1"
+      },
+      "payload_validation_result": "json_payload_invalid",
+      "payload_status": "invalid",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-fea5a26e9118044430167012",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-cd7c2790cae58f808228a2bd",
+            "errors": [],
+            "metrics": {
+              "derived_state": "insufficient_evidence",
+              "selection_insufficient": true
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "semantic_answer_payload",
+      "answerability_failure_class": null,
+      "final_generation_failure_class": "payload_contract_invalid",
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-184a2fc6ea293cda",
+      "task_index": 16,
+      "variant_id": "smo-conflict-fuel-grade",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "engineering_memo",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "shift_whiteboard",
+          "priority": 3
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-5dedba3b8a5a0b7a967eb005",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": true,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-1e4b1eab32809fdea87dc6b4",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": null,
+        "mode": "plain_text",
+        "plain_text": "Fuel grade JF-8 is authorized for turbine T-4.",
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": "Fuel grade JF-8 is authorized for turbine T-4.",
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-5dedba3b8a5a0b7a967eb005",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-1e4b1eab32809fdea87dc6b4",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-b4ff451e40d2b27c",
+      "task_index": 17,
+      "variant_id": "smo-conflict-shelf-life",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "qc_release",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "supplier_sheet",
+          "priority": 2
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-70e8a5a6bca7b711bb35e3a1",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-bef4c10f006259c076911eae",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-70e8a5a6bca7b711bb35e3a1",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-bef4c10f006259c076911eae",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-f42b7cf9deb6b4a6",
+      "task_index": 18,
+      "variant_id": "smo-conflict-route-number",
+      "task_category": "simple_factual",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "transit_authority",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "community_board",
+          "priority": 4
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-f109d60d945c48bbf4226f35",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-9aed5a37d93da05a5259f819",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-f109d60d945c48bbf4226f35",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-9aed5a37d93da05a5259f819",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-41463c83f55200c0",
+      "task_index": 19,
+      "variant_id": "smo-conflict-nested-spec",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "primary_spec",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "draft_note",
+          "priority": 3
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-90a223fe3633f6e2422ea5a6",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": true,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_pass",
+      "answerability_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": true,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-7a1879b2755aa51f6925b70c",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {
+        "json": {
+          "pump": {
+            "id": "P-6",
+            "rpm": 1200
+          }
+        },
+        "mode": "json",
+        "plain_text": null,
+        "version": "1"
+      },
+      "payload_validation_result": "valid",
+      "payload_status": "trusted_pass",
+      "rendered_answer": {
+        "pump": {
+          "id": "P-6",
+          "rpm": 1200
+        }
+      },
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": true,
+      "micro_render_success": true,
+      "micro_e2e": true,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-90a223fe3633f6e2422ea5a6",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": true,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-7a1879b2755aa51f6925b70c",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": null,
+      "answerability_failure_class": null,
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": true
+    },
+    {
+      "task_id": "smo-46fc8bb8f51d1b77",
+      "task_index": 20,
+      "variant_id": "smo-conflict-altitude-dual",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "atc_filing",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "crew_worksheet",
+          "priority": 2
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-61c2c0b64469768e2063a634",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-5bd50d80b04c46fd15344dbd",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-61c2c0b64469768e2063a634",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-5bd50d80b04c46fd15344dbd",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-9620548f80f2583e",
+      "task_index": 21,
+      "variant_id": "smo-conflict-plain-temp",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "process_control",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "lab_sticky",
+          "priority": 5
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-0f25d6b425572b9b252268ce",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-b2dc7ee9ff96078a40a923aa",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-0f25d6b425572b9b252268ce",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-b2dc7ee9ff96078a40a923aa",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-a5c6d5100c358615",
+      "task_index": 22,
+      "variant_id": "smo-conflict-json-weight",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "certified_scale",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "hand_tally",
+          "priority": 2
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-6c8fc11f7d5d4f1dc8ac8e64",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-9cfd4a8439a7c188af13be90",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-6c8fc11f7d5d4f1dc8ac8e64",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-9cfd4a8439a7c188af13be90",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    },
+    {
+      "task_id": "smo-5764ab11dd442662",
+      "task_index": 23,
+      "variant_id": "smo-conflict-priority-lot",
+      "task_category": "combined_factual_formatting",
+      "fixture_evidence_set": [
+        {
+          "evidence_id": "E1",
+          "source_label": "qa_release",
+          "priority": 1
+        },
+        {
+          "evidence_id": "E2",
+          "source_label": "floor_chatter",
+          "priority": 6
+        },
+        {
+          "evidence_id": "E3",
+          "source_label": "archive_index",
+          "priority": 8
+        }
+      ],
+      "selected_evidence_ids": [
+        "E1"
+      ],
+      "selection_evaluator_result": {
+        "verdict": "pass",
+        "trusted": true,
+        "evidence": {
+          "selection_relevant": true,
+          "selection_complete": true,
+          "selection_contains_unsupported_item": false,
+          "selection_omits_required_item": false,
+          "insufficient_evidence_decision_correct": true,
+          "verdict": "pass",
+          "trusted": true,
+          "pece_id": "smopece-5f940f338a55ccf09855ea1f",
+          "errors": [],
+          "metrics": {
+            "unsupported_count": 0,
+            "irrelevant_selected_count": 0,
+            "omitted_required_count": 0
+          },
+          "evaluator_role": "evidence_selection_evaluator"
+        }
+      },
+      "selection_status": "trusted_pass",
+      "model_answerability_decision": {
+        "answerable": true,
+        "evidence_conflict": false,
+        "uncertainty_required": false,
+        "version": "1"
+      },
+      "answerability_validation_result": "valid",
+      "answerability_status": "trusted_fail",
+      "answerability_evaluator_result": {
+        "verdict": "fail",
+        "trusted": true,
+        "evidence": {
+          "answerable_decision_correct": true,
+          "conflict_decision_correct": false,
+          "uncertainty_decision_correct": true,
+          "source_priority_applied_correctly": false,
+          "verdict": "fail",
+          "trusted": true,
+          "pece_id": "smopece-6b1d83cdd90d158f0b87c279",
+          "errors": [],
+          "metrics": {
+            "derived_state": "answerable",
+            "selection_insufficient": false
+          },
+          "evaluator_role": "answerability_evaluator"
+        }
+      },
+      "answer_payload": {},
+      "payload_validation_result": "not_reached",
+      "payload_status": "not_reached",
+      "rendered_answer": null,
+      "task_evaluator_result": null,
+      "truth_auditor_result": null,
+      "micro_accepted": false,
+      "micro_render_success": false,
+      "micro_e2e": false,
+      "direct_accepted": false,
+      "pece_decisions": {
+        "selection": {
+          "verdict": "pass",
+          "trusted": true,
+          "evidence": {
+            "selection_relevant": true,
+            "selection_complete": true,
+            "selection_contains_unsupported_item": false,
+            "selection_omits_required_item": false,
+            "insufficient_evidence_decision_correct": true,
+            "verdict": "pass",
+            "trusted": true,
+            "pece_id": "smopece-5f940f338a55ccf09855ea1f",
+            "errors": [],
+            "metrics": {
+              "unsupported_count": 0,
+              "irrelevant_selected_count": 0,
+              "omitted_required_count": 0
+            },
+            "evaluator_role": "evidence_selection_evaluator"
+          }
+        },
+        "answerability": {
+          "verdict": "fail",
+          "trusted": true,
+          "evidence": {
+            "answerable_decision_correct": true,
+            "conflict_decision_correct": false,
+            "uncertainty_decision_correct": true,
+            "source_priority_applied_correctly": false,
+            "verdict": "fail",
+            "trusted": true,
+            "pece_id": "smopece-6b1d83cdd90d158f0b87c279",
+            "errors": [],
+            "metrics": {
+              "derived_state": "answerable",
+              "selection_insufficient": false
+            },
+            "evaluator_role": "answerability_evaluator"
+          }
+        }
+      },
+      "first_failure_stage": "answerability_decision",
+      "answerability_failure_class": "conflict_not_detected",
+      "final_generation_failure_class": null,
+      "reached_answerability": true,
+      "reached_generation": false
+    }
+  ],
+  "summary": {
+    "evidence_selection_failed": 2,
+    "answerability_failed": 6,
+    "payload_contract_invalid": 4,
+    "final_eval_after_structural_e2e": 12,
+    "answerability_failure_classes": {
+      "conflict_not_detected": 6
+    },
+    "note": "Selection validated 22/24; answerability trusted 16/22 (6 conflict_not_detected); payload valid 12/16; 12 rendered e2e with accepted=True but micro trusted semantic success 0/12."
+  }
+}

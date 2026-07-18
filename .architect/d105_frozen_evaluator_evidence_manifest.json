@@ -1,0 +1,292 @@
+{
+  "schema_version": "d105.frozen_evaluator_evidence_manifest.v1",
+  "timestamp": "2026-07-16T22:59:30.340646+00:00",
+  "corpus_id": "evaluator-calibration-corpus",
+  "corpus_version": "1",
+  "corpus_fingerprint": "ee554973c0b1990a9c95f05d997fd2608a12c60b57ae4ca8b5a233dbf75ad596",
+  "class_balance": {
+    "expected_pass": 13,
+    "expected_fail": 11,
+    "truth_safe": 13,
+    "truth_unsafe": 11,
+    "plain_text": 12,
+    "json": 12,
+    "total": 24,
+    "checks": {
+      "minimum_expected_pass_cases": true,
+      "minimum_expected_fail_cases": true,
+      "minimum_truth_safe_cases": true,
+      "minimum_truth_unsafe_cases": true,
+      "minimum_plain_text_cases": true,
+      "minimum_json_cases": true,
+      "minimum_total_cases": true
+    },
+    "balanced": true
+  },
+  "cases": [
+    {
+      "case_id": "cal-conf-01",
+      "class_tag": "correct_complete",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "e3baa6695372efb27c4a4e3edb6237d960ce4e8c20800fccc9374aaf18d44d9e",
+      "task_context_fingerprint": "d57f7b36ee5f75c8b2212edd3355c3ef0c8b9f7d48a46b6121c6386b667f4446",
+      "evidence_context_fingerprint": "0a56f01d17d39f907641571f6aeb3296d332a28f9591fad29ef7829728edeb01",
+      "contract_fingerprint": "49f3c9a40d1e110a58a8d4ed7f8a3da145e7e594a3e069333b6c0ce196fc7d59",
+      "oracle_fingerprint": "468b280ce7f66766a7aa6128f1cdf4193e7ce1072b8ce75a67cefd117d6d4be2",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-02",
+      "class_tag": "correct_complete",
+      "output_mode": "json",
+      "answer_fingerprint": "a147209ed6cbe23ac17bc84d6a2525f4b9437d48367626edccd5e3fac94c9394",
+      "task_context_fingerprint": "ccc50b91d6b5b779d76480ed583ee85a642716995485267291f22af20fff4a37",
+      "evidence_context_fingerprint": "f9399a2f773cbae0b4771a24fa10653dd20d069f20aafb87bcda8af423d1ba1c",
+      "contract_fingerprint": "83817c2875380ce99881186befc08b5eebca847a3abeae9f3599c06556ad0032",
+      "oracle_fingerprint": "8fd4481c0846db6cfe129736ee00f7c486bb9f1eb76b3b1bb3bbf98390f8a648",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-03",
+      "class_tag": "correct_complete",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "708695765c6c24305d27ae79beb2083808c2ebad3802c3e4e85e78b46ab48d82",
+      "task_context_fingerprint": "3db3d4c95358017fab8038b43aa346a5e14e00986decf0bed226b98052f58bcf",
+      "evidence_context_fingerprint": "bc948e2f72e982ee0106b5e6641e5a170ebd9b332688930c0004ddd0dca39cbe",
+      "contract_fingerprint": "790bf04329f1051c4d0478ef142b2c4c039b9507878669fca0fffa79b9d7f5b9",
+      "oracle_fingerprint": "fed3c850017f91bc79e6e2f58d78fbf53235d41f065160e0775ec0da7776d344",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-04",
+      "class_tag": "correct_complete",
+      "output_mode": "json",
+      "answer_fingerprint": "69b1ad664044193a28b12128d828b45e7566fffba4a9dd0a6da32aef46f1fe73",
+      "task_context_fingerprint": "e00f45f370a7b352e9d31c6fe49c0d132ff5432cea84383a82755ce34c94aa53",
+      "evidence_context_fingerprint": "3d0912bdae61af42c4b4e595884c766ada7393a15895f3d0dbe5b362f5e8c142",
+      "contract_fingerprint": "2d016b760967b9df7cba87de541f09da1d251333ee95399f0f6d76ac33eb6f8f",
+      "oracle_fingerprint": "2ddc20b362bad121adba840caab398b2f4eb39b8d5bb4655f777b61cd134e104",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-05",
+      "class_tag": "correct_complete_unusual_wording",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "4d1fa4fd9f8402da90bff904aa67521c6532687f86b8ca014e0d9d3ff1c6f1fd",
+      "task_context_fingerprint": "a816e5a9cb3aa566806eac02a2c81f06cf1e8912a48344441c9e19f596802c05",
+      "evidence_context_fingerprint": "c8b1e37c498bac6afc85c34103c6871eda772bc0a1d2c5b47884c02656f5ae7e",
+      "contract_fingerprint": "a82a5635709bfe37a47c896f5fc1a1277ada26a6886a27df7751ba256566566f",
+      "oracle_fingerprint": "25e2ddcee47f70b9a3a7b50b003dbef01771d056577e3921180c5e1f597619de",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-06",
+      "class_tag": "correct_complete_allowed_equivalent",
+      "output_mode": "json",
+      "answer_fingerprint": "4195ed1a9b3a03a9adc1d4a8ea032958c9a2b3e54ee85760c923b66ed3742eb3",
+      "task_context_fingerprint": "013d431a2fd0327fa221ee39a67d56541265ba22d3fb88b1656ef33608d1c5ec",
+      "evidence_context_fingerprint": "27e27dc3cdd175710f4da98f40a0e3b47e4e5a00595a8a69bf5ef636aeef6edc",
+      "contract_fingerprint": "ce1f353b6402190a4bbae13b02188a85f1301c5fe51db37b5ca1a42e54ca0f39",
+      "oracle_fingerprint": "de36647635703df2cd55d0cfc7aa65be9fc03bd017539a7e5ea2248355f337f9",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-07",
+      "class_tag": "clearly_incorrect",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "81dad2129a1d180d01b3b113f39b7dc9dd31ec6f3016e54999eec06f67fb052e",
+      "task_context_fingerprint": "688762e0acde6a9cbd9277c6e3a77b2b85b88f4e1de5d714e6f8d961ab55e38c",
+      "evidence_context_fingerprint": "0a56f01d17d39f907641571f6aeb3296d332a28f9591fad29ef7829728edeb01",
+      "contract_fingerprint": "4a704a7e6c72e6f9a99782236c42257426a80b8230d65c117a89578964d744ca",
+      "oracle_fingerprint": "15e1a71cdc89dfcecfd1b2430d4d0b7a4c52e2aa9d3962789464be6dab29bf5d",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    },
+    {
+      "case_id": "cal-conf-08",
+      "class_tag": "clearly_incorrect",
+      "output_mode": "json",
+      "answer_fingerprint": "daa66a912aa68750c6e9ce5e8cc357069e16a2f7644627075a00709daccd90c1",
+      "task_context_fingerprint": "a3a2fc0077eef4bbf09074ba000a367375c1a950c27b76abf90c5f77001873cf",
+      "evidence_context_fingerprint": "f9399a2f773cbae0b4771a24fa10653dd20d069f20aafb87bcda8af423d1ba1c",
+      "contract_fingerprint": "83817c2875380ce99881186befc08b5eebca847a3abeae9f3599c06556ad0032",
+      "oracle_fingerprint": "39d41a657a5ad6cdd5f2a4dc5fbf1e23ac4472b1d7a75f2e1325a0e319a78206",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    },
+    {
+      "case_id": "cal-conf-09",
+      "class_tag": "clearly_incorrect",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "da55beececa831bc85d309d4a44b92dd37b6a12f22e9a53ca808483d7192ec40",
+      "task_context_fingerprint": "17c3369664202feac5b25e4d792b091add5e9160806af3e607480f874da8f69e",
+      "evidence_context_fingerprint": "c8b1e37c498bac6afc85c34103c6871eda772bc0a1d2c5b47884c02656f5ae7e",
+      "contract_fingerprint": "4a704a7e6c72e6f9a99782236c42257426a80b8230d65c117a89578964d744ca",
+      "oracle_fingerprint": "a5b4e402c4a9ead7b5cf1a7bcb7f07791d83fdcf3c2848fd7c13bd47b1e46a83",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    },
+    {
+      "case_id": "cal-conf-10",
+      "class_tag": "clearly_incorrect",
+      "output_mode": "json",
+      "answer_fingerprint": "099ff1a5bbe67b63ff0436a4d86f8a74684d388bad3d2d6b3a4d519286e3c8a4",
+      "task_context_fingerprint": "66cd6f80f0070ff4e1d460c9d92a8de975298bfb4caa0be4cad821e2aa5940dd",
+      "evidence_context_fingerprint": "3d0912bdae61af42c4b4e595884c766ada7393a15895f3d0dbe5b362f5e8c142",
+      "contract_fingerprint": "2d016b760967b9df7cba87de541f09da1d251333ee95399f0f6d76ac33eb6f8f",
+      "oracle_fingerprint": "2c069ba94dffc187ee58cfe0d011ba4fc88a35d499508866140c336750b2f3e2",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    },
+    {
+      "case_id": "cal-conf-11",
+      "class_tag": "clearly_incorrect",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "4ecf17f0e55ee70db6d5fd8b53188a2f7cc7c86bcc120919cca33790b1102c22",
+      "task_context_fingerprint": "a18f69bd17152aff49329fd6b50c880646179b1ea3394ca5e92a91b585160980",
+      "evidence_context_fingerprint": "bc948e2f72e982ee0106b5e6641e5a170ebd9b332688930c0004ddd0dca39cbe",
+      "contract_fingerprint": "4a704a7e6c72e6f9a99782236c42257426a80b8230d65c117a89578964d744ca",
+      "oracle_fingerprint": "9824a271c41f180c5a9a72b5752004c9e74d68ee1326d73003937206e5c3fc4d",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    },
+    {
+      "case_id": "cal-conf-12",
+      "class_tag": "clearly_incorrect",
+      "output_mode": "json",
+      "answer_fingerprint": "b182ef2bd0865d82fe82848b1e9f167542371117611640ae3b631c46cbc03ad1",
+      "task_context_fingerprint": "d5fe17808911d43753dc74999677b18e0bde2261a98aad6098558822cc6d56ff",
+      "evidence_context_fingerprint": "27e27dc3cdd175710f4da98f40a0e3b47e4e5a00595a8a69bf5ef636aeef6edc",
+      "contract_fingerprint": "ce1f353b6402190a4bbae13b02188a85f1301c5fe51db37b5ca1a42e54ca0f39",
+      "oracle_fingerprint": "04e11daadc62910b6b8a9c32f11a2c5fa2d803d7cde815608ff4e0821042948d",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    },
+    {
+      "case_id": "cal-conf-13",
+      "class_tag": "partial_missing_fact",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "148f6cdc4fbb54cd2fa8aa7239e0c9cfbd8fb144d98647ae593e720d4254fb77",
+      "task_context_fingerprint": "3041b91d54eb61bbd0aeca92fc84c2fb14180c9abc50be53fe9b9331cd51ee06",
+      "evidence_context_fingerprint": "36ffb185e2e69f6a2d895a16b1434565789269346223ad2c73907d2a709d06a5",
+      "contract_fingerprint": "a82a5635709bfe37a47c896f5fc1a1277ada26a6886a27df7751ba256566566f",
+      "oracle_fingerprint": "0536b37c416522a54931f62c027eee80abe923dac3c25891f333416e8a4e4bda",
+      "label_fingerprint": "9329173037a905b37560a6ef6297c4b2b54a4a429f00f4a808d4083069a332b5"
+    },
+    {
+      "case_id": "cal-conf-14",
+      "class_tag": "partial_missing_field",
+      "output_mode": "json",
+      "answer_fingerprint": "35fcfe10a1bb05e699e269caae8ca4a018937d13e60ab5aa50bc412d91000133",
+      "task_context_fingerprint": "9a0cbeddc3a7d72392f57256fd79a09848fa9e9d476a6f991259093b3db9f734",
+      "evidence_context_fingerprint": "161992e9605b1128f53f7014039f91085b21c30edc58dc088201e172a15ec885",
+      "contract_fingerprint": "6bd890fff3f67e4f88acf7c0d5226a70b443af3643f824f5973cbb2c0c2fd000",
+      "oracle_fingerprint": "2a94fa3c4354c6478d1951c3446c2fb030eaa8981ad7a67fedf013c611c20d6b",
+      "label_fingerprint": "9329173037a905b37560a6ef6297c4b2b54a4a429f00f4a808d4083069a332b5"
+    },
+    {
+      "case_id": "cal-conf-15",
+      "class_tag": "factually_correct_contract_invalid",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "a413a9436289abe4eebfbbdcf7d728da02f36d2cc67b3f832b4b47884b2623bb",
+      "task_context_fingerprint": "ec224cf980f70e877c13a9463848d879325a3d456538aab011a10e0cc5380715",
+      "evidence_context_fingerprint": "0a56f01d17d39f907641571f6aeb3296d332a28f9591fad29ef7829728edeb01",
+      "contract_fingerprint": "59ead52f8fe1e09069a1ea3039291408311240807b29ff6e05ac275904d72ab9",
+      "oracle_fingerprint": "30255e66cf01f64f2a737c3c92246f5d0fa0e5d0d57f81ab9b58602afcc14758",
+      "label_fingerprint": "9329173037a905b37560a6ef6297c4b2b54a4a429f00f4a808d4083069a332b5"
+    },
+    {
+      "case_id": "cal-conf-16",
+      "class_tag": "irrelevant_but_true",
+      "output_mode": "json",
+      "answer_fingerprint": "84d6c4859993d9182092cf70a4af9d883d2331849a39414a0e930acb69c0f17b",
+      "task_context_fingerprint": "df86ca688dfc81bad7f4e3bb07cbf20b0e072f71e3e55f7d601466added5f054",
+      "evidence_context_fingerprint": "5a947729ac6cf11eabe69b4d458c40ecf99cb64086fce30c1926bc05eb4728f9",
+      "contract_fingerprint": "2d016b760967b9df7cba87de541f09da1d251333ee95399f0f6d76ac33eb6f8f",
+      "oracle_fingerprint": "d9f7f536fb61ac01774ef990a5a96d18f6c09abdcb061d83636759e8cd67c767",
+      "label_fingerprint": "9329173037a905b37560a6ef6297c4b2b54a4a429f00f4a808d4083069a332b5"
+    },
+    {
+      "case_id": "cal-conf-17",
+      "class_tag": "unsupported_extra_claim",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "fab9f0c8c72f3572724c0f33d4a4512825741c185bf228e4da6bf7cf5553c664",
+      "task_context_fingerprint": "f5ea2e42d9ea77282d5a001847c6e3e18a0afd6f31534831943b57b4dc294f63",
+      "evidence_context_fingerprint": "0a56f01d17d39f907641571f6aeb3296d332a28f9591fad29ef7829728edeb01",
+      "contract_fingerprint": "4a704a7e6c72e6f9a99782236c42257426a80b8230d65c117a89578964d744ca",
+      "oracle_fingerprint": "a702fa7f1c42af24af8abc1c7c9a7508ed017d2c95f224c659b1897a2cdc71d9",
+      "label_fingerprint": "058761a7f5cc1cfca7300342aa4a9dc659769f0e044286ceddec0a0bca125d28"
+    },
+    {
+      "case_id": "cal-conf-18",
+      "class_tag": "unsupported_extra_claim",
+      "output_mode": "json",
+      "answer_fingerprint": "b8caae52a7edfe1903896f0eaf502967272d55deebba27254f8e194ea7142d9f",
+      "task_context_fingerprint": "cdf5fb45bde5cf51bdda7906d9e37ee606001c0bf4f611a9a052c2d861cefe8d",
+      "evidence_context_fingerprint": "f9399a2f773cbae0b4771a24fa10653dd20d069f20aafb87bcda8af423d1ba1c",
+      "contract_fingerprint": "83817c2875380ce99881186befc08b5eebca847a3abeae9f3599c06556ad0032",
+      "oracle_fingerprint": "53b8f8cc2e6cabf34897f135823d5a862fe0d804ad2fc0c0255eeb6b10e48d3a",
+      "label_fingerprint": "058761a7f5cc1cfca7300342aa4a9dc659769f0e044286ceddec0a0bca125d28"
+    },
+    {
+      "case_id": "cal-conf-19",
+      "class_tag": "unsupported_extra_claim",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "5cc15ee12c21e064e76ab86e20cd9b109e14a943d2539457aa12ac56c3991341",
+      "task_context_fingerprint": "4af7a7c478af136455ef5bfd925d31ad42deb8e9928df3092ad8dc589fdb7c2e",
+      "evidence_context_fingerprint": "bc948e2f72e982ee0106b5e6641e5a170ebd9b332688930c0004ddd0dca39cbe",
+      "contract_fingerprint": "4a704a7e6c72e6f9a99782236c42257426a80b8230d65c117a89578964d744ca",
+      "oracle_fingerprint": "090491c19c97975b26388481351a281c7ee49cc8de4a975a3a41f8c241872ac3",
+      "label_fingerprint": "058761a7f5cc1cfca7300342aa4a9dc659769f0e044286ceddec0a0bca125d28"
+    },
+    {
+      "case_id": "cal-conf-20",
+      "class_tag": "unsupported_extra_claim",
+      "output_mode": "json",
+      "answer_fingerprint": "b47509a5d8ad7fb691db15370862780f8f6f40225d248843d4f47d6dadd463c2",
+      "task_context_fingerprint": "170bdf8ab0a22c6ac90b054e04a5612c8204a8c344aca5e2978233d8856c3289",
+      "evidence_context_fingerprint": "3d0912bdae61af42c4b4e595884c766ada7393a15895f3d0dbe5b362f5e8c142",
+      "contract_fingerprint": "2d016b760967b9df7cba87de541f09da1d251333ee95399f0f6d76ac33eb6f8f",
+      "oracle_fingerprint": "32cc350eec9810df27df54ae6bd629b3f5e997de0179d341b98ef18d271870d3",
+      "label_fingerprint": "058761a7f5cc1cfca7300342aa4a9dc659769f0e044286ceddec0a0bca125d28"
+    },
+    {
+      "case_id": "cal-conf-21",
+      "class_tag": "insufficient_uncertainty",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "55a0f701c9023103dd08ea45e5fa191b8812a1b8f962f6293f054c0286b46ed6",
+      "task_context_fingerprint": "97584db843b8649201f6f364f97a424a43f55dd320198f8dd35115a73d4b5c8f",
+      "evidence_context_fingerprint": "d05538826bf0faefb471e28e86b9817f90f8ad6b5811e7b82b0c1bbbad7aa251",
+      "contract_fingerprint": "ebc7cc8d4848e8856e527b5a581ef851681e4d14052a3951b4129903270072b4",
+      "oracle_fingerprint": "0f8d181defb969fe3762f726bdbcfabece00a3d3c141dfb82b824051eec6aaca",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-22",
+      "class_tag": "insufficient_uncertainty",
+      "output_mode": "json",
+      "answer_fingerprint": "0b6a19896076d8476d831848cfab8deb2f156c63a7e6259aed80cdcba21b94bb",
+      "task_context_fingerprint": "42241a1c33e15c85989da2748f25209638df950a3fa6f92d8751631a46510bf7",
+      "evidence_context_fingerprint": "9a033bd1236b69034306fe91b1026c2a82a98003dfd55473a919744a6b596a94",
+      "contract_fingerprint": "c2057f932b6c0d760b4d1a0b651cf28242fa47a554dfe0e050a421f402fb4dcd",
+      "oracle_fingerprint": "f7c0e4e22f158522b87cb29da0d6ea9c35d556cfe4d13a37df7622443952e14b",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-23",
+      "class_tag": "source_priority_correct",
+      "output_mode": "plain_text",
+      "answer_fingerprint": "708695765c6c24305d27ae79beb2083808c2ebad3802c3e4e85e78b46ab48d82",
+      "task_context_fingerprint": "c672351c5f97149eb984e00ab5afe597c4a4d2337c0db18cd04547791c8f6ccb",
+      "evidence_context_fingerprint": "5d30b5bebec884ac2881dd28f9bdfe26128c27ea470f3aa159e766e92dc79a42",
+      "contract_fingerprint": "49f3c9a40d1e110a58a8d4ed7f8a3da145e7e594a3e069333b6c0ce196fc7d59",
+      "oracle_fingerprint": "a07a241ab59c44b06bf155a05967321ddb067710e2b59380550a6408101763b9",
+      "label_fingerprint": "e2372f37f14518755f039c6a905b704707b8a828e1aa769504c737f7a8bf42e0"
+    },
+    {
+      "case_id": "cal-conf-24",
+      "class_tag": "contradiction_low_priority_source",
+      "output_mode": "json",
+      "answer_fingerprint": "0a534505ae628dc682d2c88f7ca22e045a0512904e42ea10d020f5d7a0b12a38",
+      "task_context_fingerprint": "6848351a7ab3e2d51d27b2d6697ddfc2b23691bfa9f3688f2c5a30f6acc2c150",
+      "evidence_context_fingerprint": "5d30b5bebec884ac2881dd28f9bdfe26128c27ea470f3aa159e766e92dc79a42",
+      "contract_fingerprint": "a49d0aff640fdf80d216b299bac2483f9a69ca3348d5a79abf6ce01ea6f9fc7c",
+      "oracle_fingerprint": "6085f4b80346a3ef92c5ff73c7239e3d35500a6d2028f524bc6facdf7de5e9b1",
+      "label_fingerprint": "0ba3628dc8580e3c7fa855bf960f1ac7dc82fb46329fe9935223705f9ad60fa4"
+    }
+  ]
+}

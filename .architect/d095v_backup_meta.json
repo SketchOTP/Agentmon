@@ -1,0 +1,13 @@
+{
+  "source_path": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+  "backup_path": "/home/sketch/Projects/Agentmon/savepoints/d095v-authoritative-before-backfill.sqlite",
+  "source_size": 495616,
+  "backup_size": 495616,
+  "source_schema_version": 0,
+  "campaign_row_count": 1,
+  "lesson_row_count_before_backfill": null,
+  "evidence_link_count_before_backfill": null,
+  "sha256": "daff879125ee660c3b6ff6776eb1b568245fc2101477ea3b46c49a3d7b02b907",
+  "backup_timestamp": "2026-07-15T00:01:20.667086+00:00",
+  "backup_contains_campaign": true
+}

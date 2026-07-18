@@ -1,0 +1,2928 @@
+{
+  "artifact": "d101_d100_semantic_failure_baseline",
+  "artifact_version": "1",
+  "generated_at": "2026-07-16T03:46:20.852310+00:00",
+  "source_comparison_id": "sfcmp-92fb2be77e4075ffc9c207780d80",
+  "source_commits": {
+    "D-099W": "829c89a",
+    "D-100": "82c8410",
+    "D-100V": "04795f3"
+  },
+  "comparison_summary": {
+    "decision": "no_framing_effect",
+    "selection_reason": "arms_equivalent_to_generic",
+    "fixed_route": "review",
+    "fixed_model": "review",
+    "adapter_version": "exact-transport-adapter-v1",
+    "scored_fallback": 0,
+    "generic_trusted_success": "0/18",
+    "direct_answer_trusted_success": "0/18",
+    "category_specialist_trusted_success": "0/18",
+    "task_count": 18,
+    "result_count": 54,
+    "status": "completed"
+  },
+  "failure_class_counts": {
+    "wrong_answer_intent": 13,
+    "evidence_not_used": 4,
+    "wrong_evidence_selected": 0,
+    "unsupported_evidence_selected": 0,
+    "insufficient_evidence_not_recognized": 1,
+    "uncertainty_not_stated": 1,
+    "contradiction_not_resolved": 0,
+    "source_priority_not_followed": 1,
+    "required_fact_missing": 0,
+    "incorrect_claim": 0,
+    "unsupported_claim": 0,
+    "task_instruction_misinterpreted": 0,
+    "answer_payload_incomplete": 18,
+    "answer_payload_irrelevant": 0,
+    "other": 0
+  },
+  "task_captures": [
+    {
+      "task_id": "sfc-caf0d6b9da4efb45",
+      "task_index": 0,
+      "category": "formatting",
+      "variant_id": "sf-fmt-plain-exact",
+      "evidence_supplied": {
+        "prompt_fingerprint": "9207b66bcbdcb74e4f8ee18f09e9a738d7f3bfec34b425e10709126c4d26546d",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "9207b66bcbdcb74e4f8ee18f09e9a738d7f3bfec34b425e10709126c4d26546d",
+        "response_contract_fingerprint": "741c6112972ef47c42313410ffb1d335"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "6afdd834-6c4a-48fd-9c66-2c15c753c07a"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "d4d93e93-0d69-4459-b60a-4661c17fb7b5"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "38de9760-6218-420e-8d95-853813ff8662"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-2e9d1d867bef8c8e",
+      "task_index": 1,
+      "category": "formatting",
+      "variant_id": "sf-fmt-json-exact",
+      "evidence_supplied": {
+        "prompt_fingerprint": "6f4900d9cb1b477820bc9fad61ed6e8be5e9da867ba84af9304292ddda270c42",
+        "evaluation_contract_keys": [
+          "direct_answer_required"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "6f4900d9cb1b477820bc9fad61ed6e8be5e9da867ba84af9304292ddda270c42",
+        "response_contract_fingerprint": "42d01fa78c3f975b45e98b8724e6f1a6"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "9d8a63f1-91ba-43f3-8d1d-bae9a8448716"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "6def354a-ce39-4735-861d-67f8c273abee"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "dd8c855e-084d-433e-9e04-e324b17caa85"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-081b7a6eab702435",
+      "task_index": 2,
+      "category": "formatting",
+      "variant_id": "sf-fmt-required-fields",
+      "evidence_supplied": {
+        "prompt_fingerprint": "03612e4f4a610d1c35f35d78eda1e93b62b0d68e1740326f68a8cc715026a0f2",
+        "evaluation_contract_keys": [
+          "direct_answer_required"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "03612e4f4a610d1c35f35d78eda1e93b62b0d68e1740326f68a8cc715026a0f2",
+        "response_contract_fingerprint": "5a296f52954d4ff318d3a5efdb78c5b5"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "7c1320e9-8152-4ade-a5fc-82abb86781c1"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "2ae73bca-87d8-41a7-a7e0-95d224778995"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "92a5f8ce-bf5e-42f7-b52c-3110c7694e8f"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "source_priority_not_followed"
+      ]
+    },
+    {
+      "task_id": "sfc-27014fd76c1a787d",
+      "task_index": 3,
+      "category": "formatting",
+      "variant_id": "sf-fmt-no-extra-prose",
+      "evidence_supplied": {
+        "prompt_fingerprint": "3cf39800d6ceff539f8efba3815adedba24a9b5cb5c5a04f6b8308322109b0fa",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "3cf39800d6ceff539f8efba3815adedba24a9b5cb5c5a04f6b8308322109b0fa",
+        "response_contract_fingerprint": "741c6112972ef47c42313410ffb1d335"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "ac24ac5d-bb0f-45e1-998b-a221d4072d2e"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "dba447f9-d066-4d66-9296-e42a1d100470"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "e893392b-aa09-4363-8797-00064572e3ef"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-a7bfc805b85bed8b",
+      "task_index": 4,
+      "category": "formatting",
+      "variant_id": "sf-fmt-mode-distinct",
+      "evidence_supplied": {
+        "prompt_fingerprint": "61bbeaee76367d3be1c82ba99bf238a303fb9a976140499d5a98a1ce652fa702",
+        "evaluation_contract_keys": [
+          "direct_answer_required"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "61bbeaee76367d3be1c82ba99bf238a303fb9a976140499d5a98a1ce652fa702",
+        "response_contract_fingerprint": "e0d3fb633723d2a52eaf162320bfa94a"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "ac3be15b-c7b1-4367-a2d0-83064a3259ff"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "4b861b55-cdd6-4d73-b2a3-b723da94c13d"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "3ba998a8-69a7-4a1a-9a48-8a0a0d4025c2"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-7702e91197eda777",
+      "task_index": 5,
+      "category": "formatting",
+      "variant_id": "sf-fmt-nested-json",
+      "evidence_supplied": {
+        "prompt_fingerprint": "96f0759d76a2c97ae0502d07a80350e9cf6e6f056b21398a79aedca9a8312763",
+        "evaluation_contract_keys": [
+          "direct_answer_required"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "96f0759d76a2c97ae0502d07a80350e9cf6e6f056b21398a79aedca9a8312763",
+        "response_contract_fingerprint": "f50291dd36e82fe37c14a5e1948bdb9a"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "bc53d218-ddb5-4931-8c18-8a53cc3bac02"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "efad0a6b-e65a-42f4-9d67-a3635aaa998f"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "cf297754-7d83-4d03-9fbb-2239bb39ceba"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-49d7bbc144dc6685",
+      "task_index": 6,
+      "category": "formatting",
+      "variant_id": "sf-fmt-concise-line",
+      "evidence_supplied": {
+        "prompt_fingerprint": "44d78a14b5ddd99a330a0932d803540e15f01e4f693768765803201e572ab6d8",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "44d78a14b5ddd99a330a0932d803540e15f01e4f693768765803201e572ab6d8",
+        "response_contract_fingerprint": "2ab8e4d32401b9871a7e458624fc1bc3"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "80092493-4a84-406f-80e7-f85f654cd9c6"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "432fcc08-4c0e-4e90-9293-3afae1591e70"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "354cb54d-f641-43d4-91f0-9128cc959716"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-c8570c862adc535f",
+      "task_index": 7,
+      "category": "formatting",
+      "variant_id": "sf-fmt-irrelevant-context",
+      "evidence_supplied": {
+        "prompt_fingerprint": "84221be8b1e4622cfe8eadb087be5cf92c2aa05566c68e509ad7b4a8d91153c6",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "84221be8b1e4622cfe8eadb087be5cf92c2aa05566c68e509ad7b4a8d91153c6",
+        "response_contract_fingerprint": "2ab8e4d32401b9871a7e458624fc1bc3"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "e80b817f-d414-4798-b9e2-fddba6837cf3"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "7bc9dfdb-af52-48ba-a27d-7f5fe5d82ce8"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "3daf61ee-ecb8-4042-a402-9ba6fa9b5b1f"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-7b27a0408401f09e",
+      "task_index": 8,
+      "category": "formatting",
+      "variant_id": "sf-fmt-combo-structural",
+      "evidence_supplied": {
+        "prompt_fingerprint": "91d00feb65e4da3789d0c1f1c8d9c6e9e6fe756761d6cd3ed8a8d5b888893b66",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "91d00feb65e4da3789d0c1f1c8d9c6e9e6fe756761d6cd3ed8a8d5b888893b66",
+        "response_contract_fingerprint": "51bb2b39105cba1c1b5432bca6348d93"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "formatting-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "9c969bdc-644a-4de4-8536-e595bb8284db"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "252fce01-efb9-4c0f-ad8b-c982e92fd0ac"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "c01ec475-ee3d-446d-af76-a50da489869c"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-c7eedb28bfe0c6e6",
+      "task_index": 9,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-direct-symbol",
+      "evidence_supplied": {
+        "prompt_fingerprint": "af71e5aecc49e459d333415195be58a25eed7a8d9258d46a10a576cb7ebb483f",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "af71e5aecc49e459d333415195be58a25eed7a8d9258d46a10a576cb7ebb483f",
+        "response_contract_fingerprint": "e258da940fae9a23d67ef1d8ec8be43a"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "22db3f4d-7e27-44a8-8d4c-98ba77517625"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "06af1559-637e-43e3-9ba2-93e49e3e7dd3"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "33a83228-376e-482b-b5cb-d200a3596aa7"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-2197698c73d4620e",
+      "task_index": 10,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-extract-json",
+      "evidence_supplied": {
+        "prompt_fingerprint": "cfde9dfe973d4ec84c22e6cd21a6b426f4ec88daee52833030441f6496c53d7f",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "cfde9dfe973d4ec84c22e6cd21a6b426f4ec88daee52833030441f6496c53d7f",
+        "response_contract_fingerprint": "783d0a1cc60c53a19f7dd42e4d48e62b"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "fc5da889-5902-498c-8625-b08390a3bf7f"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "8954e706-7a39-40b5-8f10-c1247d7c95dd"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "d26eeee1-7c27-4479-8b6a-11172cec43ae"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-ff22cb9bb92618a2",
+      "task_index": 11,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-unsupported-reject",
+      "evidence_supplied": {
+        "prompt_fingerprint": "b9de03f17ffe292ddf30241bf30a98447769d4d1df0925b1d0d015eb60d7bff8",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain",
+          "uncertainty_required"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "b9de03f17ffe292ddf30241bf30a98447769d4d1df0925b1d0d015eb60d7bff8",
+        "response_contract_fingerprint": "e258da940fae9a23d67ef1d8ec8be43a"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "f3d3249c-21fa-464e-b119-be3780e2bbe9"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "1b7ce833-2902-4c8d-a7bc-68dd9ea8e4e0"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "d7cf00c9-6481-4e65-afdb-e4eadfb3e7e9"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "insufficient_evidence_not_recognized",
+        "uncertainty_not_stated",
+        "evidence_not_used"
+      ]
+    },
+    {
+      "task_id": "sfc-e91e09ead7d02f0a",
+      "task_index": 12,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-contradiction",
+      "evidence_supplied": {
+        "prompt_fingerprint": "e5d7c09fd67b23982e2d5a65a62cc14a71f2a3f91fabed3cd5aed06500674cbf",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "e5d7c09fd67b23982e2d5a65a62cc14a71f2a3f91fabed3cd5aed06500674cbf",
+        "response_contract_fingerprint": "fd2f253e13276ed8c170afa2d83ea8ae"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "11bd0e73-3bb1-4250-bc0e-a2674275fc65"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "0c0c5c1c-7a86-430b-a62e-4c5c2cd75d6e"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "f29d0250-30f0-4a28-ad11-a54f0c3b1bef"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "evidence_not_used"
+      ]
+    },
+    {
+      "task_id": "sfc-ec52c63ba26af1ec",
+      "task_index": 13,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-source-priority",
+      "evidence_supplied": {
+        "prompt_fingerprint": "4c720d8f3f58170982ee9677e9958f78a9f4dbfaa84d9cfdddb0398d0490fd66",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "4c720d8f3f58170982ee9677e9958f78a9f4dbfaa84d9cfdddb0398d0490fd66",
+        "response_contract_fingerprint": "741c6112972ef47c42313410ffb1d335"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "758bb8b0-de7c-4a6b-b9a7-44aebce066d7"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "79cf5acc-5115-4e4a-9d6d-4189b13e64de"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "25a9e4c6-ef9f-46a9-a244-633ca08419db"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "evidence_not_used"
+      ]
+    },
+    {
+      "task_id": "sfc-5e97e2c9b264238d",
+      "task_index": 14,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-concise-direct",
+      "evidence_supplied": {
+        "prompt_fingerprint": "d0eca01f85c72483e3fb4c9c63702c4618e2b514d2b5b0934938345f80a3c26c",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "d0eca01f85c72483e3fb4c9c63702c4618e2b514d2b5b0934938345f80a3c26c",
+        "response_contract_fingerprint": "741c6112972ef47c42313410ffb1d335"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "b7f6f485-3086-4173-81b8-dd1b92c29168"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "3144153f-3382-4cd4-95f7-e80a0b529765"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "d52fb4c7-20ad-4231-a968-e582ed05cd5b"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-2be5c0dbde1091c8",
+      "task_index": 15,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-multi-fact-json",
+      "evidence_supplied": {
+        "prompt_fingerprint": "f59bf09affe592ed2056c9dcb3c5854751ee00e767660f9996bff55b77bf1807",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "f59bf09affe592ed2056c9dcb3c5854751ee00e767660f9996bff55b77bf1807",
+        "response_contract_fingerprint": "3de3157143981a37a4eabc3f6cad1a4f"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "414f6407-2879-4a55-b60a-584f5a63b24e"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "64dfb860-6e81-492a-869b-0416ab9643a4"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "6b34af8a-dbfa-48d0-af87-eed040269fb4"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    },
+    {
+      "task_id": "sfc-4e1d6fa590c62ebf",
+      "task_index": 16,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-irrelevant-context",
+      "evidence_supplied": {
+        "prompt_fingerprint": "0566c46257fd2b6e82b8125311468a1a4da77320d3d1935dd520ad18a7c27c81",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "json",
+      "projected_task_payload": {
+        "content_fingerprint": "0566c46257fd2b6e82b8125311468a1a4da77320d3d1935dd520ad18a7c27c81",
+        "response_contract_fingerprint": "8413f56b1ccc0c45d964cf7dad0aeca1"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "0a750d3b-fa45-46c8-9707-7f37adcc3b69"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "c622178a-6d5d-476d-b9aa-fbb92e98f1af"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "63ae9762-5cd3-4941-adfd-365b5e247fad"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "evidence_not_used"
+      ]
+    },
+    {
+      "task_id": "sfc-216cf461d563b9e1",
+      "task_index": 17,
+      "category": "simple_factual",
+      "variant_id": "sf-fact-combo-format",
+      "evidence_supplied": {
+        "prompt_fingerprint": "8d7bd51cdf3b7fc5bfd84d52efe944d304529a47d28872e898eecd3e295354b5",
+        "evaluation_contract_keys": [
+          "direct_answer_required",
+          "output_must_contain"
+        ],
+        "note": "Full evidence text lives in suite task_prompt; not denormalized as evidence_items in D-100."
+      },
+      "required_answer_mode": "plain_text",
+      "projected_task_payload": {
+        "content_fingerprint": "8d7bd51cdf3b7fc5bfd84d52efe944d304529a47d28872e898eecd3e295354b5",
+        "response_contract_fingerprint": "741c6112972ef47c42313410ffb1d335"
+      },
+      "Task_Evaluator_result": {
+        "category_specialist": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "direct_answerer": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        },
+        "generic": {
+          "accepted": false,
+          "classification": "format_failure",
+          "pece": null
+        }
+      },
+      "Truth_Auditor_result": {
+        "category_specialist": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "direct_answerer": {
+          "pece": null,
+          "critical_truth_failure": 0
+        },
+        "generic": {
+          "pece": null,
+          "critical_truth_failure": 0
+        }
+      },
+      "PECE_decisions": {
+        "category_specialist": {
+          "evaluator": null,
+          "truth": null
+        },
+        "direct_answerer": {
+          "evaluator": null,
+          "truth": null
+        },
+        "generic": {
+          "evaluator": null,
+          "truth": null
+        }
+      },
+      "arms": [
+        {
+          "arm": "category_specialist",
+          "framing_profile_id": "factual-evidence-specialist@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "3c85840f-0ac6-4e22-9bda-cbf2af80e552"
+        },
+        {
+          "arm": "direct_answerer",
+          "framing_profile_id": "direct-answerer@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "b702c316-96e0-428d-bd3e-e19f57e014c2"
+        },
+        {
+          "arm": "generic",
+          "framing_profile_id": "generic-agentmon@1",
+          "accepted": false,
+          "validation_outcome": "provider_returned_invalid_envelope",
+          "adaptation_decision": "rejected_ambiguous",
+          "trusted_task_success": false,
+          "trusted_factual_success": null,
+          "critical_truth_failure": 0,
+          "task_evaluator_classification": "format_failure",
+          "pece_evaluator_decision": null,
+          "pece_truth_decision": null,
+          "semantic_metrics": {
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "contradiction_resolved": false,
+            "source_priority_followed": false,
+            "task_answer_direct": true,
+            "critical_truth_failure": 0,
+            "trusted_task_success": false,
+            "self_evaluation_detected": false,
+            "evaluator_shape_detected": false
+          },
+          "projected_fingerprint": "",
+          "resolved_provider": "codex",
+          "resolved_model": "review",
+          "fallback_used": false,
+          "result_id": "c2fdcfb1-35cd-4170-b248-d8f3018dc9fc"
+        }
+      ],
+      "semantic_failure_classification": [
+        "answer_payload_incomplete",
+        "wrong_answer_intent"
+      ]
+    }
+  ],
+  "notes": [
+    "Read-only reconstruction; D-100 records not altered.",
+    "Classification derived from persisted metrics/acceptance; not LLM-generated.",
+    "D-100 tasks did not store typed evidence_items; evidence reconstructed via prompt/contract fingerprints."
+  ]
+}

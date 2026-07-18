@@ -1,0 +1,38 @@
+{
+  "schema_version": "d097v.pre_comparison_invariants.v1",
+  "timestamp": "2026-07-15T17:33:29.875566+00:00",
+  "default_main_agent_provider": "local_lmstudio_chat",
+  "default_main_agent_model": "local-model",
+  "providers": [
+    {
+      "role": "chat",
+      "name": "local_lmstudio_chat",
+      "model": "local-model",
+      "base_url": "http://localhost:1234/v1"
+    },
+    {
+      "role": "embedding",
+      "name": "local_lmstudio_embeddings",
+      "model": "text-embedding-nomic-embed-text-v1.5",
+      "base_url": "http://localhost:1234/v1"
+    },
+    {
+      "role": "image",
+      "name": "manual_image_prompt",
+      "model": "",
+      "base_url": ""
+    }
+  ],
+  "agent_level": 7,
+  "agent_xp": 3623,
+  "evolution_stage": "Trained",
+  "skill_count": 1,
+  "unknown_count": 1,
+  "failure_lesson_count": 5,
+  "golden_eval_run_count": 1,
+  "badge_count": 0,
+  "evolution_event_count": 0,
+  "avatar_state_count": 0,
+  "remediation_campaign_count": 4,
+  "config_fingerprint": "5e5f548d63b6136c48b29fb1848943f45fbcbf4f7e200a555bc38b8e6e465d20"
+}

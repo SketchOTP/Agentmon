@@ -1,0 +1,323 @@
+backend/app/audit/logger.py:18:        actor: str,
+backend/app/audit/logger.py:27:            INSERT INTO audit_log (actor, action, resource, details_json, outcome, created_at)
+backend/app/audit/logger.py:31:                actor,
+backend/app/schemas/brain_repair_execution.py:27:    actor: str = "graph_curator_governance"
+backend/app/schemas/brain_repair_execution.py:28:    affected_refs: list[RepairAffectedRef] = Field(default_factory=list)
+backend/app/schemas/brain_repair_execution.py:29:    repaired_refs: list[RepairAffectedRef] = Field(default_factory=list)
+backend/app/schemas/brain_repair_execution.py:30:    skipped_refs: list[RepairAffectedRef] = Field(default_factory=list)
+backend/app/schemas/brain_repair_execution.py:31:    blocked_refs: list[RepairAffectedRef] = Field(default_factory=list)
+backend/app/schemas/brain_repair_execution.py:54:    affected_refs: list[dict[str, str]] = Field(default_factory=list)
+backend/app/schemas/brain_repair_execution.py:63:    proposals: list[BrainRepairProposalWithExecution] = Field(default_factory=list)
+backend/app/schemas/brain_repair_execution.py:64:    bounds: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/skill_archive_outcome_review.py:61:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_outcome_review.py:62:    inconsistencies: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_outcome_review.py:70:    reviews: list[SkillArchiveOutcomeReview] = Field(default_factory=list)
+backend/app/schemas/skill_archive_outcome_review.py:71:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_outcome_review.py:72:    bounds: dict[str, int] = Field(default_factory=dict)
+backend/app/schemas/evolution_signal_integration_audit.py:43:    record_ids: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_signal_integration_audit.py:54:    blocker_references: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_signal_integration_audit.py:55:    requirement_references: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_signal_integration_audit.py:67:    reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_signal_integration_audit.py:78:    signals: list[EvolutionSignalAuditItem] = Field(default_factory=list)
+backend/app/schemas/evolution_signal_integration_audit.py:84:    critical_gaps: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_signal_integration_audit.py:88:    bounds: dict[str, int] = Field(default_factory=dict)
+backend/app/schemas/skill_archive_proposal.py:32:    similarity_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:33:    usage_comparison: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/skill_archive_proposal.py:34:    lifecycle_signals: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/skill_archive_proposal.py:41:    inconsistencies: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:42:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:52:    reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:53:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:63:    proposals: list[SkillArchiveProposal] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:64:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/skill_archive_proposal.py:65:    bounds: dict[str, int] = Field(default_factory=dict)
+backend/app/schemas/sqlite_ddl.py:101:    actor TEXT NOT NULL,
+backend/app/schemas/dedupe_link_influence_readiness.py:38:    candidate_refs: list[ReadinessCandidateRef] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:41:    reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:42:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:43:    allowed_future_influences: list[str] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:44:    forbidden_current_influences: list[str] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:49:    items: list[DedupeLinkReadinessItem] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:50:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/dedupe_link_influence_readiness.py:51:    bounds: dict[str, int] = Field(default_factory=dict)
+backend/app/schemas/brain_dedupe_proposal.py:57:    allowed_influence: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_proposal.py:58:    forbidden_influence: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_proposal.py:70:    reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_proposal.py:79:    proposals: list[BrainDedupeProposal] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_proposal.py:80:    unsupported_metrics: list[UnsupportedMetric] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_proposal.py:81:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_proposal.py:82:    bounds: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/brain_repair_proposal.py:50:    affected_refs: list[AffectedRef] = Field(default_factory=list)
+backend/app/schemas/brain_repair_proposal.py:59:    proposals: list[BrainRepairProposal] = Field(default_factory=list)
+backend/app/schemas/brain_repair_proposal.py:60:    bounds: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/knowledge_dex.py:22:    sources: list[KnowledgeDexSource] = Field(default_factory=list)
+backend/app/schemas/tasks.py:30:    skillsmith: dict[str, object] = Field(default_factory=dict)
+backend/app/schemas/tasks.py:31:    governance: dict[str, object] = Field(default_factory=dict)
+backend/app/schemas/tasks.py:32:    probation_review: dict[str, object] = Field(default_factory=dict)
+backend/app/schemas/tasks.py:33:    errors: list[str] = Field(default_factory=list)
+backend/app/schemas/tasks.py:34:    summary_lines: list[str] = Field(default_factory=list)
+backend/app/schemas/tasks.py:58:    move_usage: list[TaskMoveUsageSummary] = Field(default_factory=list)
+backend/app/schemas/tasks.py:115:    unknowns: list[TaskUnknownSummary] = Field(default_factory=list)
+backend/app/schemas/tasks.py:119:    move_usage: list[TaskMoveUsageSummary] = Field(default_factory=list)
+backend/app/schemas/skill_archive_execution.py:34:    actor: str = "librarian_archive_governance"
+backend/app/schemas/brain_dedupe_execution.py:28:    actor: str = "graph_deduper_governance"
+backend/app/schemas/brain_dedupe_execution.py:29:    candidate_refs: list[DedupeLinkedRef] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_execution.py:30:    linked_refs: list[DedupeLinkedRef] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_execution.py:31:    skipped_refs: list[DedupeLinkedRef] = Field(default_factory=list)
+backend/app/schemas/brain_dedupe_execution.py:32:    blocked_refs: list[DedupeLinkedRef] = Field(default_factory=list)
+backend/app/schemas/genomes.py:47:    forbidden_traits: list[str] = Field(default_factory=list)
+backend/app/schemas/genomes.py:56:    skill_symbols: list[str] = Field(default_factory=list)
+backend/app/schemas/genomes.py:57:    badge_symbols: list[str] = Field(default_factory=list)
+backend/app/schemas/genomes.py:58:    evolution_features: list[str] = Field(default_factory=list)
+backend/app/schemas/genomes.py:65:    body_details: dict[str, str] = Field(default_factory=dict)
+backend/app/schemas/agent.py:56:    personality: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/agent.py:57:    avatar_locked: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/agent.py:74:    nodes: list[NeighborhoodNode] = Field(default_factory=list)
+backend/app/schemas/agent.py:75:    edges: list[NeighborhoodEdge] = Field(default_factory=list)
+backend/app/schemas/origin.py:20:    options: list[str] = Field(default_factory=list)
+backend/app/schemas/origin.py:30:    options: list[str] = Field(default_factory=list)
+backend/app/schemas/audit_ledger.py:20:    actor: str | None = None
+backend/app/schemas/audit_ledger.py:24:    details: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/research.py:24:    claims: list[ResearchClaimSummary] = Field(default_factory=list)
+backend/app/schemas/research.py:25:    sources: list[ResearchSourceSummary] = Field(default_factory=list)
+backend/app/schemas/avatar_evolution.py:15:    reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:36:    missing_fields: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:37:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:38:    warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:57:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:58:    warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:60:    records: list[dict[str, Any]] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:61:    policy: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/evolution_readiness.py:79:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:80:    warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:82:    records: list[dict[str, Any]] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:83:    policy: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/evolution_readiness.py:106:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:107:    warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:110:    provenance: list[dict[str, str]] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:111:    failed_required_domains: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:112:    required_domain_results: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/evolution_readiness.py:113:    policy: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/evolution_readiness.py:114:    selection_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:115:    rejected_candidate_runs: list[dict[str, str]] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:132:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:133:    warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:134:    provenance: list[EvolutionBrainHealthProvenanceItem] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:136:        default_factory=list,
+backend/app/schemas/evolution_readiness.py:141:    gating_categories: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:174:    met_requirements: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:175:    missing_requirements: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:176:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_readiness.py:179:        default_factory=list,
+backend/app/schemas/brain_health.py:46:    known_sync_warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:53:    known_sync_warnings: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:80:    missing_signal: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:91:    missing_signal: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:114:    allowed_influence: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:115:    forbidden_influence: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:126:    duplicate_evidence_risk_summary: list[DedupeLinkRiskSummary] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:151:    key_risks: list[BrainHealthRisk] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:152:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/brain_health.py:165:    bounds: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/evolution_review.py:24:    met_requirements: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_review.py:25:    missing_requirements: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_review.py:26:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_review.py:27:    missing_signals: list[str] = Field(default_factory=list)
+backend/app/schemas/evolution_review.py:30:    governance_actor: str = "evolution_governance"
+backend/app/schemas/golden_eval.py:15:    output_must_contain: list[str] = Field(default_factory=list)
+backend/app/schemas/golden_eval.py:16:    output_must_not_contain: list[str] = Field(default_factory=list)
+backend/app/schemas/golden_eval.py:77:    reliability_factor: float
+backend/app/schemas/golden_eval.py:93:    xp_scaling_factor: float
+backend/app/schemas/brain_map.py:14:    properties: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/brain_map.py:21:    properties: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/brain_map.py:25:    nodes: list[BrainMapNode] = Field(default_factory=list)
+backend/app/schemas/brain_map.py:26:    edges: list[BrainMapEdge] = Field(default_factory=list)
+backend/app/schemas/moves.py:25:    evidence_task_ids: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:34:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:45:    usage: MoveSkillUsage = Field(default_factory=MoveSkillUsage)
+backend/app/schemas/moves.py:50:    allowed_lifecycle_actions: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:51:    probation_trial: ProbationTrialSummary = Field(default_factory=ProbationTrialSummary)
+backend/app/schemas/moves.py:55:    mastery_blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:56:    mastery_evidence_task_ids: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:58:        default_factory=MasteryGovernanceSummary
+backend/app/schemas/moves.py:114:    evidence_task_ids: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:177:    evidence_task_ids: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:199:    evidence_task_ids: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:200:    blocking_reasons: list[str] = Field(default_factory=list)
+backend/app/schemas/living_state.py:113:    recent_proposed: list[LivingStateMoveSummary] = Field(default_factory=list)
+backend/app/schemas/living_state.py:114:    recent_probation: list[LivingStateMoveSummary] = Field(default_factory=list)
+backend/app/schemas/living_state.py:115:    recent_active: list[LivingStateMoveSummary] = Field(default_factory=list)
+backend/app/schemas/living_state.py:116:    recent_mastered: list[LivingStateMoveSummary] = Field(default_factory=list)
+backend/app/schemas/living_state.py:132:    summary_lines: list[str] = Field(default_factory=list)
+backend/app/schemas/living_state.py:133:    errors: list[str] = Field(default_factory=list)
+backend/app/schemas/living_state.py:167:    metadata: dict[str, Any] = Field(default_factory=dict)
+backend/app/schemas/validation_schemas.py:51:    recommended_for: list[str] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:52:    not_recommended_for: list[str] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:99:    unsupported_claims: list[str] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:118:    unknowns: list[UnknownItem] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:137:    claims: list[ResearchClaimItem] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:138:    sources: list[ResearchSourceItem] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:166:    issues: list[str] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:184:    claims: list[KnowledgeClaimDraft] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:185:    sources: list[SourceDraft] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:186:    notes: list[str] = Field(default_factory=list)
+backend/app/schemas/validation_schemas.py:200:    issues: list[str] = Field(default_factory=list)
+backend/app/schemas/provider_evaluator_confidence.py:33:    missing_fields: list[str] = Field(default_factory=list)
+backend/app/schemas/provider_evaluator_confidence.py:34:    metadata: dict[str, Any] = Field(default_factory=dict)
+backend/app/services/brain_repair_execution_service.py:215:        "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_repair_execution_service.py:228:        actor=GOVERNANCE_ACTOR,
+backend/app/services/brain_repair_execution_service.py:278:                    "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_repair_execution_service.py:308:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_repair_execution_service.py:339:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_repair_execution_service.py:368:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_repair_execution_service.py:405:        "actor": GOVERNANCE_ACTOR,
+backend/app/services/avatar_image_regeneration_service.py:251:            actor=_AVATAR_IMAGE_ACTOR,
+backend/app/services/avatar_image_regeneration_service.py:283:            actor=_AVATAR_IMAGE_ACTOR,
+backend/app/services/avatar_image_regeneration_service.py:332:            actor=_AVATAR_IMAGE_ACTOR,
+backend/app/services/avatar_image_regeneration_service.py:371:            actor=_AVATAR_IMAGE_ACTOR,
+backend/app/services/avatar_image_regeneration_service.py:432:            actor=_AVATAR_IMAGE_ACTOR,
+backend/app/services/avatar_image_regeneration_service.py:446:        actor=_AVATAR_IMAGE_ACTOR,
+backend/app/services/avatar_evolution_service.py:453:            actor=_AVATAR_EVOLUTION_ACTOR,
+backend/app/services/avatar_evolution_service.py:482:            actor=_AVATAR_EVOLUTION_ACTOR,
+backend/app/services/avatar_evolution_service.py:529:            actor=_AVATAR_EVOLUTION_ACTOR,
+backend/app/services/avatar_evolution_service.py:569:            actor=_AVATAR_EVOLUTION_ACTOR,
+backend/app/services/avatar_evolution_service.py:582:        actor=_AVATAR_EVOLUTION_ACTOR,
+backend/app/services/probation_review_service.py:162:                actor=_PROBATION_REVIEW_ACTOR,
+backend/app/services/probation_review_service.py:174:            actor=_PROBATION_REVIEW_ACTOR,
+backend/app/services/post_battle_learning_service.py:66:        default_factory=lambda: {"proposals_created": 0, "skipped": False}
+backend/app/services/post_battle_learning_service.py:69:        default_factory=lambda: {
+backend/app/services/post_battle_learning_service.py:76:        default_factory=lambda: {
+backend/app/services/post_battle_learning_service.py:84:        default_factory=lambda: {
+backend/app/services/post_battle_learning_service.py:95:    evolution_review: dict[str, Any] = field(default_factory=dict)
+backend/app/services/post_battle_learning_service.py:96:    avatar_genome_review: dict[str, Any] = field(default_factory=dict)
+backend/app/services/post_battle_learning_service.py:97:    avatar_image_review: dict[str, Any] = field(default_factory=dict)
+backend/app/services/post_battle_learning_service.py:98:    errors: list[str] = field(default_factory=list)
+backend/app/services/post_battle_learning_service.py:240:        actor=_CYCLE_ACTOR,
+backend/app/services/agent_loop_service.py:130:    "You are the Unknown Extractor. Return JSON with key unknowns: array of objects "
+backend/app/services/agent_loop_service.py:378:                self._run_unknown_extractor, provider, prompt, main_output
+backend/app/services/agent_loop_service.py:407:                "Unknown extractor structured output failed provider=%s schema=%s: %s",
+backend/app/services/agent_loop_service.py:561:            reliability_factor = GoldenEvalService(
+backend/app/services/agent_loop_service.py:563:            ).get_reliability_factor()
+backend/app/services/agent_loop_service.py:568:                reliability_factor=reliability_factor,
+backend/app/services/agent_loop_service.py:961:    def _run_unknown_extractor(
+backend/app/services/move_mastery_readiness_service.py:208:    usage_factor = min(1.0, evidence.total_usage / MIN_NEAR_MASTERY_USAGE)
+backend/app/services/move_mastery_readiness_service.py:209:    helped_factor = min(1.0, autonomous_weight / MIN_NEAR_MASTERY_AUTONOMOUS_HELPED)
+backend/app/services/move_mastery_readiness_service.py:210:    ratio_factor = min(1.0, helped_total / max(evidence.total_usage, 1) / MIN_HELPED_RATIO)
+backend/app/services/move_mastery_readiness_service.py:216:    raw = (usage_factor * 0.35 + helped_factor * 0.45 + ratio_factor * 0.2) - penalty
+backend/app/services/skill_archive_execution_service.py:324:        "actor": GOVERNANCE_ACTOR,
+backend/app/services/skill_archive_execution_service.py:339:        actor=GOVERNANCE_ACTOR,
+backend/app/services/skill_archive_execution_service.py:384:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/skill_archive_execution_service.py:413:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/skill_archive_execution_service.py:447:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/skill_archive_execution_service.py:472:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/skill_archive_execution_service.py:522:        "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_dedupe_execution_service.py:322:        "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_dedupe_execution_service.py:336:        actor=GOVERNANCE_ACTOR,
+backend/app/services/brain_dedupe_execution_service.py:377:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_dedupe_execution_service.py:410:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_dedupe_execution_service.py:442:            "actor": GOVERNANCE_ACTOR,
+backend/app/services/brain_dedupe_execution_service.py:484:        "actor": GOVERNANCE_ACTOR,
+backend/app/services/xp_service.py:53:def reliability_xp_factor(reliability: float) -> float:
+backend/app/services/xp_service.py:66:    reliability_factor: float = 1.0,
+backend/app/services/xp_service.py:69:    factor = max(0.0, min(1.0, reliability_factor))
+backend/app/services/xp_service.py:70:    return max(XP_CLAMP_MIN, min(XP_CLAMP_MAX, round((base - penalty_xp) * factor)))
+backend/app/services/move_mastery_governance_service.py:227:        if post_battle_task_id and _mastery_reviewed_for_post_battle_task(
+backend/app/services/move_mastery_governance_service.py:270:                actor=_MASTERY_GOVERNANCE_ACTOR,
+backend/app/services/move_mastery_governance_service.py:294:            actor=_MASTERY_GOVERNANCE_ACTOR,
+backend/app/services/golden_eval_service.py:27:from app.services.xp_service import reliability_xp_factor
+backend/app/services/golden_eval_service.py:322:                reliability_factor=1.0,
+backend/app/services/golden_eval_service.py:328:        factor = reliability_xp_factor(score)
+backend/app/services/golden_eval_service.py:337:            reliability_factor=factor,
+backend/app/services/golden_eval_service.py:346:    def get_reliability_factor(self) -> float:
+backend/app/services/golden_eval_service.py:347:        return self.get_reliability_status().reliability_factor
+backend/app/services/golden_eval_service.py:360:            xp_scaling_factor=reliability_xp_factor(reliability.reliability_score),
+backend/app/services/golden_eval_service.py:548:            "reliability_factor": reliability_xp_factor(reliability_score),
+backend/app/services/skillsmith_governance_service.py:182:                actor=_GOVERNANCE_ACTOR,
+backend/app/services/skillsmith_governance_service.py:194:            actor=_GOVERNANCE_ACTOR,
+backend/app/services/evolution_governance_service.py:361:                actor=_EVOLUTION_GOVERNANCE_ACTOR,
+backend/app/services/evolution_governance_service.py:389:        "governance_actor": _EVOLUTION_GOVERNANCE_ACTOR,
+backend/app/services/evolution_governance_service.py:397:        actor=_EVOLUTION_GOVERNANCE_ACTOR,
+backend/app/services/evolution_governance_service.py:441:        "governance_actor": _EVOLUTION_GOVERNANCE_ACTOR,
+backend/app/api/agent.py:121:def _require_write_agentmon_db(actor: str = "operator") -> None:
+backend/app/api/agent.py:122:    if not check_permission(actor, PermissionScope.WRITE_AGENTMON_DB):
+backend/app/api/agent.py:199:    actor: str = "operator",
+backend/app/api/agent.py:209:    _require_write_agentmon_db(actor)
+backend/app/api/agent.py:222:            actor=actor,
+backend/app/api/agent.py:231:            actor=actor,
+backend/app/api/agent.py:240:        actor=actor,
+backend/app/api/agent.py:715:            actor="librarian_archive_governance",
+backend/app/api/agent.py:783:            actor="graph_deduper_governance",
+backend/app/api/agent.py:818:            actor="graph_curator_governance",
+backend/app/api/agent.py:849:            actor="evolution_governance",
+backend/app/api/agent.py:880:            actor="avatar_evolution_governance",
+backend/app/api/agent.py:921:            actor="avatar_evolution_image",
+backend/app/api/audit_ledger.py:53:        SELECT id, actor, action, resource, details_json, outcome, created_at
+backend/app/api/audit_ledger.py:73:                actor=row["actor"],
+backend/app/api/provider_lab.py:28:def _require_modify(actor: str = "operator") -> None:
+backend/app/api/provider_lab.py:29:    if not check_permission(actor, PermissionScope.MODIFY_PROVIDER_SETTINGS):
+backend/app/api/moves.py:84:def _require_modify_skills(actor: str = "operator") -> None:
+backend/app/api/moves.py:85:    if not check_permission(actor, PermissionScope.MODIFY_SKILLS):
+backend/app/api/moves.py:453:    actor: str = "operator",
+backend/app/api/moves.py:458:    _require_modify_skills(actor)
+backend/app/api/moves.py:468:            actor=actor,
+backend/app/api/moves.py:479:        actor=actor,
+backend/app/api/moves.py:492:    actor: str = "operator",
+backend/app/api/moves.py:497:    _require_modify_skills(actor)
+backend/app/api/moves.py:508:            actor=actor,
+backend/app/api/moves.py:517:            actor=actor,
+backend/app/api/moves.py:530:        actor=actor,
+backend/app/api/moves.py:547:    actor: str = "operator",
+backend/app/api/moves.py:551:    _require_modify_skills(actor)
+backend/app/api/moves.py:560:            actor=actor,
+backend/app/api/moves.py:569:            actor=actor,
+backend/app/api/moves.py:578:        actor=actor,
+backend/app/api/moves.py:594:    actor: str = "operator",
+backend/app/api/moves.py:600:    _require_modify_skills(actor)
+backend/app/api/moves.py:607:            actor=actor,
+backend/app/api/moves.py:620:            actor=actor,
+backend/app/api/moves.py:633:        actor=actor,
+backend/app/db/kuzudb.py:384:    actor STRING,
+backend/app/db/sqlite.py:13:    connection.row_factory = sqlite3.Row
+backend/app/db/sqlite.py:54:        actor="system",
+backend/app/permissions/models.py:47:    actor: str,
+backend/app/permissions/models.py:56:    allowed = table.get(actor, frozenset())
+backend/app/main.py:46:        actor="system",
+backend/app/main.py:58:        actor="system",
+backend/app/main.py:73:            actor="system",
+backend/app/config.py:51:    embedding_provider: EmbeddingProviderConfig = Field(default_factory=EmbeddingProviderConfig)
+backend/app/config.py:52:    provider_roles: ProviderRoleAssignments = Field(default_factory=ProviderRoleAssignments)
+backend/tests/test_brain_dedupe_execution.py:308:        SELECT details_json, actor FROM audit_log
+backend/tests/test_brain_dedupe_execution.py:314:    assert row["actor"] == "graph_deduper_governance"
+backend/tests/test_skillsmith_governance.py:206:    assert row["actor"] == "librarian_governance"
+backend/tests/test_move_mastery_governance.py:222:    assert row["actor"] == "librarian_mastery_governance"
+backend/tests/test_foundation.py:106:    audit_id = audit.log(actor="test", action="probe", resource="foundation")
+backend/tests/test_skill_archive_execution.py:352:    assert details["actor"] == "librarian_archive_governance"
+backend/tests/conftest.py:77:    if "Unknown Extractor" in system:
+backend/tests/test_skill_lifecycle_service.py:19:    sqlite.row_factory = sqlite3.Row
+backend/tests/test_skills_tombstones_schema.py:97:    sqlite.row_factory = sqlite3.Row
+backend/tests/test_move_mastery_readiness.py:105:def test_active_move_with_autonomous_helped_evidence_near_mastery(client: TestClient) -> None:
+backend/tests/test_post_battle_learning.py:433:def test_post_battle_summary_includes_mastery_xp_line(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:225:def test_post_battle_cycle_awards_mastery_xp_separate_from_task_xp(
+backend/tests/test_probation_review.py:177:    assert row["actor"] == "librarian_probation_review"
+backend/tests/test_agent_summary.py:385:    response = client.post("/api/agent/recompute-level?actor=main_agent")
+backend/tests/test_tasks.py:349:    if "Unknown Extractor" in system:
+backend/tests/test_golden_eval.py:21:from app.services.xp_service import compute_final_xp, reliability_xp_factor
+backend/tests/test_golden_eval.py:85:    connection.row_factory = sqlite3.Row
+backend/tests/test_golden_eval.py:185:def test_reliability_xp_factor_threshold() -> None:
+backend/tests/test_golden_eval.py:186:    assert reliability_xp_factor(1.0) == 1.0
+backend/tests/test_golden_eval.py:187:    assert reliability_xp_factor(0.85) == 1.0
+backend/tests/test_golden_eval.py:188:    assert reliability_xp_factor(0.8) == 1.0
+backend/tests/test_golden_eval.py:189:    assert reliability_xp_factor(0.79) == 0.79
+backend/tests/test_golden_eval.py:190:    assert reliability_xp_factor(0.55) == 0.55
+backend/tests/test_golden_eval.py:213:        "xp_scaling_factor",
+backend/tests/test_golden_eval.py:218:    assert body["xp_scaling_factor"] == 1.0
+backend/tests/test_golden_eval.py:230:    assert body["xp_scaling_factor"] == 1.0
+backend/tests/test_golden_eval.py:245:        "reliability_factor": reliability_xp_factor(0.55),
+backend/tests/test_golden_eval.py:263:    assert service.get_reliability_factor() == 0.55
+backend/tests/test_golden_eval.py:276:    expected = compute_final_xp(83, "normal", 0, reliability_factor=0.55)
+backend/tests/test_golden_eval.py:278:    assert expected < compute_final_xp(83, "normal", 0, reliability_factor=1.0)
+backend/tests/test_brain_repair_execution.py:185:        SELECT details_json, actor FROM audit_log
+backend/tests/test_brain_repair_execution.py:191:    assert row["actor"] == "graph_curator_governance"
+backend/tests/test_evolution_golden_eval_gate.py:77:            "reliability_factor": 1.0,
+backend/tests/test_skill_usage_telemetry.py:265:    if "Unknown Extractor" in system:
+backend/tests/test_dashboard_apis.py:116:    assert audit_item["actor"]

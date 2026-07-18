@@ -5,16 +5,67 @@ alwaysApply: false
 
 # cocoindex-code MCP
 
-**AgentMon setup:** Run `ccc init` once, then `ccc index` from repo root (`.cocoindex_code/`). Configured in repo `.cursor/mcp.json`.
+Use this rule only for repository work. Pure conversation with no repository change does not start a Mimir task.
 
-Use **cocoindex-code** for semantic repo search, feature discovery, and dependency understanding.
+## Mimir V2 Lifecycle
 
-**When:** exploring unfamiliar codebases, locating implementations by meaning, tracing related code without exact keywords.
+For every coding task, including investigation, implementation, bug fixes, refactors, tests, and documentation tied to code behavior, you MUST use the canonical Mimir V2 lifecycle in this order:
 
-**Primary tool:** `search` — natural-language or snippet queries; paginate with `offset`; filter with `languages` / `paths`.
+1. `mimir_project_register(workspace_root, name?, client_id?)` when the repository is not registered; otherwise `mimir_project_resolve(project_id, workspace_root, client_id)` to bind the known project to the actual checkout. Never guess project identity from a path.
+2. `mimir_task_begin(project_id, workspace_root, client_id, worktree_id, objective)` at the start of every coding task. Retain the returned task ID and version.
+3. `mimir_context_compile(project_id, objective)` after task begin and before overlapping work. This is the normal project-scoped retrieval step.
+4. `mimir_task_observe(task_id, version, event_type, payload_json, evidence_json)` only for durable causal facts Git cannot prove, such as decisions, constraints, hypotheses, and root causes. Do not use it for routine narration or file-change reporting. Every successful observation returns a new task version. Retain the new version after every observation and pass the latest version to every subsequent `mimir_task_observe` call and to `mimir_task_close`.
+5. `mimir_validation_run(task_id, command, timeout_seconds?)` for completion-critical checks. The command MUST be on the server allowlist.
+6. `mimir_task_evidence(task_id)` before closure. Failed or timed-out validations must not be represented as passing evidence.
+7. `mimir_task_close(task_id, version, status, changed_files_json, tests_json, lessons_json)` only after evidence inspection, using the latest returned version and verified result.
 
-**Reindex:** After large codebase changes (new modules, merges, refactors, 10+ files / 500+ lines), run `ccc index` from repo root before the next search session.
+Mimir V2 is mandatory for every coding task. Do not skip task begin, context compile, validation, evidence inspection, or close-out when repository work is happening.
 
-**Complement:** Use Serena for symbol-level inspection and edits after cocoindex-code narrows scope.
+## Direct Memory Tools
 
-**Details:** `docs/cocoindex-code.md`
+The optional direct memory tools are `mimir_memory_query`, `mimir_memory_propose`, and `mimir_memory_explain`. They do not replace task begin, compiled context, validation, evidence inspection, or task close.
+
+For mature-repository import, use the separate reviewed `mimir_project_onboard` and backfill workflow. Do not run onboarding on every task.
+
+## Failure Behavior
+
+If Mimir V2 is unavailable, continue only when the change is safe. Record the blockage honestly in the repository's local outcome or current-state files, and never claim that Mimir context, evidence, validation, or close-out succeeded.
+
+## Repository Sources
+
+Treat the repository as the source of truth. Treat Mimir as the store for reasons, evidence, failures, fixes, and predictions.
+
+Keep routine narration, raw command output, full files, credentials, and unsupported claims out of Mimir. Reject high-confidence memory that lacks evidence.
+
+Keep paths platform-neutral when the target agent can run remotely.
+
+## cocoindex-code
+
+Use **cocoindex-code** for semantic repo search, feature discovery, and dependency understanding when exact keywords are not enough.
+
+Use it when:
+- exploring unfamiliar codebases
+- locating implementations by meaning
+- tracing related code without exact keyword matches
+
+Primary use:
+- `search` for natural-language or snippet queries
+- paginate with `offset`
+- filter with `languages` and `paths`
+
+Reindex after large codebase changes, such as:
+- new modules
+- merges
+- refactors
+- 10+ files changed
+- 500+ lines changed
+
+After such changes, run `ccc index` from the repo root before the next search session.
+
+## Workflow
+
+Use cocoindex-code to narrow the scope of the repository, then use symbol-level inspection and edits for precise changes.
+
+## Source Note
+
+See `docs/cocoindex-code.md` for additional repository-specific details.

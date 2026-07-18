@@ -1,0 +1,116 @@
+{
+  "schema_version": "d105.evaluator_candidate_manifest.v1",
+  "frozen_before_screening": true,
+  "main_agent_identity": "review/codex",
+  "screening_cases": 24,
+  "holdout_cases": 32,
+  "repeat_count": 2,
+  "candidates": [
+    {
+      "candidate_id": "cand-local-stub",
+      "requested_route_or_model": "local-model",
+      "concrete_resolved_model": "local-model",
+      "resolved_provider": "local",
+      "model_identity_source": "provider_service.local_stub",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 8192,
+      "independence_class": "independent_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": true,
+      "is_negative_control": true,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 96,
+      "estimated_tokens": 76800,
+      "estimated_cost": 0.192
+    },
+    {
+      "candidate_id": "cand-cheap-cursor",
+      "requested_route_or_model": "cheap",
+      "concrete_resolved_model": "cheap",
+      "resolved_provider": "cursor",
+      "model_identity_source": "routerbot.response.model+routerbot.provider",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 32768,
+      "independence_class": "independent_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 96,
+      "estimated_tokens": 76800,
+      "estimated_cost": 0.192
+    },
+    {
+      "candidate_id": "cand-research",
+      "requested_route_or_model": "research",
+      "concrete_resolved_model": "",
+      "resolved_provider": "",
+      "model_identity_source": "probe_failed",
+      "structured_output_mode": "native_json_object_plus_validation",
+      "context_capacity": 8192,
+      "independence_class": "identity_unverifiable",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": false,
+      "exclusion_reason": "probe_failed:routerbot_fallback_invalid_during_comparison",
+      "estimated_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_cost": 0.0
+    },
+    {
+      "candidate_id": "cand-fallback-antigravity",
+      "requested_route_or_model": "fallback",
+      "concrete_resolved_model": "fallback",
+      "resolved_provider": "antigravity",
+      "model_identity_source": "routerbot.response.model+routerbot.provider",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 32768,
+      "independence_class": "independent_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 96,
+      "estimated_tokens": 76800,
+      "estimated_cost": 0.192
+    },
+    {
+      "candidate_id": "cand-routerbot-local-codex",
+      "requested_route_or_model": "routerbot-local",
+      "concrete_resolved_model": "routerbot-local",
+      "resolved_provider": "codex",
+      "model_identity_source": "routerbot.response.model+routerbot.provider",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 32768,
+      "independence_class": "same_provider_distinct_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 96,
+      "estimated_tokens": 76800,
+      "estimated_cost": 0.192
+    }
+  ],
+  "manifest_fingerprint": "d3326221279fa90f4b31be6e545c109c78fbac2177abf59159e03359fef0fdd3"
+}

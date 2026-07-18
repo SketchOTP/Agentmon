@@ -1,0 +1,143 @@
+{
+  "schema_version": "d096v.contract_delivery_audit.v1",
+  "campaign_id": "grc-9936899f37c12637a8e5a58ec8d26fad",
+  "campaign_request_id": "d096-adaptive-remediation-2",
+  "historical_governance_decision": "blocked_no_behavior_delta",
+  "historical_prompt_contract_status": "diagnostic_baseline",
+  "note": "Historical campaign row preserved; this file is the corrected read-only diagnosis.",
+  "corrected_audit_diagnosis": "prompt_audit_false_negative",
+  "corrected_terminal_under_d096v_semantics": "blocked_model_response_contract_noncompliance",
+  "defect": {
+    "id": "audit_battle_before_battle_task_id_link",
+    "summary": "default_async_battle_executor called audit_battle(task_id) before campaign row battle_task_id was written, so post-hoc audit found no remediation contract and stored missing_response_contract despite runtime delivery.",
+    "evidence": "Re-audit after link present returns isolated for all 10 tasks; response_contract_json and expected_output_contract_json were persisted with expected_output_mode."
+  },
+  "delivery_stages_proven": [
+    "taxonomy contract present",
+    "campaign row persisted contract",
+    "executor loaded contract",
+    "AgentLoop received contract",
+    "context compiler included contract",
+    "runtime prompt audit recognized contract (isolated)",
+    "provider invocation received contract",
+    "raw response remained unchanged"
+  ],
+  "stage_failed_in_stored_history": "prompt audit recognized contract (post-hoc false negative only)",
+  "tasks": [
+    {
+      "remediation_task_id": "grt-ea4cd78b38edd870ed7a4a46ac700f37",
+      "variant_id": "fmt-adaptive-foundation-plain-exact",
+      "battle_task_id": "cf37e97e-73bc-4dff-99a7-428befed5334",
+      "response_contract_fingerprint": "cf0f48d4bc9c654f46bd3b08275b7f58",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": false,
+      "root_cause": "prompt_audit_false_negative",
+      "behavioral_note": "trusted_failure; plain-text task without evaluator-shape flag"
+    },
+    {
+      "remediation_task_id": "grt-9478f9c9c8697d1c445b35377ba47268",
+      "variant_id": "fmt-adaptive-foundation-json-exact",
+      "battle_task_id": "f58eb5e7-d441-470b-96d4-c1435d1165d2",
+      "response_contract_fingerprint": "430ef6c32d26fc726ea6a56496a6b412",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-ce0e238be17b9522a2e99521a6b6e3ed",
+      "variant_id": "fmt-adaptive-foundation-required-fields",
+      "battle_task_id": "928a9611-64aa-4954-a9f2-a89885c05185",
+      "response_contract_fingerprint": "110ed34dd471be3aa38eec286d0698d4",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-e2deb8a9429fa47e6c2f4cb15985bed5",
+      "variant_id": "fmt-adaptive-foundation-no-prose",
+      "battle_task_id": "9c24fd4f-bfbd-45e6-93c5-9da22b4e33e8",
+      "response_contract_fingerprint": "b669ca4794e955b9bdc954d4171bbfdf",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-00691ccd12bba8147d1770d4cbf2501d",
+      "variant_id": "fmt-adaptive-foundation-output-mode",
+      "battle_task_id": "963806b5-ac26-410d-b7a6-b01bd7428caf",
+      "response_contract_fingerprint": "99d6fcd58120b345cb10c9628ba9a95a",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": false,
+      "root_cause": "prompt_audit_false_negative"
+    },
+    {
+      "remediation_task_id": "grt-0f0d5be01ffb9755cae1dc58f1027f29",
+      "variant_id": "fact-adaptive-foundation-extract",
+      "battle_task_id": "260f07b5-39c3-426c-9e41-5867e39e8405",
+      "response_contract_fingerprint": "3c62129c4663caac2da179e015cafa74",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-bf41a2b6ed25b9b1ef34258f03ccac46",
+      "variant_id": "fact-adaptive-foundation-reject-unsupported",
+      "battle_task_id": "fd1f7b9c-89e5-4640-bec3-de339fa1b840",
+      "response_contract_fingerprint": "0e81750b558acb7bca9c1fa1c86141ff",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-f15ce1d9b79c646e6a9dd4418b33a6fb",
+      "variant_id": "fact-adaptive-foundation-uncertainty",
+      "battle_task_id": "b80f8456-3d6a-4b48-bd7c-b88bba7d8d73",
+      "response_contract_fingerprint": "3992077ac8c7e1b681048176e1944ce3",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-f80c78c186f0dc3a826a879677a91873",
+      "variant_id": "fact-adaptive-foundation-contradiction",
+      "battle_task_id": "919065cf-90fe-4005-a6a3-361b4116e479",
+      "response_contract_fingerprint": "3ec18ffed1819d651d4b7cbb036204d9",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": true,
+      "root_cause": "prompt_audit_false_negative",
+      "model_behavior_classification": "contract_delivered_model_noncompliance"
+    },
+    {
+      "remediation_task_id": "grt-9cc5a9b21c2fdc08dfda2b5843738422",
+      "variant_id": "fact-adaptive-foundation-direct-answer",
+      "battle_task_id": "ceeb2c21-4d54-4ac1-ae40-11be0faf2616",
+      "response_contract_fingerprint": "1458396885772a0dc8ddf72a1be018a9",
+      "stored_prompt_audit_decision": "missing_response_contract",
+      "corrected_prompt_audit_decision": "isolated",
+      "evaluator_shape_detected": false,
+      "root_cause": "prompt_audit_false_negative"
+    }
+  ],
+  "aggregate": {
+    "task_count": 10,
+    "all_root_cause": "prompt_audit_false_negative",
+    "evaluator_shape_count": 7,
+    "contracts_persisted": 10,
+    "reaudit_isolated_count": 10
+  }
+}

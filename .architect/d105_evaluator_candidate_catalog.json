@@ -1,0 +1,146 @@
+{
+  "routerbot_health": "healthy",
+  "routerbot_endpoint": "https://atlas-2.tail1a5964.ts.net:10000/v1",
+  "available_routes": [
+    "review",
+    "cheap",
+    "research",
+    "fallback"
+  ],
+  "available_models": [
+    {
+      "id": "routerbot-local",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "cheap",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "review",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "research",
+      "owned_by": "routerbot"
+    },
+    {
+      "id": "fallback",
+      "owned_by": "routerbot"
+    }
+  ],
+  "main_agent_identity": {
+    "route": "review",
+    "provider": "codex",
+    "identity": "review/codex"
+  },
+  "candidates": [
+    {
+      "candidate_id": "cand-local-stub",
+      "requested_route_or_model": "local-model",
+      "concrete_resolved_model": "local-model",
+      "resolved_provider": "local",
+      "model_identity_source": "provider_service.local_stub",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 8192,
+      "independence_class": "independent_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": true,
+      "is_negative_control": true,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_cost": 0.0
+    },
+    {
+      "candidate_id": "cand-cheap-cursor",
+      "requested_route_or_model": "cheap",
+      "concrete_resolved_model": "cheap",
+      "resolved_provider": "cursor",
+      "model_identity_source": "routerbot.response.model+routerbot.provider",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 32768,
+      "independence_class": "independent_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_cost": 0.0
+    },
+    {
+      "candidate_id": "cand-research",
+      "requested_route_or_model": "research",
+      "concrete_resolved_model": "",
+      "resolved_provider": "",
+      "model_identity_source": "probe_failed",
+      "structured_output_mode": "native_json_object_plus_validation",
+      "context_capacity": 8192,
+      "independence_class": "identity_unverifiable",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": false,
+      "exclusion_reason": "probe_failed:routerbot_fallback_invalid_during_comparison",
+      "estimated_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_cost": 0.0
+    },
+    {
+      "candidate_id": "cand-fallback-antigravity",
+      "requested_route_or_model": "fallback",
+      "concrete_resolved_model": "fallback",
+      "resolved_provider": "antigravity",
+      "model_identity_source": "routerbot.response.model+routerbot.provider",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 32768,
+      "independence_class": "independent_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_cost": 0.0
+    },
+    {
+      "candidate_id": "cand-routerbot-local-codex",
+      "requested_route_or_model": "routerbot-local",
+      "concrete_resolved_model": "routerbot-local",
+      "resolved_provider": "codex",
+      "model_identity_source": "routerbot.response.model+routerbot.provider",
+      "structured_output_mode": "prompt_json_plus_validation",
+      "context_capacity": 32768,
+      "independence_class": "same_provider_distinct_model",
+      "roles_tested": [
+        "task_evaluator",
+        "truth_auditor"
+      ],
+      "is_stub": false,
+      "is_negative_control": false,
+      "eligible": true,
+      "exclusion_reason": "",
+      "estimated_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_cost": 0.0
+    }
+  ],
+  "catalog_fingerprint": "5e50991526564ad07c5bbbe78824cf779b3a0ef10d849d9559feff7f88e53c04",
+  "blocked_reason": ""
+}

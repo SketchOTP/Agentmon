@@ -1,0 +1,142 @@
+{
+  "directive": "D-094R-G",
+  "repository": "/home/sketch/Projects/Agentmon",
+  "validated_at": "2026-07-14T16:40:00Z",
+  "queries": [
+    {
+      "category": "remediation_campaign_execution",
+      "query": "golden_eval_remediation_campaign_service campaign battle execution",
+      "service": "cocoindex",
+      "resolved_files": [
+        "backend/app/services/golden_eval_remediation_campaign_service.py",
+        "backend/app/api/agent.py",
+        "scripts/run_golden_eval_remediation.py"
+      ],
+      "resolved_symbols": ["GoldenEvalRemediationCampaignService", "_run_battles", "execute_campaign"],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "remediation_campaign_execution",
+      "query": "campaign progress aggregation rerun eligibility",
+      "service": "serena",
+      "resolved_files": ["backend/app/services/golden_eval_remediation_campaign_service.py"],
+      "resolved_symbols": [
+        "GoldenEvalRemediationCampaignService/_compute_progress",
+        "GoldenEvalRemediationCampaignService/_decide_rerun_eligible"
+      ],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "remediation_campaign_execution",
+      "query": "golden_eval_remediation_campaign_service rerun eligibility",
+      "service": "mimir",
+      "resolved_files": [
+        "backend/app/services/golden_eval_remediation_campaign_service.py",
+        "backend/app/schemas/golden_eval_remediation.py"
+      ],
+      "resolved_symbols": [
+        "deterministic_campaign_id",
+        "GoldenEvalRemediationCampaignDetailResponse"
+      ],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "post_battle_learning",
+      "query": "post-battle learning entry point",
+      "service": "serena",
+      "resolved_files": ["backend/app/services/post_battle_learning_service.py"],
+      "resolved_symbols": ["maybe_run_post_battle_learning_cycle", "cycle_already_ran", "_audit_cycle"],
+      "references_found": [
+        "backend/app/services/agent_loop_service.py:658",
+        "backend/tests/test_post_battle_learning.py"
+      ],
+      "status": "passed"
+    },
+    {
+      "category": "post_battle_learning",
+      "query": "learning-cycle entry point cycle-depth handling",
+      "service": "cocoindex",
+      "resolved_files": ["backend/app/services/post_battle_learning_service.py"],
+      "resolved_symbols": ["maybe_run_post_battle_learning_cycle", "reset_post_battle_cycle_depth"],
+      "references_found": ["backend/tests/test_task_pipeline_determinism.py"],
+      "status": "passed"
+    },
+    {
+      "category": "post_battle_learning",
+      "query": "post_battle_learning_service learning completion skip reasons",
+      "service": "mimir",
+      "resolved_files": ["backend/app/api/brain_map.py", "backend/app/api/moves.py"],
+      "resolved_symbols": ["_fetch_task_neighborhood", "_fetch_skill_graph"],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "evaluation_and_pece",
+      "query": "Task Evaluator persistence Truth Auditor PECE trusted outcome",
+      "service": "cocoindex",
+      "resolved_files": ["frontend/tests/battle-console.spec.ts", "savepoints/D-092-live-audit.pretty.json"],
+      "resolved_symbols": [],
+      "references_found": ["PECE trust evidence paths in evolution readiness audit fixtures"],
+      "status": "passed"
+    },
+    {
+      "category": "evaluation_and_pece",
+      "query": "persist_trusted_task_pece persist_trusted_truth_pece",
+      "service": "serena",
+      "resolved_files": ["backend/tests/evolution_pece_helpers.py"],
+      "resolved_symbols": ["persist_trusted_task_pece", "persist_trusted_truth_pece"],
+      "references_found": ["backend/tests/test_golden_eval_remediation.py"],
+      "status": "passed"
+    },
+    {
+      "category": "learning_artifacts",
+      "query": "memory writes skill proposal lifecycle",
+      "service": "cocoindex",
+      "resolved_files": [
+        "backend/app/services/skill_archive_proposal_service.py",
+        "backend/app/schemas/skill_archive_proposal.py"
+      ],
+      "resolved_symbols": ["compute_move_lifecycle_proposal"],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "learning_artifacts",
+      "query": "context compilation memory retrieval provenance",
+      "service": "mimir",
+      "resolved_files": ["backend/app/api/moves.py", "backend/app/api/knowledge_dex.py"],
+      "resolved_symbols": ["moves", "knowledge_dex"],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "state_refresh",
+      "query": "agent-state loading compiled-context skill-set database connection",
+      "service": "mimir",
+      "resolved_files": ["backend/app/api/moves.py", "backend/app/api/audit_ledger.py"],
+      "resolved_symbols": ["_require_modify_skills", "list_audit_ledger"],
+      "references_found": [],
+      "status": "passed"
+    },
+    {
+      "category": "state_refresh",
+      "query": "campaign task sequencing sqlite connection lifecycle",
+      "service": "serena",
+      "resolved_files": ["backend/app/services/golden_eval_remediation_campaign_service.py"],
+      "resolved_symbols": [
+        "GoldenEvalRemediationCampaignService/_execute_locked_async",
+        "GoldenEvalRemediationCampaignService/_list_campaign_tasks"
+      ],
+      "references_found": [],
+      "status": "passed"
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}

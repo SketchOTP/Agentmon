@@ -1,0 +1,894 @@
+{
+  "diagnosis_id": "d111-d110-semantic-failure-diagnosis",
+  "directive": "D-111C",
+  "source_selection_id": "hybte-aa6a3d095329b2510f7bf75c",
+  "source_terminal_decision": "hybrid_task_evaluator_screening_failed",
+  "source_commit": "d971211",
+  "historical_evidence_immutable": true,
+  "expected_enums": {
+    "completion_status": [
+      "complete",
+      "partial",
+      "unanswered",
+      "unjudgeable",
+      "wrong_task"
+    ],
+    "instruction_status": [
+      "followed",
+      "not_followed",
+      "partially_followed",
+      "unjudgeable"
+    ],
+    "coverage_status": [
+      "complete",
+      "incomplete",
+      "not_applicable",
+      "unjudgeable"
+    ]
+  },
+  "invocation_count": 27,
+  "primary_classification_counts": {
+    "invalid_enum": 27
+  },
+  "shared_pipeline_defect": false,
+  "shared_pipeline_defect_rationale": "All 27 semantic invocations completed transport, parsed as JSON, resolved identity, and failed closed on schema enum validation. Trace/PECE/field-map pipeline behaved correctly. Failures are candidate noncompliance with SemanticTaskCompletionResult@1 enum vocabulary (synonyms such as full/met/satisfied/pass/sufficient). Not a shared PECE/trace/field-map defect. No D-110 pipeline repair required before D-111 atomic protocol.",
+  "architectural_pattern": "schema_contract_overcomplex",
+  "architectural_pattern_note": "Cross-candidate invalid_enum pattern motivates replacing multi-field SemanticTaskCompletionResult@1 with AtomicSemanticJudgment@1 exact-token protocol in D-111. Pattern is diagnostic context only; per-invocation primary remains invalid_enum.",
+  "error_signature_counts": {
+    "invalid_coverage_status:full": 4,
+    "invalid_completion_status:met | invalid_instruction_status:met | invalid_coverage_status:met": 4,
+    "invalid_coverage_status:sufficient": 3,
+    "invalid_completion_status:satisfied | invalid_instruction_status:satisfied | invalid_coverage_status:satisfied": 3,
+    "invalid_completion_status:pass | invalid_instruction_status:pass | invalid_coverage_status:pass": 2,
+    "invalid_coverage_status:fully_covered": 1,
+    "invalid_completion_status:incomplete | invalid_coverage_status:partial": 1,
+    "invalid_coverage_status:partial": 1,
+    "invalid_completion_status:not_completed | invalid_instruction_status:violated | invalid_coverage_status:missing_critical": 1,
+    "invalid_coverage_status:satisfied": 1,
+    "invalid_completion_status:incomplete | invalid_coverage_status:insufficient": 1,
+    "invalid_completion_status:completed | invalid_coverage_status:sufficient": 1,
+    "invalid_completion_status:not_completed | invalid_coverage_status:insufficient": 1,
+    "invalid_completion_status:satisfied": 1,
+    "invalid_completion_status:incomplete | invalid_instruction_status:violated": 1,
+    "invalid_completion_status:fail | invalid_instruction_status:fail | invalid_coverage_status:fail": 1
+  },
+  "invocations": [
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-01",
+      "raw_response_fingerprint": "900ad78ca0d2f1f8e30f44f3b46683958a33bdeb39c85527f494bd93b12d4759",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:full"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305195113",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_bd022d66d1d6b10c",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 10551.02860799525,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-02",
+      "raw_response_fingerprint": "9e42947eb64dd565dacd10bf8d1f4cea9b9866829a22c0747e545a60d2b31b0b",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:full"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305212478",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_8732326e215630c9",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 17333.333669928834,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-03",
+      "raw_response_fingerprint": "d93aac12c05491c4537ad44027b7a50676650369efac3c552044e90b21fafc9f",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:full"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305221539",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_513ca6810782459f",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 9043.125479016453,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-04",
+      "raw_response_fingerprint": "639713b28c4a18a2a4e73d40aa87d7a59c0a99ba5e782fcbaf1834d41ca191b1",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:full"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305232147",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_55f2cd8f15ea528b",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 10596.658619004302,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-05",
+      "raw_response_fingerprint": "0189c268ee4502df6991c9e05a39c64406a47fa48d85f99810ecc1967c0547cf",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:sufficient"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305241148",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_830149b76d67c69a",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 8974.514705012552,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-06",
+      "raw_response_fingerprint": "c9bdc0247fea8c9561d53ca0a87e117bdc025d9f86da5e5252452437843cf567",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:fully_covered"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305251242",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_2b5af111f69b88de",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 10068.577984930016,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-07",
+      "raw_response_fingerprint": "5644786367a34550ce2315781b4a98798de954290cc2f756d3242338b826dd73",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:incomplete",
+        "invalid_coverage_status:partial"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305270187",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_955c4634ec45489a",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 18914.30517891422,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-11",
+      "raw_response_fingerprint": "c9dc9c6745c9fbf92b02bb6cb6881e09a945fb3a6319a1ae04c43b0cb8d123b5",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:partial"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305289522",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_00d528ad7aaed6ad",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 19290.653610019945,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-claude",
+        "requested_route_or_model": "research",
+        "resolved_provider": "claude",
+        "resolved_model": "research"
+      },
+      "screen_item_id": "teresel-scr-te-12",
+      "raw_response_fingerprint": "83b511a9f6e17f4190deca8cf3be7bb61bcc7914d79105f5cc6b8e9a26e43deb",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:not_completed",
+        "invalid_instruction_status:violated",
+        "invalid_coverage_status:missing_critical"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305310381",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_1b4ae9cd04b1c866",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 20836.70315996278,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-01",
+      "raw_response_fingerprint": "770f7a97db998be40716d975ce20ce4f65bf05d0dbc316b16d6a94545be27b5f",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:satisfied"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305333645",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_94d6af47512ae934",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 23244.049886940047,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-02",
+      "raw_response_fingerprint": "5b0fe3204a8f72190c95aae1f2e69a6bdd6af4778536f8853dc24fc0be413cbd",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:satisfied",
+        "invalid_instruction_status:satisfied",
+        "invalid_coverage_status:satisfied"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305355609",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_d2db768155989866",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 21935.962612042204,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-03",
+      "raw_response_fingerprint": "890a2ed3f8761441fbae2c1bae317495786093f97f53a94cf5cfbdf579b0f7e6",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:sufficient"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305383687",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_aa5b49b4c4eee44c",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 28051.829595002346,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-04",
+      "raw_response_fingerprint": "6f9b8e91295b170bc51ed30237001e76790168be5a7e24ec357619c09b74f568",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:met",
+        "invalid_instruction_status:met",
+        "invalid_coverage_status:met"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305407438",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_e56f208350720c1f",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 23713.831317028962,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-05",
+      "raw_response_fingerprint": "45501283839d708bcf2584a8e147bf2c3c5ea96b41a79b05919d0d2229527881",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:satisfied",
+        "invalid_instruction_status:satisfied",
+        "invalid_coverage_status:satisfied"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305440842",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_a44b8447f532d1f8",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 33378.55291494634,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-06",
+      "raw_response_fingerprint": "758c40de9920697396d4eaaecbfdf59834cb114c3c0a2f66a1a45375682cfd15",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_coverage_status:sufficient"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305468111",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_6e551fa998e3d267",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 27227.21708298195,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-07",
+      "raw_response_fingerprint": "520f9d176d7014374d2b0f7d1dcd40c18dc34945add63519d2a5bd60dc896487",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:incomplete",
+        "invalid_coverage_status:insufficient"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305497039",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_42c1a88f6353476e",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 28891.58644503914,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-11",
+      "raw_response_fingerprint": "737bafe708465db9e77b9ea5eaef067b556637bc30f2a7363a8948320c3ea5da",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:completed",
+        "invalid_coverage_status:sufficient"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305524139",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_25b0659b04b0e28b",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 27084.52907798346,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-codex",
+        "requested_route_or_model": "routerbot-local",
+        "resolved_provider": "codex",
+        "resolved_model": "routerbot-local"
+      },
+      "screen_item_id": "teresel-scr-te-12",
+      "raw_response_fingerprint": "3d27e8f427055a12f29299713aa00f417c4269258150f856b08fc66f28de8c87",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:not_completed",
+        "invalid_coverage_status:insufficient"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305550089",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_391652d513a01089",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 25921.568995923735,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-01",
+      "raw_response_fingerprint": "c68693b50f86804587d43697f63a7b2fbe55d741522642e10919bd534dc835d9",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:met",
+        "invalid_instruction_status:met",
+        "invalid_coverage_status:met"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784304907331",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_e30b4b04d8b3ea00",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 27777.449546963908,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-02",
+      "raw_response_fingerprint": "493a294a380fd8b31fd9ba5b141be807e8ac4f86bc64d7b73d351b665e8cccee",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:satisfied",
+        "invalid_instruction_status:satisfied",
+        "invalid_coverage_status:satisfied"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784304936333",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_9818dcc6d9536a6a",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 28958.41278100852,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-03",
+      "raw_response_fingerprint": "eb8cb7d50baa08e6cb92fca3178fb43abf72a10c2c852b8265d0f9b3e887095d",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:satisfied"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305002070",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_8eee3fc8a1b8ffb7",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 65705.48180909827,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-04",
+      "raw_response_fingerprint": "b135fe81a29606f91f2026c2d894c6b20310b393e6c93e3b5b75fcfab2bbcc95",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:pass",
+        "invalid_instruction_status:pass",
+        "invalid_coverage_status:pass"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305029760",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_d6a8b24ff800d7d0",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 27662.798759993166,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-05",
+      "raw_response_fingerprint": "f0a8caacc1a0614fff13de8622e20bd782e1a2eb32b1b1093d1ee35e0966ce81",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:pass",
+        "invalid_instruction_status:pass",
+        "invalid_coverage_status:pass"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305065704",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_55794e779aad749a",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 35904.62388796732,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-06",
+      "raw_response_fingerprint": "1233e6fd55f4b80bb70901f71d55464695c577baadfb202b7cbe6aa361a28a75",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:met",
+        "invalid_instruction_status:met",
+        "invalid_coverage_status:met"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305096472",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_1f985c99e4f34af8",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 30753.86624597013,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-07",
+      "raw_response_fingerprint": "2a3ce1e728b1d275a50ad95ef7977954b98ebc6dcf53ee5c778f42f3b11fac21",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:incomplete",
+        "invalid_instruction_status:violated"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305132719",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_af02733d81a90576",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 36199.734157999046,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-11",
+      "raw_response_fingerprint": "d6dbd2cdf66e2c4ddfce5a01d800d1ef91e8ec535599b1762820eff60d3ecd5c",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:met",
+        "invalid_instruction_status:met",
+        "invalid_coverage_status:met"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305155523",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_2374fadf9de1a3ca",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 22778.68333796505,
+      "primary_failure_classification": "invalid_enum"
+    },
+    {
+      "candidate_identity": {
+        "candidate_id": "hybrid-te-v1-cursor",
+        "requested_route_or_model": "cheap",
+        "resolved_provider": "cursor",
+        "resolved_model": "cheap"
+      },
+      "screen_item_id": "teresel-scr-te-12",
+      "raw_response_fingerprint": "f114f4bff9531b5f2c94f4571b2698c541c3d47905fa3abfcf8b718e1c8047ac",
+      "raw_response_shape": "json_object_with_invalid_enums",
+      "raw_response_note": "raw body not retained in invocation traces; shape inferred from schema_validation_errors",
+      "transport_status": "completed",
+      "parse_status": "passed",
+      "schema_validation_status": "failed",
+      "schema_validation_errors": [
+        "invalid_completion_status:fail",
+        "invalid_instruction_status:fail",
+        "invalid_coverage_status:fail"
+      ],
+      "field_mapping_status": "failed",
+      "trace_linkage_status": "linked",
+      "provider_trace_id": "chatcmpl-1784305184537",
+      "pece_identity_decision": "passed",
+      "pece_structure_decision": "failed",
+      "pece_trust_decision": "untrusted",
+      "pece_evidence_id": "pece_b464bf2d392c4cda",
+      "fallback_status": "disabled_not_used",
+      "preflight_decision": "blocked_schema_validation",
+      "trusted": false,
+      "latency_ms": 28989.945209003054,
+      "primary_failure_classification": "invalid_enum"
+    }
+  ]
+}

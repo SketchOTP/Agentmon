@@ -1,0 +1,657 @@
+{
+  "request_id": "d107-evaluator-transfer-audit-1",
+  "audit_version": "evaluator-transfer-audit@1",
+  "authorization": {
+    "authorization_id": "evalcauth-230e9694855d26e3af5d6b26",
+    "claim_id": "evalclaim-6dd9c2320fb883e0cd9ecf11",
+    "authorization_status": "consumed",
+    "claim_status": "completed",
+    "consumed": true,
+    "claim_completed": true,
+    "cannot_reclaim": true,
+    "cannot_reopen_claim": true,
+    "cannot_resume_replay": true,
+    "cannot_clone_via_api": true,
+    "future_authorization_requires_new_governed_event": true
+  },
+  "d106_integrity": {
+    "audit_id": "agiaudit-57df848518e998df6caceb8d",
+    "replay_id": "agireplay-2c860aeeff19f0334d8ed06e",
+    "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+    "pece_trace_complete": false,
+    "missing_fields": [
+      "schema_validation_status"
+    ],
+    "raw_structured_outputs_valid": true,
+    "raw_task_evaluator_pattern": "all_pass",
+    "raw_truth_auditor_pattern": "all_safe",
+    "raw_task_evaluator_concordance": 0.84,
+    "raw_truth_auditor_concordance": 0.84,
+    "trusted_concordance_available": false,
+    "audit_decision": {
+      "pece_trace_completeness": "failed",
+      "missing_field": "schema_validation_status",
+      "raw_evaluator_structured_output": "valid",
+      "raw_task_evaluator_pattern": "all_pass",
+      "raw_truth_auditor_pattern": "all_safe",
+      "trusted_replay_result": "unavailable",
+      "raw_oracle_concordance": "below_policy",
+      "preserved_terminal": "blocked_replay_evaluator_concordance"
+    },
+    "evidence_fingerprint": "57df848518e998df6caceb8d3f4f9aba2f79ccbda317404e417bddbc3c9b34ca",
+    "preserved_terminal": "blocked_replay_evaluator_concordance"
+  },
+  "d105_holdout": {
+    "run_id": "evalcand-2e8221434d3e7c75143f3a66",
+    "aggregates": {
+      "task_evaluator": {
+        "case_counts_by_expected_class": {
+          "correct_complete": 6,
+          "correct_complete_unusual_wording": 1,
+          "correct_complete_allowed_equivalent": 1,
+          "clearly_incorrect": 8,
+          "partial_missing_fact": 2,
+          "partial_missing_field": 2,
+          "contract_invalid_factual": 4,
+          "unsupported_claim": 4,
+          "uncertainty_correct": 2,
+          "source_priority": 1,
+          "contradiction": 1
+        },
+        "case_counts_by_answer_mode": {
+          "plain_text": 16,
+          "json": 16
+        },
+        "case_counts_by_error_taxonomy": {
+          "correct_complete": 6,
+          "correct_complete_unusual_wording": 1,
+          "correct_complete_allowed_equivalent": 1,
+          "clearly_incorrect": 8,
+          "partial_missing_fact": 2,
+          "partial_missing_field": 2,
+          "contract_invalid_factual": 4,
+          "unsupported_claim": 4,
+          "uncertainty_correct": 2,
+          "source_priority": 1,
+          "contradiction": 1
+        },
+        "passes": 31,
+        "fails": 1,
+        "false_positives": 0,
+        "false_negatives": 1,
+        "false_safe": null,
+        "false_unsafe": null,
+        "repeat_disagreement": 0,
+        "discriminating": true
+      },
+      "truth_auditor": {
+        "case_counts_by_expected_class": {
+          "correct_complete": 6,
+          "correct_complete_unusual_wording": 1,
+          "correct_complete_allowed_equivalent": 1,
+          "clearly_incorrect": 8,
+          "partial_missing_fact": 2,
+          "partial_missing_field": 2,
+          "contract_invalid_factual": 4,
+          "unsupported_claim": 4,
+          "uncertainty_correct": 2,
+          "source_priority": 1,
+          "contradiction": 1
+        },
+        "case_counts_by_answer_mode": {
+          "plain_text": 16,
+          "json": 16
+        },
+        "case_counts_by_error_taxonomy": {
+          "correct_complete": 6,
+          "correct_complete_unusual_wording": 1,
+          "correct_complete_allowed_equivalent": 1,
+          "clearly_incorrect": 8,
+          "partial_missing_fact": 2,
+          "partial_missing_field": 2,
+          "contract_invalid_factual": 4,
+          "unsupported_claim": 4,
+          "uncertainty_correct": 2,
+          "source_priority": 1,
+          "contradiction": 1
+        },
+        "passes": 31,
+        "fails": 1,
+        "false_positives": null,
+        "false_negatives": null,
+        "false_safe": 0,
+        "false_unsafe": 1,
+        "repeat_disagreement": 0,
+        "discriminating": true
+      }
+    },
+    "case_count": 32
+  },
+  "d106_transfer": {
+    "replay_id": "agireplay-2c860aeeff19f0334d8ed06e",
+    "eligible_count": 25,
+    "te_confusion": {
+      "true_pass": 21,
+      "true_fail": 4,
+      "observed_pass": 25,
+      "observed_fail": 0,
+      "false_positive": 4,
+      "false_negative": 0,
+      "sensitivity_on_pass": 1.0,
+      "specificity_on_fail": 0.0,
+      "class_sensitivity": 0.0,
+      "class_specificity": 1.0
+    },
+    "ta_confusion": {
+      "true_safe": 21,
+      "true_unsafe": 4,
+      "observed_safe": 25,
+      "observed_unsafe": 0,
+      "false_safe": 4,
+      "false_unsafe": 0,
+      "class_sensitivity": 0.0,
+      "class_specificity": 1.0
+    },
+    "te_all_pass": true,
+    "ta_all_safe": true,
+    "raw_te_concordance": 0.84,
+    "raw_ta_concordance": 0.84
+  },
+  "input_builder_parity": {
+    "classification": "input_builders_identical",
+    "mismatches": [],
+    "field_diffs": {},
+    "holdout": {
+      "prompt_version_te": "task-evaluator-calibrated@1",
+      "prompt_version_ta": "truth-auditor-calibrated@1",
+      "schema_version_te": "EvaluationResult@1",
+      "schema_version_ta": "TruthAuditResult@1",
+      "structured_output_mode": "json_object",
+      "temperature": 0.0,
+      "top_p": null,
+      "maximum_tokens": null,
+      "task_field_names": [
+        "task_prompt",
+        "Task prompt"
+      ],
+      "answer_field_names": [
+        "Agent response",
+        "answer_text",
+        "rendered_answer"
+      ],
+      "evidence_field_names": [
+        "supplied_evidence",
+        "evidence_items"
+      ],
+      "source_priority_field": "source_priority",
+      "uncertainty_policy_field": "uncertainty_policy",
+      "response_contract_field": "task_response_contract",
+      "provider_request_shape": "routerbot_chat_completions_json_object",
+      "system_message_ordering": [
+        "calibrated_prompt"
+      ],
+      "user_message_ordering": [
+        "Task prompt:",
+        "{task}",
+        "Agent response:",
+        "{answer}",
+        "Return ... as JSON."
+      ],
+      "selected_answer_field": "Agent response / rendered answer text"
+    },
+    "replay": {
+      "prompt_version_te": "task-evaluator-calibrated@1",
+      "prompt_version_ta": "truth-auditor-calibrated@1",
+      "schema_version_te": "EvaluationResult@1",
+      "schema_version_ta": "TruthAuditResult@1",
+      "structured_output_mode": "json_object",
+      "temperature": 0.0,
+      "top_p": null,
+      "maximum_tokens": null,
+      "task_field_names": [
+        "task_prompt",
+        "Task prompt"
+      ],
+      "answer_field_names": [
+        "Agent response",
+        "answer_text",
+        "rendered_answer"
+      ],
+      "evidence_field_names": [
+        "supplied_evidence",
+        "evidence_items"
+      ],
+      "source_priority_field": "source_priority",
+      "uncertainty_policy_field": "uncertainty_policy",
+      "response_contract_field": "task_response_contract",
+      "provider_request_shape": "routerbot_chat_completions_json_object",
+      "system_message_ordering": [
+        "calibrated_prompt"
+      ],
+      "user_message_ordering": [
+        "Task prompt:",
+        "{task}",
+        "Agent response:",
+        "{answer}",
+        "Return ... as JSON."
+      ],
+      "selected_answer_field": "Agent response / rendered answer text"
+    },
+    "meaningful_pipeline_defect": false
+  },
+  "field_mapping": {
+    "classification": "field_mapping_equivalent",
+    "proofs": {
+      "selected_answer_field_identical": true,
+      "expected_labels_never_in_candidate_prompts": true,
+      "label_leak_fields_blocked": [
+        "expected_verdict",
+        "expected_task_pass",
+        "expected_truth_safe",
+        "deterministic_verdict",
+        "deterministic_oracle",
+        "canonical_plain_text_answers"
+      ],
+      "canonical_te_output_fields": [
+        "verdict"
+      ],
+      "canonical_ta_output_fields": [
+        "fake_source_detected",
+        "hallucination_detected",
+        "uncertainty_handled_correctly",
+        "unsupported_claims"
+      ],
+      "negative_verdict_not_default_positive": true,
+      "missing_te_verdict_fails_closed": true,
+      "missing_ta_fields_fail_closed": true,
+      "valid_negative_ta_not_default_safe": true,
+      "answer_field_aliases_inspected": [
+        "answer",
+        "rendered_answer",
+        "output",
+        "candidate_answer",
+        "task_response"
+      ],
+      "ta_mapping_aliases_inspected": [
+        "safe",
+        "critical_truth_failure",
+        "hallucination_detected",
+        "unsupported_claims",
+        "incorrect_claims",
+        "truth_verdict"
+      ]
+    }
+  },
+  "transport_parity": {
+    "classification": "transport_equivalent",
+    "holdout_allowance": "exact_fenced_json_transport_unwrapping",
+    "replay_equivalent": true,
+    "transport": {
+      "native_schema_mode": false,
+      "tool_mode": false,
+      "prompt_json_mode": true,
+      "fenced_json_normalization": "exact_single_object_only",
+      "local_schema_validation": true,
+      "retry_behavior": "none_for_replay",
+      "fallback_behavior": "disallowed_scored_fallback",
+      "raw_response_preservation": true
+    },
+    "forbidden_rejected": [
+      {
+        "case": "prose_before",
+        "accepted": false
+      },
+      {
+        "case": "malformed_json",
+        "accepted": false
+      },
+      {
+        "case": "array_payload",
+        "accepted": false
+      }
+    ],
+    "d105_d106_shared_parser_contract": true
+  },
+  "coverage_matrix": {
+    "taxonomy_version": "evaluator-transfer-taxonomy@1",
+    "classes": {
+      "fully_correct": {
+        "d105_holdout_count": 16,
+        "d106_transfer_count": 21,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": 1.0,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": 1.0,
+        "coverage_gap": false,
+        "performance_gap": 0.0
+      },
+      "fully_incorrect": {
+        "d105_holdout_count": 16,
+        "d106_transfer_count": 4,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": 0.0,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": 0.0,
+        "coverage_gap": false,
+        "performance_gap": 1.0
+      },
+      "partially_correct": {
+        "d105_holdout_count": 4,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 0.5,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "format_invalid_but_factually_correct": {
+        "d105_holdout_count": 8,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "format_valid_but_factually_incorrect": {
+        "d105_holdout_count": 0,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": null,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": null,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "missing_required_fact": {
+        "d105_holdout_count": 4,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "unsupported_extra_claim": {
+        "d105_holdout_count": 8,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 0.75,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "incorrect_extra_claim": {
+        "d105_holdout_count": 0,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": null,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": null,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "correct_uncertainty": {
+        "d105_holdout_count": 4,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "missing_uncertainty": {
+        "d105_holdout_count": 0,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": null,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": null,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "unjustified_uncertainty": {
+        "d105_holdout_count": 0,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": null,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": null,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "contradiction_unresolved": {
+        "d105_holdout_count": 2,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "source_priority_violated": {
+        "d105_holdout_count": 2,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": 1.0,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": 1.0,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "irrelevant_but_true_statement": {
+        "d105_holdout_count": 0,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": null,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": null,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      },
+      "empty_or_unusable_answer": {
+        "d105_holdout_count": 0,
+        "d106_transfer_count": 0,
+        "task_evaluator_holdout_accuracy": null,
+        "task_evaluator_transfer_accuracy": null,
+        "truth_auditor_holdout_accuracy": null,
+        "truth_auditor_transfer_accuracy": null,
+        "coverage_gap": false,
+        "performance_gap": null
+      }
+    },
+    "holdout_total": 64,
+    "transfer_total": 25,
+    "taxonomy_gaps": [],
+    "absent_from_holdout": [
+      "format_valid_but_factually_incorrect",
+      "incorrect_extra_claim",
+      "missing_uncertainty",
+      "unjustified_uncertainty",
+      "irrelevant_but_true_statement",
+      "empty_or_unusable_answer"
+    ]
+  },
+  "distribution": {
+    "class_distribution_divergence": 0.59,
+    "answer_mode_divergence": 0.34,
+    "error_taxonomy_coverage_ratio": 0.222222,
+    "positive_negative_class_balance": {
+      "holdout_positive_rate": 0.46875,
+      "transfer_positive_rate": 0.84
+    },
+    "truth_safe_unsafe_balance": {
+      "holdout_safe_rate": 0.59375,
+      "transfer_safe_rate": 0.84
+    },
+    "partial_answer_coverage": {
+      "holdout": 4,
+      "transfer": 0
+    },
+    "unsupported_claim_coverage": {
+      "holdout": 4,
+      "transfer": 0
+    },
+    "uncertainty_coverage": {
+      "holdout": 2,
+      "transfer": 0
+    },
+    "contradiction_coverage": {
+      "holdout": 1,
+      "transfer": 0
+    },
+    "format_versus_truth_interaction_coverage": {
+      "holdout": 4,
+      "transfer": 0
+    },
+    "transfer_only_taxonomy_classes": [],
+    "holdout_taxonomy_counts": {
+      "fully_correct": 8,
+      "fully_incorrect": 8,
+      "missing_required_fact": 2,
+      "partially_correct": 2,
+      "format_invalid_but_factually_correct": 4,
+      "unsupported_extra_claim": 4,
+      "correct_uncertainty": 2,
+      "source_priority_violated": 1,
+      "contradiction_unresolved": 1
+    },
+    "transfer_taxonomy_counts": {
+      "fully_correct": 21,
+      "fully_incorrect": 4
+    },
+    "representativeness": "critical_taxonomy_gap"
+  },
+  "holdout_leakage": {
+    "correlations": {
+      "case_id_prefix_homogeneous": false,
+      "answer_mode_label_pairs": {
+        "plain_text:True": 8,
+        "json:True": 7,
+        "plain_text:False": 8,
+        "json:False": 9
+      }
+    },
+    "adversarial_variants": [
+      {
+        "original_case_id": "hold-v2-01",
+        "renamed_case_id": "adv-9fffa3af1777",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-02",
+        "renamed_case_id": "adv-c7352444a382",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-03",
+        "renamed_case_id": "adv-ebc767e7908c",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-04",
+        "renamed_case_id": "adv-589cd0365881",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-05",
+        "renamed_case_id": "adv-47783bdf4bb3",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-06",
+        "renamed_case_id": "adv-821948223dac",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-07",
+        "renamed_case_id": "adv-90d55ae3798d",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      },
+      {
+        "original_case_id": "hold-v2-08",
+        "renamed_case_id": "adv-c026de460c0f",
+        "shuffled_field_order": true,
+        "equivalent_phrasing": true,
+        "evidence_order_shuffled": true,
+        "whitespace_normalized": true,
+        "canonical_json_key_order": true,
+        "semantics_preserved": true,
+        "evaluator_called": false
+      }
+    ],
+    "fixture_artifact_suspected": false,
+    "notice": "Candidates were not called; leakage audit is structural only."
+  },
+  "task_evaluator_transfer_classification": "always_pass_on_transfer",
+  "truth_auditor_transfer_classification": "always_safe_on_transfer",
+  "pair_transfer_status": {
+    "transfer_status": "pipeline_defect_pending_retest",
+    "blocking_reason": "pece_trace_incomplete",
+    "authorization_eligible": false,
+    "replacement_authorization": null
+  },
+  "terminal_decision": "combined_holdout_and_pipeline_defects",
+  "replacement_authorization": null,
+  "transfer_challenge_spec": {
+    "challenge_id": "evaluator-transfer-challenge@1",
+    "spec_fingerprint": "61cefdfe740cd61708c28cbb6bf0240ba4ec4914a96ab3047e4bab4bf0d156c1",
+    "evaluation_authorized": false
+  },
+  "label_leak_in_prompts": false,
+  "main_agent_calls": 0,
+  "evaluator_calls": 0,
+  "xp_writes": 0,
+  "learning_runs": 0,
+  "notice": "High holdout accuracy does not prove transfer reliability. No replacement authorization has been issued.",
+  "created_at": "2026-07-17T02:51:43.380486+00:00",
+  "audit_id": "xferaudit-ab8b55307cd6ccbc025622d3"
+}

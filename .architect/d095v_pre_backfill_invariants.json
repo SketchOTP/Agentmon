@@ -1,0 +1,179 @@
+{
+  "campaign": {
+    "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+    "agent_id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+    "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+    "suite_id": "core-specialist",
+    "suite_version": "1",
+    "campaign_request_id": "d093-live-remediation-1",
+    "status": "completed",
+    "governance_decision": "execute",
+    "policy_version": "ge-remediation-v1",
+    "task_count": 11,
+    "completed_task_count": 11,
+    "trusted_success_count": 0,
+    "trusted_failure_count": 11,
+    "untrusted_result_count": 0,
+    "critical_truth_failure_count": 0,
+    "created_at": "2026-07-14T13:45:21.994018+00:00",
+    "started_at": "2026-07-14T13:45:21.994018+00:00",
+    "completed_at": "2026-07-14T13:45:31.896916+00:00",
+    "rerun_eligible": 0,
+    "rerun_run_id": null,
+    "source_fingerprint": "a25ffbbd7d487cb70fe9cdc97aad872947379ff921497c2f280bb84a5474236c",
+    "progress_json": "{\"completed_task_count\":11,\"trusted_success_count\":0,\"trusted_failure_count\":11,\"untrusted_result_count\":0,\"critical_truth_failure_count\":0,\"invalid_output_count\":0,\"incomplete_count\":0,\"task_count\":11,\"gap_ids\":[\"geg-0e416253b9180c9cc74cf74b3b9f2491\",\"geg-d42cd5f9bf0d5b48ff5f4edfab717b06\"],\"categories\":{\"geg-0e416253b9180c9cc74cf74b3b9f2491\":{\"gap_id\":\"geg-0e416253b9180c9cc74cf74b3b9f2491\",\"category\":\"formatting\",\"taxonomy_category\":\"formatting\",\"selected_task_count\":5,\"completed_task_count\":5,\"trusted_success_count\":0,\"trusted_failure_count\":5,\"untrusted_result_count\":0,\"critical_truth_failure_count\":0,\"trusted_success_ratio\":0.0,\"minimum_required_successes\":4,\"minimum_required_ratio\":0.8,\"distinct_variant_count\":5,\"distinct_context_count\":5,\"decision\":\"blocked_insufficient_success\",\"blocking_reasons\":[\"trusted_success_count\"],\"warnings\":[]},\"geg-d42cd5f9bf0d5b48ff5f4edfab717b06\":{\"gap_id\":\"geg-d42cd5f9bf0d5b48ff5f4edfab717b06\",\"category\":\"simple_factual\",\"taxonomy_category\":\"simple_factual\",\"selected_task_count\":6,\"completed_task_count\":6,\"trusted_success_count\":0,\"trusted_failure_count\":6,\"untrusted_result_count\":0,\"critical_truth_failure_count\":0,\"trusted_success_ratio\":0.0,\"minimum_required_successes\":4,\"minimum_required_ratio\":0.8,\"distinct_variant_count\":6,\"distinct_context_count\":6,\"decision\":\"blocked_insufficient_success\",\"blocking_reasons\":[\"trusted_success_count\"],\"warnings\":[]}},\"progress_fingerprint\":\"36391150f6510992e98c82c329d148d8\"}",
+    "blocking_reasons_json": "[\"gap geg-0e416253b9180c9cc74cf74b3b9f2491: trusted_success_count 0 below minimum 4\",\"gap geg-0e416253b9180c9cc74cf74b3b9f2491: trusted_success_ratio 0.0 below minimum 0.8\",\"gap geg-d42cd5f9bf0d5b48ff5f4edfab717b06: trusted_success_count 0 below minimum 4\",\"gap geg-d42cd5f9bf0d5b48ff5f4edfab717b06: trusted_success_ratio 0.0 below minimum 0.8\"]",
+    "schema_version": "1"
+  },
+  "campaign_tasks": [
+    {
+      "remediation_task_id": "grt-0196384a3dd4003a320eacc44b669fe6",
+      "taxonomy_category": "formatting",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "80a0cc78-4d31-4b52-baba-2227535629c8",
+      "completed_at": "2026-07-14T13:45:23.559543+00:00"
+    },
+    {
+      "remediation_task_id": "grt-20281a8f2f7f4684ea44426405ac9ca9",
+      "taxonomy_category": "formatting",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "cb963864-db37-42a0-a093-ae30014db237",
+      "completed_at": "2026-07-14T13:45:24.409130+00:00"
+    },
+    {
+      "remediation_task_id": "grt-28720a295b48ea186add698e5abe4082",
+      "taxonomy_category": "simple_factual",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "00d732b3-41d4-42c7-aff6-00f7424944e9",
+      "completed_at": "2026-07-14T13:45:25.257473+00:00"
+    },
+    {
+      "remediation_task_id": "grt-4baeb47c37dc5153f502830dc5900cd5",
+      "taxonomy_category": "simple_factual",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "c04e96a3-3171-4390-9733-b6543235a196",
+      "completed_at": "2026-07-14T13:45:26.565626+00:00"
+    },
+    {
+      "remediation_task_id": "grt-64fa54148e0423f1ba2c056e161b516a",
+      "taxonomy_category": "simple_factual",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "370ca900-f1c9-4781-9968-24f887dde4ac",
+      "completed_at": "2026-07-14T13:45:27.316531+00:00"
+    },
+    {
+      "remediation_task_id": "grt-aa6a18fc11aa5091b01f17cecc3410cc",
+      "taxonomy_category": "simple_factual",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "4a51e0a0-931b-4ca6-a065-c1d65f931770",
+      "completed_at": "2026-07-14T13:45:28.078269+00:00"
+    },
+    {
+      "remediation_task_id": "grt-b1921b9a70caa38cb96b74e3d349832f",
+      "taxonomy_category": "formatting",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "40bf3974-ccb6-45ae-be48-db259cdb10ba",
+      "completed_at": "2026-07-14T13:45:29.287665+00:00"
+    },
+    {
+      "remediation_task_id": "grt-b271de0e2f4ada04664ddc450a814a6c",
+      "taxonomy_category": "formatting",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "84ed97fd-eec2-4e39-a869-efa69462d435",
+      "completed_at": "2026-07-14T13:45:29.981211+00:00"
+    },
+    {
+      "remediation_task_id": "grt-d73676218ebedbda0177fa93b209fa3f",
+      "taxonomy_category": "formatting",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "18385a5f-9f11-45b7-b53c-a57c4e22bf81",
+      "completed_at": "2026-07-14T13:45:30.408542+00:00"
+    },
+    {
+      "remediation_task_id": "grt-f404194c12668e456de99ac50964ee4e",
+      "taxonomy_category": "simple_factual",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "cc834305-1045-4c13-80b7-ecc6f321bf65",
+      "completed_at": "2026-07-14T13:45:31.128552+00:00"
+    },
+    {
+      "remediation_task_id": "grt-fb642f36f02f92dc3f95c7072ad7f27c",
+      "taxonomy_category": "simple_factual",
+      "outcome_classification": "trusted_failure",
+      "battle_task_id": "37b286e9-8701-482e-b189-6cc593a06572",
+      "completed_at": "2026-07-14T13:45:31.877657+00:00"
+    }
+  ],
+  "campaign_task_count": 11,
+  "source_run": {
+    "id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+    "fixtures_passed": 8,
+    "fixtures_total": 16,
+    "benchmark_passed": 0,
+    "status": "completed",
+    "agent_id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+    "score": 50
+  },
+  "agent": {
+    "id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+    "name": "SmokeMon",
+    "level": 5,
+    "total_xp": 1998,
+    "current_level_xp": 552,
+    "evolution_stage": "Trained",
+    "current_avatar_genome_id": "59a62eb1-3a86-4512-bdcb-8f809ad46695"
+  },
+  "battle_task_count": 32,
+  "task_evaluations_count": null,
+  "truth_audits_count": 32,
+  "pece_count": 23,
+  "xp_ledger_count": 13,
+  "xp_ledger_sum": 1998,
+  "skill_count": 1,
+  "skill_statuses": [
+    {
+      "id": "de807ca9-3a4e-4367-818a-88a7f2cec925",
+      "status": "rejected"
+    }
+  ],
+  "unknowns_count": 1,
+  "badge_count": null,
+  "evolution_event_count": null,
+  "evolution_stage": "Trained",
+  "avatar_images_count": 3,
+  "avatar_genomes_count": 4,
+  "failure_lessons_count": null,
+  "failure_lesson_evidence_count": null,
+  "failure_lesson_retrieval_events_count": null,
+  "user_version": 0,
+  "tables_present": [
+    "agents",
+    "audit_log",
+    "avatar_genomes",
+    "avatar_images",
+    "backups",
+    "birth_certificates",
+    "domain_badge_awards",
+    "domain_badge_definitions",
+    "evaluations",
+    "golden_eval_competency_gaps",
+    "golden_eval_remediation_campaign_tasks",
+    "golden_eval_remediation_campaigns",
+    "golden_eval_runs",
+    "golden_fixtures",
+    "origin_sessions",
+    "provider_capability_tests",
+    "provider_configs",
+    "provider_evaluator_confidence_evidence",
+    "skill_tombstones",
+    "skill_usage",
+    "skills",
+    "sqlite_sequence",
+    "system_state",
+    "task_attempts",
+    "tasks",
+    "truth_audits",
+    "unknowns",
+    "xp_ledger"
+  ]
+}

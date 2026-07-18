@@ -1,0 +1,74 @@
+backend/app/schemas/moves.py:60:    mastery_xp_awarded: bool = False
+backend/app/schemas/moves.py:61:    mastery_xp_delta: int = 0
+backend/app/services/post_battle_learning_service.py:223:        "mastery_xp_awarded": summary.mastery_review.get("xp_awarded", 0),
+backend/app/services/post_battle_learning_service.py:224:        "mastery_xp_total": summary.mastery_review.get("xp_total", 0),
+backend/app/services/post_battle_learning_service.py:225:        "mastery_xp_awards": list(summary.mastery_review.get("xp_awards", [])),
+backend/app/services/post_battle_learning_service.py:258:    mastery_xp_reward: int = MASTERY_XP_REWARD,
+backend/app/services/post_battle_learning_service.py:352:                mastery_xp_reward=mastery_xp_reward,
+backend/app/services/post_battle_learning_service.py:358:                    "xp_delta": item.mastery_xp.xp_delta,
+backend/app/services/post_battle_learning_service.py:361:                if item.mastery_xp is not None and item.mastery_xp.awarded
+backend/app/services/post_battle_learning_service.py:369:                "xp_awarded": mastery.mastery_xp_awarded,
+backend/app/services/post_battle_learning_service.py:370:                "xp_total": mastery.mastery_xp_total,
+backend/app/services/agent_loop_service.py:672:                mastery_xp_reward=self._config.mastery_xp_reward
+backend/app/services/xp_service.py:28:SKILL_MASTERED_EVENT_TYPE = "skill_mastered"
+backend/app/services/xp_service.py:362:def mastery_xp_already_awarded(sqlite: sqlite3.Connection, skill_id: str) -> bool:
+backend/app/services/xp_service.py:374:def load_mastery_xp_for_skill(
+backend/app/services/xp_service.py:391:def sync_skill_mastered_xp_to_kuzu(
+backend/app/services/xp_service.py:437:def award_mastery_xp_once(
+backend/app/services/xp_service.py:449:    """Idempotent mastery XP — one skill_mastered ledger row per related_skill_id."""
+backend/app/services/xp_service.py:481:    if mastery_xp_already_awarded(sqlite, skill_id):
+backend/app/services/xp_service.py:519:    sync_skill_mastered_xp_to_kuzu(
+backend/app/services/move_mastery_governance_service.py:19:from app.services.xp_service import MASTERY_XP_REWARD, MasteryXpAwardResult, award_mastery_xp_once
+backend/app/services/move_mastery_governance_service.py:44:    mastery_xp: MasteryXpAwardResult | None = None
+backend/app/services/move_mastery_governance_service.py:54:    mastery_xp_awarded: int
+backend/app/services/move_mastery_governance_service.py:55:    mastery_xp_total: int
+backend/app/services/move_mastery_governance_service.py:202:    mastery_xp_reward: int = MASTERY_XP_REWARD,
+backend/app/services/move_mastery_governance_service.py:218:    mastery_xp_awarded = 0
+backend/app/services/move_mastery_governance_service.py:219:    mastery_xp_total = 0
+backend/app/services/move_mastery_governance_service.py:302:        mastery_xp: MasteryXpAwardResult | None = None
+backend/app/services/move_mastery_governance_service.py:308:                mastery_xp = award_mastery_xp_once(
+backend/app/services/move_mastery_governance_service.py:315:                    xp_reward=mastery_xp_reward,
+backend/app/services/move_mastery_governance_service.py:323:            if mastery_xp.awarded:
+backend/app/services/move_mastery_governance_service.py:324:                mastery_xp_awarded += 1
+backend/app/services/move_mastery_governance_service.py:325:                mastery_xp_total += mastery_xp.xp_delta
+backend/app/services/move_mastery_governance_service.py:336:                mastery_xp=mastery_xp,
+backend/app/services/move_mastery_governance_service.py:346:        mastery_xp_awarded=mastery_xp_awarded,
+backend/app/services/move_mastery_governance_service.py:347:        mastery_xp_total=mastery_xp_total,
+backend/app/api/moves.py:55:from app.services.xp_service import MASTERY_XP_REWARD, load_mastery_xp_for_skill
+backend/app/api/moves.py:226:    mastery_xp_awarded, mastery_xp_delta = (
+backend/app/api/moves.py:227:        load_mastery_xp_for_skill(sqlite, str(row["id"]))
+backend/app/api/moves.py:251:        mastery_xp_awarded=mastery_xp_awarded,
+backend/app/api/moves.py:252:        mastery_xp_delta=mastery_xp_delta,
+backend/app/api/moves.py:417:    mastery_xp_reward = getattr(config, "mastery_xp_reward", MASTERY_XP_REWARD)
+backend/app/api/moves.py:422:        mastery_xp_reward=mastery_xp_reward,
+backend/app/config.py:50:    mastery_xp_reward: int = 100
+backend/tests/test_move_mastery_governance.py:234:def test_mastery_review_writes_skill_mastered_xp(client: TestClient) -> None:
+backend/tests/test_move_mastery_governance.py:251:    assert row["event_type"] == "skill_mastered"
+backend/tests/test_post_battle_learning.py:433:def test_post_battle_summary_includes_mastery_xp_line(client: TestClient) -> None:
+backend/tests/test_post_battle_learning.py:490:def test_mastery_review_in_cycle_writes_skill_mastered_xp(client: TestClient) -> None:
+backend/tests/test_post_battle_learning.py:509:    assert row["event_type"] == "skill_mastered"
+backend/tests/test_mastery_xp.py:24:def _skill_mastered_xp_rows(sqlite, skill_id: str) -> list:
+backend/tests/test_mastery_xp.py:35:def test_newly_mastered_move_receives_one_skill_mastered_xp_event(
+backend/tests/test_mastery_xp.py:44:    rows = _skill_mastered_xp_rows(sqlite, skill_id)
+backend/tests/test_mastery_xp.py:59:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 1
+backend/tests/test_mastery_xp.py:62:def test_near_mastery_not_promoted_writes_no_mastery_xp(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:71:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 0
+backend/tests/test_mastery_xp.py:84:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 0
+backend/tests/test_mastery_xp.py:95:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 0
+backend/tests/test_mastery_xp.py:103:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 1
+backend/tests/test_mastery_xp.py:109:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 1
+backend/tests/test_mastery_xp.py:112:def test_mastery_xp_includes_related_skill_id_and_audit_reference(
+backend/tests/test_mastery_xp.py:121:    row = _skill_mastered_xp_rows(sqlite, skill_id)[0]
+backend/tests/test_mastery_xp.py:126:def test_agent_growth_syncs_after_mastery_xp(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:160:def test_kuzu_xp_event_created_for_mastery_xp(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:168:    ledger_id = _skill_mastered_xp_rows(sqlite, skill_id)[0]["id"]
+backend/tests/test_mastery_xp.py:182:def test_mastery_xp_does_not_create_evolution_event(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:194:def test_mastery_xp_does_not_mutate_avatar_tables(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:225:def test_post_battle_cycle_awards_mastery_xp_separate_from_task_xp(
+backend/tests/test_mastery_xp.py:243:    mastery_rows = _skill_mastered_xp_rows(sqlite, skill_id)
+backend/tests/test_mastery_xp.py:254:def test_moves_api_exposes_mastery_xp_awarded(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:262:    assert skill["mastery_xp_awarded"] is True
+backend/tests/test_mastery_xp.py:263:    assert skill["mastery_xp_delta"] == MASTERY_XP_REWARD
+backend/tests/test_mastery_xp.py:266:def test_configurable_mastery_xp_reward(client: TestClient, tmp_path) -> None:
+backend/tests/test_mastery_xp.py:267:    config = AppConfig(data_dir=tmp_path / "data", mastery_xp_reward=75)
+backend/tests/test_mastery_xp.py:275:        row = _skill_mastered_xp_rows(sqlite, skill_id)[0]

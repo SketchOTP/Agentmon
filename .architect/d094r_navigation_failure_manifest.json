@@ -1,0 +1,85 @@
+{
+  "directive": "D-094R",
+  "captured_at": "2026-07-14T16:40:00Z",
+  "repository": "/home/sketch/Projects/Agentmon",
+  "git_head_product": "0a3ccfd",
+  "services": [
+    {
+      "service": "mimir",
+      "classification": "client_misconfigured",
+      "expected_endpoint": "http://127.0.0.1:8787/mcp (local proxy) + https://atlas-2.tail1a5964.ts.net:8082 (remote API)",
+      "observed_endpoint": "http://127.0.0.1:8787/mcp",
+      "process_running": true,
+      "configuration_found": true,
+      "owner": "user",
+      "installation_source": "Docker Compose via mimir.service; MCP proxy at 127.0.0.1:8787",
+      "executable_path": "/home/sketch/Projects/mimir/.venv/bin/mimir-mcp (remote stack)",
+      "configuration_path": "/home/sketch/.config/mimir/env, ~/.cursor/mcp.json",
+      "working_directory": "/home/sketch/Projects/mimir",
+      "startup_method": "systemctl mimir.service (Docker Compose: mimir-api-1, mimir-worker-1, mimir-web-1)",
+      "expected_process": "mimir-api-1 container healthy",
+      "health_check_method": "memory_recall MCP; code_index_repo with container repo path",
+      "log_location": "Docker logs for mimir-api-1; ~/.config/Cursor/logs/*/mcp-server-user-mimir.log",
+      "project_dependency": "Mimir slug agentmon; MIMIR_HOST_REPO_ROOT=/home/sketch/Projects; MIMIR_CONTAINER_REPO_ROOT=/host/projects",
+      "log_evidence": [
+        "code_index_repo failed with repo_path=/home/sketch/Projects/Agentmon: No such file or directory (MCP server container view)",
+        "code_index_repo succeeded with repo_path=/host/projects/Agentmon",
+        "memory_recall succeeded for project=agentmon"
+      ],
+      "root_cause": "Code navigation indexing must use container-mounted repo path (/host/projects/Agentmon), not host path, when invoked through the local MCP proxy.",
+      "repair_attempted": true,
+      "repair_action": "Document container path mapping; health script probes both paths; no product or authoritative data changes."
+    },
+    {
+      "service": "cocoindex",
+      "classification": "process_not_running",
+      "expected_endpoint": "unix:///home/sketch/.cocoindex_code/daemon.sock",
+      "observed_endpoint": null,
+      "process_running": false,
+      "configuration_found": true,
+      "owner": "user",
+      "installation_source": "uv tool cocoindex-code (ccc 0.2.33)",
+      "executable_path": "/home/sketch/.local/bin/ccc",
+      "configuration_path": "/home/sketch/.cocoindex_code/global_settings.yml, <repo>/.cocoindex_code/settings.yml",
+      "working_directory": "/home/sketch/Projects/Agentmon",
+      "startup_method": "ccc doctor auto-starts daemon; ccc daemon restart",
+      "expected_process": "ccc run-daemon",
+      "health_check_method": "ccc daemon status; socket stat; ccc search",
+      "log_location": "/home/sketch/.cocoindex_code/daemon.log",
+      "project_dependency": "Repo index at .cocoindex_code/target_sqlite.db; COCOINDEX_CODE_HOST_CWD in .cursor/mcp.json",
+      "log_evidence": [
+        "MCP search error: Daemon socket not found: /home/sketch/.cocoindex_code/daemon.sock",
+        "ccc doctor started daemon; socket recreated"
+      ],
+      "root_cause": "Global cocoindex-code daemon was stopped after prior session; MCP ccc mcp stdio servers were running without a live daemon socket.",
+      "repair_attempted": true,
+      "repair_action": "Started daemon via ccc doctor (ccc run-daemon); verified socket and semantic search."
+    },
+    {
+      "service": "serena",
+      "classification": "environment_mismatch",
+      "expected_endpoint": "stdio MCP via serena start-mcp-server --project <repo>",
+      "observed_endpoint": "stdio (PID 323914 stale from 2026-07-10)",
+      "process_running": true,
+      "configuration_found": true,
+      "owner": "user",
+      "installation_source": "uv tool serena-agent (serena 1.5.3)",
+      "executable_path": "/home/sketch/.local/bin/serena",
+      "configuration_path": "/home/sketch/.serena/serena_config.yml, <repo>/.serena/project.yml",
+      "working_directory": "/home/sketch/Projects/Agentmon",
+      "startup_method": "Cursor MCP spawns serena start-mcp-server per workspace",
+      "expected_process": "serena-agent python + pyright-langserver + typescript-language-server",
+      "health_check_method": "find_symbol / find_referencing_symbols via MCP",
+      "log_location": "/home/sketch/.serena/logs/<date>/mcp_*.txt",
+      "project_dependency": "languages: python, typescript in .serena/project.yml",
+      "log_evidence": [
+        "typescript: node is not installed or isn't in PATH",
+        "python pyright wrapper: realpath/dirname not found; exec /python not found (PATH missing /usr/bin)",
+        "~/.cursor/mcp.json serena PATH only had /home/sketch/.local/bin"
+      ],
+      "root_cause": "Serena MCP subprocess PATH omitted /usr/bin and NVM node bin, breaking pyright wrapper and TypeScript language server.",
+      "repair_attempted": true,
+      "repair_action": "Updated ~/.cursor/mcp.json serena PATH; restarted Agentmon Serena MCP process; Python and TypeScript LSP initialized."
+    }
+  ]
+}

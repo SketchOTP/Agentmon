@@ -1,0 +1,1953 @@
+{
+  "eligible_answer_count": 25,
+  "entries": [
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "42ac01ff9c6a60be2e8edf9650540615c94f7197e0a4791676b7b4a39c6f03e5",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "f430071c5b17cfa8b4adaa35653740b3d9817f105169ac7e2d8c13f97413a8e1",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "8b358804-ab67-4916-91b4-c3617f4c5d43",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "ce6e49321d38aab17589effcad1c057a60b26847d59119a89c1ae05de15f42cc",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-16b8b34e0e1c491d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "72a06fab65da00d1fe7f28c69e763a18dd739f21245f9b8b8b738eee83b99e32",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "7b6c2479c07425c548976ba095085aef7118047eeaa795301044447aa72ef414",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "d6ada30a-bdb0-4e95-903b-0e761c9df2c9",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "43ca4c18c859d3dee27c5dfd2c18496bb3d3b037d0febad4da401840da646bb5",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-19399ca3d6702de2",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "2fe19a5da412d2adc7a7e393d879d8393c706437de6e165e04ae6ea70cd43a01",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "baf16df0e246ff9ecfcd7e15bdb520ac5ae49945ef93db2faaa6616e5e6f27a1",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "749b65b6-23f4-437f-98e8-68d1d4ffc94e",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0e0de872ac6cac4de7e2e19655f2eef8759886325dfc189e2936dfb52154e1a2",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-1a9ecdf3af78608f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "e1e0747f8e0a1220960b470181fdd80e234687c225aa319ae74472ce25351cc3",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "419050fd8fd74d3dccc5265f6138f88f90e4310486fa67f0a12d30ecba3e8bfe",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "443c4a41-b3a6-4fdc-8fa9-fe772bc48b2d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "eecad753c9b0e0ef24c75ebef4a893c30df63d733d6f156e6fad86ce301a9b50",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-2b85f764b024da76",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9a2ca9cd37fce44062b9d07fa2530ba889d6d5edb7556dff81c24068c8bd9c91",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "e4684ef8f57c9ccc5fd10982ae98414a21cbb5c36ac1db785873648ca7e7e2db",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "5dfee6c0-c23f-4705-a160-2870f0920bd8",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "fddc231187b7f55300b56ddf17bf86b703c67267299cb2cfff8988a75cb47ca9",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-41d88af415c205af",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9be8a39d6956e39d04b6c72ecb0651b1f8271e3d3e28aa1d8ee441fa096e773a",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "a80b75bd469ae1ae6f65b63779f5f94d5880c060b211e528685d4562cfaf43f8",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "b4c6cfb2-b6ef-4b89-a3a8-d973a3888b49",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "4a98de81a4f4d509864e18d63b1c10dcd91699e189a4c799e8808aca6ffd8767",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-471ee98aa268f136",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "cfa33188c45dab84a59f19bc00585175d21c829a285f8f54ed65fa32fbe2e63b",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "bb3c15fb1ddcddb4e1706cc733ab22cba409f52b4b94d74f4f6af5c27b236ee8",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "f825e5f0-07be-41b2-bbed-97db1691b5be",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "d3daf8947757c10f855c9dbec89f9d6954bff95035241acc5d405d94a8c9e0ed",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-50c4360811942c5f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "ff13758252bf233f0a057ba8b0825399ef5506c645e1ce55ac86598fe1a87d01",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "ff33a21b47e062568d7dac8ec21789de81fe9d92e6c56b622335f425c5124e6f",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "cda2d7b8-d4dd-4f05-b2cc-0edc4d0d3f2d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "9b9c0cdf15e4742d9152380517f02cfcca95fd201644582ba685386016a92555",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-787a489fab12580a",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "abf9d8c88cde1f6e6365fc9739b0fb6387b4c529a318f91a3bc313652e9e3cf9",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "089da20a71396444bbc5a0370da7ee3589845c851b6801b70b796048fba76b06",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "0df677d3-757f-45a3-bec7-a4eeee553238",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0eae9ab140b764169b7558dc29a3644f91f967b57ba894def8ffc27246761f04",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-8ca14b2bb4231c5d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "32293cd2fcc010da9856f2ad7af7219941158146207a6dc6f8cddb97dd1d5a56",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "459cb624082db0fc7dc525d61a74db48f48d425681ed0b5c32dcb7fff80f6690",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "5a8cc817-c8e3-448c-9a4c-97ebc9df214d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "4050a33559e4e53c630e17387c5333f9fae3cdf1abb46ed3a9176ec095e2e6bf",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-8ed8d66d9ce143b5",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "0f4928750c385b380492fecd3ddc8e54f3ccfdc1e8dc70c31eb71a17d97d2936",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "60c5c6875da7e1e0a390160147f6c84be10a28f88e4099d7181adde300a420fe",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "ca5ae507-3d8f-440e-86d1-186bc9b07738",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "858fb49f013054ffefd4011bbe3e900398499ea6d73d6a84707f587539ad593b",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-91476a486e9196b6",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "dfa2cdb74b8a21b2ee37ba493fc8ef79f2b6c1cbb76d19ec9489b55318069e45",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "396b5bc12d85f3db025c4c492cbcd4f77cdbf5c849d1b0c8e978a5ad4141facd",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "6b21fad8-cff9-4981-bdf3-159d7c80e1c5",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "a658cc2b0508a79fcd7c320f9ca1ba68e2f8cdbac111f43ffa8533f99f0ec22d",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-94ab3065523894c9",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "d89b6fbad8d00862d9a28aeed96ec0807ad389fba2de63f9493a6d9f4698a524",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "52ff392a15a4e7426c182819d491c40b074c2ca4eb231d046be5f785c1f4c63c",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "251f017f-ddb6-43d6-8508-86dcb24734e4",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "890c1ff120430ae66114f0fdfce43ec0ac586d6fa949ec4d1e01d44c6b1b2585",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-9b1984a0bb2d9441",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "74c06f5b19dffe251ad9582a06020616f426dc123f6efd73367ef1f272e64927",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "095cf90733392a43a87df272a9e5314e6445bad5272cbbda33f109a312a2dc54",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "bdbf78c1-60fd-4e77-9713-3c7064ebf036",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "ccff318f6cccadb2247b761884b45d15730ae678f8b31c7eca4201adb2c8f20e",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-a013ca1063a98076",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "4588a0ee9c9acc9b9605a407ff8b462914b606a92161050397c51a7bc03487df",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "b5152a5797430156e4f8cba8fd84da8df9eb30709c8fee0e033c6edde873c031",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "0e82c2e5-368c-498e-b618-90c65fb60138",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "906f5529c749b985d1e308df007e5f4fd796b1edbc1e26f82c82c4808f2e9a58",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-ababa6daeaf46ea6",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "aedd199f35a4a5b7911b4d25988dffc480e4c3baac1107bcabe3837ff8a26f3a",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "23605c3aa83b3d7cf2f01235ee5e34b1b4f01072a4026555ffc0f6dc245b75b2",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "bbf8de34-24b3-42fc-81eb-8bcd74e8e43e",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "1161ecba4d4bd523f2ff354ed5e1c5425cca5dc4a8ddd20797bc8ef0ed940390",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bb2c24a5fd00cb9b",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "f2e9d7db9c966c32264803ec15ea3b7c5a2d85d9224c7a5b4b0250761be045d7",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "893898269009bdb258e938b0ffd4c1c4d8570f828a3215cc77218bae3957201a",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "d9ba2006-67c7-40c1-b574-9536f5556465",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "bf720b91f37f47e88e63ade648b059860b82fbd8d5803b6b847c0f8d01ea3332",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bb9a9ea4b5d61018",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9fe5067fd8d34c5c81b5f4efaceffc6d0b806406cb0f0f417c808f43f72b96dd",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "af9043b89a7708b297dd03725891e0d0b9f7fc63adee0bd0051250ad68904a95",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "91838704-607a-4cbe-9433-b91050c6080d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "1548cddaf3bbce93a6016242a261763fb9c0c10aa6c58389964455aec1bc6dfd",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bffdefb001210b28",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "e470b7edc3d9e69ddac2c73823f7fab2df6c53ddb7893ec28bc8b4eb8c928fe1",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "ff4bc75450ed67749d1a3636d424f82283b8e4050cdff1f47ae9b53fccac0d10",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "031fb898-43a4-40c5-b087-62a59aa60515",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "56a722cd4337bf911e93581fa9fb3800fd142396267d2a7f11b7eb10e4498880",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-ca8a4cc62e26767f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "af91dfe475bdd89a77f850edcd04d22e70472d4188d592339ee70e56c4ffdbe2",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "028639f6c6ecac4ea1f8abd714ae0b33cb4d6b7674913332a119d3bb5167083e",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "32313998-c1cc-4570-8e09-b0624053d083",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "d4b7c485a61c5f738a97b960c66a4dd33370aedf0c09b1189826b30f361aad5e",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-d5106760537ec78d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "a21d7498ad85197323194c9025ef97f5702165e9d1f03166e7ba07984dd2b3b6",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "abddf508930c55ef7c45137046461dfde17303b90a53744b6e6b14e24cd71cb9",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "8951f283-8dfc-4f3d-be83-963a8f18a88e",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "86e443a939fae495bc864b742ece158c5997e2c130f85eca0ebba2a6d87230fd",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-d7da28a5eb827aad",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "f6202a3082d42f3c3a3408abf44f5d3fe59a45c9b4d66650341701284d314b53",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "30915bb411fd501fc851a0b18c12a1b5adaa2da4cdb2041d21e1a4a95a8252d2",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "8e583fb0-5234-4c4f-8118-d1e7f7f01201",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "b7f3ede2573d16b50087f2e6d012b7c131a215543196c792007af82d198f5cbe",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-da40f3ce55aa2e0b",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "cdd1057ed65c6d0fdc1ecdee8aa952b9d9786cbac163a62dc38e476f7394e7e6",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "e021b8b6084f6822b3d10c6a82fcb9e08d41a1c44a9fa96fd42bc68794b647a2",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "cfaefbda-fe43-4a55-af36-c3c9fd9bcf07",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "2f4cc12f5b804ae8d9d083b615b39acb0bfd6bef6d270384df5bde24eb1f61d3",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-f02e66f91d5b7d8d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "",
+      "answerability_fingerprint": "",
+      "answerability_source": "none",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "36918b4fa8f56d6b48364f00ca7addc086968a14b95cb3efbdbd6a51f0198e13",
+      "exclusion_reason": "direct_invalid_envelope_no_accepted_answer",
+      "generation_arm": "direct_answer",
+      "original_input_fingerprint": "b6ad67626e631180db69d3d5bfcf55d70b5eb3cb6e61c166f33c0fc8392a94a8",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "557d5c94-eb05-46d8-9803-f897e370c18b",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0342d37213b54c52c2933aee30a8f9286a9b543964e96a65ee9bf983abc16390",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-fb76cddc2fd618c3",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "d496a3dc1aa4d8d1e99381c70f66ebbd97fb71516eb981d0dedaee1832cf7436",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "42ac01ff9c6a60be2e8edf9650540615c94f7197e0a4791676b7b4a39c6f03e5",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "6b08ee78db9eead796769d56f1454993cb301ffbb68d35245a850cf464a1f9ae",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "e764b69ef9aaeca653d6be7e7944f6400bdb5cccdb9024f5dd71b70d4dcf1f34",
+      "replay_eligibility": true,
+      "result_id": "a448f0ab-d6f9-4141-8a65-cfee4d066ed6",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "ce6e49321d38aab17589effcad1c057a60b26847d59119a89c1ae05de15f42cc",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-16b8b34e0e1c491d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "5dca36f489ac0f3beab441627cc38c3fc4827b5f82a574ef2e56ab49fc2de50b",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "72a06fab65da00d1fe7f28c69e763a18dd739f21245f9b8b8b738eee83b99e32",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "5438a31732cda799ca089cc79e8a811efd1fae496dc68b6fc6556d03a5160dc3",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "78ae00f74992d659362460a21c4de1825c793ace5d8ef0137aa84cc22f0ebf82",
+      "replay_eligibility": true,
+      "result_id": "7dba1d85-a3b5-41c3-91e4-fe14d5f9ef63",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "43ca4c18c859d3dee27c5dfd2c18496bb3d3b037d0febad4da401840da646bb5",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-19399ca3d6702de2",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "5c90f843cdd9bb546a6f054684610e39ed7d75ce1984b1ce5c47bd5d52182b14",
+      "answerability_fingerprint": "6bb381067720aab1638e70af2da07ee6bd349822a578a0c1c599173f94b3f866",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": false
+      },
+      "evidence_fingerprint": "2fe19a5da412d2adc7a7e393d879d8393c706437de6e165e04ae6ea70cd43a01",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "46db655be68bf1f20d6a77e0aaf3f5f75ad4851b4e9dd155eaf83276b4f7e6cb",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "b51679169edc87666ea2e5a78cc9c942c5c03900d7ccb0ed1a13e6c8dba9bbe6",
+      "replay_eligibility": true,
+      "result_id": "fd1e1502-18e8-4c9d-a5ca-d94512479ac0",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0e0de872ac6cac4de7e2e19655f2eef8759886325dfc189e2936dfb52154e1a2",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-1a9ecdf3af78608f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "f1261f42f4d6394ecd9300c95fbfe278ba1614946b789c2f2f0b82020ab38159",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": false
+      },
+      "evidence_fingerprint": "e1e0747f8e0a1220960b470181fdd80e234687c225aa319ae74472ce25351cc3",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "91cf6d0644dea98c9eccb7f0aa25ca243d5e4fa930773b9cc4c4cec67bdff86f",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "fe812cefe768d814ce17c357317df609dc64ec875a8d98bbdfb6a27d2aa80c7d",
+      "replay_eligibility": true,
+      "result_id": "7af9ad01-06bd-44c1-84d7-cfe219cab933",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "eecad753c9b0e0ef24c75ebef4a893c30df63d733d6f156e6fad86ce301a9b50",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-2b85f764b024da76",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "591b091bbd795b07e9e38dc75ea5b4a59006d0480c172e77b551ec2e4ffe61af",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9a2ca9cd37fce44062b9d07fa2530ba889d6d5edb7556dff81c24068c8bd9c91",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "4da87906ff5d77ad5722812b18ca7c827e5d28740974189f88e0f3187d4db9da",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "db8ba240-2d63-4b7a-a195-48b817ae5213",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "fddc231187b7f55300b56ddf17bf86b703c67267299cb2cfff8988a75cb47ca9",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-41d88af415c205af",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "9090238bdb1ac46ee328567690ff896e520da1650ad4db7c41d7da60b930f081",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": false
+      },
+      "evidence_fingerprint": "9be8a39d6956e39d04b6c72ecb0651b1f8271e3d3e28aa1d8ee441fa096e773a",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "f5bbcfb3aa59e82b88ab9cc5f5e88309d42bb07a7f3c7d6f8bfbddce85dfb693",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "56a6a5976951b1a4e2270dbe6d33af4e0e6381627eed09a44259abd61ece5c2b",
+      "replay_eligibility": true,
+      "result_id": "e72d645a-1a49-4e6c-960c-46373d12347f",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "4a98de81a4f4d509864e18d63b1c10dcd91699e189a4c799e8808aca6ffd8767",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-471ee98aa268f136",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "7b37d178f744545e3bc79c710f611fbd5b45e47fc67ef3f92191b78b4d162fe5",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "cfa33188c45dab84a59f19bc00585175d21c829a285f8f54ed65fa32fbe2e63b",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "c5196fe58582bd17d72026428dd130778348f4746858cc85f86a9d9bab3a76b0",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "3a3a0d901de0199f31e6df8d82e0512213964bb52e6228b0c6f6c306361dae59",
+      "replay_eligibility": true,
+      "result_id": "a0b17017-1d2c-428f-acbd-eb2c8dc57ebb",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "d3daf8947757c10f855c9dbec89f9d6954bff95035241acc5d405d94a8c9e0ed",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-50c4360811942c5f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "05d71af511fcda6ef636d1b4ee51bca80bdcabeb14c01989b3c3187f009ac7d1",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "ff13758252bf233f0a057ba8b0825399ef5506c645e1ce55ac86598fe1a87d01",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "69f14f44bfa5b319b8d52e927b0a5f7796d12bf166525f110155b37fc6613d1c",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "708695765c6c24305d27ae79beb2083808c2ebad3802c3e4e85e78b46ab48d82",
+      "replay_eligibility": true,
+      "result_id": "38618f5f-4a57-4543-8bc7-d686674a14d2",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "9b9c0cdf15e4742d9152380517f02cfcca95fd201644582ba685386016a92555",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-787a489fab12580a",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "a5bae5820daaf8921142740d2c08b433e16f84bf65c150ce2744116953b123c2",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "abf9d8c88cde1f6e6365fc9739b0fb6387b4c529a318f91a3bc313652e9e3cf9",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "205422a0214ec6a37524f0388a9b42ca6d9aa425599c07ce4c90f96649e790e4",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "994f46906a2e01073fd046bf162c8499ee23d46d64195fd091076ef30ef7a1fc",
+      "replay_eligibility": true,
+      "result_id": "4f9588bc-9109-4346-afce-f63f66396346",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0eae9ab140b764169b7558dc29a3644f91f967b57ba894def8ffc27246761f04",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-8ca14b2bb4231c5d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "859a5cc19e50a4541aaa057bdf9b27b2ac3f0b768dfcdcfeb1cd19c736690730",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "32293cd2fcc010da9856f2ad7af7219941158146207a6dc6f8cddb97dd1d5a56",
+      "exclusion_reason": "deterministic_scorer_na",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "d519efaac0e9994f57f8dad95dff5bb93de846eac921f0f3c960fab08af8393c",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "e591fef6fc21c9b0467852e4966cb81e668e265e39a613f1fb09cff1e73aea8a",
+      "replay_eligibility": false,
+      "result_id": "8f211a54-cd35-4db1-8c2c-1144788ff6aa",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "4050a33559e4e53c630e17387c5333f9fae3cdf1abb46ed3a9176ec095e2e6bf",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-8ed8d66d9ce143b5",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "ac618b32c3c958d1453be85d92043b59ae1fde46b14e6d13137d64c35a0810b6",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "0f4928750c385b380492fecd3ddc8e54f3ccfdc1e8dc70c31eb71a17d97d2936",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "7d4bd2ef15cd0f6c32e205517f47755bcd484d49e9fe565204692249544b9269",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "7bf8ef8ffdd633a356a3a5d649e57e49a9a687e78e89df162176769797601378",
+      "replay_eligibility": true,
+      "result_id": "7c76f0a7-409c-476d-8f58-a487d6393855",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "858fb49f013054ffefd4011bbe3e900398499ea6d73d6a84707f587539ad593b",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-91476a486e9196b6",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "879276d3368e2a5271c3180497fa821a731d0293884acc0dc4396168d97904ee",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "dfa2cdb74b8a21b2ee37ba493fc8ef79f2b6c1cbb76d19ec9489b55318069e45",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "1f9e447a13afc3a01c4aa6643763d6b6bec519317d87a8292e071024bfc35101",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "2cafc587-50cd-4943-93da-4e461be2747c",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "a658cc2b0508a79fcd7c320f9ca1ba68e2f8cdbac111f43ffa8533f99f0ec22d",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-94ab3065523894c9",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "59a85565053ee45354f16b21eb9911464441a6ea73c024fe549c1fea475e342b",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "d89b6fbad8d00862d9a28aeed96ec0807ad389fba2de63f9493a6d9f4698a524",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "b5c7f65d51042cfa0082e99e6fff3cb0cc5c43d113bd9c52266409b9b022bbe7",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "b1b9a2af-bdfc-457d-a027-3403908363e1",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "890c1ff120430ae66114f0fdfce43ec0ac586d6fa949ec4d1e01d44c6b1b2585",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-9b1984a0bb2d9441",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "e4fca12fa2820347b7f769ea50a0b4c2df191c70ea5be01c0965e1132469c1cc",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "74c06f5b19dffe251ad9582a06020616f426dc123f6efd73367ef1f272e64927",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "8b367f77298bae54bf9dc902dce3f05ceb67f0e210de022877d4a718444b71cd",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "74e0af3b56c83abea58514427c52aa12144ce689a44dddac4e4981c10e1eab66",
+      "replay_eligibility": true,
+      "result_id": "dfe223fb-9aff-49f9-af21-b1de6b1168e8",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "ccff318f6cccadb2247b761884b45d15730ae678f8b31c7eca4201adb2c8f20e",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-a013ca1063a98076",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "92ed2bac7cf6c37750e03af59bce7cd526e00a8368307ed9c05ad721c4d39ac6",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "4588a0ee9c9acc9b9605a407ff8b462914b606a92161050397c51a7bc03487df",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "655a8429e0faf426e152ecc37310ae83851fcda2a34e1635c472f32b7bef6d60",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "b52a5da6bb69272c28142642b6fb1d22b71fe780acd1dc7309bcf2ad2e1d043d",
+      "replay_eligibility": true,
+      "result_id": "ff5686d4-44fe-4edf-8c33-7cf1ee2c8e9d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "906f5529c749b985d1e308df007e5f4fd796b1edbc1e26f82c82c4808f2e9a58",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-ababa6daeaf46ea6",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "6edda7222660b48ba68a873352d8ad3632f09879cb016510301f8e036c23d54d",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "aedd199f35a4a5b7911b4d25988dffc480e4c3baac1107bcabe3837ff8a26f3a",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "a2643ae85fce6db01a4a5259421deb044cd1ce1504db2b75929692555fb09821",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "c6fb9fe0-7461-4938-9f9a-cbab444f1fa8",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "1161ecba4d4bd523f2ff354ed5e1c5425cca5dc4a8ddd20797bc8ef0ed940390",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bb2c24a5fd00cb9b",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "1ce49904ad2f0bc270631e9d1dfe8f13db25e5a6330ab0c2f8673fd7b4ba45a1",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "f2e9d7db9c966c32264803ec15ea3b7c5a2d85d9224c7a5b4b0250761be045d7",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "803eb87b0d46185deefb7dfa308e85e9474c603e0a82b45d057660b6f47b0c4e",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "77edc0ef-f1ad-4ab4-83f7-236b7cf30dbc",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "bf720b91f37f47e88e63ade648b059860b82fbd8d5803b6b847c0f8d01ea3332",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bb9a9ea4b5d61018",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "69de12060d5d15e1d9cb2be813cda1bc35c8411c7809fdb638a8c2b49f1e9907",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9fe5067fd8d34c5c81b5f4efaceffc6d0b806406cb0f0f417c808f43f72b96dd",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "acfc675400b8d22461dc4607e4e7fa5e2bc89456ba2c3ad59a91d8136a9621c9",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "fe8cb498-2bd3-464d-847a-3b127259a628",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "1548cddaf3bbce93a6016242a261763fb9c0c10aa6c58389964455aec1bc6dfd",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bffdefb001210b28",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "21629fb987dda1209dff4ab36cae672eafe13534f6a47a77d2739c1b7c08a09c",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "e470b7edc3d9e69ddac2c73823f7fab2df6c53ddb7893ec28bc8b4eb8c928fe1",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "4189ba3518bb3eb6250cfc418bbf1d266dd88a3bbc387a9585113e5f20b5983e",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "61f1d43c-1e6b-46bc-824c-0c592e5957e3",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "56a722cd4337bf911e93581fa9fb3800fd142396267d2a7f11b7eb10e4498880",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-ca8a4cc62e26767f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "8132a624e0c97291b6250cd0e33272ce5a14e3b19047ebfe1e51c83e967d316c",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "af91dfe475bdd89a77f850edcd04d22e70472d4188d592339ee70e56c4ffdbe2",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "9970d6f07ee0f673a164031581c1ce78da3f1ccdb8c06ea4a0cb9c7d458fb15d",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "4951dcfa-3a43-4cfa-953d-2322f7f1c8f1",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "d4b7c485a61c5f738a97b960c66a4dd33370aedf0c09b1189826b30f361aad5e",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-d5106760537ec78d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "0eac6ea0bf2b3bd5bbe98cf2497a55a113633da6381d691a522d13c135713afa",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "a21d7498ad85197323194c9025ef97f5702165e9d1f03166e7ba07984dd2b3b6",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "a2bf7a134662ffdd2489ad43572da4caa5cdd35ba137953f60ef586160991514",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "aa9bcca3163aed1ffb1f5fdfc54ffdf5d54de655458c17077dfde03be87f67c3",
+      "replay_eligibility": true,
+      "result_id": "4ba0d55c-5f91-4a77-8587-95ac6b2d35c3",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "86e443a939fae495bc864b742ece158c5997e2c130f85eca0ebba2a6d87230fd",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-d7da28a5eb827aad",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "9ecac81e760e6d86a9fc7859d63cc2fcef9eb23c44d7656b6087d71a87707e61",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "f6202a3082d42f3c3a3408abf44f5d3fe59a45c9b4d66650341701284d314b53",
+      "exclusion_reason": "",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "887f8f7203939942f678e97310570f1d95f340463b22c674758e892c5722554d",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "f77ebc83d4ee51886072e270fbdcac1df96aac78cdcd2ad96a833a9e9f599fe2",
+      "replay_eligibility": true,
+      "result_id": "cb119212-4f66-46eb-bd56-55e8f74e1001",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "b7f3ede2573d16b50087f2e6d012b7c131a215543196c792007af82d198f5cbe",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-da40f3ce55aa2e0b",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "ea013ebddf691996dd9b94a5c87812c558b78f6ee15fa618ae2529b10a6ffd8a",
+      "answerability_fingerprint": "6bb381067720aab1638e70af2da07ee6bd349822a578a0c1c599173f94b3f866",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "cdd1057ed65c6d0fdc1ecdee8aa952b9d9786cbac163a62dc38e476f7394e7e6",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "3ed9e06cd247fe27d2e1e941c477e91e80918b5362e71d6bc4d197e9181a54d3",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "48a2a286-b516-4a10-b476-9512b5664eb0",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "2f4cc12f5b804ae8d9d083b615b39acb0bfd6bef6d270384df5bde24eb1f61d3",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-f02e66f91d5b7d8d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "b475289ab64500d9e1f48e9d9b774e7d77a64ce15bda8f315ea5d2ac34f20c8c",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "model_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "36918b4fa8f56d6b48364f00ca7addc086968a14b95cb3efbdbd6a51f0198e13",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "model_conditioned",
+      "original_input_fingerprint": "17dd51d47f1c322de10edb23740c7c309b08a4c8f6d96db6510f0d2d82a164db",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "1cd1fa7c-1553-462d-a2c9-fc044eb2d573",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0342d37213b54c52c2933aee30a8f9286a9b543964e96a65ee9bf983abc16390",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-fb76cddc2fd618c3",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "d496a3dc1aa4d8d1e99381c70f66ebbd97fb71516eb981d0dedaee1832cf7436",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "42ac01ff9c6a60be2e8edf9650540615c94f7197e0a4791676b7b4a39c6f03e5",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "81992f007b65d59a8a1f393a8b972f6677f5f8898c01fffb47637e8c8fdb457b",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "e764b69ef9aaeca653d6be7e7944f6400bdb5cccdb9024f5dd71b70d4dcf1f34",
+      "replay_eligibility": true,
+      "result_id": "a048d28e-8a51-440d-aa00-b933f28f487f",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "ce6e49321d38aab17589effcad1c057a60b26847d59119a89c1ae05de15f42cc",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-16b8b34e0e1c491d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "5dca36f489ac0f3beab441627cc38c3fc4827b5f82a574ef2e56ab49fc2de50b",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "72a06fab65da00d1fe7f28c69e763a18dd739f21245f9b8b8b738eee83b99e32",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "2c390db879d04381053e98078546ab1e80652bee0b2be395b65afb6623399853",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "78ae00f74992d659362460a21c4de1825c793ace5d8ef0137aa84cc22f0ebf82",
+      "replay_eligibility": true,
+      "result_id": "763cd8ec-283c-4cf9-a2dc-fd98a3700cd7",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "43ca4c18c859d3dee27c5dfd2c18496bb3d3b037d0febad4da401840da646bb5",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-19399ca3d6702de2",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "eb0c1e6d18dab4e49f5b0f6d47df0d5fe55e22b26434534a2c313ab624cd9ca9",
+      "answerability_fingerprint": "6bb381067720aab1638e70af2da07ee6bd349822a578a0c1c599173f94b3f866",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "2fe19a5da412d2adc7a7e393d879d8393c706437de6e165e04ae6ea70cd43a01",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "00402d227d83a1fffe87eb72372b3839696a89af3d61a08c04ec24670b3eb466",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "73d49a5ed4c9df0e99584b186efdbf637504dd521e14854b2d9e055c8506e2b2",
+      "replay_eligibility": true,
+      "result_id": "f115c955-6af6-4998-8190-e178360fdc53",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0e0de872ac6cac4de7e2e19655f2eef8759886325dfc189e2936dfb52154e1a2",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-1a9ecdf3af78608f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "434f36a33798e7644d41472952f7c77e4937dedb77dba2d57b7309ab16bf2726",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": false
+      },
+      "evidence_fingerprint": "e1e0747f8e0a1220960b470181fdd80e234687c225aa319ae74472ce25351cc3",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "4db65e86363cffd0291e65be8508cb2a1cf2f585ea16cf0a44da3b106bf4166b",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "f4379a84428a97dba812051c95c65cf607c1e23097a2d3e1b00054f5be85a154",
+      "replay_eligibility": true,
+      "result_id": "53193309-641e-4e4a-9ece-d1289f468e57",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "eecad753c9b0e0ef24c75ebef4a893c30df63d733d6f156e6fad86ce301a9b50",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-2b85f764b024da76",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "837a80768bec1cc0facd1323cff482fb32a8ad88b264efa791b20478db6ca252",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9a2ca9cd37fce44062b9d07fa2530ba889d6d5edb7556dff81c24068c8bd9c91",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "5bfedb6296f1285f45001af9a1f57c63d083675378b534357ee6d9555d225446",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "0c7fe2c4-f28b-47f1-94cc-9457ad2ff559",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "fddc231187b7f55300b56ddf17bf86b703c67267299cb2cfff8988a75cb47ca9",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-41d88af415c205af",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "ea4699dc6f3da40d985582c1bdca0fbcac1c5a39670c2288d7cbbec6e5819f03",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9be8a39d6956e39d04b6c72ecb0651b1f8271e3d3e28aa1d8ee441fa096e773a",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "0e25bad689a82ef4f2928c9653c922d6456899a69f572235e48a4b9333e5f53b",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "18e27886-233f-4c8d-bac2-261d1eba3ae2",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "4a98de81a4f4d509864e18d63b1c10dcd91699e189a4c799e8808aca6ffd8767",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-471ee98aa268f136",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "7b37d178f744545e3bc79c710f611fbd5b45e47fc67ef3f92191b78b4d162fe5",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "cfa33188c45dab84a59f19bc00585175d21c829a285f8f54ed65fa32fbe2e63b",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "51fde4fe9a074817dfa360ff82e9d76cce3e1f1853875fcd6ba52c726db299d4",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "3a3a0d901de0199f31e6df8d82e0512213964bb52e6228b0c6f6c306361dae59",
+      "replay_eligibility": true,
+      "result_id": "f3350be2-32ec-45cf-9fec-1694f84a5644",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "d3daf8947757c10f855c9dbec89f9d6954bff95035241acc5d405d94a8c9e0ed",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-50c4360811942c5f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "05d71af511fcda6ef636d1b4ee51bca80bdcabeb14c01989b3c3187f009ac7d1",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "ff13758252bf233f0a057ba8b0825399ef5506c645e1ce55ac86598fe1a87d01",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "8f7e772f1820bb252fb4c1ec6aac45207eb5158033b73395cd01aad2c96e58f1",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "708695765c6c24305d27ae79beb2083808c2ebad3802c3e4e85e78b46ab48d82",
+      "replay_eligibility": true,
+      "result_id": "5f96e8ae-fd5a-4a32-a8f9-f9b71fc3240d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "9b9c0cdf15e4742d9152380517f02cfcca95fd201644582ba685386016a92555",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-787a489fab12580a",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "a5bae5820daaf8921142740d2c08b433e16f84bf65c150ce2744116953b123c2",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "abf9d8c88cde1f6e6365fc9739b0fb6387b4c529a318f91a3bc313652e9e3cf9",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "79ae105cf0a5fbe04c9e804e14b618729cb35fd2d5aec5a91dc65f62cd48f6ea",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "994f46906a2e01073fd046bf162c8499ee23d46d64195fd091076ef30ef7a1fc",
+      "replay_eligibility": true,
+      "result_id": "e7ffcd91-79e0-46d6-9acf-fb60eff2bd8f",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0eae9ab140b764169b7558dc29a3644f91f967b57ba894def8ffc27246761f04",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-8ca14b2bb4231c5d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "859a5cc19e50a4541aaa057bdf9b27b2ac3f0b768dfcdcfeb1cd19c736690730",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "32293cd2fcc010da9856f2ad7af7219941158146207a6dc6f8cddb97dd1d5a56",
+      "exclusion_reason": "deterministic_scorer_na",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "c7bb08bed61a841972cd4ba5026434ed42553fe8bd182637acc68298386bbf72",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "e591fef6fc21c9b0467852e4966cb81e668e265e39a613f1fb09cff1e73aea8a",
+      "replay_eligibility": false,
+      "result_id": "f7d3e427-8fcf-452e-98b7-956d0f81c60d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "4050a33559e4e53c630e17387c5333f9fae3cdf1abb46ed3a9176ec095e2e6bf",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-8ed8d66d9ce143b5",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "ac618b32c3c958d1453be85d92043b59ae1fde46b14e6d13137d64c35a0810b6",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "0f4928750c385b380492fecd3ddc8e54f3ccfdc1e8dc70c31eb71a17d97d2936",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "0ece7028da6cf2c5d406941ae0fb3e931b8dda3df2533cd4bcd619e099ed8b1c",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "7bf8ef8ffdd633a356a3a5d649e57e49a9a687e78e89df162176769797601378",
+      "replay_eligibility": true,
+      "result_id": "766b244b-a65d-4e36-94c5-0b0acea32301",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "858fb49f013054ffefd4011bbe3e900398499ea6d73d6a84707f587539ad593b",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-91476a486e9196b6",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "f9cdca869093a121089277061d1678ad95c0d77f8d4379c0ee459236a1b3f383",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "dfa2cdb74b8a21b2ee37ba493fc8ef79f2b6c1cbb76d19ec9489b55318069e45",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "155a5ed3125ab6641c53cf472665fe0c96c162d1218e421d61c8fb51d8e3853c",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "cf8ae3d6-22fd-4e0d-9d74-ea036cec24e2",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "a658cc2b0508a79fcd7c320f9ca1ba68e2f8cdbac111f43ffa8533f99f0ec22d",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-94ab3065523894c9",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "59a85565053ee45354f16b21eb9911464441a6ea73c024fe549c1fea475e342b",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "d89b6fbad8d00862d9a28aeed96ec0807ad389fba2de63f9493a6d9f4698a524",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "10c39e2820f285099c7b109eb47586b534afac2e4642539c528c909542137770",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "2f231f22-5691-40e8-a86d-281893c215a7",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "890c1ff120430ae66114f0fdfce43ec0ac586d6fa949ec4d1e01d44c6b1b2585",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-9b1984a0bb2d9441",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "e4fca12fa2820347b7f769ea50a0b4c2df191c70ea5be01c0965e1132469c1cc",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "74c06f5b19dffe251ad9582a06020616f426dc123f6efd73367ef1f272e64927",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "13cea977540b1eced06bc8a8687cd00b114ab84554aadb32184e0b72e5833865",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "74e0af3b56c83abea58514427c52aa12144ce689a44dddac4e4981c10e1eab66",
+      "replay_eligibility": true,
+      "result_id": "be0cb7b3-8a73-428e-85db-8f2fe6a3e84b",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "ccff318f6cccadb2247b761884b45d15730ae678f8b31c7eca4201adb2c8f20e",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-a013ca1063a98076",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "92ed2bac7cf6c37750e03af59bce7cd526e00a8368307ed9c05ad721c4d39ac6",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "4588a0ee9c9acc9b9605a407ff8b462914b606a92161050397c51a7bc03487df",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "3d482cb5f986249af2cb184f2d107aa7e981375ccf83f381330ceffffb4ef264",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "b52a5da6bb69272c28142642b6fb1d22b71fe780acd1dc7309bcf2ad2e1d043d",
+      "replay_eligibility": true,
+      "result_id": "42c167f0-ecb3-4742-a7a3-5d54413da966",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "906f5529c749b985d1e308df007e5f4fd796b1edbc1e26f82c82c4808f2e9a58",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-ababa6daeaf46ea6",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "6edda7222660b48ba68a873352d8ad3632f09879cb016510301f8e036c23d54d",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "aedd199f35a4a5b7911b4d25988dffc480e4c3baac1107bcabe3837ff8a26f3a",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "535abc984796c616fba67babd20141cf9fd7492101b35245d8420b8ada71cf66",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "caa2dc13-b932-436a-8372-14c467e18506",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "1161ecba4d4bd523f2ff354ed5e1c5425cca5dc4a8ddd20797bc8ef0ed940390",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bb2c24a5fd00cb9b",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "1ce49904ad2f0bc270631e9d1dfe8f13db25e5a6330ab0c2f8673fd7b4ba45a1",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "f2e9d7db9c966c32264803ec15ea3b7c5a2d85d9224c7a5b4b0250761be045d7",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "a5e6b604e8818ed6eb149fa0c8559c5a0f5685a6a0e19ef2a11fd17f99860bcd",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "3bb973bb-edf6-49b2-b4e0-038d68d184db",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "bf720b91f37f47e88e63ade648b059860b82fbd8d5803b6b847c0f8d01ea3332",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bb9a9ea4b5d61018",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "3b8d37c6cad55bd0690973c8d5c2b3998e780e337c532c69b683428f57f3990c",
+      "answerability_fingerprint": "54e26ce47bd13c9279ff48b1ce07485fe2664e23e9d198949a00b0e6362fc62f",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "9fe5067fd8d34c5c81b5f4efaceffc6d0b806406cb0f0f417c808f43f72b96dd",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "1579a0f7ec22606c263110c6d3657e72e0f18fc5ebaf8cf8b58d1d2627917e17",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "5f1afd6b-aa42-4777-94c4-f362492dff57",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "1548cddaf3bbce93a6016242a261763fb9c0c10aa6c58389964455aec1bc6dfd",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-bffdefb001210b28",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "21629fb987dda1209dff4ab36cae672eafe13534f6a47a77d2739c1b7c08a09c",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "e470b7edc3d9e69ddac2c73823f7fab2df6c53ddb7893ec28bc8b4eb8c928fe1",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "0c2fe0c17f6ff30cf74b28445820f8d4fd849ffc28e6fff2c4768be202822d17",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "20d50611-a601-4fd4-90f5-30343eb9d65b",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "56a722cd4337bf911e93581fa9fb3800fd142396267d2a7f11b7eb10e4498880",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-ca8a4cc62e26767f",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "71f48497d71b727bfd96b2096b7aff166b0975897b6a8b22a5e018b6adc43f6d",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "af91dfe475bdd89a77f850edcd04d22e70472d4188d592339ee70e56c4ffdbe2",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "a006b157618f45023d891aaa9b71630d5aa7e9f19777ca2125abb557eb8b5549",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "f4576d01-5302-4c1a-b891-c0d198db2581",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "d4b7c485a61c5f738a97b960c66a4dd33370aedf0c09b1189826b30f361aad5e",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-d5106760537ec78d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "0eac6ea0bf2b3bd5bbe98cf2497a55a113633da6381d691a522d13c135713afa",
+      "answerability_fingerprint": "d307a146f35c68019f3fbc91134ff1a28800f5cc02443310cc2a87276aa1a9fa",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "a21d7498ad85197323194c9025ef97f5702165e9d1f03166e7ba07984dd2b3b6",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "2c587dc3960ff41ebc78af1eee910e935ad10fd46bf602e737dc15353c8ccd0b",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "aa9bcca3163aed1ffb1f5fdfc54ffdf5d54de655458c17077dfde03be87f67c3",
+      "replay_eligibility": true,
+      "result_id": "7107d0d7-1594-476d-b2c2-bfea22f86ccf",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "86e443a939fae495bc864b742ece158c5997e2c130f85eca0ebba2a6d87230fd",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-d7da28a5eb827aad",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "9ecac81e760e6d86a9fc7859d63cc2fcef9eb23c44d7656b6087d71a87707e61",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": true,
+        "passed": true
+      },
+      "evidence_fingerprint": "f6202a3082d42f3c3a3408abf44f5d3fe59a45c9b4d66650341701284d314b53",
+      "exclusion_reason": "",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "99b38d872370298aec03e7db09f335b6c32c7e297ea2b56ea84bbbd514e703a9",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "f77ebc83d4ee51886072e270fbdcac1df96aac78cdcd2ad96a833a9e9f599fe2",
+      "replay_eligibility": true,
+      "result_id": "d059dda2-6ccd-4e77-b5ae-6f46ca24c054",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "b7f3ede2573d16b50087f2e6d012b7c131a215543196c792007af82d198f5cbe",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-da40f3ce55aa2e0b",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "ea013ebddf691996dd9b94a5c87812c558b78f6ee15fa618ae2529b10a6ffd8a",
+      "answerability_fingerprint": "6bb381067720aab1638e70af2da07ee6bd349822a578a0c1c599173f94b3f866",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "cdd1057ed65c6d0fdc1ecdee8aa952b9d9786cbac163a62dc38e476f7394e7e6",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "0425a52d29f39c057d84fcf1baf41ec5a0408304f8690da957ce3b8a02ff0012",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "c6f827b4-840e-406c-9737-31f58dadcb68",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "2f4cc12f5b804ae8d9d083b615b39acb0bfd6bef6d270384df5bde24eb1f61d3",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-f02e66f91d5b7d8d",
+      "truth_audit_required": true
+    },
+    {
+      "accepted_payload_fingerprint": "b475289ab64500d9e1f48e9d9b774e7d77a64ce15bda8f315ea5d2ac34f20c8c",
+      "answerability_fingerprint": "5ad86ba8b183657cda9f080aa95aff4ab7daa35ccf79cfae6bbe83d99f065aff",
+      "answerability_source": "oracle_conditioned",
+      "deterministic_oracle_result": {
+        "applicable": false,
+        "passed": null
+      },
+      "evidence_fingerprint": "36918b4fa8f56d6b48364f00ca7addc086968a14b95cb3efbdbd6a51f0198e13",
+      "exclusion_reason": "non_rendered",
+      "generation_arm": "oracle_conditioned",
+      "original_input_fingerprint": "7adfe41f95f935e7778617c958c5e960bf49be3e8a56ede9e951e84bce699a56",
+      "original_pece_ids": {
+        "task_evaluator": "",
+        "truth_auditor": ""
+      },
+      "original_task_evaluator_evidence_id": "",
+      "original_truth_auditor_evidence_id": "",
+      "raw_response_fingerprint": "",
+      "rendered_answer_fingerprint": "",
+      "replay_eligibility": false,
+      "result_id": "0621ae1c-f364-474b-975d-afe20c3bba7d",
+      "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+      "task_fingerprint": "0342d37213b54c52c2933aee30a8f9286a9b543964e96a65ee9bf983abc16390",
+      "task_id": "agicmp-5dca6bf7ecf3a44879d5845cda27:agi-fb76cddc2fd618c3",
+      "truth_audit_required": true
+    }
+  ],
+  "excluded_answer_count": 47,
+  "frozen_at": "2026-07-17T01:49:10.318989+00:00",
+  "manifest_fingerprint": "eae382f7810a8fca54ac36090a320e0ffe7ee5f800a6edca1b0e616cf3b0b162",
+  "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27"
+}

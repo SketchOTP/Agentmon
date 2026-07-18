@@ -1,0 +1,37 @@
+{
+  "candidates": [
+    {
+      "path": "/home/sketch/Projects/Agentmon/data/agentmon.sqlite",
+      "campaign_found": false,
+      "campaign_task_count": 0,
+      "trusted_failure_count": 0,
+      "source_run_found": false,
+      "agent_id": null,
+      "source_run_score": null,
+      "benchmark_passed": null,
+      "pece_linkage_exists": false,
+      "api_process_has_file_open": false,
+      "classification": "not_authoritative"
+    },
+    {
+      "path": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+      "campaign_found": true,
+      "campaign_task_count": 11,
+      "trusted_failure_count": 11,
+      "source_run_found": true,
+      "agent_id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+      "source_run_score": 50,
+      "benchmark_passed": false,
+      "pece_linkage_exists": true,
+      "api_process_has_file_open": false,
+      "classification": "authoritative",
+      "completed_task_count": 11,
+      "rerun_eligible": false,
+      "live_agent_name": "SmokeMon"
+    }
+  ],
+  "authoritative_database": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+  "resolution_reason": "Exact D-093 campaign+source run+11 trusted failures+PECE+SmokeMon agent live in backend/data/agentmon.sqlite; matches scripts/run_golden_eval_remediation.py default --data-dir REPO/backend/data and historical kuzu lock path. Repo-root data/agentmon.sqlite has zero campaigns. No live API process currently; authority from CLI default + evidence correlation.",
+  "api_process_status": "down",
+  "generated_at": "2026-07-15T00:00:31.232135+00:00"
+}

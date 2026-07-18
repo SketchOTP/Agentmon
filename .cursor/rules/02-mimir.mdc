@@ -1,22 +1,63 @@
 ---
-description: Mimir MCP — durable memory recall, storage, and session outcomes
+description: Mimir V2 MCP lifecycle for all coding tasks.
 alwaysApply: false
 ---
 
-# Mimir MCP
+# Mimir V2
 
-**AgentMon project slug:** `agentmon`
+MUST use Mimir V2 for every coding task, including investigation, implementation, bug fixes, refactors, tests, and documentation that depends on code behavior. Pure conversation with no repository work does not start a Mimir task.
 
-Use **Mimir** for durable project memory and **required end-of-run session logging**.
+## Canonical Lifecycle
 
-**When:** every meaningful task start (`memory_recall`, `memory_search`); end of every meaningful run (`memory_record_outcome`).
+1. MUST register or resolve the project first.
+   - Use `mimir_project_register(workspace_root, name?, client_id?)` when the repository is not yet registered.
+   - Use `mimir_project_resolve(project_id, workspace_root, client_id)` when the project is already known and only needs to bind to the current checkout.
+   - NEVER guess project identity from a path.
 
-**Not for code search** — use cocoindex-code `search` and Serena symbol tools instead.
+2. MUST begin a task at the start of every coding task.
+   - Use `mimir_task_begin(project_id, workspace_root, client_id, worktree_id, objective)`.
+   - Retain the returned task ID and version.
 
-**Task start:** `memory_recall` → `project_status_summary` if resuming → `memory_search` before overlapping work.
+3. MUST compile project-scoped context after task begin and before overlapping work.
+   - Use `mimir_context_compile(project_id, objective)`.
+   - This is the normal retrieval step for task context.
 
-**During:** `memory_remember` for durable facts; `reflection_log` after repeated failures; `approval_request` before risky changes.
+4. MUST record only durable causal facts with observations.
+   - Use `mimir_task_observe(task_id, version, event_type, payload_json, evidence_json)` only for decisions, constraints, hypotheses, root causes, and other facts Git cannot prove.
+   - NEVER use it for routine narration or file-change reporting.
+   - Every successful observation returns a new task version.
+   - Retain the latest version after every observation and pass that latest version to every later `mimir_task_observe` call and to `mimir_task_close`.
 
-**End (required):** `memory_record_outcome` before final response when MCP is reachable — never claim recorded unless the tool succeeded.
+5. MUST run completion-critical checks through validation.
+   - Use `mimir_validation_run(task_id, command, timeout_seconds?)`.
+   - The command MUST be on the server allowlist.
 
-**Details:** `docs/mimir-tools.md`, `.cursor/skills/mimir/SKILL.md`
+6. MUST inspect evidence before closure.
+   - Use `mimir_task_evidence(task_id)` after validations and before close.
+   - Failed or timed-out validations MUST NOT be represented as passing evidence.
+
+7. MUST close the task only after evidence inspection.
+   - Use `mimir_task_close(task_id, version, status, changed_files_json, tests_json, lessons_json)`.
+   - Use the latest returned version and the verified result.
+
+## Direct Memory Tools
+
+The optional direct memory tools are `mimir_memory_query`, `mimir_memory_propose`, and `mimir_memory_explain`. They do not replace task begin, compiled context, validation, evidence inspection, or task close.
+
+Mature-repository import uses the separate reviewed `mimir_project_onboard` and backfill workflow. Do NOT run it on every task.
+
+## Adapter Rules
+
+The same lifecycle MUST be followed through CLI and MCP adapters. The canonical V2 contract above overrides any other local examples or older guidance.
+
+## Failure Handling
+
+If Mimir V2 is unavailable, continue only when the change is safe, record the blockage honestly in the repository's local outcome/current-state files, and NEVER claim that Mimir context, evidence, or close-out succeeded.
+
+## Data Discipline
+
+Treat the repository as the source of truth and Mimir as the store for reasons, evidence, failures, fixes, and predictions.
+
+NEVER put secrets, raw logs, full files, unsupported claims, or routine narration into Mimir. Reject high-confidence memory that lacks evidence.
+
+Keep paths platform-neutral when the target agent can run remotely.

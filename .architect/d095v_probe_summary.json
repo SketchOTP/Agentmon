@@ -1,0 +1,25 @@
+{
+  "formatting_consumed": true,
+  "factual_consumed": true,
+  "preferred_both_fmt": true,
+  "preferred_both_fact": true,
+  "category_isolation_ok": true,
+  "context_fingerprints_ok": true,
+  "probe_task_ids": [
+    "98f864c1-a6c1-4073-9292-e08c7675a21b",
+    "2542d8b1-20f6-40ef-986a-8f89973a5a52",
+    "24c9881c-b03d-4309-ba7e-886eadbbcd4d",
+    "44756675-5db4-4f98-a903-0c4c29f4b758"
+  ],
+  "classifications": [
+    "artifact_consumed_no_behavior_change",
+    "artifact_consumed_no_behavior_change",
+    "artifact_consumed_no_behavior_change",
+    "artifact_consumed_no_behavior_change"
+  ],
+  "plain_text_formatting_probe": {
+    "task_id": "5bb10591-2202-44a4-9d05-ee0a6928fe24",
+    "retrievals": 1,
+    "ok": true
+  }
+}

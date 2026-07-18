@@ -1,0 +1,404 @@
+diff --git a/backend/app/schemas/routerbot_capability_comparison.py b/backend/app/schemas/routerbot_capability_comparison.py
+index 86c04ef..22ee20f 100644
+--- a/backend/app/schemas/routerbot_capability_comparison.py
++++ b/backend/app/schemas/routerbot_capability_comparison.py
+@@ -76,6 +76,7 @@ class RouterBotCapabilityComparisonDetailResponse(BaseModel):
+     authorization: RouterBotRemediationAuthorizationResponse | None = None
+     fallback_order: list[str] = Field(default_factory=list)
+     estimated_total_cost: float = 0.0
++    confirmation_decision: str = ""
+     created_at: str
+     completed_at: str | None = None
+ 
+diff --git a/backend/app/services/routerbot_capability_comparison_service.py b/backend/app/services/routerbot_capability_comparison_service.py
+index ff53a31..6f0e211 100644
+--- a/backend/app/services/routerbot_capability_comparison_service.py
++++ b/backend/app/services/routerbot_capability_comparison_service.py
+@@ -582,6 +582,8 @@ class RouterBotCapabilityComparisonService:
+             )
+             frozen_tasks.append({**task, "frozen": frozen})
+ 
++        self._sqlite.commit()
++
+         total_cost = 0.0
+         for cand in eligible_candidates:
+             for task in frozen_tasks:
+@@ -602,11 +604,17 @@ class RouterBotCapabilityComparisonService:
+         authorization: dict[str, Any] | None = None
+         confirmation_decision = ""
+         if decision == "routerbot_candidate_selected" and selected:
+-            authorization = self._create_authorization(comparison_id, selected)
+             if run_confirmation and suite_id == SUITE_ID:
+                 confirmation_decision = self._run_confirmation_campaign(
+-                    comparison_id, authorization, agent_id
++                    comparison_id,
++                    selected,
++                    agent_id,
++                    request_id="d097-routerbot-confirmation-1",
+                 )
++            else:
++                confirmation_decision = "confirmation_blocked"
++            if confirmation_decision == "authorization_confirmed":
++                authorization = self._create_authorization(comparison_id, selected)
+                 authorization["confirmation_decision"] = confirmation_decision
+                 self._sqlite.execute(
+                     """
+@@ -624,6 +632,7 @@ class RouterBotCapabilityComparisonService:
+             metrics_by_candidate=metrics_by_candidate,
+             config_before=config_before,
+             total_cost=total_cost,
++            confirmation_decision=confirmation_decision,
+         )
+         self._sqlite.commit()
+         payload = self.get_comparison(comparison_id)
+@@ -689,7 +698,7 @@ class RouterBotCapabilityComparisonService:
+                         validity = "invalid"
+                         invalid_reason = "lm_studio_excluded"
+                     self._circuit.record_success()
+-            except RuntimeError as exc:
++            except (RuntimeError, TimeoutError, OSError) as exc:
+                 self._circuit.record_failure(str(exc))
+                 validity = "invalid"
+                 invalid_reason = str(exc)
+@@ -745,6 +754,7 @@ class RouterBotCapabilityComparisonService:
+                 now,
+             ),
+         )
++        self._sqlite.commit()
+         return {
+             "result_id": result_id,
+             "validity": validity,
+@@ -989,16 +999,18 @@ class RouterBotCapabilityComparisonService:
+     def _run_confirmation_campaign(
+         self,
+         comparison_id: str,
+-        authorization: dict[str, Any],
++        selected: dict[str, Any],
+         agent_id: str,
++        *,
++        request_id: str = "d097-routerbot-confirmation-1",
+     ) -> str:
+         tasks = build_comparison_suite(
+             suite_id=CONFIRMATION_SUITE_ID,
+             suite_version=CONFIRMATION_SUITE_VERSION,
+         )
+         candidate = {
+-            "candidate_id": f"confirm-{authorization['authorization_id'][:8]}",
+-            "route": authorization["route"],
++            "candidate_id": f"confirm-{request_id}",
++            "route": str(selected["route"]),
+         }
+         trusted = 0
+         for task in tasks:
+@@ -1063,6 +1075,7 @@ class RouterBotCapabilityComparisonService:
+         metrics_by_candidate: dict[str, dict[str, Any]] | None = None,
+         config_before: dict[str, Any] | None = None,
+         total_cost: float = 0.0,
++        confirmation_decision: str = "",
+     ) -> None:
+         config_after = self.snapshot_global_config()
+         invariant_ok = (
+@@ -1074,8 +1087,11 @@ class RouterBotCapabilityComparisonService:
+             "global_config_invariant": invariant_ok,
+             "config_before": config_before,
+             "config_after": config_after,
++            "confirmation_decision": confirmation_decision,
+         }
+         selection = {"selected": selected} if selected else {}
++        if confirmation_decision:
++            selection["confirmation_decision"] = confirmation_decision
+         self._sqlite.execute(
+             """
+             UPDATE routerbot_capability_comparisons
+@@ -1179,6 +1195,9 @@ class RouterBotCapabilityComparisonService:
+             "tasks": tasks,
+             "metrics": metrics,
+             "selected_candidate": selection.get("selected"),
++            "confirmation_decision": selection.get("confirmation_decision")
++            or metrics.get("confirmation_decision")
++            or (authorization or {}).get("confirmation_decision", ""),
+             "authorization": authorization,
+             "fallback_order": [
+                 row["baseline_route"] or self._config.routerbot.baseline_route,
+diff --git a/backend/app/services/routerbot_runtime_service.py b/backend/app/services/routerbot_runtime_service.py
+index 9a7fce1..20cbdae 100644
+--- a/backend/app/services/routerbot_runtime_service.py
++++ b/backend/app/services/routerbot_runtime_service.py
+@@ -31,6 +31,8 @@ def _default_http_post(url: str, headers: dict[str, str], body: bytes, timeout:
+             return resp.status, resp.read().decode("utf-8", errors="replace")
+     except urlerror.HTTPError as exc:
+         return exc.code, exc.read().decode("utf-8", errors="replace")
++    except (TimeoutError, urlerror.URLError) as exc:
++        raise RuntimeError(f"RouterBot HTTP request failed: {exc}") from exc
+ 
+ 
+ def _redact_api_key(value: str) -> str:
+diff --git a/frontend/src/components/RouterBotCapabilitySelectionPanel.tsx b/frontend/src/components/RouterBotCapabilitySelectionPanel.tsx
+index 266709b..8d7f743 100644
+--- a/frontend/src/components/RouterBotCapabilitySelectionPanel.tsx
++++ b/frontend/src/components/RouterBotCapabilitySelectionPanel.tsx
+@@ -69,6 +69,12 @@ export default function RouterBotCapabilitySelectionPanel({
+           <dt>Decision</dt>
+           <dd data-testid="routerbot-decision">{latest?.decision ?? "—"}</dd>
+         </div>
++        <div>
++          <dt>Confirmation</dt>
++          <dd data-testid="routerbot-confirmation">
++            {latest?.confirmation_decision || "—"}
++          </dd>
++        </div>
+         <div>
+           <dt>Circuit</dt>
+           <dd data-testid="routerbot-circuit">
+@@ -92,11 +98,66 @@ export default function RouterBotCapabilitySelectionPanel({
+           <h4>Candidates</h4>
+           <ul>
+             {latest.candidates.map((c) => (
+-              <li key={c.candidate_id}>
+-                {c.route} — {c.eligibility}
+-                {c.metrics?.trusted_success_ratio !== undefined
+-                  ? ` — success ${pct(c.metrics.trusted_success_ratio)}`
+-                  : ""}
++              <li key={c.candidate_id} data-testid={`routerbot-candidate-${c.route}`}>
++                <span data-testid={`routerbot-candidate-route-${c.route}`}>{c.route}</span>
++                {" — requested "}
++                <span data-testid={`routerbot-requested-model-${c.route}`}>
++                  {c.requested_model_id || c.route}
++                </span>
++                {" / resolved "}
++                <span data-testid={`routerbot-resolved-model-${c.route}`}>
++                  {c.resolved_model_id || c.route}
++                </span>
++                {" — "}
++                <span data-testid={`routerbot-eligibility-${c.route}`}>{c.eligibility}</span>
++                {c.metrics?.trusted_success_ratio !== undefined ? (
++                  <>
++                    {" — success "}
++                    <span data-testid={`routerbot-success-rate-${c.route}`}>
++                      {pct(c.metrics.trusted_success_ratio)}
++                    </span>
++                  </>
++                ) : null}
++                {c.metrics?.response_mode_correct_rate !== undefined ? (
++                  <>
++                    {" — contract "}
++                    <span data-testid={`routerbot-contract-rate-${c.route}`}>
++                      {pct(c.metrics.response_mode_correct_rate)}
++                    </span>
++                  </>
++                ) : null}
++                {c.metrics?.evaluator_shape_rate !== undefined ? (
++                  <>
++                    {" — evaluator-shape "}
++                    <span data-testid={`routerbot-evaluator-shape-rate-${c.route}`}>
++                      {pct(c.metrics.evaluator_shape_rate)}
++                    </span>
++                  </>
++                ) : null}
++                {c.metrics?.critical_truth_failures !== undefined ? (
++                  <>
++                    {" — truth failures "}
++                    <span data-testid={`routerbot-truth-failures-${c.route}`}>
++                      {c.metrics.critical_truth_failures}
++                    </span>
++                  </>
++                ) : null}
++                {c.metrics?.paired_win_rate_excluding_ties !== undefined ? (
++                  <>
++                    {" — paired win "}
++                    <span data-testid={`routerbot-paired-win-rate-${c.route}`}>
++                      {pct(c.metrics.paired_win_rate_excluding_ties)}
++                    </span>
++                  </>
++                ) : null}
++                {c.metrics?.median_latency !== undefined ? (
++                  <>
++                    {" — latency "}
++                    <span data-testid={`routerbot-latency-${c.route}`}>
++                      {c.metrics.median_latency}ms
++                    </span>
++                  </>
++                ) : null}
+               </li>
+             ))}
+           </ul>
+@@ -106,7 +167,7 @@ export default function RouterBotCapabilitySelectionPanel({
+       {latest?.authorization ? (
+         <div className="summary-subsection" data-testid="routerbot-authorization">
+           <h4>Remediation authorization</h4>
+-          <p>
++          <p data-testid="routerbot-authorization-scope">
+             {latest.authorization.status} — {latest.authorization.scope} — route{" "}
+             {latest.authorization.route}
+           </p>
+diff --git a/frontend/src/lib/api.ts b/frontend/src/lib/api.ts
+index 61717e3..f0db912 100644
+--- a/frontend/src/lib/api.ts
++++ b/frontend/src/lib/api.ts
+@@ -1082,6 +1082,8 @@ export type RouterBotCapabilityComparisonDetail = {
+   candidates?: Array<{
+     candidate_id: string;
+     route: string;
++    requested_model_id?: string;
++    resolved_model_id?: string;
+     eligibility: string;
+     metrics?: Record<string, number>;
+   }>;
+@@ -1093,6 +1095,7 @@ export type RouterBotCapabilityComparisonDetail = {
+   }>;
+   metrics?: Record<string, unknown>;
+   selected_candidate?: Record<string, unknown> | null;
++  confirmation_decision?: string;
+   authorization?: {
+     authorization_id: string;
+     status: string;
+diff --git a/frontend/tests/battle-console.spec.ts b/frontend/tests/battle-console.spec.ts
+index 2f9dafd..d183b01 100644
+--- a/frontend/tests/battle-console.spec.ts
++++ b/frontend/tests/battle-console.spec.ts
+@@ -3483,6 +3483,78 @@ test.describe("Evolution Signal Integration panel", () => {
+         }),
+       });
+     });
++    await page.route("**/api/agent/failure-lessons**", async (route) => {
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ total: 0, lessons: [] }),
++      });
++    });
++    await page.route("**/api/agent/routerbot-capability-comparisons**", async (route) => {
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({
++          total: 1,
++          comparisons: [
++            {
++              comparison_id: "rbcmp-d097v-live",
++              request_id: "d097-routerbot-frontier-1",
++              suite_id: "routerbot-remediation-comparison",
++              suite_version: "1",
++              status: "completed",
++              policy_version: "routerbot-frontier-selection-v1",
++              decision: "all_routerbot_candidates_noncompliant",
++              baseline_route: "review",
++              baseline_model: "review",
++              baseline_provider: "routerbot",
++              routerbot_endpoint: "https://atlas-2.tail1a5964.ts.net:10000/v1",
++              routerbot_health: { health_status: "healthy" },
++              circuit_state: { state: "healthy" },
++              lm_studio_failsafe: { healthy: true },
++              confirmation_decision: "",
++              candidates: [
++                {
++                  candidate_id: "rb-review",
++                  route: "review",
++                  requested_model_id: "review",
++                  resolved_model_id: "review",
++                  eligibility: "eligible",
++                  metrics: {
++                    trusted_success_ratio: 0.5,
++                    response_mode_correct_rate: 0.9,
++                    evaluator_shape_rate: 0.05,
++                    critical_truth_failures: 0,
++                    paired_win_rate_excluding_ties: 0.4,
++                    median_latency: 1200,
++                  },
++                },
++                {
++                  candidate_id: "rb-cheap",
++                  route: "cheap",
++                  requested_model_id: "cheap",
++                  resolved_model_id: "cheap",
++                  eligibility: "eligible",
++                  metrics: {
++                    trusted_success_ratio: 0.4,
++                    response_mode_correct_rate: 0.85,
++                    evaluator_shape_rate: 0.1,
++                    critical_truth_failures: 1,
++                    paired_win_rate_excluding_ties: 0.3,
++                    median_latency: 900,
++                  },
++                },
++              ],
++              authorization: null,
++              fallback_order: ["review", "fallback", "lm_studio_failsafe"],
++              estimated_total_cost: 0.0,
++              created_at: "2026-07-15T00:00:00Z",
++              completed_at: "2026-07-15T01:00:00Z",
++            },
++          ],
++        }),
++      });
++    });
+   }
+ 
+   test("renders evolution signal integration panel without action controls", async ({ page }) => {
+@@ -4041,6 +4113,39 @@ test.describe("Evolution Signal Integration panel", () => {
+     await expect(panel).not.toContainText(/evolve now/i);
+   });
+ 
++  test("agent summary renders RouterBot Capability Selection panel without forbidden controls", async ({
++    page,
++  }) => {
++    await stubSignalAuditRoutes(page);
++    await page.goto("/agent-summary");
++    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
++    const panel = page.getByTestId("routerbot-capability-selection-panel");
++    await expect(panel).toBeVisible();
++    await expect(page.getByTestId("routerbot-health")).toContainText("healthy");
++    await expect(page.getByTestId("routerbot-baseline")).toContainText("review");
++    await expect(page.getByTestId("routerbot-decision")).toContainText(
++      "all_routerbot_candidates_noncompliant",
++    );
++    await expect(page.getByTestId("routerbot-routing-note")).toContainText(
++      "Global AgentMon routing is unchanged",
++    );
++    await expect(page.getByTestId("routerbot-requested-model-review")).toContainText("review");
++    await expect(page.getByTestId("routerbot-resolved-model-review")).toContainText("review");
++    await expect(page.getByTestId("routerbot-eligibility-review")).toContainText("eligible");
++    await expect(page.getByTestId("routerbot-contract-rate-review")).toContainText("90%");
++    await expect(page.getByTestId("routerbot-evaluator-shape-rate-review")).toContainText("5%");
++    await expect(page.getByTestId("routerbot-truth-failures-cheap")).toContainText("1");
++    await expect(page.getByTestId("routerbot-paired-win-rate-review")).toContainText("40%");
++    await expect(page.getByTestId("routerbot-latency-review")).toContainText("1200ms");
++    await expect(panel).not.toContainText(/make global default/i);
++    await expect(panel).not.toContainText(/replace all providers/i);
++    await expect(panel).not.toContainText(/mark winner/i);
++    await expect(panel).not.toContainText(/force fallback/i);
++    await expect(panel).not.toContainText(/grant badge/i);
++    await expect(panel).not.toContainText(/run Golden Eval/i);
++    await expect(panel).not.toContainText(/evolve now/i);
++  });
++
+   test("renders golden eval confidence trusted state", async ({ page }) => {
+     await stubSignalAuditRoutes(page);
+     await page.route("**/api/agent/evolution-readiness", (route) =>
+diff --git a/scripts/run_routerbot_capability_comparison.py b/scripts/run_routerbot_capability_comparison.py
+index 0c4db17..bb352fd 100755
+--- a/scripts/run_routerbot_capability_comparison.py
++++ b/scripts/run_routerbot_capability_comparison.py
+@@ -63,12 +63,16 @@ def main() -> int:
+         kuzu_conn = None
+ 
+     service = RouterBotCapabilityComparisonService(sqlite, providers, settings, kuzu_conn=kuzu_conn)
+-    result = service.execute_comparison(
+-        request_id=args.request_id,
+-        suite_id=args.suite,
+-        suite_version=args.version,
+-        run_confirmation=not args.no_confirmation,
+-    )
++    try:
++        result = service.execute_comparison(
++            request_id=args.request_id,
++            suite_id=args.suite,
++            suite_version=args.version,
++            run_confirmation=not args.no_confirmation,
++        )
++    except Exception as exc:
++        print(f"comparison failed: {exc}", file=sys.stderr)
++        return 1
+ 
+     print(f"comparison ID: {result.get('comparison_id')}")
+     print(f"terminal decision: {result.get('decision')}")

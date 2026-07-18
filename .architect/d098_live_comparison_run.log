@@ -1,0 +1,10 @@
+resolved AgentMon database: backend/data/agentmon.sqlite
+RouterBot endpoint: https://atlas-2.tail1a5964.ts.net:10000/v1
+selected models: review, research
+capability probe count: 11
+treatment enforcement mode: unsupported
+schema fingerprint: 5a6af1f4b66328c2b26df3b0414deeb6
+comparison matrix: control=prompt_validate treatment=unsupported tasks=12 arms=2
+comparison ID: cecmp-1e8c5e5d17322304a183a8f44d38
+terminal decision: all_enforcement_modes_noncompliant
+estimated total cost: 0.0004800000000000006

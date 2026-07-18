@@ -1,0 +1,18 @@
+{
+  "schema_version": "d096v.live_campaign.v1",
+  "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+  "campaign_request_id": "d096-adaptive-remediation-3",
+  "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+  "resolved_database": "backend/data/agentmon.sqlite",
+  "policy_version": "adaptive-remediation-v1",
+  "governance_decision": "blocked_model_response_contract_noncompliance",
+  "prompt_audits": ["isolated"],
+  "contract_delivery_status": "delivered",
+  "evaluator_shape_count": 7,
+  "task_count": 10,
+  "rerun_eligible": false,
+  "golden_eval_rerun": "skipped — rerun_eligible false",
+  "historical_campaign_id": "grc-9936899f37c12637a8e5a58ec8d26fad",
+  "historical_decision_preserved": "blocked_no_behavior_delta",
+  "corrected_historical_diagnosis": "prompt_audit_false_negative → blocked_model_response_contract_noncompliance"
+}

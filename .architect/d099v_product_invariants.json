@@ -1,0 +1,83 @@
+{
+  "allowed_additions": {
+    "transport_adaptations": 12,
+    "transport_comparisons": 1
+  },
+  "backup_integrity": {
+    "integrity_check": "ok",
+    "path": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite.bak-d099",
+    "valid": true
+  },
+  "post": {
+    "agent": {
+      "evolution_stage": "Trained",
+      "id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+      "level": 7,
+      "total_xp": 3623
+    },
+    "avatar_genomes": 4,
+    "avatar_images": 3,
+    "contract_enforcement_decisions": {
+      "cecmp-1e8c5e5d17322304a183a8f44d38": "all_enforcement_modes_noncompliant"
+    },
+    "default_provider": null,
+    "domain_badge_awards": 0,
+    "failure_lessons": 5,
+    "golden_eval_runs": 1,
+    "ordinary_battles": 57,
+    "remediation_campaigns": 4,
+    "routerbot_capability_decisions": {
+      "rbcmp-6443cd3eaa57034a9bcde9e2a62a": "all_routerbot_candidates_noncompliant"
+    },
+    "skills": 1,
+    "transport_adaptations": 12,
+    "transport_comparisons": 1,
+    "unknowns": 1,
+    "xp_ledger": 38
+  },
+  "pre": {
+    "agent": {
+      "evolution_stage": "Trained",
+      "id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+      "level": 7,
+      "total_xp": 3623
+    },
+    "avatar_genomes": 4,
+    "avatar_images": 3,
+    "contract_enforcement_decisions": {
+      "cecmp-1e8c5e5d17322304a183a8f44d38": "all_enforcement_modes_noncompliant"
+    },
+    "default_provider": null,
+    "domain_badge_awards": 0,
+    "failure_lessons": 5,
+    "golden_eval_runs": 1,
+    "ordinary_battles": 57,
+    "remediation_campaigns": 4,
+    "routerbot_capability_decisions": {
+      "rbcmp-6443cd3eaa57034a9bcde9e2a62a": "all_routerbot_candidates_noncompliant"
+    },
+    "skills": 1,
+    "transport_adaptations": 0,
+    "transport_comparisons": 0,
+    "unknowns": 1,
+    "xp_ledger": 38
+  },
+  "product_state_unchanged": true,
+  "schema_version": "d099v.product_invariants.v1",
+  "unchanged": {
+    "agent": true,
+    "avatar_genomes": true,
+    "avatar_images": true,
+    "contract_enforcement_decisions": true,
+    "default_provider": true,
+    "domain_badge_awards": true,
+    "failure_lessons": true,
+    "golden_eval_runs": true,
+    "ordinary_battles": true,
+    "remediation_campaigns": true,
+    "routerbot_capability_decisions": true,
+    "skills": true,
+    "unknowns": true,
+    "xp_ledger": true
+  }
+}

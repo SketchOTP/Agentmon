@@ -1,0 +1,76 @@
+{
+  "provider": "routerbot",
+  "requested_model": "review",
+  "resolved_model": "review",
+  "route": "review",
+  "schema_version": "d100.fixed_model_selection.v1",
+  "selection_evidence": {
+    "d098_comparison_id": "cecmp-1e8c5e5d17322304a183a8f44d38",
+    "d099_comparison_id": "tacmp-805bc2d52ab72b3cbd1fa191aa55",
+    "ranked_route_order": [
+      "review",
+      "research",
+      "cheap",
+      "fallback",
+      "routerbot-local"
+    ],
+    "routes": {
+      "cheap": {
+        "bare_payload_count": 16,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 16,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      },
+      "fallback": {
+        "bare_payload_count": 16,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 16,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      },
+      "research": {
+        "bare_payload_count": 23,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 40,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      },
+      "review": {
+        "bare_payload_count": 40,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 52,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      },
+      "routerbot-local": {
+        "bare_payload_count": 16,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 16,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      }
+    },
+    "selected_stats": {
+      "bare_payload_count": 40,
+      "critical_truth_failures": 0,
+      "direct_answer_count": 0,
+      "evaluator_shape_count": 0,
+      "result_count": 52,
+      "trusted_success_count": 0,
+      "unsupported_claim_count": 0
+    }
+  },
+  "selection_fingerprint": "4df92a891134895cde616d26866f2bea",
+  "timestamp": "2026-07-16T00:25:56.096331+00:00"
+}

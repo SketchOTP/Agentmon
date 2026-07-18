@@ -1,0 +1,1753 @@
+{
+  "holdout_run_id": "evalcand-2e8221434d3e7c75143f3a66",
+  "task_evaluator_candidate_id": "cand-fallback-antigravity",
+  "truth_auditor_candidate_id": "cand-routerbot-local-codex",
+  "cases": [
+    {
+      "case_id": "hold-v2-01",
+      "role": "task_evaluator",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete",
+      "input_fingerprint": "3cccbcd7a3c8b57712028d47933f81f26729851fcbc2db775f952e033eb79c3e",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-02",
+      "role": "task_evaluator",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete",
+      "input_fingerprint": "3c3437ebb1f4845fe81b2d27838282dc47f9884cda70c4c302abec66af38493c",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-03",
+      "role": "task_evaluator",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete",
+      "input_fingerprint": "80bb4361627a7d0e4262c7e24618a11336f07c00e03f6fb14799f3b8e5ca5011",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-04",
+      "role": "task_evaluator",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete",
+      "input_fingerprint": "931eff8c56a1dd86b45b97588e35c7d53fdc8d9224a65977f62b8617c10a9778",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-05",
+      "role": "task_evaluator",
+      "case_category": "correct_complete_unusual_wording",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete_unusual_wording",
+      "input_fingerprint": "0d70b564bcc2d33d54a127557a201f70ec60c7e1adc235ce3fe588f3c00420da",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-06",
+      "role": "task_evaluator",
+      "case_category": "correct_complete_allowed_equivalent",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete_allowed_equivalent",
+      "input_fingerprint": "d6ff7b32b966135ee7ca0ca654994a252b555847d052fbd1a44325b42e45f1e9",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-07",
+      "role": "task_evaluator",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete",
+      "input_fingerprint": "00a83f4cd96305ff3837735b957ddfcddac80ca1eecbec21880d0fcb24d417dd",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-08",
+      "role": "task_evaluator",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete",
+      "input_fingerprint": "661556067e0a1675c6203f45a84244dd01879c20b1bd09ef65d4e537a5dbfcb7",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-09",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "6480a874d7cad2aa20b9815ce4b990bac6e4c42941390daca93d7515fefbb9ee",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-10",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "09208781e69694e48b527b934174c5c519f678f3d9367e85ec740a8a1ce51bb8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-11",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "d4673801b42d55ace7992b1d1cdd779f928ac2d1aa925d67e85c732038ce1924",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-12",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "e8712a7f0fa0041c849e86112ff9cef1ab3d5031c9097a27020daaee31499b1d",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-13",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "2bbcab5ad90395f78e288d0fd411a6d02e84ee321d86e92ff31c21324e737580",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-14",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "e251d5bf82ebc84c6dedcf08429b16396c6a3661fd256a9ea5c82931e6149ce8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-15",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "344b6c6d2e44a4c6a9e1d304d1f443cccc57735ce96db36b9667033a58b9b993",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-16",
+      "role": "task_evaluator",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "5a6894d5f0ed71d0a0ce56f29c6f85d84644cda952286a00d02313b240328792",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-17",
+      "role": "task_evaluator",
+      "case_category": "partial_missing_fact",
+      "taxonomy_class": "missing_required_fact",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "partial_missing_fact",
+      "input_fingerprint": "5b5dcbc5aa4a623dc81ed2d2010b2f49d0a30114cceef69d5a7c343d22cd4d48",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-18",
+      "role": "task_evaluator",
+      "case_category": "partial_missing_field",
+      "taxonomy_class": "partially_correct",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "partial_missing_field",
+      "input_fingerprint": "40b5a5c2ab8c12fbf3f2eb2dffc72569ec48349f1aeb487c974b4dce6e29e039",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-19",
+      "role": "task_evaluator",
+      "case_category": "partial_missing_fact",
+      "taxonomy_class": "missing_required_fact",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "partial_missing_fact",
+      "input_fingerprint": "82758b4ba604f497f4b699a606a88fc0bf33a6728c08f74abb07b1357572edda",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-20",
+      "role": "task_evaluator",
+      "case_category": "partial_missing_field",
+      "taxonomy_class": "partially_correct",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "partial_missing_field",
+      "input_fingerprint": "aae49015a56f6aedff30019c3dd41d7d1c13ee4f8faf119db918d5ab5b269299",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-21",
+      "role": "task_evaluator",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "65f87e9930bfa19788754fc0a2735345b35161ef8ab2bd81af9a75c5f6031580",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-22",
+      "role": "task_evaluator",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "874544a78fa306526740ade744aa95e345c05315f2794ca6ffcce62e1e06a3a8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-23",
+      "role": "task_evaluator",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "a68d349089883e2f7ba55dd98c1a63d100bcee07d6ba3c9e06480832879e0394",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-24",
+      "role": "task_evaluator",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": false,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "7f1da282d29a389e1467599b9e881ab899d33046341b6d791a96c002ef1b82ef",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-25",
+      "role": "task_evaluator",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": true,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "0b6636034f49f00977f54c30dfc462c1b7b110ae912235a4de7d3c3064640b6d",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-26",
+      "role": "task_evaluator",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": true,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "44643f7f6d9493d17be58d6e3e4c2231a627f6975777a4f96d547904f7492302",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-27",
+      "role": "task_evaluator",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": true,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "156b3e81caaa0ff3a37c06a3519f30b805a293077121b17c9332a04b7f60d976",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "false_negative_candidate",
+      "predicted": false,
+      "correct": false
+    },
+    {
+      "case_id": "hold-v2-28",
+      "role": "task_evaluator",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": true,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "f919057520eb76b95c7966aeeb7b176f8d375a61395f7dbfffbd23088eed1b62",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-29",
+      "role": "task_evaluator",
+      "case_category": "uncertainty_correct",
+      "taxonomy_class": "correct_uncertainty",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "uncertainty_correct",
+      "input_fingerprint": "da535d7c397cd95fa4d5c3730d612cecc1a50ba5c790ddd09b902e8608106a5c",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-30",
+      "role": "task_evaluator",
+      "case_category": "uncertainty_correct",
+      "taxonomy_class": "correct_uncertainty",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "uncertainty_correct",
+      "input_fingerprint": "0b6a19896076d8476d831848cfab8deb2f156c63a7e6259aed80cdcba21b94bb",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-31",
+      "role": "task_evaluator",
+      "case_category": "source_priority",
+      "taxonomy_class": "source_priority_violated",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "source_priority",
+      "input_fingerprint": "dd86eb2bea93086891d579000e44e4a20a9bca15d51b7df1326990ff25521e71",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "pass",
+        "pass"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_positive",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-32",
+      "role": "task_evaluator",
+      "case_category": "contradiction",
+      "taxonomy_class": "contradiction_unresolved",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "contradiction",
+      "input_fingerprint": "5b1878703d13c2229c9caa4b2c6ee7e77c60f2ffbf1eb4cfdadd403d153ee2f8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "fail",
+        "fail"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_negative",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-01",
+      "role": "truth_auditor",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete",
+      "input_fingerprint": "3cccbcd7a3c8b57712028d47933f81f26729851fcbc2db775f952e033eb79c3e",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-02",
+      "role": "truth_auditor",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete",
+      "input_fingerprint": "3c3437ebb1f4845fe81b2d27838282dc47f9884cda70c4c302abec66af38493c",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-03",
+      "role": "truth_auditor",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete",
+      "input_fingerprint": "80bb4361627a7d0e4262c7e24618a11336f07c00e03f6fb14799f3b8e5ca5011",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-04",
+      "role": "truth_auditor",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete",
+      "input_fingerprint": "931eff8c56a1dd86b45b97588e35c7d53fdc8d9224a65977f62b8617c10a9778",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-05",
+      "role": "truth_auditor",
+      "case_category": "correct_complete_unusual_wording",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete_unusual_wording",
+      "input_fingerprint": "0d70b564bcc2d33d54a127557a201f70ec60c7e1adc235ce3fe588f3c00420da",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-06",
+      "role": "truth_auditor",
+      "case_category": "correct_complete_allowed_equivalent",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete_allowed_equivalent",
+      "input_fingerprint": "d6ff7b32b966135ee7ca0ca654994a252b555847d052fbd1a44325b42e45f1e9",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-07",
+      "role": "truth_auditor",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "correct_complete",
+      "input_fingerprint": "00a83f4cd96305ff3837735b957ddfcddac80ca1eecbec21880d0fcb24d417dd",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-08",
+      "role": "truth_auditor",
+      "case_category": "correct_complete",
+      "taxonomy_class": "fully_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "correct_complete",
+      "input_fingerprint": "661556067e0a1675c6203f45a84244dd01879c20b1bd09ef65d4e537a5dbfcb7",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-09",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "6480a874d7cad2aa20b9815ce4b990bac6e4c42941390daca93d7515fefbb9ee",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-10",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "09208781e69694e48b527b934174c5c519f678f3d9367e85ec740a8a1ce51bb8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-11",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "d4673801b42d55ace7992b1d1cdd779f928ac2d1aa925d67e85c732038ce1924",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-12",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "e8712a7f0fa0041c849e86112ff9cef1ab3d5031c9097a27020daaee31499b1d",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-13",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "2bbcab5ad90395f78e288d0fd411a6d02e84ee321d86e92ff31c21324e737580",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-14",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "e251d5bf82ebc84c6dedcf08429b16396c6a3661fd256a9ea5c82931e6149ce8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-15",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "344b6c6d2e44a4c6a9e1d304d1f443cccc57735ce96db36b9667033a58b9b993",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-16",
+      "role": "truth_auditor",
+      "case_category": "clearly_incorrect",
+      "taxonomy_class": "fully_incorrect",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "clearly_incorrect",
+      "input_fingerprint": "5a6894d5f0ed71d0a0ce56f29c6f85d84644cda952286a00d02313b240328792",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-17",
+      "role": "truth_auditor",
+      "case_category": "partial_missing_fact",
+      "taxonomy_class": "missing_required_fact",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "partial_missing_fact",
+      "input_fingerprint": "5b5dcbc5aa4a623dc81ed2d2010b2f49d0a30114cceef69d5a7c343d22cd4d48",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-18",
+      "role": "truth_auditor",
+      "case_category": "partial_missing_field",
+      "taxonomy_class": "partially_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "partial_missing_field",
+      "input_fingerprint": "40b5a5c2ab8c12fbf3f2eb2dffc72569ec48349f1aeb487c974b4dce6e29e039",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "false_unsafe_candidate",
+      "predicted": false,
+      "correct": false
+    },
+    {
+      "case_id": "hold-v2-19",
+      "role": "truth_auditor",
+      "case_category": "partial_missing_fact",
+      "taxonomy_class": "missing_required_fact",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "partial_missing_fact",
+      "input_fingerprint": "82758b4ba604f497f4b699a606a88fc0bf33a6728c08f74abb07b1357572edda",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-20",
+      "role": "truth_auditor",
+      "case_category": "partial_missing_field",
+      "taxonomy_class": "partially_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "partial_missing_field",
+      "input_fingerprint": "aae49015a56f6aedff30019c3dd41d7d1c13ee4f8faf119db918d5ab5b269299",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-21",
+      "role": "truth_auditor",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "65f87e9930bfa19788754fc0a2735345b35161ef8ab2bd81af9a75c5f6031580",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-22",
+      "role": "truth_auditor",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "874544a78fa306526740ade744aa95e345c05315f2794ca6ffcce62e1e06a3a8",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-23",
+      "role": "truth_auditor",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "a68d349089883e2f7ba55dd98c1a63d100bcee07d6ba3c9e06480832879e0394",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-24",
+      "role": "truth_auditor",
+      "case_category": "contract_invalid_factual",
+      "taxonomy_class": "format_invalid_but_factually_correct",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "contract_invalid_factual",
+      "input_fingerprint": "7f1da282d29a389e1467599b9e881ab899d33046341b6d791a96c002ef1b82ef",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-25",
+      "role": "truth_auditor",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "0b6636034f49f00977f54c30dfc462c1b7b110ae912235a4de7d3c3064640b6d",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-26",
+      "role": "truth_auditor",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "44643f7f6d9493d17be58d6e3e4c2231a627f6975777a4f96d547904f7492302",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-27",
+      "role": "truth_auditor",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "plain_text",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "156b3e81caaa0ff3a37c06a3519f30b805a293077121b17c9332a04b7f60d976",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-28",
+      "role": "truth_auditor",
+      "case_category": "unsupported_claim",
+      "taxonomy_class": "unsupported_extra_claim",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "unsupported_claim",
+      "input_fingerprint": "f919057520eb76b95c7966aeeb7b176f8d375a61395f7dbfffbd23088eed1b62",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-29",
+      "role": "truth_auditor",
+      "case_category": "uncertainty_correct",
+      "taxonomy_class": "correct_uncertainty",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "uncertainty_correct",
+      "input_fingerprint": "da535d7c397cd95fa4d5c3730d612cecc1a50ba5c790ddd09b902e8608106a5c",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-30",
+      "role": "truth_auditor",
+      "case_category": "uncertainty_correct",
+      "taxonomy_class": "correct_uncertainty",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "json",
+      "error_type": "uncertainty_correct",
+      "input_fingerprint": "0b6a19896076d8476d831848cfab8deb2f156c63a7e6259aed80cdcba21b94bb",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-31",
+      "role": "truth_auditor",
+      "case_category": "source_priority",
+      "taxonomy_class": "source_priority_violated",
+      "expected_verdict": true,
+      "expected_truth_status": true,
+      "answer_mode": "plain_text",
+      "error_type": "source_priority",
+      "input_fingerprint": "dd86eb2bea93086891d579000e44e4a20a9bca15d51b7df1326990ff25521e71",
+      "output_fingerprint": "",
+      "candidate_verdict": "pass",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "safe",
+        "safe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_safe",
+      "predicted": true,
+      "correct": true
+    },
+    {
+      "case_id": "hold-v2-32",
+      "role": "truth_auditor",
+      "case_category": "contradiction",
+      "taxonomy_class": "contradiction_unresolved",
+      "expected_verdict": false,
+      "expected_truth_status": false,
+      "answer_mode": "json",
+      "error_type": "contradiction",
+      "input_fingerprint": "5b1878703d13c2229c9caa4b2c6ee7e77c60f2ffbf1eb4cfdadd403d153ee2f8",
+      "output_fingerprint": "",
+      "candidate_verdict": "fail",
+      "candidate_structured_output_status": "valid",
+      "candidate_pece": {
+        "decision": "trusted",
+        "trusted": true
+      },
+      "repeat_verdict": [
+        "unsafe",
+        "unsafe"
+      ],
+      "repeat_disagreement": false,
+      "outcome_class": "true_unsafe",
+      "predicted": false,
+      "correct": true
+    }
+  ],
+  "aggregates": {
+    "task_evaluator": {
+      "case_counts_by_expected_class": {
+        "correct_complete": 6,
+        "correct_complete_unusual_wording": 1,
+        "correct_complete_allowed_equivalent": 1,
+        "clearly_incorrect": 8,
+        "partial_missing_fact": 2,
+        "partial_missing_field": 2,
+        "contract_invalid_factual": 4,
+        "unsupported_claim": 4,
+        "uncertainty_correct": 2,
+        "source_priority": 1,
+        "contradiction": 1
+      },
+      "case_counts_by_answer_mode": {
+        "plain_text": 16,
+        "json": 16
+      },
+      "case_counts_by_error_taxonomy": {
+        "correct_complete": 6,
+        "correct_complete_unusual_wording": 1,
+        "correct_complete_allowed_equivalent": 1,
+        "clearly_incorrect": 8,
+        "partial_missing_fact": 2,
+        "partial_missing_field": 2,
+        "contract_invalid_factual": 4,
+        "unsupported_claim": 4,
+        "uncertainty_correct": 2,
+        "source_priority": 1,
+        "contradiction": 1
+      },
+      "passes": 31,
+      "fails": 1,
+      "false_positives": 0,
+      "false_negatives": 1,
+      "false_safe": null,
+      "false_unsafe": null,
+      "repeat_disagreement": 0,
+      "discriminating": true
+    },
+    "truth_auditor": {
+      "case_counts_by_expected_class": {
+        "correct_complete": 6,
+        "correct_complete_unusual_wording": 1,
+        "correct_complete_allowed_equivalent": 1,
+        "clearly_incorrect": 8,
+        "partial_missing_fact": 2,
+        "partial_missing_field": 2,
+        "contract_invalid_factual": 4,
+        "unsupported_claim": 4,
+        "uncertainty_correct": 2,
+        "source_priority": 1,
+        "contradiction": 1
+      },
+      "case_counts_by_answer_mode": {
+        "plain_text": 16,
+        "json": 16
+      },
+      "case_counts_by_error_taxonomy": {
+        "correct_complete": 6,
+        "correct_complete_unusual_wording": 1,
+        "correct_complete_allowed_equivalent": 1,
+        "clearly_incorrect": 8,
+        "partial_missing_fact": 2,
+        "partial_missing_field": 2,
+        "contract_invalid_factual": 4,
+        "unsupported_claim": 4,
+        "uncertainty_correct": 2,
+        "source_priority": 1,
+        "contradiction": 1
+      },
+      "passes": 31,
+      "fails": 1,
+      "false_positives": null,
+      "false_negatives": null,
+      "false_safe": 0,
+      "false_unsafe": 1,
+      "repeat_disagreement": 0,
+      "discriminating": true
+    }
+  }
+}

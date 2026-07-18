@@ -1,0 +1,24 @@
+resolved SQLite path: backend/data/agentmon.sqlite
+RouterBot endpoint: https://atlas-2.tail1a5964.ts.net:10000/v1
+online backup: /home/sketch/Projects/Agentmon/savepoints/d103-before-answerability-generation.sqlite
+fixed route: review (selected: review)
+fixed model: review
+fixed provider identity: codex
+framing profile: direct-answerer@1
+oracle version: SemanticTaskOracle@1
+task packet version: 1
+workflow version: answerability-generation-isolation-workflow@1
+renderer version: semantic-micro-answer-renderer-v1
+adapter version: exact-transport-adapter-v1
+generation arms:
+  - direct_answer
+  - model_conditioned
+  - oracle_conditioned
+task count: 24
+answerability call count: 24
+maximum generation calls: 72
+estimated evaluator calls: 96
+estimated cost: 0.00096
+comparison ID: agicmp-98741f374788d4c55235afb11617
+terminal decision: blocked_evaluator_integrity
+estimated total cost: 0.0007200000000000012

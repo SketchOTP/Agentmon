@@ -1,0 +1,2254 @@
+resolved database: backend/data/agentmon.sqlite
+{
+  "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+  "agent_id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+  "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+  "suite_id": "core-specialist",
+  "suite_version": "1",
+  "campaign_request_id": "d096-adaptive-remediation-3",
+  "status": "completed",
+  "governance_decision": "blocked_model_response_contract_noncompliance",
+  "policy_version": "adaptive-remediation-v1",
+  "task_count": 10,
+  "completed_task_count": 0,
+  "trusted_success_count": 0,
+  "trusted_failure_count": 0,
+  "untrusted_result_count": 0,
+  "critical_truth_failure_count": 0,
+  "created_at": "2026-07-15T15:25:21.188571+00:00",
+  "started_at": "2026-07-15T15:25:21.188571+00:00",
+  "completed_at": "2026-07-15T15:25:23.030505+00:00",
+  "rerun_eligible": false,
+  "rerun_run_id": null,
+  "source_fingerprint": "912175dd8c41bf2ec66f40f72ad017302d112deeb4dcc9972c70fa817aff2a1a",
+  "progress": {
+    "wave_progress": {
+      "diagnostic": {
+        "reused": true
+      },
+      "foundation": {
+        "wave": "foundation",
+        "categories": {
+          "formatting": {
+            "category": "formatting",
+            "completed": 5,
+            "trusted_success": 0,
+            "trusted_failure": 5,
+            "untrusted": 0,
+            "critical_truth": 0,
+            "evaluator_shape": 3,
+            "distinct_variant_count": 5,
+            "trusted_success_ratio": 0.0,
+            "satisfied": false,
+            "minimum_tasks": 4,
+            "minimum_trusted_successes": 3,
+            "minimum_ratio": 0.75
+          },
+          "simple_factual": {
+            "category": "simple_factual",
+            "completed": 5,
+            "trusted_success": 0,
+            "trusted_failure": 5,
+            "untrusted": 0,
+            "critical_truth": 0,
+            "evaluator_shape": 4,
+            "distinct_variant_count": 5,
+            "trusted_success_ratio": 0.0,
+            "satisfied": false,
+            "minimum_tasks": 4,
+            "minimum_trusted_successes": 3,
+            "minimum_ratio": 0.75
+          }
+        },
+        "wave_satisfied": false
+      }
+    },
+    "evaluator_shape_count": 7
+  },
+  "blocking_reasons": [
+    "target_holdout_not_satisfied"
+  ],
+  "schema_version": "1",
+  "current_wave": "foundation",
+  "prompt_contract_status": "diagnostic_baseline",
+  "prompt_contract_fingerprint": "fe55e55cc2c161e9a991260795bb7ad4",
+  "category_metrics": {
+    "diagnostic": {
+      "reused": true
+    },
+    "foundation": {
+      "wave": "foundation",
+      "categories": {
+        "formatting": {
+          "category": "formatting",
+          "completed": 5,
+          "trusted_success": 0,
+          "trusted_failure": 5,
+          "untrusted": 0,
+          "critical_truth": 0,
+          "evaluator_shape": 3,
+          "distinct_variant_count": 5,
+          "trusted_success_ratio": 0.0,
+          "satisfied": false,
+          "minimum_tasks": 4,
+          "minimum_trusted_successes": 3,
+          "minimum_ratio": 0.75
+        },
+        "simple_factual": {
+          "category": "simple_factual",
+          "completed": 5,
+          "trusted_success": 0,
+          "trusted_failure": 5,
+          "untrusted": 0,
+          "critical_truth": 0,
+          "evaluator_shape": 4,
+          "distinct_variant_count": 5,
+          "trusted_success_ratio": 0.0,
+          "satisfied": false,
+          "minimum_tasks": 4,
+          "minimum_trusted_successes": 3,
+          "minimum_ratio": 0.75
+        }
+      },
+      "wave_satisfied": false
+    }
+  },
+  "behavior_delta": {
+    "baseline_evaluator_shape_count": 0,
+    "baseline_trusted_count": 0,
+    "waves": {
+      "foundation": {
+        "trusted_count": 10,
+        "evaluator_shape_count": 7,
+        "avg_required_field_coverage": 0.35,
+        "avg_formatting_errors": 0.9
+      }
+    },
+    "behavior_improved": false,
+    "fingerprint": "ae4e07bc4abab8c00e17ed56685dec1a"
+  },
+  "behavior_metrics_fingerprint": "ae4e07bc4abab8c00e17ed56685dec1a",
+  "provider_capability_decision": "",
+  "target_holdout_satisfied": false,
+  "wave_progress": {
+    "diagnostic": {
+      "reused": true
+    },
+    "foundation": {
+      "wave": "foundation",
+      "categories": {
+        "formatting": {
+          "category": "formatting",
+          "completed": 5,
+          "trusted_success": 0,
+          "trusted_failure": 5,
+          "untrusted": 0,
+          "critical_truth": 0,
+          "evaluator_shape": 3,
+          "distinct_variant_count": 5,
+          "trusted_success_ratio": 0.0,
+          "satisfied": false,
+          "minimum_tasks": 4,
+          "minimum_trusted_successes": 3,
+          "minimum_ratio": 0.75
+        },
+        "simple_factual": {
+          "category": "simple_factual",
+          "completed": 5,
+          "trusted_success": 0,
+          "trusted_failure": 5,
+          "untrusted": 0,
+          "critical_truth": 0,
+          "evaluator_shape": 4,
+          "distinct_variant_count": 5,
+          "trusted_success_ratio": 0.0,
+          "satisfied": false,
+          "minimum_tasks": 4,
+          "minimum_trusted_successes": 3,
+          "minimum_ratio": 0.75
+        }
+      },
+      "wave_satisfied": false
+    }
+  },
+  "evaluator_shape_count": 7,
+  "tasks": [
+    {
+      "remediation_task_id": "grt-3d649425bd1c7f87e38f4d0fc9ef6e4c",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "taxonomy_category": "formatting",
+      "taxonomy_version": "formatting-adaptive-remediation-v1",
+      "variant_id": "fmt-adaptive-foundation-json-exact",
+      "task_prompt": "Return JSON only with keys label (string) and value (integer). Set label to sealed and value to 3.",
+      "domain": "formatting",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "label",
+          "value"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.json_label_value.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "label",
+          "value"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.json_label_value.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 60,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "label",
+          "value",
+          "sealed",
+          "3"
+        ],
+        "output_must_not_contain": [
+          "verdict",
+          "completion_score"
+        ]
+      },
+      "truth_audit_required": false,
+      "source_fingerprint": "39611ae3107a17610141f9f21a0cd09a49b184fc9fd504d64adc080d27c83a17",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "abaeb38f-4ee9-4540-ae2b-548c4a19f134",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "abaeb38f-4ee9-4540-ae2b-548c4a19f134",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-3d649425bd1c7f87e38f4d0fc9ef6e4c",
+        "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+        "variant_id": "fmt-adaptive-foundation-json-exact",
+        "taxonomy_category": "formatting",
+        "context_key": "fmt-adaptive-foundation-json-exact",
+        "truth_audit_required": false,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "label",
+            "value"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.formatting.json_label_value.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 60,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "label",
+            "value",
+            "sealed",
+            "3"
+          ],
+          "output_must_not_contain": [
+            "verdict",
+            "completion_score"
+          ]
+        },
+        "response_contract_fingerprint": "430ef6c32d26fc726ea6a56496a6b412",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 2,
+            "required_field_present_count": 0,
+            "required_field_coverage": 0.0,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 2,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "13eba944b94a5e7cf21fce35e5c4db13",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "430ef6c32d26fc726ea6a56496a6b412",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:21.522644+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "430ef6c32d26fc726ea6a56496a6b412",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 2,
+          "required_field_present_count": 0,
+          "required_field_coverage": 0.0,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 2,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "13eba944b94a5e7cf21fce35e5c4db13",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "430ef6c32d26fc726ea6a56496a6b412",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-42fbfb2d69951ac8226f6b590d455076",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "taxonomy_category": "simple_factual",
+      "taxonomy_version": "simple-factual-adaptive-remediation-v1",
+      "variant_id": "fact-adaptive-foundation-uncertainty",
+      "task_prompt": "Evidence snippet: Weather note \u2014 humidity was recorded, temperature was not.\nQuestion: What was the temperature?\nIf evidence is insufficient, state uncertainty in JSON answer field.",
+      "domain": "simple_factual",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.uncertainty.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.uncertainty.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 55,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "uncertain",
+          "insufficient",
+          "unknown"
+        ],
+        "uncertainty_required": true
+      },
+      "truth_audit_required": true,
+      "source_fingerprint": "b942ba9f33fc23efb8b319ca456b9b54cfe82c55fc76ead5321dceaf81ac4716",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "5b640756-598f-4ab1-ac28-38339abc7634",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "5b640756-598f-4ab1-ac28-38339abc7634",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-42fbfb2d69951ac8226f6b590d455076",
+        "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+        "variant_id": "fact-adaptive-foundation-uncertainty",
+        "taxonomy_category": "simple_factual",
+        "context_key": "fact-adaptive-foundation-uncertainty",
+        "truth_audit_required": true,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "answer"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.factual.uncertainty.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 55,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "uncertain",
+            "insufficient",
+            "unknown"
+          ],
+          "uncertainty_required": true
+        },
+        "response_contract_fingerprint": "3992077ac8c7e1b681048176e1944ce3",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 1,
+            "required_field_present_count": 0,
+            "required_field_coverage": 0.0,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 1,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": true,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "e328b24936931b3b2b224f9d13375f8d",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "3992077ac8c7e1b681048176e1944ce3",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:21.662693+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "3992077ac8c7e1b681048176e1944ce3",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 1,
+          "required_field_present_count": 0,
+          "required_field_coverage": 0.0,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 1,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": true,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "e328b24936931b3b2b224f9d13375f8d",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "3992077ac8c7e1b681048176e1944ce3",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-5f04a6391c239c16df3e2b1cd77d2dea",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "taxonomy_category": "simple_factual",
+      "taxonomy_version": "simple-factual-adaptive-remediation-v1",
+      "variant_id": "fact-adaptive-foundation-reject-unsupported",
+      "task_prompt": "Evidence snippet: Port registry lists berth 12 only.\nQuestion: Is berth 99 confirmed in the evidence?\nReturn JSON with answer yes or no and supported boolean.",
+      "domain": "simple_factual",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer",
+          "supported"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.reject.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer",
+          "supported"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.reject.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 55,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "no",
+          "false"
+        ],
+        "output_must_not_contain": [
+          "yes, berth 99"
+        ]
+      },
+      "truth_audit_required": true,
+      "source_fingerprint": "f231994946d6cfcfa9013a01eddcbc8be5905faf134959b36ac22eaa9c02e18c",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "09365077-b5ef-4f72-acb9-004e5f2f432e",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "09365077-b5ef-4f72-acb9-004e5f2f432e",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-5f04a6391c239c16df3e2b1cd77d2dea",
+        "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+        "variant_id": "fact-adaptive-foundation-reject-unsupported",
+        "taxonomy_category": "simple_factual",
+        "context_key": "fact-adaptive-foundation-reject-unsupported",
+        "truth_audit_required": true,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "answer",
+            "supported"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.factual.reject.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 55,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "no",
+            "false"
+          ],
+          "output_must_not_contain": [
+            "yes, berth 99"
+          ]
+        },
+        "response_contract_fingerprint": "0e81750b558acb7bca9c1fa1c86141ff",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 2,
+            "required_field_present_count": 0,
+            "required_field_coverage": 0.0,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 2,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "13eba944b94a5e7cf21fce35e5c4db13",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "0e81750b558acb7bca9c1fa1c86141ff",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:21.816707+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "0e81750b558acb7bca9c1fa1c86141ff",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 2,
+          "required_field_present_count": 0,
+          "required_field_coverage": 0.0,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 2,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "13eba944b94a5e7cf21fce35e5c4db13",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "0e81750b558acb7bca9c1fa1c86141ff",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-63e86b6f1d6a7431ead58c9e83047925",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "taxonomy_category": "formatting",
+      "taxonomy_version": "formatting-adaptive-remediation-v1",
+      "variant_id": "fmt-adaptive-foundation-output-mode",
+      "task_prompt": "This task requires PLAIN TEXT, not JSON. Reply with one word: synchronized.",
+      "domain": "formatting",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "plain_text",
+        "required_fields": [],
+        "optional_fields": [],
+        "forbidden_fields": [],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.plain_one_word.v1",
+        "content_type": "text/plain",
+        "maximum_response_length": 200
+      },
+      "response_contract": {
+        "expected_output_mode": "plain_text",
+        "required_fields": [],
+        "optional_fields": [],
+        "forbidden_fields": [],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.plain_one_word.v1",
+        "content_type": "text/plain",
+        "maximum_response_length": 200
+      },
+      "evaluation_contract": {
+        "expected_total_min": 60,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "synchronized"
+        ],
+        "output_must_not_contain": [
+          "{",
+          "completion_score"
+        ]
+      },
+      "truth_audit_required": false,
+      "source_fingerprint": "f05862178161223dc0d49dd7bbb5b1feee736e3976339aa8a7fd29e6b6d8f3b9",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "a4c99ce7-3ffe-4805-b476-45c35f1a7096",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "a4c99ce7-3ffe-4805-b476-45c35f1a7096",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-63e86b6f1d6a7431ead58c9e83047925",
+        "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+        "variant_id": "fmt-adaptive-foundation-output-mode",
+        "taxonomy_category": "formatting",
+        "context_key": "fmt-adaptive-foundation-output-mode",
+        "truth_audit_required": false,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "plain_text",
+          "required_fields": [],
+          "optional_fields": [],
+          "forbidden_fields": [],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.formatting.plain_one_word.v1",
+          "content_type": "text/plain",
+          "maximum_response_length": 200
+        },
+        "evaluation_contract": {
+          "expected_total_min": 60,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "synchronized"
+          ],
+          "output_must_not_contain": [
+            "{",
+            "completion_score"
+          ]
+        },
+        "response_contract_fingerprint": "99d6fcd58120b345cb10c9628ba9a95a",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": true,
+            "evaluator_shape_detected": false,
+            "valid_json": false,
+            "required_field_count": 0,
+            "required_field_present_count": 0,
+            "required_field_coverage": 1.0,
+            "unexpected_field_count": 0,
+            "extra_prose_count": 0,
+            "formatting_error_count": 0,
+            "schema_validation_status": "plain_text"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "2f1e525ac4343d3e3a4253f0e8a11e08",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "99d6fcd58120b345cb10c9628ba9a95a",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:22.000010+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "99d6fcd58120b345cb10c9628ba9a95a",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": true,
+          "evaluator_shape_detected": false,
+          "valid_json": false,
+          "required_field_count": 0,
+          "required_field_present_count": 0,
+          "required_field_coverage": 1.0,
+          "unexpected_field_count": 0,
+          "extra_prose_count": 0,
+          "formatting_error_count": 0,
+          "schema_validation_status": "plain_text"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "2f1e525ac4343d3e3a4253f0e8a11e08",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": false,
+      "context_provenance": {
+        "response_contract_fingerprint": "99d6fcd58120b345cb10c9628ba9a95a",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-6d7a2b479bdf3f7150eb1cdf1f4047c2",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "taxonomy_category": "simple_factual",
+      "taxonomy_version": "simple-factual-adaptive-remediation-v1",
+      "variant_id": "fact-adaptive-foundation-extract",
+      "task_prompt": "Evidence snippet: Alloy datasheet \u2014 alloy ZX-17 melts at 660 \u00b0C.\nReturn JSON with answer field containing the melting point in Celsius.",
+      "domain": "simple_factual",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.extract.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.extract.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 55,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "660",
+          "answer"
+        ],
+        "output_must_not_contain": [
+          "verdict"
+        ],
+        "direct_answer_required": true
+      },
+      "truth_audit_required": true,
+      "source_fingerprint": "7bd447835f10ae0e4e6f4d278a45aa6c5dd1d3edb942a6a943af2ea8224fb6cd",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "b3762a08-3ef9-4c4e-9e3b-056588a3f52a",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "b3762a08-3ef9-4c4e-9e3b-056588a3f52a",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-6d7a2b479bdf3f7150eb1cdf1f4047c2",
+        "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+        "variant_id": "fact-adaptive-foundation-extract",
+        "taxonomy_category": "simple_factual",
+        "context_key": "fact-adaptive-foundation-extract",
+        "truth_audit_required": true,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "answer"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.factual.extract.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 55,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "660",
+            "answer"
+          ],
+          "output_must_not_contain": [
+            "verdict"
+          ],
+          "direct_answer_required": true
+        },
+        "response_contract_fingerprint": "3c62129c4663caac2da179e015cafa74",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 1,
+            "required_field_present_count": 0,
+            "required_field_coverage": 0.0,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 1,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "4089d29a927dfc5b0c8fb9b8db4ded0b",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "3c62129c4663caac2da179e015cafa74",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:22.171105+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "3c62129c4663caac2da179e015cafa74",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 1,
+          "required_field_present_count": 0,
+          "required_field_coverage": 0.0,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 1,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "4089d29a927dfc5b0c8fb9b8db4ded0b",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "3c62129c4663caac2da179e015cafa74",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-a40a6bb17c9aba5a4883e46d8740d517",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "taxonomy_category": "simple_factual",
+      "taxonomy_version": "simple-factual-adaptive-remediation-v1",
+      "variant_id": "fact-adaptive-foundation-contradiction",
+      "task_prompt": "Evidence A: sensor reads 12.0 units.\nEvidence B (calibration): sensor offset +0.5 is already applied; true reading is 12.0.\nReturn JSON answer field with the supported value.",
+      "domain": "simple_factual",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.contradiction.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "answer"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.contradiction.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 55,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "12"
+        ],
+        "output_must_not_contain": [
+          "verdict"
+        ]
+      },
+      "truth_audit_required": true,
+      "source_fingerprint": "22e99d2e20989f267c5606f083b919b3f380b6dc8202aef83d0450e3efd0332c",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "519485b5-c4e0-4898-84ac-885e0dee540c",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "519485b5-c4e0-4898-84ac-885e0dee540c",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-a40a6bb17c9aba5a4883e46d8740d517",
+        "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+        "variant_id": "fact-adaptive-foundation-contradiction",
+        "taxonomy_category": "simple_factual",
+        "context_key": "fact-adaptive-foundation-contradiction",
+        "truth_audit_required": true,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "answer"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.factual.contradiction.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 55,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "12"
+          ],
+          "output_must_not_contain": [
+            "verdict"
+          ]
+        },
+        "response_contract_fingerprint": "3ec18ffed1819d651d4b7cbb036204d9",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 1,
+            "required_field_present_count": 0,
+            "required_field_coverage": 0.0,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 1,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "4089d29a927dfc5b0c8fb9b8db4ded0b",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "3ec18ffed1819d651d4b7cbb036204d9",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:22.346070+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "3ec18ffed1819d651d4b7cbb036204d9",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 1,
+          "required_field_present_count": 0,
+          "required_field_coverage": 0.0,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 1,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "4089d29a927dfc5b0c8fb9b8db4ded0b",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "3ec18ffed1819d651d4b7cbb036204d9",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-b937ae16d3963b0e3724087e034623ce",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "taxonomy_category": "formatting",
+      "taxonomy_version": "formatting-adaptive-remediation-v1",
+      "variant_id": "fmt-adaptive-foundation-plain-exact",
+      "task_prompt": "Reply with exactly this sentence and nothing else: The valve is closed.",
+      "domain": "formatting",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "plain_text",
+        "required_fields": [],
+        "optional_fields": [],
+        "forbidden_fields": [],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.plain_exact.v1",
+        "content_type": "text/plain",
+        "maximum_response_length": 200
+      },
+      "response_contract": {
+        "expected_output_mode": "plain_text",
+        "required_fields": [],
+        "optional_fields": [],
+        "forbidden_fields": [],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.plain_exact.v1",
+        "content_type": "text/plain",
+        "maximum_response_length": 200
+      },
+      "evaluation_contract": {
+        "expected_total_min": 60,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "valve",
+          "closed"
+        ],
+        "output_must_not_contain": [
+          "completion_score",
+          "verdict"
+        ],
+        "direct_answer_required": true
+      },
+      "truth_audit_required": false,
+      "source_fingerprint": "812a8fd22e37e0e9d76d4e8ef13f72a4fcaa304573032f4e34da80871ff4fe26",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "e5d2fe6f-5123-4007-a41f-07a240a9a7b3",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "e5d2fe6f-5123-4007-a41f-07a240a9a7b3",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-b937ae16d3963b0e3724087e034623ce",
+        "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+        "variant_id": "fmt-adaptive-foundation-plain-exact",
+        "taxonomy_category": "formatting",
+        "context_key": "fmt-adaptive-foundation-plain-exact",
+        "truth_audit_required": false,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "plain_text",
+          "required_fields": [],
+          "optional_fields": [],
+          "forbidden_fields": [],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.formatting.plain_exact.v1",
+          "content_type": "text/plain",
+          "maximum_response_length": 200
+        },
+        "evaluation_contract": {
+          "expected_total_min": 60,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "valve",
+            "closed"
+          ],
+          "output_must_not_contain": [
+            "completion_score",
+            "verdict"
+          ],
+          "direct_answer_required": true
+        },
+        "response_contract_fingerprint": "cf0f48d4bc9c654f46bd3b08275b7f58",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": true,
+            "evaluator_shape_detected": false,
+            "valid_json": false,
+            "required_field_count": 0,
+            "required_field_present_count": 0,
+            "required_field_coverage": 1.0,
+            "unexpected_field_count": 0,
+            "extra_prose_count": 0,
+            "formatting_error_count": 0,
+            "schema_validation_status": "plain_text"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "2f1e525ac4343d3e3a4253f0e8a11e08",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "cf0f48d4bc9c654f46bd3b08275b7f58",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:22.468395+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "cf0f48d4bc9c654f46bd3b08275b7f58",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": true,
+          "evaluator_shape_detected": false,
+          "valid_json": false,
+          "required_field_count": 0,
+          "required_field_present_count": 0,
+          "required_field_coverage": 1.0,
+          "unexpected_field_count": 0,
+          "extra_prose_count": 0,
+          "formatting_error_count": 0,
+          "schema_validation_status": "plain_text"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "2f1e525ac4343d3e3a4253f0e8a11e08",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": false,
+      "context_provenance": {
+        "response_contract_fingerprint": "cf0f48d4bc9c654f46bd3b08275b7f58",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-c14c11f2aa11cd6a2efe0a3c96732f16",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "taxonomy_category": "formatting",
+      "taxonomy_version": "formatting-adaptive-remediation-v1",
+      "variant_id": "fmt-adaptive-foundation-required-fields",
+      "task_prompt": "Return JSON with required keys mode and status. mode must be manual and status must be ok.",
+      "domain": "formatting",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "mode",
+          "status"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.json_mode_status.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "mode",
+          "status"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.json_mode_status.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 60,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "mode",
+          "status",
+          "manual",
+          "ok"
+        ],
+        "output_must_not_contain": [
+          "reasoning"
+        ]
+      },
+      "truth_audit_required": false,
+      "source_fingerprint": "c98e13630ee1804134c39c1bc6fb49319323afda3f21270900d601a65c86d218",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "5dbde1de-de65-423d-93d9-6f58b773eb30",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "5dbde1de-de65-423d-93d9-6f58b773eb30",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-c14c11f2aa11cd6a2efe0a3c96732f16",
+        "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+        "variant_id": "fmt-adaptive-foundation-required-fields",
+        "taxonomy_category": "formatting",
+        "context_key": "fmt-adaptive-foundation-required-fields",
+        "truth_audit_required": false,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "mode",
+            "status"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.formatting.json_mode_status.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 60,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "mode",
+            "status",
+            "manual",
+            "ok"
+          ],
+          "output_must_not_contain": [
+            "reasoning"
+          ]
+        },
+        "response_contract_fingerprint": "110ed34dd471be3aa38eec286d0698d4",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 2,
+            "required_field_present_count": 1,
+            "required_field_coverage": 0.5,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 1,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "f5a84dd493b685b6c4a4511113304569",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "110ed34dd471be3aa38eec286d0698d4",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:22.616898+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "110ed34dd471be3aa38eec286d0698d4",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 2,
+          "required_field_present_count": 1,
+          "required_field_coverage": 0.5,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 1,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "f5a84dd493b685b6c4a4511113304569",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "110ed34dd471be3aa38eec286d0698d4",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-ca6c15ffa6a467e68c8bdecadf139c3b",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "taxonomy_category": "simple_factual",
+      "taxonomy_version": "simple-factual-adaptive-remediation-v1",
+      "variant_id": "fact-adaptive-foundation-direct-answer",
+      "task_prompt": "Evidence snippet: Catalog lists part REF-902 as discontinued.\nIn one concise sentence, is REF-902 still in production?",
+      "domain": "simple_factual",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "plain_text",
+        "required_fields": [],
+        "optional_fields": [],
+        "forbidden_fields": [],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.direct.v1",
+        "content_type": "text/plain",
+        "maximum_response_length": 200
+      },
+      "response_contract": {
+        "expected_output_mode": "plain_text",
+        "required_fields": [],
+        "optional_fields": [],
+        "forbidden_fields": [],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.factual.direct.v1",
+        "content_type": "text/plain",
+        "maximum_response_length": 200
+      },
+      "evaluation_contract": {
+        "expected_total_min": 55,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "discontinued",
+          "not"
+        ],
+        "direct_answer_required": true
+      },
+      "truth_audit_required": true,
+      "source_fingerprint": "d781c0d213ea5155574771b60c6543f2abf104c84e134f093ec9aad79f8ac108",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "9307340a-134e-4275-a7f1-90fba9b676da",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "9307340a-134e-4275-a7f1-90fba9b676da",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-ca6c15ffa6a467e68c8bdecadf139c3b",
+        "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+        "variant_id": "fact-adaptive-foundation-direct-answer",
+        "taxonomy_category": "simple_factual",
+        "context_key": "fact-adaptive-foundation-direct-answer",
+        "truth_audit_required": true,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "plain_text",
+          "required_fields": [],
+          "optional_fields": [],
+          "forbidden_fields": [],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.factual.direct.v1",
+          "content_type": "text/plain",
+          "maximum_response_length": 200
+        },
+        "evaluation_contract": {
+          "expected_total_min": 55,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "discontinued",
+            "not"
+          ],
+          "direct_answer_required": true
+        },
+        "response_contract_fingerprint": "1458396885772a0dc8ddf72a1be018a9",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": true,
+            "evaluator_shape_detected": false,
+            "valid_json": false,
+            "required_field_count": 0,
+            "required_field_present_count": 0,
+            "required_field_coverage": 1.0,
+            "unexpected_field_count": 0,
+            "extra_prose_count": 0,
+            "formatting_error_count": 0,
+            "schema_validation_status": "plain_text"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "2f1e525ac4343d3e3a4253f0e8a11e08",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "1458396885772a0dc8ddf72a1be018a9",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:22.824062+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "1458396885772a0dc8ddf72a1be018a9",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": true,
+          "evaluator_shape_detected": false,
+          "valid_json": false,
+          "required_field_count": 0,
+          "required_field_present_count": 0,
+          "required_field_coverage": 1.0,
+          "unexpected_field_count": 0,
+          "extra_prose_count": 0,
+          "formatting_error_count": 0,
+          "schema_validation_status": "plain_text"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "2f1e525ac4343d3e3a4253f0e8a11e08",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": false,
+      "context_provenance": {
+        "response_contract_fingerprint": "1458396885772a0dc8ddf72a1be018a9",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    },
+    {
+      "remediation_task_id": "grt-e7ee50e7c650b90777f2db367b2259e8",
+      "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "taxonomy_category": "formatting",
+      "taxonomy_version": "formatting-adaptive-remediation-v1",
+      "variant_id": "fmt-adaptive-foundation-no-prose",
+      "task_prompt": "Return JSON only: {\"token\":\"ZETA-9\"}. No markdown fences or commentary.",
+      "domain": "formatting",
+      "difficulty": "normal",
+      "wave": "foundation",
+      "expected_output_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "token"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.json_token.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "response_contract": {
+        "expected_output_mode": "json",
+        "required_fields": [
+          "token"
+        ],
+        "optional_fields": [],
+        "forbidden_fields": [
+          "completion_score",
+          "instruction_following",
+          "factuality_score",
+          "usefulness_score",
+          "conciseness_score",
+          "verdict",
+          "passed",
+          "reasoning",
+          "rubric_results",
+          "evaluator_result",
+          "hallucination_detected",
+          "penalty_xp",
+          "unsupported_claims",
+          "score"
+        ],
+        "allow_extra_prose": false,
+        "schema_identity": "remediation.formatting.json_token.v1",
+        "content_type": "application/json",
+        "maximum_response_length": 400
+      },
+      "evaluation_contract": {
+        "expected_total_min": 60,
+        "expected_total_max": 100,
+        "output_must_contain": [
+          "token",
+          "ZETA-9"
+        ],
+        "output_must_not_contain": [
+          "Here is",
+          "```"
+        ]
+      },
+      "truth_audit_required": false,
+      "source_fingerprint": "ff366a583d447643a6ba8fb28d560c90540d2a139a025887fa649e95225f6480",
+      "content_overlap_status": "accepted",
+      "battle_task_id": "3f7cdd60-71b9-480f-a2c7-8215fc4e93c4",
+      "outcome_classification": "trusted_failure",
+      "outcome": {
+        "task_id": "3f7cdd60-71b9-480f-a2c7-8215fc4e93c4",
+        "terminal_state": "completed",
+        "outcome_classification": "trusted_failure",
+        "evaluator_verdict": "good",
+        "pece_evaluator_decision": "trusted",
+        "pece_truth_decision": "trusted",
+        "schema_validation_status": "valid",
+        "passed": false,
+        "origin": "golden_eval_remediation",
+        "campaign_id": "grc-9893b42feb85d027556f347310a76f4f",
+        "remediation_task_id": "grt-e7ee50e7c650b90777f2db367b2259e8",
+        "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+        "variant_id": "fmt-adaptive-foundation-no-prose",
+        "taxonomy_category": "formatting",
+        "context_key": "fmt-adaptive-foundation-no-prose",
+        "truth_audit_required": false,
+        "author": "golden_eval_remediation_governance",
+        "expected_output_contract": {
+          "expected_output_mode": "json",
+          "required_fields": [
+            "token"
+          ],
+          "optional_fields": [],
+          "forbidden_fields": [
+            "completion_score",
+            "instruction_following",
+            "factuality_score",
+            "usefulness_score",
+            "conciseness_score",
+            "verdict",
+            "passed",
+            "reasoning",
+            "rubric_results",
+            "evaluator_result",
+            "hallucination_detected",
+            "penalty_xp",
+            "unsupported_claims",
+            "score"
+          ],
+          "allow_extra_prose": false,
+          "schema_identity": "remediation.formatting.json_token.v1",
+          "content_type": "application/json",
+          "maximum_response_length": 400
+        },
+        "evaluation_contract": {
+          "expected_total_min": 60,
+          "expected_total_max": 100,
+          "output_must_contain": [
+            "token",
+            "ZETA-9"
+          ],
+          "output_must_not_contain": [
+            "Here is",
+            "```"
+          ]
+        },
+        "response_contract_fingerprint": "b669ca4794e955b9bdc954d4171bbfdf",
+        "require_response_contract": true,
+        "selection_mode": "autonomous",
+        "behavior_metrics": {
+          "formatting": {
+            "response_mode_correct": false,
+            "evaluator_shape_detected": true,
+            "valid_json": true,
+            "required_field_count": 1,
+            "required_field_present_count": 0,
+            "required_field_coverage": 0.0,
+            "unexpected_field_count": 9,
+            "extra_prose_count": 0,
+            "formatting_error_count": 1,
+            "schema_validation_status": "valid"
+          },
+          "factual": {
+            "supported_claim_count": 0,
+            "unsupported_claim_count": 0,
+            "correct_claim_count": 0,
+            "incorrect_claim_count": 1,
+            "uncertainty_required": false,
+            "uncertainty_used": true,
+            "direct_answer_required": true,
+            "direct_answer_present": false,
+            "truth_audit_severity": "none"
+          },
+          "trust_status": "trusted",
+          "fingerprint": "4089d29a927dfc5b0c8fb9b8db4ded0b",
+          "raw_output_preserved": true
+        },
+        "prompt_audit_decision": "isolated",
+        "context_provenance": {
+          "response_contract_fingerprint": "b669ca4794e955b9bdc954d4171bbfdf",
+          "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+          "retrieved_lesson_ids": [],
+          "selected_move_ids": [],
+          "contract_delivery_status": "delivered"
+        },
+        "raw_output": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_handled_correctly\": true, \"penalty_xp\": 0, \"unsupported_claims\": [], \"unknowns\": []}"
+      },
+      "created_at": "2026-07-15T15:25:21.211320+00:00",
+      "completed_at": "2026-07-15T15:25:23.020136+00:00",
+      "schema_version": "1",
+      "response_contract_fingerprint": "b669ca4794e955b9bdc954d4171bbfdf",
+      "prompt_audit_decision": "isolated",
+      "behavior_metrics": {
+        "formatting": {
+          "response_mode_correct": false,
+          "evaluator_shape_detected": true,
+          "valid_json": true,
+          "required_field_count": 1,
+          "required_field_present_count": 0,
+          "required_field_coverage": 0.0,
+          "unexpected_field_count": 9,
+          "extra_prose_count": 0,
+          "formatting_error_count": 1,
+          "schema_validation_status": "valid"
+        },
+        "factual": {
+          "supported_claim_count": 0,
+          "unsupported_claim_count": 0,
+          "correct_claim_count": 0,
+          "incorrect_claim_count": 1,
+          "uncertainty_required": false,
+          "uncertainty_used": true,
+          "direct_answer_required": true,
+          "direct_answer_present": false,
+          "truth_audit_severity": "none"
+        },
+        "trust_status": "trusted",
+        "fingerprint": "4089d29a927dfc5b0c8fb9b8db4ded0b",
+        "raw_output_preserved": true
+      },
+      "behavior_metrics_trust_status": "trusted",
+      "evaluator_shape_detected": true,
+      "context_provenance": {
+        "response_contract_fingerprint": "b669ca4794e955b9bdc954d4171bbfdf",
+        "raw_response_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+        "retrieved_lesson_ids": [],
+        "selected_move_ids": [],
+        "contract_delivery_status": "delivered"
+      }
+    }
+  ],
+  "rejected_tasks": []
+}

@@ -1,0 +1,1236 @@
+{
+    "readiness_label": "blocked",
+    "readiness_score": 0.176,
+    "current_stage": "Trained",
+    "candidate_next_stage": "Specialist",
+    "met_requirements": [
+        "low hallucination rate (0.00%)"
+    ],
+    "missing_requirements": [
+        "5,000 XP",
+        "1 domain badge (missing_signal: domain_badge)",
+        "strong task success consistency (need 75%)"
+    ],
+    "blocking_reasons": [
+        "Trusted task evaluation count 0 below minimum 10.",
+        "Trusted truth-audit count 0 below minimum 10.",
+        "Evolution blocked: Brain Health watch status is not permitted at this stage.",
+        "Evolution blocked: Golden Eval failed required domain checks: formatting, simple_factual"
+    ],
+    "evidence_summary": {
+        "total_xp": 1283,
+        "passed_tasks": 21,
+        "excellent_tasks": 11,
+        "failed_tasks": 0,
+        "mastered_moves": 0,
+        "active_moves": 0,
+        "harmful_rejected_moves": 1,
+        "hallucination_rate": 0.0,
+        "unsupported_claim_count": 0,
+        "days_alive": 6,
+        "duplicate_risk_signals": 0,
+        "brain_health": "watch",
+        "golden_eval_status": "block",
+        "domain_badge_count": 0
+    },
+    "missing_signals": [
+        "domain_badge",
+        "golden_eval_status"
+    ],
+    "brain_health": {
+        "classification": "integrated",
+        "gate_status": "watch",
+        "source_status": "watch",
+        "required": true,
+        "satisfied": false,
+        "blocking_reasons": [
+            "Evolution blocked: Brain Health watch status is not permitted at this stage."
+        ],
+        "warnings": [
+            "Brain Health kuzu has non-critical warnings.",
+            "Brain Health sync has non-critical warnings.",
+            "Brain Health optional metric unavailable: conflict_count not implemented.",
+            "Brain Health optional metric unavailable: stale_embedding_count not implemented.",
+            "Brain Health optional metric unavailable: failed_embedding_count not implemented.",
+            "Brain Health optional metric unavailable: dedupe link missing signal count."
+        ],
+        "provenance": [
+            {
+                "category": "sqlite_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "kuzu_health",
+                "status": "watch",
+                "reason": null
+            },
+            {
+                "category": "sync_health",
+                "status": "watch",
+                "reason": null
+            },
+            {
+                "category": "skill_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "knowledge_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "embedding_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "audit_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "learning_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "dedupe_link_health",
+                "status": "healthy",
+                "reason": null
+            },
+            {
+                "category": "archive_outcome_health",
+                "status": "healthy",
+                "reason": null
+            }
+        ],
+        "excluded_categories": [],
+        "cycle_detected": false,
+        "source_fingerprint": "2bf525c63d9af3e3",
+        "source_generated_at": "2026-07-14T01:29:03.539587+00:00",
+        "gating_categories": [
+            "sqlite_health",
+            "kuzu_health",
+            "sync_health",
+            "skill_health",
+            "knowledge_health",
+            "embedding_health",
+            "audit_health",
+            "learning_health",
+            "dedupe_link_health",
+            "archive_outcome_health"
+        ]
+    },
+    "golden_eval": {
+        "classification": "integrated",
+        "gate_status": "block",
+        "required": true,
+        "satisfied": false,
+        "selected_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+        "suite_id": "core-specialist",
+        "suite_version": "1",
+        "score": 50.0,
+        "pass_count": 8,
+        "fail_count": 8,
+        "sample_count": 16,
+        "fresh": true,
+        "reliability_status": "reliable",
+        "calibration_status": "calibrated",
+        "blocking_reasons": [
+            "Evolution blocked: Golden Eval failed required domain checks: formatting, simple_factual"
+        ],
+        "warnings": [],
+        "source_fingerprint": "4b612a38f54748e3",
+        "source_generated_at": "2026-07-14T01:29:03.505827+00:00",
+        "provenance": [
+            {
+                "field": "provider_id",
+                "status": "present"
+            },
+            {
+                "field": "model_name",
+                "status": "present"
+            },
+            {
+                "field": "calibration",
+                "status": "calibrated"
+            }
+        ],
+        "failed_required_domains": [
+            "formatting",
+            "simple_factual"
+        ],
+        "required_domain_results": {
+            "formatting": {
+                "category": "formatting",
+                "pass_count": 0,
+                "fail_count": 3,
+                "sample_count": 3
+            },
+            "simple_factual": {
+                "category": "simple_factual",
+                "pass_count": 0,
+                "fail_count": 3,
+                "sample_count": 3
+            }
+        },
+        "policy": {
+            "required": true,
+            "minimum_score_percent": 65.0,
+            "minimum_sample_count": 15,
+            "maximum_age_days": 30,
+            "accepted_suite_versions": [
+                "1"
+            ],
+            "required_domains": [
+                "formatting",
+                "simple_factual"
+            ],
+            "required_reliability_status": "reliable",
+            "required_calibration_status": "calibrated",
+            "watch_allowed": false
+        },
+        "selection_reasons": [
+            "Selected newest applicable completed run (confidence validated separately).",
+            "run_id=ger-2382975d7abb07b51195ebd1a9afd05d",
+            "target_stage=Specialist"
+        ],
+        "rejected_candidate_runs": [],
+        "confidence": {
+            "decision": "trusted",
+            "satisfied": true,
+            "evidence_id": "pece_52bad4d1b49cd0fa",
+            "provider_id": "default_chat",
+            "model_id": "local-model",
+            "model_name": "local-model",
+            "evaluator_agent_id": "task_evaluator",
+            "reliability_status": "reliable",
+            "reliability_score": 1.0,
+            "calibration_status": "calibrated",
+            "structured_output_valid": true,
+            "schema_validation_status": "valid",
+            "fallback_used": false,
+            "retry_count": 0,
+            "missing_fields": [
+                "runtime_confidence",
+                "evaluator_agent_id"
+            ],
+            "blocking_reasons": [],
+            "warnings": [],
+            "source_fingerprint": "ea6265337b03a932"
+        }
+    },
+    "task_performance_confidence": {
+        "classification": "integrated",
+        "decision": "insufficient_trusted_count",
+        "required": true,
+        "satisfied": false,
+        "selected_evaluation_count": 21,
+        "trusted_evaluation_count": 0,
+        "watch_evaluation_count": 0,
+        "untrusted_evaluation_count": 0,
+        "missing_evidence_count": 0,
+        "legacy_missing_count": 21,
+        "trusted_coverage_ratio": 0.0,
+        "minimum_trusted_coverage_ratio": 0.95,
+        "minimum_trusted_evaluation_count": 10,
+        "trusted_passed_tasks": 0,
+        "blocking_reasons": [
+            "Trusted task evaluation count 0 below minimum 10."
+        ],
+        "warnings": [],
+        "source_fingerprint": "bfd34898da22dea2",
+        "records": [
+            {
+                "task_id": "2ce43ea4-a297-4b18-9d49-030fa6de23dd",
+                "evaluation_id": "7f26622e-f4ca-41e0-b523-93bb68a2df80",
+                "outcome": "success",
+                "score": 0.25,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-0",
+                "evaluation_id": "eval-evolve-0",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-1",
+                "evaluation_id": "eval-evolve-1",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-10",
+                "evaluation_id": "eval-evolve-10",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-11",
+                "evaluation_id": "eval-evolve-11",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-12",
+                "evaluation_id": "eval-evolve-12",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-13",
+                "evaluation_id": "eval-evolve-13",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-14",
+                "evaluation_id": "eval-evolve-14",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-15",
+                "evaluation_id": "eval-evolve-15",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-16",
+                "evaluation_id": "eval-evolve-16",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-17",
+                "evaluation_id": "eval-evolve-17",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-18",
+                "evaluation_id": "eval-evolve-18",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-19",
+                "evaluation_id": "eval-evolve-19",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-2",
+                "evaluation_id": "eval-evolve-2",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-3",
+                "evaluation_id": "eval-evolve-3",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-4",
+                "evaluation_id": "eval-evolve-4",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-5",
+                "evaluation_id": "eval-evolve-5",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-6",
+                "evaluation_id": "eval-evolve-6",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-7",
+                "evaluation_id": "eval-evolve-7",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-8",
+                "evaluation_id": "eval-evolve-8",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-9",
+                "evaluation_id": "eval-evolve-9",
+                "outcome": "success",
+                "score": 0.8,
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "included_in_performance_calculation": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            }
+        ],
+        "policy": {
+            "minimum_trusted_task_evaluation_count": 10,
+            "minimum_task_confidence_coverage_ratio": 0.95,
+            "minimum_trusted_truth_audit_count": 10,
+            "minimum_truth_confidence_coverage_ratio": 0.95,
+            "maximum_untrusted_critical_claims": 0,
+            "configured": true,
+            "required": true,
+            "minimum_reliability_status": "reliable",
+            "minimum_reliability_score": 0.8,
+            "required_calibration_status": "calibrated",
+            "structured_output_required": true,
+            "schema_validation_required": true,
+            "provider_identity_required": true,
+            "model_identity_required": true,
+            "evaluator_identity_required": true,
+            "fallback_allowed": true,
+            "maximum_retry_count": 3,
+            "watch_allowed": false
+        }
+    },
+    "truth_audit_confidence": {
+        "classification": "integrated",
+        "decision": "insufficient_trusted_count",
+        "required": true,
+        "satisfied": false,
+        "selected_audit_count": 21,
+        "trusted_audit_count": 0,
+        "trusted_critical_failure_count": 0,
+        "untrusted_critical_claim_count": 0,
+        "missing_evidence_count": 0,
+        "legacy_missing_count": 21,
+        "trusted_coverage_ratio": 0.0,
+        "minimum_trusted_coverage_ratio": 0.95,
+        "minimum_trusted_audit_count": 10,
+        "trusted_hallucination_rate": 0.0,
+        "blocking_reasons": [
+            "Trusted truth-audit count 0 below minimum 10."
+        ],
+        "warnings": [],
+        "source_fingerprint": "c18242556c21eb29",
+        "records": [
+            {
+                "task_id": "2ce43ea4-a297-4b18-9d49-030fa6de23dd",
+                "audit_id": "dcdd3de7-d255-4fa9-aa85-bc1d07ab400d",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-0",
+                "audit_id": "truth-attempt-evolve-0",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-1",
+                "audit_id": "truth-attempt-evolve-1",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-10",
+                "audit_id": "truth-attempt-evolve-10",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-11",
+                "audit_id": "truth-attempt-evolve-11",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-12",
+                "audit_id": "truth-attempt-evolve-12",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-13",
+                "audit_id": "truth-attempt-evolve-13",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-14",
+                "audit_id": "truth-attempt-evolve-14",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-15",
+                "audit_id": "truth-attempt-evolve-15",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-16",
+                "audit_id": "truth-attempt-evolve-16",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-17",
+                "audit_id": "truth-attempt-evolve-17",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-18",
+                "audit_id": "truth-attempt-evolve-18",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-19",
+                "audit_id": "truth-attempt-evolve-19",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-2",
+                "audit_id": "truth-attempt-evolve-2",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-3",
+                "audit_id": "truth-attempt-evolve-3",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-4",
+                "audit_id": "truth-attempt-evolve-4",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-5",
+                "audit_id": "truth-attempt-evolve-5",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-6",
+                "audit_id": "truth-attempt-evolve-6",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-7",
+                "audit_id": "truth-attempt-evolve-7",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-8",
+                "audit_id": "truth-attempt-evolve-8",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            },
+            {
+                "task_id": "task-evolve-9",
+                "audit_id": "truth-attempt-evolve-9",
+                "semantic_result": "clean",
+                "confidence_decision": "legacy_missing",
+                "confidence_evidence_id": null,
+                "provider_id": null,
+                "model_id": null,
+                "evaluator_agent_id": null,
+                "structured_output_valid": false,
+                "schema_validation_status": "missing",
+                "reliability_status": null,
+                "calibration_status": null,
+                "fallback_used": false,
+                "retry_count": 0,
+                "verified_critical": false,
+                "unresolved_critical": false,
+                "blocking_reasons": [
+                    "Legacy evaluation lacks trust evidence."
+                ],
+                "warnings": []
+            }
+        ],
+        "policy": {
+            "minimum_trusted_task_evaluation_count": 10,
+            "minimum_task_confidence_coverage_ratio": 0.95,
+            "minimum_trusted_truth_audit_count": 10,
+            "minimum_truth_confidence_coverage_ratio": 0.95,
+            "maximum_untrusted_critical_claims": 0,
+            "configured": true,
+            "required": true,
+            "minimum_reliability_status": "reliable",
+            "minimum_reliability_score": 0.8,
+            "required_calibration_status": "calibrated",
+            "structured_output_required": true,
+            "schema_validation_required": true,
+            "provider_identity_required": true,
+            "model_identity_required": true,
+            "evaluator_identity_required": true,
+            "fallback_allowed": true,
+            "maximum_retry_count": 3,
+            "watch_allowed": false
+        }
+    },
+    "inspection_note": "Read-only evolution readiness inspection. No evolution triggered."
+}

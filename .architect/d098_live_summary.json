@@ -1,0 +1,14 @@
+{
+  "comparison_id": "cecmp-1e8c5e5d17322304a183a8f44d38",
+  "decision": "all_enforcement_modes_noncompliant",
+  "invariants_ok": true,
+  "checks": {
+    "xp": true,
+    "lessons": true,
+    "skills": true,
+    "unknowns": true,
+    "ge": true,
+    "rbcmp": true,
+    "xp_total": true
+  }
+}
