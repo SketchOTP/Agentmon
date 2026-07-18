@@ -249,6 +249,9 @@ from app.services.hybrid_task_evaluator_service import HybridTaskEvaluatorServic
 from app.services.task_obligation_adjudication_service import TaskObligationAdjudicationService
 from app.services.task_verification_service import TaskVerificationService
 from app.services.task_outcome_shadow_governance_service import TaskOutcomeShadowGovernanceService
+from app.services.verification_governance_readiness_service import (
+    VerificationGovernanceReadinessService,
+)
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -298,6 +301,19 @@ from app.schemas.task_outcome_shadow_governance import (
     cohort_detail_from_row,
     cohort_run_result_from_dict,
     shadow_detail_from_row,
+)
+from app.schemas.verification_governance_readiness import (
+    VerificationGovernanceProfileList,
+    VerificationGovernanceReadinessCohortDetail,
+    VerificationGovernanceReadinessCohortList,
+    VerificationGovernanceReadinessCohortRunRequest,
+    VerificationGovernanceReadinessCohortRunResult,
+    VerificationGovernanceReadinessDetail,
+    VerificationGovernanceReadinessList,
+    cohort_detail_from_row as vgr_cohort_detail_from_row,
+    cohort_run_result_from_dict as vgr_cohort_run_result_from_dict,
+    profile_detail_from_dict,
+    readiness_detail_from_row,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2942,6 +2958,12 @@ def _task_outcome_shadow_governance_service(request: Request) -> TaskOutcomeShad
     return TaskOutcomeShadowGovernanceService(request.app.state.sqlite)
 
 
+def _verification_governance_readiness_service(
+    request: Request,
+) -> VerificationGovernanceReadinessService:
+    return VerificationGovernanceReadinessService(request.app.state.sqlite)
+
+
 @router.get(
     "/task-outcome-shadow-governance",
     response_model=TaskOutcomeShadowGovernanceList,
@@ -3037,6 +3059,102 @@ def run_task_outcome_shadow_cohort(
         version=body.version,
     )
     return cohort_run_result_from_dict(result)
+
+
+@router.get(
+    "/verification-governance-profiles",
+    response_model=VerificationGovernanceProfileList,
+)
+def list_verification_governance_profiles(
+    service: VerificationGovernanceReadinessService = Depends(
+        _verification_governance_readiness_service
+    ),
+) -> VerificationGovernanceProfileList:
+    profiles = service.list_profiles()
+    return VerificationGovernanceProfileList(
+        profiles=[profile_detail_from_dict(p) for p in profiles]
+    )
+
+
+@router.get(
+    "/verification-governance-readiness",
+    response_model=VerificationGovernanceReadinessList,
+)
+def list_verification_governance_readiness(
+    limit: int = 20,
+    service: VerificationGovernanceReadinessService = Depends(
+        _verification_governance_readiness_service
+    ),
+) -> VerificationGovernanceReadinessList:
+    rows = service.list_readiness(limit=limit)
+    return VerificationGovernanceReadinessList(
+        readiness=[readiness_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/verification-governance-readiness/{readiness_id}",
+    response_model=VerificationGovernanceReadinessDetail,
+)
+def get_verification_governance_readiness(
+    readiness_id: str,
+    service: VerificationGovernanceReadinessService = Depends(
+        _verification_governance_readiness_service
+    ),
+) -> VerificationGovernanceReadinessDetail:
+    payload = service.get_readiness(readiness_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="readiness record not found")
+    return readiness_detail_from_row(payload)
+
+
+@router.get(
+    "/verification-governance-readiness-cohorts",
+    response_model=VerificationGovernanceReadinessCohortList,
+)
+def list_verification_governance_readiness_cohorts(
+    limit: int = 20,
+    service: VerificationGovernanceReadinessService = Depends(
+        _verification_governance_readiness_service
+    ),
+) -> VerificationGovernanceReadinessCohortList:
+    rows = service.list_cohorts(limit=limit)
+    return VerificationGovernanceReadinessCohortList(
+        cohorts=[vgr_cohort_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/verification-governance-readiness-cohorts/{cohort_id}",
+    response_model=VerificationGovernanceReadinessCohortDetail,
+)
+def get_verification_governance_readiness_cohort(
+    cohort_id: str,
+    service: VerificationGovernanceReadinessService = Depends(
+        _verification_governance_readiness_service
+    ),
+) -> VerificationGovernanceReadinessCohortDetail:
+    payload = service.get_cohort(cohort_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="readiness cohort not found")
+    return vgr_cohort_detail_from_row(payload)
+
+
+@router.post(
+    "/verification-governance-readiness-cohorts",
+    response_model=VerificationGovernanceReadinessCohortRunResult,
+)
+def run_verification_governance_readiness_cohort(
+    body: VerificationGovernanceReadinessCohortRunRequest,
+    service: VerificationGovernanceReadinessService = Depends(
+        _verification_governance_readiness_service
+    ),
+) -> VerificationGovernanceReadinessCohortRunResult:
+    result = service.freeze_and_run_readiness(
+        request_id=body.request_id,
+        version=body.version,
+    )
+    return vgr_cohort_run_result_from_dict(result)
 
 
 @router.post(

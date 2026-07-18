@@ -90,6 +90,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > `app/task_outcome_shadow_governance/legacy.py` (legacy verdict/truth normalization),
 > and `tests/test_task_outcome_shadow_governance.py` (shadow concordance/idempotency/
 > mutation-safety proofs).
+> D-114 update: added `app/services/verification_governance_readiness_service.py`
+> (category-scoped verification governance readiness; verification_governance_* tables),
+> `app/verification_governance_readiness/` (profiles/assignment/cohort/metrics/policy),
+> and `tests/test_verification_governance_readiness.py` (profile/policy/mutation-safety proofs).
 
 ### Must-include (previously omitted)
 

@@ -2698,6 +2698,64 @@ CREATE INDEX IF NOT EXISTS idx_tosif_attempt ON task_outcome_shadow_internal_fai
 CREATE INDEX IF NOT EXISTS idx_tosif_created ON task_outcome_shadow_internal_failures(created_at);
 """
 
+VERIFICATION_GOVERNANCE_READINESS_DDL = """
+CREATE TABLE IF NOT EXISTS verification_governance_profiles (
+    profile_id TEXT PRIMARY KEY,
+    version TEXT NOT NULL DEFAULT '1',
+    description TEXT NOT NULL DEFAULT '',
+    profile_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS verification_governance_readiness_cohorts (
+    cohort_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    cohort_version INTEGER NOT NULL DEFAULT 1,
+    selection_policy_version TEXT NOT NULL DEFAULT '',
+    cohort_fingerprint TEXT NOT NULL DEFAULT '',
+    selected_attempt_ids_json TEXT NOT NULL DEFAULT '[]',
+    profile_distribution_json TEXT NOT NULL DEFAULT '{}',
+    exclusion_reasons_json TEXT NOT NULL DEFAULT '[]',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    pre_invariants_json TEXT NOT NULL DEFAULT '{}',
+    post_invariants_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS verification_governance_profile_assignments (
+    assignment_id TEXT PRIMARY KEY,
+    cohort_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    shadow_id TEXT NOT NULL DEFAULT '',
+    assignment_state TEXT NOT NULL DEFAULT '',
+    profile_ids_json TEXT NOT NULL DEFAULT '[]',
+    assignment_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS verification_governance_readiness (
+    readiness_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL DEFAULT '',
+    profile_version TEXT NOT NULL DEFAULT '1',
+    cohort_id TEXT NOT NULL DEFAULT '',
+    policy_version TEXT NOT NULL DEFAULT '',
+    positive_authority_state TEXT NOT NULL DEFAULT '',
+    negative_authority_state TEXT NOT NULL DEFAULT '',
+    overall_state TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    blocking_reasons_json TEXT NOT NULL DEFAULT '[]',
+    high_severity_json TEXT NOT NULL DEFAULT '[]',
+    authority_status TEXT NOT NULL DEFAULT 'read_only_recommendation',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_vgr_created ON verification_governance_readiness(created_at);
+CREATE INDEX IF NOT EXISTS idx_vgr_profile ON verification_governance_readiness(profile_id);
+CREATE INDEX IF NOT EXISTS idx_vgrc_created ON verification_governance_readiness_cohorts(created_at);
+CREATE INDEX IF NOT EXISTS idx_vgpa_cohort ON verification_governance_profile_assignments(cohort_id);
+CREATE INDEX IF NOT EXISTS idx_vgpa_attempt ON verification_governance_profile_assignments(attempt_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2779,6 +2837,7 @@ CORE_DDL: tuple[str, ...] = (
     TASK_OBLIGATION_ADJUDICATION_DDL,
     TASK_VERIFICATION_DDL,
     TASK_OUTCOME_SHADOW_GOVERNANCE_DDL,
+    VERIFICATION_GOVERNANCE_READINESS_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

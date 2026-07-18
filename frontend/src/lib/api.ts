@@ -3308,3 +3308,112 @@ export function fetchTaskOutcomeShadowDisagreements(params?: {
     `/api/agent/task-outcome-shadow-disagreements${suffix}`,
   );
 }
+
+export type VerificationGovernanceProfileDetail = {
+  profile_id: string;
+  version?: string;
+  description?: string;
+  required_verification_modes?: string[];
+  required_adapter_ids?: string[];
+  allowed_unsupported_requirements?: number;
+  truth_audit_required?: boolean;
+  eligible_for_positive_authority?: boolean;
+  eligible_for_negative_authority?: boolean;
+  fingerprint?: string;
+  notice?: string;
+  positive_negative_notice?: string;
+};
+
+export type VerificationGovernanceProfileListResponse = {
+  profiles: VerificationGovernanceProfileDetail[];
+  notice?: string;
+  positive_negative_notice?: string;
+};
+
+export type VerificationGovernanceReadinessMetrics = {
+  eligible_attempts?: number;
+  verified_passes?: number;
+  verified_failures?: number;
+  fully_verifiable_rate?: number;
+  adapter_invocation_count?: number;
+  adapter_success_count?: number;
+  adapter_blocked_count?: number;
+  adapter_invalid_count?: number;
+  high_severity_disagreements?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+};
+
+export type VerificationGovernanceReadinessDetail = {
+  readiness_id: string;
+  profile_id?: string;
+  profile_version?: string;
+  cohort_id?: string;
+  policy_version?: string;
+  positive_authority_state?: string;
+  negative_authority_state?: string;
+  overall_state?: string;
+  metrics?: VerificationGovernanceReadinessMetrics;
+  blocking_reasons?: string[];
+  high_severity_disagreements?: Array<Record<string, unknown>>;
+  authority_status?: string;
+  fingerprint?: string;
+  created_at?: string;
+  notice?: string;
+  positive_negative_notice?: string;
+};
+
+export type VerificationGovernanceReadinessListResponse = {
+  readiness: VerificationGovernanceReadinessDetail[];
+  notice?: string;
+  positive_negative_notice?: string;
+};
+
+export type VerificationGovernanceReadinessCohortDetail = {
+  cohort_id: string;
+  request_id?: string;
+  cohort_version?: number;
+  selection_policy_version?: string;
+  cohort_fingerprint?: string;
+  selected_attempt_ids?: string[];
+  profile_distribution?: Record<string, unknown>;
+  exclusion_reasons?: Array<Record<string, unknown>>;
+  metrics?: Record<string, unknown>;
+  terminal_decision?: string;
+  notice?: string;
+  positive_negative_notice?: string;
+  created_at?: string;
+};
+
+export type VerificationGovernanceReadinessCohortListResponse = {
+  cohorts: VerificationGovernanceReadinessCohortDetail[];
+  notice?: string;
+  positive_negative_notice?: string;
+};
+
+export function fetchVerificationGovernanceProfiles(): Promise<VerificationGovernanceProfileListResponse> {
+  return fetchJson<VerificationGovernanceProfileListResponse>(
+    `/api/agent/verification-governance-profiles`,
+  );
+}
+
+export function fetchVerificationGovernanceReadiness(params?: {
+  limit?: number;
+}): Promise<VerificationGovernanceReadinessListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<VerificationGovernanceReadinessListResponse>(
+    `/api/agent/verification-governance-readiness${suffix}`,
+  );
+}
+
+export function fetchVerificationGovernanceReadinessCohorts(params?: {
+  limit?: number;
+}): Promise<VerificationGovernanceReadinessCohortListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<VerificationGovernanceReadinessCohortListResponse>(
+    `/api/agent/verification-governance-readiness-cohorts${suffix}`,
+  );
+}
