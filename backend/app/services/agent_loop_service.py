@@ -339,6 +339,75 @@ class AgentLoopService:
             raise ChatProviderUnavailableError("no active chat provider configured")
         return provider
 
+    def _canary_downstream_quarantine(self, task_id: str) -> dict[str, Any] | None:
+        """Detect ordinary-pipeline tasks under an exact-response authority canary."""
+        linked = self._sqlite.execute(
+            """
+            SELECT a.canary_id, c.status
+            FROM exact_response_authority_canary_attempts a
+            JOIN exact_response_authority_canaries c ON c.canary_id = a.canary_id
+            WHERE a.task_id = ?
+            ORDER BY a.created_at DESC LIMIT 1
+            """,
+            (task_id,),
+        ).fetchone()
+        if linked is not None:
+            return {"canary_id": str(linked["canary_id"]), "status": str(linked["status"])}
+
+        task = self._sqlite.execute(
+            "SELECT task_type, id FROM tasks WHERE id = ?",
+            (task_id,),
+        ).fetchone()
+        if task is None:
+            return None
+        if str(task["task_type"]) != "canary" and not str(task["id"]).startswith("canary-task-"):
+            return None
+        active = self._sqlite.execute(
+            """
+            SELECT canary_id, status FROM exact_response_authority_canaries
+            WHERE status IN ('active', 'paused', 'claimed')
+            ORDER BY created_at DESC LIMIT 1
+            """
+        ).fetchone()
+        if active is None:
+            return None
+        return {"canary_id": str(active["canary_id"]), "status": str(active["status"])}
+
+    def _record_canary_consumer_skip(
+        self,
+        *,
+        canary_id: str,
+        consumer: str,
+        task_id: str,
+        attempt_id: str,
+    ) -> None:
+        from app.exact_response_authority_canary.quarantine import audit_consumer_skip
+
+        audit = audit_consumer_skip(
+            canary_id=canary_id,
+            consumer=consumer,
+            task_id=task_id,
+            attempt_id=attempt_id,
+        )
+        self._sqlite.execute(
+            """
+            INSERT OR IGNORE INTO exact_response_authority_canary_consumer_audit (
+                audit_id, canary_id, consumer, decision, task_id, attempt_id,
+                record_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                str(audit.get("audit_id") or ""),
+                canary_id,
+                str(audit.get("consumer") or consumer),
+                str(audit.get("decision") or "skipped_canary"),
+                task_id,
+                attempt_id,
+                json.dumps(audit),
+                _utc_now(),
+            ),
+        )
+
     async def submit_task(
         self,
         *,
@@ -527,6 +596,14 @@ class AgentLoopService:
         attempt_status = "completed"
         xp_delta: int | None = None
         completed_at = _utc_now()
+        canary_quarantine = self._canary_downstream_quarantine(task_id)
+        if canary_quarantine is not None:
+            from app.services.exact_response_authority_canary_service import (
+                ExactResponseAuthorityCanaryService,
+            )
+
+            ExactResponseAuthorityCanaryService(self._sqlite).ensure_tables()
+
         self._sqlite.execute(
             """
             INSERT INTO task_attempts (
@@ -643,7 +720,7 @@ class AgentLoopService:
             )
 
         unknown_ids: list[str] = []
-        if unknown_result is not None:
+        if unknown_result is not None and canary_quarantine is None:
             for item in unknown_result.unknowns:
                 unknown_id = str(uuid.uuid4())
                 unknown_ids.append(unknown_id)
@@ -667,8 +744,16 @@ class AgentLoopService:
                     ),
                 )
 
+        if unknown_result is not None and canary_quarantine is not None:
+            self._record_canary_consumer_skip(
+                canary_id=str(canary_quarantine["canary_id"]),
+                consumer="unknowns",
+                task_id=task_id,
+                attempt_id=attempt_id,
+            )
+
         xp_event_id: str | None = None
-        if evaluation_status == "scored" and eval_result is not None:
+        if evaluation_status == "scored" and eval_result is not None and canary_quarantine is None:
             reliability_factor = GoldenEvalService(
                 self._sqlite, self._providers
             ).get_reliability_factor()
@@ -700,7 +785,15 @@ class AgentLoopService:
                 self._sqlite, self._kuzu, str(agent["id"])
             )
 
-        if selected_skills:
+        if evaluation_status == "scored" and eval_result is not None and canary_quarantine is not None:
+            self._record_canary_consumer_skip(
+                canary_id=str(canary_quarantine["canary_id"]),
+                consumer="xp_ledger",
+                task_id=task_id,
+                attempt_id=attempt_id,
+            )
+
+        if selected_skills and canary_quarantine is None:
             battle_metadata = {
                 "selection_reason": selection_reason,
                 "candidate_reviews": candidate_reviews,
@@ -738,6 +831,36 @@ class AgentLoopService:
                     ),
                     created_at=completed_at,
                 )
+
+        if selected_skills and canary_quarantine is not None:
+            self._record_canary_consumer_skip(
+                canary_id=str(canary_quarantine["canary_id"]),
+                consumer="skill_usage",
+                task_id=task_id,
+                attempt_id=attempt_id,
+            )
+
+        if canary_quarantine is not None and response_contract:
+            from app.services.exact_response_authority_canary_service import (
+                ExactResponseAuthorityCanaryService,
+            )
+
+            ExactResponseAuthorityCanaryService(self._sqlite).process_ordinary_attempt(
+                task_authoritative={
+                    "task_id": task_id,
+                    "task_prompt": prompt,
+                    "verification_profile": "exact_response_contract",
+                    "task_metadata": {
+                        "authority_canary_id": str(canary_quarantine["canary_id"]),
+                    },
+                    "response_contract": dict(response_contract),
+                    "semantic_requirements": [],
+                },
+                raw_response=main_output,
+                task_attempt_id=attempt_id,
+                task_id=task_id,
+                canary_id=str(canary_quarantine["canary_id"]),
+            )
 
         final_status = "completed" if evaluation_status != "unscorable" else "unscorable"
         self._sqlite.execute(
@@ -777,9 +900,12 @@ class AgentLoopService:
                 if isinstance(truth_result, TruthAuditResult)
                 else None,
                 xp_sync_succeeded=xp_event_id is not None,
-                enabled=self._config.post_battle_learning_enabled
-                if self._config is not None
-                else True,
+                enabled=(
+                    self._config.post_battle_learning_enabled
+                    if self._config is not None
+                    else True
+                )
+                and canary_quarantine is None,
                 mastery_xp_reward=self._config.mastery_xp_reward
                 if self._config is not None
                 else MASTERY_XP_REWARD,
@@ -828,6 +954,13 @@ class AgentLoopService:
         except Exception:
             logger.exception(
                 "post-battle learning cycle failed task_id=%s", task_id
+            )
+        if canary_quarantine is not None:
+            self._record_canary_consumer_skip(
+                canary_id=str(canary_quarantine["canary_id"]),
+                consumer="post_battle_learning",
+                task_id=task_id,
+                attempt_id=attempt_id,
             )
 
         try:

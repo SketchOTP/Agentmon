@@ -3588,3 +3588,221 @@ export function fetchExactResponseProductionAuthorityCandidates(params?: {
     `/api/agent/exact-response-production-authority-candidates${suffix}`,
   );
 }
+
+export type ExactResponseAuthorityCanaryMetrics = {
+  total_attempts?: number;
+  verified_pass_count?: number;
+  verified_fail_count?: number;
+  unverified_count?: number;
+  false_authoritative_pass_count?: number;
+  false_authoritative_fail_count?: number;
+  provenance_integrity_rate?: number;
+  provenance_verified_count?: number;
+  authority_legacy_agreement_count?: number;
+  authority_legacy_disagreement_count?: number;
+  unresolved_disagreement_count?: number;
+  truth_blocked_count?: number;
+  product_state_invariant_violation_count?: number;
+  [key: string]: unknown;
+};
+
+export type ExactResponseAuthorityCanaryDetail = {
+  canary_id: string;
+  request_id?: string;
+  profile?: string;
+  profile_version?: string;
+  readiness_id?: string;
+  trial_id?: string;
+  production_candidate_id?: string;
+  authorization_id?: string;
+  cohort_id?: string;
+  status?: string;
+  kill_switch_status?: string;
+  authority_scope?: string;
+  production_authority?: boolean;
+  maximum_tasks?: number;
+  maximum_duration_hours?: number;
+  expires_at?: string;
+  terminal_decision?: string;
+  metrics?: ExactResponseAuthorityCanaryMetrics;
+  fingerprint?: string;
+  created_at?: string;
+  completed_at?: string | null;
+  record_id?: string;
+  architecture_version?: string;
+  authority_status?: string;
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+};
+
+export type ExactResponseAuthorityCanaryListResponse = {
+  canaries: ExactResponseAuthorityCanaryDetail[];
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+};
+
+export type ExactResponseAuthorityCanaryAttemptDetail = {
+  attempt_id: string;
+  canary_id?: string;
+  task_id?: string;
+  task_attempt_id?: string;
+  status?: string;
+  authority_outcome?: string;
+  completion_decision?: string;
+  combined_outcome?: string;
+  provenance_decision?: string;
+  legacy_comparison?: string;
+  disagreement_classification?: string;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityCanaryAttemptList = {
+  attempts: ExactResponseAuthorityCanaryAttemptDetail[];
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+};
+
+export type ExactResponseAuthorityCanaryDisagreementDetail = {
+  disagreement_id: string;
+  canary_id?: string;
+  attempt_id?: string;
+  classification?: string;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityCanaryDisagreementList = {
+  disagreements: ExactResponseAuthorityCanaryDisagreementDetail[];
+  notice?: string;
+  response_notice?: string;
+};
+
+export type ExactResponseAuthorityCanaryInvariantDetail = {
+  invariant_id: string;
+  canary_id?: string;
+  phase?: string;
+  invariants?: Record<string, unknown>;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityCanaryInvariantList = {
+  invariants: ExactResponseAuthorityCanaryInvariantDetail[];
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseAuthorityCanaryConsumerAuditDetail = {
+  audit_id: string;
+  canary_id?: string;
+  consumer?: string;
+  decision?: string;
+  task_id?: string;
+  attempt_id?: string;
+  created_at?: string;
+};
+
+export type ExactResponseAuthorityCanaryConsumerAuditList = {
+  audits: ExactResponseAuthorityCanaryConsumerAuditDetail[];
+  notice?: string;
+  product_notice?: string;
+};
+
+export type ExactResponseProductionDeploymentCandidateDetail = {
+  candidate_id: string;
+  canary_id?: string;
+  trial_id?: string;
+  readiness_id?: string;
+  production_candidate_id?: string;
+  candidate_status?: string;
+  authority_status?: string;
+  fingerprint?: string;
+  created_at?: string;
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+};
+
+export type ExactResponseProductionDeploymentCandidateList = {
+  candidates: ExactResponseProductionDeploymentCandidateDetail[];
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+};
+
+export function fetchExactResponseAuthorityCanaries(params?: {
+  limit?: number;
+}): Promise<ExactResponseAuthorityCanaryListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ExactResponseAuthorityCanaryListResponse>(
+    `/api/agent/exact-response-authority-canaries${suffix}`,
+  );
+}
+
+export function fetchExactResponseAuthorityCanary(
+  canaryId: string,
+): Promise<ExactResponseAuthorityCanaryDetail> {
+  return fetchJson<ExactResponseAuthorityCanaryDetail>(
+    `/api/agent/exact-response-authority-canaries/${encodeURIComponent(canaryId)}`,
+  );
+}
+
+export function fetchExactResponseAuthorityCanaryAttempts(
+  canaryId: string,
+): Promise<ExactResponseAuthorityCanaryAttemptList> {
+  return fetchJson<ExactResponseAuthorityCanaryAttemptList>(
+    `/api/agent/exact-response-authority-canaries/${encodeURIComponent(canaryId)}/attempts`,
+  );
+}
+
+export function fetchExactResponseAuthorityCanaryDisagreements(
+  canaryId: string,
+): Promise<ExactResponseAuthorityCanaryDisagreementList> {
+  return fetchJson<ExactResponseAuthorityCanaryDisagreementList>(
+    `/api/agent/exact-response-authority-canaries/${encodeURIComponent(canaryId)}/disagreements`,
+  );
+}
+
+export function fetchExactResponseAuthorityCanaryInvariants(
+  canaryId: string,
+): Promise<ExactResponseAuthorityCanaryInvariantList> {
+  return fetchJson<ExactResponseAuthorityCanaryInvariantList>(
+    `/api/agent/exact-response-authority-canaries/${encodeURIComponent(canaryId)}/invariants`,
+  );
+}
+
+export function fetchExactResponseAuthorityCanaryConsumerAudit(
+  canaryId: string,
+): Promise<ExactResponseAuthorityCanaryConsumerAuditList> {
+  return fetchJson<ExactResponseAuthorityCanaryConsumerAuditList>(
+    `/api/agent/exact-response-authority-canaries/${encodeURIComponent(canaryId)}/consumer-audit`,
+  );
+}
+
+export function disableExactResponseAuthorityCanary(
+  canaryId: string,
+  body: { actor: string; reason: string },
+): Promise<ExactResponseAuthorityCanaryDetail> {
+  return fetchJson<ExactResponseAuthorityCanaryDetail>(
+    `/api/agent/exact-response-authority-canaries/${encodeURIComponent(canaryId)}/disable`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export function fetchExactResponseProductionDeploymentCandidates(params?: {
+  limit?: number;
+}): Promise<ExactResponseProductionDeploymentCandidateList> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ExactResponseProductionDeploymentCandidateList>(
+    `/api/agent/exact-response-production-deployment-candidates${suffix}`,
+  );
+}

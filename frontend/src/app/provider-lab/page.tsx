@@ -18,6 +18,7 @@ import TaskVerificationPanel from "@/components/TaskVerificationPanel";
 import TaskOutcomeShadowGovernancePanel from "@/components/TaskOutcomeShadowGovernancePanel";
 import VerificationGovernanceReadinessPanel from "@/components/VerificationGovernanceReadinessPanel";
 import ExactResponseAuthorityTrialPanel from "@/components/ExactResponseAuthorityTrialPanel";
+import ExactResponseAuthorityCanaryPanel from "@/components/ExactResponseAuthorityCanaryPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
 import {
@@ -293,6 +294,13 @@ export default function ProviderLabPage() {
             data-testid="exact-response-authority-trial-section"
           >
             <ExactResponseAuthorityTrialPanel />
+          </section>
+
+          <section
+            className="exact-response-authority-canary-section"
+            data-testid="exact-response-authority-canary-section"
+          >
+            <ExactResponseAuthorityCanaryPanel />
           </section>
 
           <section className="capability-history">

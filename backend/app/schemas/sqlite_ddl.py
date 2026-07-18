@@ -2854,6 +2854,146 @@ CREATE INDEX IF NOT EXISTS idx_erat_auth_status ON exact_response_authority_tria
 CREATE INDEX IF NOT EXISTS idx_erat_cand_trial ON exact_response_authority_candidates(trial_id);
 """
 
+EXACT_RESPONSE_AUTHORITY_CANARY_DDL = """
+CREATE TABLE IF NOT EXISTS exact_response_authority_canaries (
+    canary_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    profile TEXT NOT NULL DEFAULT '',
+    profile_version TEXT NOT NULL DEFAULT '1',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    trial_id TEXT NOT NULL DEFAULT '',
+    production_candidate_id TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    cohort_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'created',
+    kill_switch_status TEXT NOT NULL DEFAULT 'not_applicable',
+    authority_scope TEXT NOT NULL DEFAULT 'ordinary_pipeline_canary_only',
+    production_authority INTEGER NOT NULL DEFAULT 0,
+    maximum_tasks INTEGER NOT NULL DEFAULT 24,
+    maximum_duration_hours INTEGER NOT NULL DEFAULT 72,
+    expires_at TEXT NOT NULL DEFAULT '',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    pre_invariants_json TEXT NOT NULL DEFAULT '{}',
+    post_invariants_json TEXT NOT NULL DEFAULT '{}',
+    candidate_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_attempts (
+    attempt_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL,
+    task_id TEXT NOT NULL DEFAULT '',
+    task_attempt_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT '',
+    authority_outcome TEXT NOT NULL DEFAULT '',
+    completion_decision TEXT NOT NULL DEFAULT '',
+    combined_outcome TEXT NOT NULL DEFAULT '',
+    provenance_decision TEXT NOT NULL DEFAULT '',
+    legacy_comparison TEXT NOT NULL DEFAULT '',
+    disagreement_classification TEXT NOT NULL DEFAULT '',
+    raw_response_fingerprint TEXT NOT NULL DEFAULT '',
+    contract_fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL DEFAULT '',
+    scope TEXT NOT NULL DEFAULT '',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    trial_id TEXT NOT NULL DEFAULT '',
+    production_candidate_id TEXT NOT NULL DEFAULT '',
+    cohort_fingerprint TEXT NOT NULL DEFAULT '',
+    bound_versions_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'created',
+    claim_id TEXT NOT NULL DEFAULT '',
+    maximum_tasks INTEGER NOT NULL DEFAULT 24,
+    maximum_main_agent_calls INTEGER NOT NULL DEFAULT 24,
+    maximum_legacy_te_calls INTEGER NOT NULL DEFAULT 24,
+    maximum_truth_calls INTEGER NOT NULL DEFAULT 24,
+    maximum_authorizations INTEGER NOT NULL DEFAULT 1,
+    expires_at TEXT NOT NULL DEFAULT '',
+    claimed_at TEXT,
+    consumed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT '',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL,
+    canary_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_completions (
+    completion_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL,
+    attempt_id TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    completion_decision TEXT NOT NULL DEFAULT '',
+    authority_outcome TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_disagreements (
+    disagreement_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL,
+    attempt_id TEXT NOT NULL DEFAULT '',
+    classification TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_invariants (
+    invariant_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL,
+    phase TEXT NOT NULL DEFAULT '',
+    invariants_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_consumer_audit (
+    audit_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL,
+    consumer TEXT NOT NULL DEFAULT '',
+    decision TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_authority_canary_kill_switch_audit (
+    audit_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL,
+    kill_switch_status TEXT NOT NULL DEFAULT '',
+    actor TEXT NOT NULL DEFAULT '',
+    reason TEXT NOT NULL DEFAULT '',
+    triggers_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_deployment_candidates (
+    candidate_id TEXT PRIMARY KEY,
+    canary_id TEXT NOT NULL DEFAULT '',
+    trial_id TEXT NOT NULL DEFAULT '',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    production_candidate_id TEXT NOT NULL DEFAULT '',
+    candidate_status TEXT NOT NULL DEFAULT '',
+    authority_status TEXT NOT NULL DEFAULT 'not_authorized_for_permanent_production',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_erac_created ON exact_response_authority_canaries(created_at);
+CREATE INDEX IF NOT EXISTS idx_erac_attempt_canary ON exact_response_authority_canary_attempts(canary_id);
+CREATE INDEX IF NOT EXISTS idx_erac_auth_status ON exact_response_authority_canary_authorizations(status);
+CREATE INDEX IF NOT EXISTS idx_erac_cand_canary ON exact_response_production_deployment_candidates(canary_id);
+"""
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -2937,6 +3077,7 @@ CORE_DDL: tuple[str, ...] = (
     TASK_OUTCOME_SHADOW_GOVERNANCE_DDL,
     VERIFICATION_GOVERNANCE_READINESS_DDL,
     EXACT_RESPONSE_AUTHORITY_TRIAL_DDL,
+    EXACT_RESPONSE_AUTHORITY_CANARY_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

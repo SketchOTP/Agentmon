@@ -255,6 +255,9 @@ from app.services.verification_governance_readiness_service import (
 from app.services.exact_response_authority_trial_service import (
     ExactResponseAuthorityTrialService,
 )
+from app.services.exact_response_authority_canary_service import (
+    ExactResponseAuthorityCanaryService,
+)
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -331,6 +334,24 @@ from app.schemas.exact_response_authority_trial import (
     disagreement_detail_from_row as erat_disagreement_detail_from_row,
     invariant_detail_from_row as erat_invariant_detail_from_row,
     trial_detail_from_row as erat_trial_detail_from_row,
+)
+from app.schemas.exact_response_authority_canary import (
+    ExactResponseAuthorityCanaryAttemptList,
+    ExactResponseAuthorityCanaryConsumerAuditList,
+    ExactResponseAuthorityCanaryCreateRequest,
+    ExactResponseAuthorityCanaryDetail,
+    ExactResponseAuthorityCanaryDisableRequest,
+    ExactResponseAuthorityCanaryDisagreementList,
+    ExactResponseAuthorityCanaryInvariantList,
+    ExactResponseAuthorityCanaryList,
+    ExactResponseProductionDeploymentCandidateDetail as EracDeploymentCandidateDetail,
+    ExactResponseProductionDeploymentCandidateList as EracDeploymentCandidateList,
+    attempt_detail_from_row as erac_attempt_detail_from_row,
+    canary_detail_from_row as erac_canary_detail_from_row,
+    consumer_audit_detail_from_row as erac_consumer_audit_detail_from_row,
+    deployment_candidate_detail_from_row as erac_deployment_candidate_detail_from_row,
+    disagreement_detail_from_row as erac_disagreement_detail_from_row,
+    invariant_detail_from_row as erac_invariant_detail_from_row,
 )
 from app.services.semantic_answer_representation import representation_json_schema, REPRESENTATION_ID, REPRESENTATION_VERSION
 from app.services.main_agent_transport_adapter_service import list_transport_adaptations
@@ -2987,6 +3008,12 @@ def _exact_response_authority_trial_service(
     return ExactResponseAuthorityTrialService(request.app.state.sqlite)
 
 
+def _exact_response_authority_canary_service(
+    request: Request,
+) -> ExactResponseAuthorityCanaryService:
+    return ExactResponseAuthorityCanaryService(request.app.state.sqlite)
+
+
 @router.get(
     "/task-outcome-shadow-governance",
     response_model=TaskOutcomeShadowGovernanceList,
@@ -3292,6 +3319,162 @@ def list_exact_response_production_authority_candidates(
     rows = service.list_candidates(limit=limit)
     return ExactResponseProductionAuthorityCandidateList(
         candidates=[erat_candidate_detail_from_row(row) for row in rows]
+    )
+
+
+@router.post(
+    "/exact-response-authority-canaries",
+    response_model=ExactResponseAuthorityCanaryDetail,
+)
+def create_exact_response_authority_canary(
+    body: ExactResponseAuthorityCanaryCreateRequest,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryDetail:
+    """Preflight, authorize, claim, and activate bounded ordinary-pipeline canary.
+
+    Never awards XP, runs Golden Eval, or enables permanent production authority.
+    """
+    result = service.create_and_activate_canary(
+        request_id=body.request_id,
+        version=body.version,
+    )
+    if body.run_after_create and result.get("status") == "active":
+        result = service.run_canary(
+            canary_id=str(result.get("canary_id") or ""),
+            version=body.version,
+        )
+    return erac_canary_detail_from_row(result)
+
+
+@router.get(
+    "/exact-response-authority-canaries",
+    response_model=ExactResponseAuthorityCanaryList,
+)
+def list_exact_response_authority_canaries(
+    limit: int = 20,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryList:
+    rows = service.list_canaries(limit=limit)
+    return ExactResponseAuthorityCanaryList(
+        canaries=[erac_canary_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-canaries/{canary_id}",
+    response_model=ExactResponseAuthorityCanaryDetail,
+)
+def get_exact_response_authority_canary(
+    canary_id: str,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryDetail:
+    payload = service.get_canary(canary_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="authority canary not found")
+    return erac_canary_detail_from_row(payload)
+
+
+@router.get(
+    "/exact-response-authority-canaries/{canary_id}/attempts",
+    response_model=ExactResponseAuthorityCanaryAttemptList,
+)
+def list_exact_response_authority_canary_attempts(
+    canary_id: str,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryAttemptList:
+    rows = service.list_attempts(canary_id)
+    return ExactResponseAuthorityCanaryAttemptList(
+        attempts=[erac_attempt_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-canaries/{canary_id}/disagreements",
+    response_model=ExactResponseAuthorityCanaryDisagreementList,
+)
+def list_exact_response_authority_canary_disagreements(
+    canary_id: str,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryDisagreementList:
+    rows = service.list_disagreements(canary_id)
+    return ExactResponseAuthorityCanaryDisagreementList(
+        disagreements=[erac_disagreement_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-canaries/{canary_id}/invariants",
+    response_model=ExactResponseAuthorityCanaryInvariantList,
+)
+def list_exact_response_authority_canary_invariants(
+    canary_id: str,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryInvariantList:
+    rows = service.list_invariants(canary_id)
+    return ExactResponseAuthorityCanaryInvariantList(
+        invariants=[erac_invariant_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-authority-canaries/{canary_id}/consumer-audit",
+    response_model=ExactResponseAuthorityCanaryConsumerAuditList,
+)
+def list_exact_response_authority_canary_consumer_audit(
+    canary_id: str,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryConsumerAuditList:
+    rows = service.list_consumer_audit(canary_id)
+    return ExactResponseAuthorityCanaryConsumerAuditList(
+        audits=[erac_consumer_audit_detail_from_row(row) for row in rows]
+    )
+
+
+@router.post(
+    "/exact-response-authority-canaries/{canary_id}/disable",
+    response_model=ExactResponseAuthorityCanaryDetail,
+)
+def disable_exact_response_authority_canary(
+    canary_id: str,
+    body: ExactResponseAuthorityCanaryDisableRequest,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> ExactResponseAuthorityCanaryDetail:
+    result = service.disable_canary(canary_id, actor=body.actor, reason=body.reason)
+    payload = service.get_canary(canary_id)
+    if payload is None:
+        return erac_canary_detail_from_row(result)
+    return erac_canary_detail_from_row(payload)
+
+
+@router.get(
+    "/exact-response-production-deployment-candidates",
+    response_model=EracDeploymentCandidateList,
+)
+def list_exact_response_production_deployment_candidates(
+    limit: int = 20,
+    service: ExactResponseAuthorityCanaryService = Depends(
+        _exact_response_authority_canary_service
+    ),
+) -> EracDeploymentCandidateList:
+    rows = service.list_deployment_candidates(limit=limit)
+    return EracDeploymentCandidateList(
+        candidates=[erac_deployment_candidate_detail_from_row(row) for row in rows]
     )
 
 

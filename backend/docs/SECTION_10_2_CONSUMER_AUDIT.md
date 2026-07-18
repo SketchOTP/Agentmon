@@ -98,6 +98,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > (isolated exact-response authority trial; exact_response_authority_* tables),
 > `app/exact_response_authority_trial/` (eligibility/contract/evaluator/provenance/policy),
 > and `tests/test_exact_response_authority_trial.py` (trial/eligibility/mutation-safety proofs).
+> D-116 update: added `app/services/exact_response_authority_canary_service.py`
+> (ordinary-pipeline exact-response authority canary; exact_response_authority_canary_* tables),
+> `app/exact_response_authority_canary/` (cohort/eligibility/policy/kill-switch/quarantine),
+> and `tests/test_exact_response_authority_canary.py` (canary/auth/mutation-safety proofs).
 
 ### Must-include (previously omitted)
 
@@ -202,6 +206,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `app/services/task_outcome_shadow_governance_service.py` — D-113 shadow task-outcome governance orchestrator
 - `app/task_outcome_shadow_governance/legacy.py` — D-113 legacy verdict/truth normalization helpers
 - `tests/test_task_outcome_shadow_governance.py` — D-113 shadow concordance/idempotency/mutation-safety proofs
+- `app/services/exact_response_authority_trial_service.py` — D-115 isolated exact-response authority trial
+- `tests/test_exact_response_authority_trial.py` — D-115 trial/eligibility/mutation-safety proofs
+- `app/services/exact_response_authority_canary_service.py` — D-116 ordinary-pipeline exact-response authority canary
+- `tests/test_exact_response_authority_canary.py` — D-116 canary/auth/mutation-safety proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
