@@ -1,0 +1,49 @@
+{
+  "after": {
+    "agent_level": 7,
+    "agent_xp": 3623,
+    "config_fingerprint": "5e5f548d63b6136c48b29fb1848943f45fbcbf4f7e200a555bc38b8e6e465d20",
+    "default_main_agent_model": "local-model",
+    "default_main_agent_provider": "local_lmstudio_chat",
+    "evolution_stage": "Trained",
+    "failure_lesson_count": 5,
+    "golden_eval_run_count": 1,
+    "schema_version": "d102.pre_comparison_invariants.v1",
+    "skill_count": 1,
+    "smo_comparison_count": 1,
+    "timestamp": "2026-07-16T14:00:30.506657+00:00",
+    "unknown_count": 1
+  },
+  "before": {
+    "agent_level": 7,
+    "agent_xp": 3623,
+    "config_fingerprint": "5e5f548d63b6136c48b29fb1848943f45fbcbf4f7e200a555bc38b8e6e465d20",
+    "default_main_agent_model": "local-model",
+    "default_main_agent_provider": "local_lmstudio_chat",
+    "evolution_stage": "Trained",
+    "failure_lesson_count": 5,
+    "golden_eval_run_count": 1,
+    "schema_version": "d102.pre_comparison_invariants.v1",
+    "skill_count": 1,
+    "smo_comparison_count": 0,
+    "timestamp": "2026-07-16T13:35:55.702821+00:00",
+    "unknown_count": 1
+  },
+  "comparison_id": "smocmp-249c4d65ade43080c057e61157bc",
+  "decision": "evidence_selection_validated_downstream_failed",
+  "schema_version": "d102.post_comparison_invariants.v1",
+  "timestamp": "2026-07-16T14:00:30.506698+00:00",
+  "unchanged": {
+    "agent_level": true,
+    "agent_xp": true,
+    "config_fingerprint": true,
+    "default_main_agent_model": true,
+    "default_main_agent_provider": true,
+    "evolution_stage": true,
+    "failure_lesson_count": true,
+    "golden_eval_run_count": true,
+    "skill_count": true,
+    "smo_comparison_count": false,
+    "unknown_count": true
+  }
+}

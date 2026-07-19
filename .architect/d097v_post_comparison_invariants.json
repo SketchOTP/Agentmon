@@ -1,0 +1,25 @@
+{
+  "schema_version": "d097v.post_comparison_invariants.v1",
+  "comparison_id": "rbcmp-6443cd3eaa57034a9bcde9e2a62a",
+  "decision": "all_routerbot_candidates_noncompliant",
+  "post_counts": {
+    "xp_event_count": 38,
+    "lesson_count": 5,
+    "skill_count": 1,
+    "unknown_count": 1
+  },
+  "backup_counts": {
+    "xp_event_count": 38,
+    "lesson_count": 5,
+    "skill_count": 1,
+    "unknown_count": 1
+  },
+  "product_state_unchanged": true,
+  "global_provider_changed": false,
+  "invariant_checks": {
+    "xp_event_count": true,
+    "lesson_count": true,
+    "skill_count": true,
+    "unknown_count": true
+  }
+}

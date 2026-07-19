@@ -1,0 +1,60 @@
+{
+  "authorization_id": "evalcauth-230e9694855d26e3af5d6b26",
+  "authorization_reason": null,
+  "authorization_valid": true,
+  "comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+  "eligible_answer_count": 25,
+  "evaluator_calls_estimated": 50,
+  "excluded_answer_count": 47,
+  "manifest_fingerprint": "eae382f7810a8fca54ac36090a320e0ffe7ee5f800a6edca1b0e616cf3b0b162",
+  "schema_version": "d106.preflight.v1",
+  "scope": "d103_semantic_evaluation_rerun_only",
+  "scored_fallback_disabled": true,
+  "task_evaluator": {
+    "candidate_id": "cand-fallback-antigravity",
+    "concrete_resolved_model": "fallback",
+    "context_capacity": 32768,
+    "eligible": true,
+    "estimated_calls": 96,
+    "estimated_cost": 0.192,
+    "estimated_tokens": 76800,
+    "exclusion_reason": "",
+    "independence_class": "independent_model",
+    "is_negative_control": false,
+    "is_stub": false,
+    "model_identity_source": "routerbot.response.model+routerbot.provider",
+    "prompt_version": "task-evaluator-calibrated@1",
+    "requested_route_or_model": "fallback",
+    "resolved_provider": "antigravity",
+    "role": "task_evaluator",
+    "roles_tested": [
+      "task_evaluator",
+      "truth_auditor"
+    ],
+    "structured_output_mode": "prompt_json_plus_validation"
+  },
+  "timestamp": "2026-07-17T01:49:10.321464+00:00",
+  "truth_auditor": {
+    "candidate_id": "cand-routerbot-local-codex",
+    "concrete_resolved_model": "routerbot-local",
+    "context_capacity": 32768,
+    "eligible": true,
+    "estimated_calls": 96,
+    "estimated_cost": 0.192,
+    "estimated_tokens": 76800,
+    "exclusion_reason": "",
+    "independence_class": "same_provider_distinct_model",
+    "is_negative_control": false,
+    "is_stub": false,
+    "model_identity_source": "routerbot.response.model+routerbot.provider",
+    "prompt_version": "truth-auditor-calibrated@1",
+    "requested_route_or_model": "routerbot-local",
+    "resolved_provider": "codex",
+    "role": "truth_auditor",
+    "roles_tested": [
+      "task_evaluator",
+      "truth_auditor"
+    ],
+    "structured_output_mode": "prompt_json_plus_validation"
+  }
+}

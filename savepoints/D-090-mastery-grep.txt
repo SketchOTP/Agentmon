@@ -1,0 +1,407 @@
+backend/app/schemas/skill_archive_proposal.py:16:    "blocked_due_to_pinned_or_mastered_skill",
+backend/app/schemas/skill_archive_execution.py:14:    "blocked_mastered",
+backend/app/schemas/evolution_readiness.py:149:    mastered_moves: int
+backend/app/schemas/brain_health.py:64:    mastered_count: HealthMetric
+backend/app/schemas/moves.py:50:    allowed_lifecycle_actions: list[str] = Field(default_factory=list)
+backend/app/schemas/moves.py:52:    mastery_readiness_label: str = ""
+backend/app/schemas/moves.py:53:    mastery_readiness_score: float = 0.0
+backend/app/schemas/moves.py:54:    mastery_readiness_reason: str = ""
+backend/app/schemas/moves.py:208:    promoted_to_mastered: int
+backend/app/schemas/living_state.py:15:    "move_mastered",
+backend/app/schemas/living_state.py:106:    mastered: int
+backend/app/schemas/living_state.py:116:    recent_mastered: list[LivingStateMoveSummary] = Field(default_factory=list)
+backend/app/services/avatar_evolution_service.py:143:def _mastered_skill_names(sqlite: sqlite3.Connection, agent_id: str) -> list[str]:
+backend/app/services/avatar_evolution_service.py:148:        WHERE status = 'mastered'
+backend/app/services/avatar_evolution_service.py:175:    mastered_skill_names: list[str],
+backend/app/services/avatar_evolution_service.py:182:    skill_symbols = sorted(mastered_skill_names)[:_MAX_SKILL_SYMBOLS]
+backend/app/services/avatar_evolution_service.py:511:    mastered = _mastered_skill_names(sqlite, resolved_agent_id)
+backend/app/services/avatar_evolution_service.py:517:        mastered_skill_names=mastered,
+backend/app/services/evolution_readiness_service.py:34:    count_mastered_skills,
+backend/app/services/evolution_readiness_service.py:64:        "min_mastered_moves": 10,
+backend/app/services/evolution_readiness_service.py:93:    mastered_moves: int
+backend/app/services/evolution_readiness_service.py:104:    operator_dominated_mastered: int
+backend/app/services/evolution_readiness_service.py:199:        WHERE status IN ('active', 'probation', 'mastered', 'candidate', 'proposed')
+backend/app/services/evolution_readiness_service.py:231:def _operator_dominated_mastered_count(sqlite: sqlite3.Connection) -> int:
+backend/app/services/evolution_readiness_service.py:232:    from app.services.move_mastery_readiness_service import evaluate_mastery_readiness
+backend/app/services/evolution_readiness_service.py:235:        "SELECT * FROM skills WHERE status = 'mastered'"
+backend/app/services/evolution_readiness_service.py:239:        readiness = evaluate_mastery_readiness(sqlite, row)
+backend/app/services/evolution_readiness_service.py:295:        mastered_moves=count_mastered_skills(sqlite),
+backend/app/services/evolution_readiness_service.py:306:        operator_dominated_mastered=_operator_dominated_mastered_count(sqlite),
+backend/app/services/evolution_readiness_service.py:341:    min_mastered = gate.get("min_mastered_moves")
+backend/app/services/evolution_readiness_service.py:342:    if min_mastered is not None:
+backend/app/services/evolution_readiness_service.py:343:        required = int(min_mastered)
+backend/app/services/evolution_readiness_service.py:344:        if evidence.mastered_moves >= required:
+backend/app/services/evolution_readiness_service.py:345:            met.append(f"{required} mastered moves")
+backend/app/services/evolution_readiness_service.py:347:            missing.append(f"{required} mastered moves")
+backend/app/services/evolution_readiness_service.py:443:    if evidence.mastered_moves > 0 or "mastered" in " ".join(met):
+backend/app/services/evolution_readiness_service.py:913:    if evidence.operator_dominated_mastered > 0:
+backend/app/services/evolution_readiness_service.py:915:            f"{evidence.operator_dominated_mastered} mastered move(s) dominated by operator evidence"
+backend/app/services/evolution_readiness_service.py:1001:        "mastered_moves": evidence.mastered_moves,
+backend/app/services/skill_archive_proposal_service.py:46:    "Pinned, mastered, or protected skill blocks archive proposal influence; "
+backend/app/services/skill_archive_proposal_service.py:85:    if str(row["status"]) == "mastered":
+backend/app/services/skill_archive_proposal_service.py:86:        blockers.append("Skill is mastered")
+backend/app/services/skill_archive_proposal_service.py:113:    if status == "mastered":
+backend/app/services/skill_archive_proposal_service.py:315:            proposal_type="blocked_due_to_pinned_or_mastered_skill",
+backend/app/services/skill_archive_proposal_service.py:414:            proposal_type="blocked_due_to_pinned_or_mastered_skill",
+backend/app/services/post_battle_learning_service.py:34:from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
+backend/app/services/post_battle_learning_service.py:220:        "mastery_promoted": summary.mastery_review.get("promoted", 0),
+backend/app/services/post_battle_learning_service.py:365:                "promoted": mastery.promoted_to_mastered,
+backend/app/services/post_battle_learning_service.py:374:            logger.exception("post-battle mastery review failed task_id=%s", task_id)
+backend/app/services/post_battle_learning_service.py:509:    promoted_mastered = int(mastery.get("promoted", 0))
+backend/app/services/post_battle_learning_service.py:510:    if promoted_mastered:
+backend/app/services/post_battle_learning_service.py:511:        noun = "move" if promoted_mastered == 1 else "moves"
+backend/app/services/post_battle_learning_service.py:513:            f"Mastery review: {promoted_mastered} active {noun} promoted to mastered."
+backend/app/services/post_battle_learning_service.py:533:                    f"Mastery XP: +{xp_delta} awarded for mastered move \"{skill_name}\"."
+backend/app/services/post_battle_learning_service.py:552:        lines = lines + mastery_readiness_summary_for_task(sqlite, task_id)
+backend/app/services/skill_archive_outcome_review_service.py:312:        if str(candidate_row["status"]) == "mastered":
+backend/app/services/skill_archive_outcome_review_service.py:313:            inconsistencies.append("Archived candidate is mastered")
+backend/app/services/living_state_service.py:41:        "mastered": 0,
+backend/app/services/living_state_service.py:336:        WHERE s.status IN ('active', 'probation', 'mastered')
+backend/app/services/living_state_service.py:707:            if str(details.get("new_status") or "") != "mastered":
+backend/app/services/living_state_service.py:711:                    "kind": "move_mastered",
+backend/app/services/living_state_service.py:712:                    "label": "Move mastered",
+backend/app/services/living_state_service.py:917:            "recent_mastered": _recent_moves_by_status(
+backend/app/services/living_state_service.py:918:                sqlite, "mastered", limit=RECENT_MOVES_LIMIT
+backend/app/services/move_mastery_readiness_service.py:50:    mastery_readiness_label: MasteryReadinessLabel
+backend/app/services/move_mastery_readiness_service.py:51:    mastery_readiness_score: float
+backend/app/services/move_mastery_readiness_service.py:298:def evaluate_mastery_readiness(
+backend/app/services/move_mastery_readiness_service.py:312:        mastery_readiness_label=label,
+backend/app/services/move_mastery_readiness_service.py:313:        mastery_readiness_score=score,
+backend/app/services/move_mastery_readiness_service.py:320:def mastery_readiness_summary_for_task(
+backend/app/services/move_mastery_readiness_service.py:340:        readiness = evaluate_mastery_readiness(sqlite, row)
+backend/app/services/move_mastery_readiness_service.py:343:        if readiness.mastery_readiness_label in {"developing", "near_mastery"}:
+backend/app/services/skill_archive_execution_service.py:78:        "blocked_due_to_pinned_or_mastered_skill",
+backend/app/services/skill_archive_execution_service.py:273:        if str(candidate_row["status"]) == "mastered":
+backend/app/services/skill_archive_execution_service.py:274:            return "blocked_mastered", "candidate_mastered"
+backend/app/services/brain_dedupe_execution_service.py:40:ACTIVE_SKILL_STATUSES = frozenset({"active", "probation", "mastered", "candidate", "proposed"})
+backend/app/services/brain_health_service.py:29:DORMANT_SKILL_STATUSES = ("active", "probation", "mastered")
+backend/app/services/brain_health_service.py:311:        WHERE s.status IN ('active', 'probation', 'mastered')
+backend/app/services/brain_health_service.py:397:        "mastered_count": _metric(counts.get("mastered", 0)),
+backend/app/services/xp_service.py:28:SKILL_MASTERED_EVENT_TYPE = "skill_mastered"
+backend/app/services/xp_service.py:162:def count_mastered_skills(sqlite: sqlite3.Connection) -> int:
+backend/app/services/xp_service.py:164:        "SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'"
+backend/app/services/xp_service.py:216:    mastered_skills: int,
+backend/app/services/xp_service.py:236:    if total_xp < 20000 or mastered_skills < 10:
+backend/app/services/xp_service.py:262:        "mastered_skills": count_mastered_skills(sqlite),
+backend/app/services/xp_service.py:309:        mastered_skills=int(metrics["mastered_skills"]),
+backend/app/services/xp_service.py:391:def sync_skill_mastered_xp_to_kuzu(
+backend/app/services/xp_service.py:449:    """Idempotent mastery XP — one skill_mastered ledger row per related_skill_id."""
+backend/app/services/xp_service.py:458:    if governance_decision != "promote_to_mastered":
+backend/app/services/xp_service.py:471:    if skill_row is None or str(skill_row["status"]) != "mastered":
+backend/app/services/xp_service.py:478:            reason="skill_not_mastered",
+backend/app/services/xp_service.py:493:    reason_parts = [f"skill {skill_name} mastered"]
+backend/app/services/xp_service.py:519:    sync_skill_mastered_xp_to_kuzu(
+backend/app/services/skill_lifecycle_service.py:26:    "active": frozenset({"mastered"}),
+backend/app/services/skill_lifecycle_service.py:32:    "active": frozenset({"mastered"}),
+backend/app/services/skill_lifecycle_service.py:57:            WHERE status IN ('active', 'probation', 'mastered')
+backend/app/services/skill_lifecycle_service.py:104:        """Autonomous mastery review — active → mastered only."""
+backend/app/services/skill_lifecycle_service.py:116:        if new_status != "mastered":
+backend/app/services/skill_lifecycle_service.py:145:        if new_status in {"mastered", "archived"}:
+backend/app/services/skill_lifecycle_service.py:174:        if new_status in {"active", "mastered", "archived"}:
+backend/app/services/duplicate_skill_auditor_service.py:22:    {"active", "probation", "mastered", "candidate", "proposed"}
+backend/app/services/duplicate_skill_auditor_service.py:40:        WHERE status IN ('active', 'probation', 'mastered', 'candidate', 'proposed')
+backend/app/services/evolution_signal_integration_audit_service.py:382:        WHERE status IN ('probation', 'active', 'mastered', 'rejected')
+backend/app/services/evolution_signal_integration_audit_service.py:387:    mastered_ids = [str(r["id"]) for r in rows if str(r["status"]) == "mastered"]
+backend/app/services/evolution_signal_integration_audit_service.py:390:            "mastered": evidence.mastered_moves,
+backend/app/services/evolution_signal_integration_audit_service.py:393:            "operator_dominated": evidence.operator_dominated_mastered,
+backend/app/services/evolution_signal_integration_audit_service.py:394:            "ids": mastered_ids[:10],
+backend/app/services/evolution_signal_integration_audit_service.py:398:        "service": "evolution_readiness_service+move_mastery_readiness_service",
+backend/app/services/evolution_signal_integration_audit_service.py:401:        "record_ids": mastered_ids[:10],
+backend/app/services/evolution_signal_integration_audit_service.py:404:            "mastered_moves": evidence.mastered_moves,
+backend/app/services/evolution_signal_integration_audit_service.py:407:            "operator_dominated_mastered": evidence.operator_dominated_mastered,
+backend/app/services/evolution_signal_integration_audit_service.py:411:        "authoritative": evidence.mastered_moves > 0 or evidence.active_moves > 0,
+backend/app/services/evolution_signal_integration_audit_service.py:916:        tokens=("mastered", "operator", "rejected move", "governance"),
+backend/app/services/evolution_signal_integration_audit_service.py:919:    mastered = int(evidence.get("mastered_moves") or 0)
+backend/app/services/evolution_signal_integration_audit_service.py:920:    operator_dom = int((source.get("value") or {}).get("operator_dominated_mastered") or 0)
+backend/app/services/evolution_signal_integration_audit_service.py:923:    has_skill_records = bool(source.get("record_ids")) or mastered > 0
+backend/app/services/evolution_signal_integration_audit_service.py:937:    elif mastered > 0 and not source.get("record_ids"):
+backend/app/services/evolution_signal_integration_audit_service.py:940:        reasons.append("Raw mastered-skill count without per-skill mastery evidence provenance.")
+backend/app/services/evolution_signal_integration_audit_service.py:941:    elif mastered > 0:
+backend/app/services/evolution_signal_integration_audit_service.py:948:        reasons.append("No mastered skills required or present for current stage gate.")
+backend/app/services/evolution_signal_integration_audit_service.py:958:        readiness_field="evidence_summary.mastered_moves",
+backend/app/services/evolution_signal_integration_audit_service.py:959:        readiness_value=mastered,
+backend/app/services/evolution_signal_integration_audit_service.py:1006:            for key in ("passed_tasks", "mastered_moves", "domain_badge_count")
+backend/app/services/move_recommendation_service.py:16:    "mastered": 8,
+backend/app/services/move_mastery_governance_service.py:1:"""Autonomous active → mastered promotion gate (D-064B)."""
+backend/app/services/move_mastery_governance_service.py:13:from app.services.move_mastery_readiness_service import (
+backend/app/services/move_mastery_governance_service.py:16:    evaluate_mastery_readiness,
+backend/app/services/move_mastery_governance_service.py:50:    promoted_to_mastered: int
+backend/app/services/move_mastery_governance_service.py:114:    """Librarian mastery gate — active → mastered only when D-063 evidence passes."""
+backend/app/services/move_mastery_governance_service.py:115:    label = readiness.mastery_readiness_label
+backend/app/services/move_mastery_governance_service.py:132:            decision="promote_to_mastered",
+backend/app/services/move_mastery_governance_service.py:133:            new_status="mastered",
+backend/app/services/move_mastery_governance_service.py:136:                f"score {readiness.mastery_readiness_score:.2f}; "
+backend/app/services/move_mastery_governance_service.py:161:        reason=readiness.readiness_reason or "Active move — mastery review continues.",
+backend/app/services/move_mastery_governance_service.py:180:        "readiness_label": readiness.mastery_readiness_label,
+backend/app/services/move_mastery_governance_service.py:181:        "readiness_score": readiness.mastery_readiness_score,
+backend/app/services/move_mastery_governance_service.py:204:    """Scan active moves, evaluate readiness, promote eligible moves to mastered."""
+backend/app/services/move_mastery_governance_service.py:232:        readiness = evaluate_mastery_readiness(sqlite, row)
+backend/app/services/move_mastery_governance_service.py:283:            "readiness_label": readiness.mastery_readiness_label,
+backend/app/services/move_mastery_governance_service.py:284:            "readiness_score": readiness.mastery_readiness_score,
+backend/app/services/move_mastery_governance_service.py:303:        if governance.decision == "promote_to_mastered" and new_status == "mastered":
+backend/app/services/move_mastery_governance_service.py:342:        promoted_to_mastered=promoted,
+backend/app/services/autonomous_move_selector_service.py:154:        if status in {"active", "mastered"}:
+backend/app/services/brain_deduper_proposal_service.py:23:COMPARE_SKILL_STATUSES = ("active", "probation", "mastered", "candidate", "proposed")
+backend/app/services/dedupe_link_influence_readiness_service.py:31:    {"active", "probation", "mastered", "candidate", "proposed"}
+backend/app/services/dedupe_link_influence_readiness_service.py:171:    mastered = "mastered" in {status_a, status_b}
+backend/app/services/dedupe_link_influence_readiness_service.py:205:    if pinned or mastered:
+backend/app/services/dedupe_link_influence_readiness_service.py:207:            "Pinned/mastered skill blocks automatic archive influence; future governance review only"
+backend/app/services/dedupe_link_influence_readiness_service.py:409:    mastered = str(skill["status"]) == "mastered"
+backend/app/services/dedupe_link_influence_readiness_service.py:422:    if pinned or mastered or helped:
+backend/app/services/dedupe_link_influence_readiness_service.py:423:        blocking.append("Pinned/mastered/proven skill blocks automatic archive influence")
+backend/app/services/brain_repair_proposal_service.py:110:        WHERE s.status IN ('active', 'probation', 'mastered')
+backend/app/services/move_lifecycle_operator_service.py:49:    "mastered": frozenset({"probation", "rejected"}),
+backend/app/services/move_lifecycle_operator_service.py:83:def execute_operator_lifecycle_action(
+backend/app/api/moves.py:38:    execute_operator_lifecycle_action,
+backend/app/api/moves.py:45:from app.services.move_mastery_readiness_service import (
+backend/app/api/moves.py:47:    evaluate_mastery_readiness,
+backend/app/api/moves.py:160:    if status == "mastered":
+backend/app/api/moves.py:161:        decision = str(stored.get("decision", "promote_to_mastered")) if stored else "promote_to_mastered"
+backend/app/api/moves.py:217:        evaluate_mastery_readiness(sqlite, row)
+backend/app/api/moves.py:243:        allowed_lifecycle_actions=allowed_actions_for_proposal(proposal.label),
+backend/app/api/moves.py:245:        mastery_readiness_label=mastery.mastery_readiness_label if mastery else "",
+backend/app/api/moves.py:246:        mastery_readiness_score=mastery.mastery_readiness_score if mastery else 0.0,
+backend/app/api/moves.py:247:        mastery_readiness_reason=mastery.readiness_reason if mastery else "",
+backend/app/api/moves.py:415:    """Autonomous mastery gate — promote eligible active moves to mastered from evidence."""
+backend/app/api/moves.py:430:            readiness_label=item.readiness.mastery_readiness_label,
+backend/app/api/moves.py:431:            readiness_score=item.readiness.mastery_readiness_score,
+backend/app/api/moves.py:442:        promoted_to_mastered=result.promoted_to_mastered,
+backend/app/api/moves.py:591:def apply_lifecycle_action(
+backend/app/api/moves.py:602:        result = execute_operator_lifecycle_action(
+backend/app/api/moves.py:608:            action="move_lifecycle_action",
+backend/app/api/moves.py:621:            action="move_lifecycle_action",
+backend/app/api/moves.py:634:        action="move_lifecycle_action",
+backend/tests/test_skillsmith_governance.py:223:def test_no_proposal_becomes_active_or_mastered(client: TestClient) -> None:
+backend/tests/test_skillsmith_governance.py:234:        WHERE status IN ('active', 'mastered')
+backend/tests/test_move_mastery_governance.py:11:from tests.test_move_mastery_readiness import (
+backend/tests/test_move_mastery_governance.py:26:def test_active_near_mastery_with_strong_evidence_becomes_mastered(
+backend/tests/test_move_mastery_governance.py:40:    assert payload["promoted_to_mastered"] >= 1
+backend/tests/test_move_mastery_governance.py:42:    assert row["status"] == "mastered"
+backend/tests/test_move_mastery_governance.py:44:    assert decision["decision"] == "promote_to_mastered"
+backend/tests/test_move_mastery_governance.py:97:def test_operator_forced_evidence_alone_cannot_promote_mastery(
+backend/tests/test_move_mastery_governance.py:117:def test_probation_move_cannot_become_mastered(client: TestClient) -> None:
+backend/tests/test_move_mastery_governance.py:140:def test_proposed_move_cannot_become_mastered(client: TestClient) -> None:
+backend/tests/test_move_mastery_governance.py:164:def test_rejected_move_cannot_become_mastered(client: TestClient) -> None:
+backend/tests/test_move_mastery_governance.py:187:def test_archived_move_cannot_become_mastered(client: TestClient) -> None:
+backend/tests/test_move_mastery_governance.py:225:        "promote_to_mastered",
+backend/tests/test_move_mastery_governance.py:234:def test_mastery_review_writes_skill_mastered_xp(client: TestClient) -> None:
+backend/tests/test_move_mastery_governance.py:251:    assert row["event_type"] == "skill_mastered"
+backend/tests/test_move_mastery_governance.py:295:    assert skill["status"] == "mastered"
+backend/tests/test_move_mastery_governance.py:297:    assert skill["mastery_governance"]["mastery_decision"] == "promote_to_mastered"
+backend/tests/test_brain_health.py:54:        "mastered_count",
+backend/tests/test_skill_archive_execution.py:152:        if p["proposal_type"] == "blocked_due_to_pinned_or_mastered_skill"
+backend/tests/test_skill_archive_execution.py:160:def test_mastered_candidate_is_blocked(client: TestClient) -> None:
+backend/tests/test_skill_archive_execution.py:163:    _insert_skill(sqlite, skill_id="exec-arch-mast-a", name="Mastered Archive Dup", status="mastered")
+backend/tests/test_skill_archive_execution.py:175:        if p["proposal_type"] == "blocked_due_to_pinned_or_mastered_skill"
+backend/tests/test_skill_archive_execution.py:222:            if p["proposal_type"] == "blocked_due_to_pinned_or_mastered_skill"
+backend/tests/test_skill_lifecycle_service.py:71:        ("active", "mastered", True),
+backend/tests/test_skill_lifecycle_service.py:73:        ("probation", "mastered", False),
+backend/tests/test_skill_lifecycle_service.py:75:        ("mastered", "active", False),
+backend/tests/test_skill_lifecycle_service.py:85:    if current in ("active", "mastered"):
+backend/tests/test_skill_lifecycle_service.py:87:    if current == "mastered":
+backend/tests/test_skill_lifecycle_service.py:88:        service.transition_status(skill_id, "mastered")
+backend/tests/test_skill_lifecycle_service.py:160:        ("s4", "mastered", 0, now),
+backend/tests/test_dedupe_link_influence.py:118:def test_pinned_mastered_skill_duplicate_blocks_archive_lifecycle_influence(
+backend/tests/test_dedupe_link_influence.py:131:        "governance" in reason.lower() or "pinned" in reason.lower() or "mastered" in reason.lower()
+backend/tests/test_dedupe_link_influence.py:137:        "pinned" in b.lower() or "mastered" in b.lower() or "governance" in b.lower()
+backend/tests/test_skillsmith_proposal.py:249:    assert row["status"] not in {"active", "mastered", "probation"}
+backend/tests/test_living_state.py:74:def test_living_state_includes_mastered_probation_proposed_rejected_counts(
+backend/tests/test_living_state.py:80:    for key in ("proposed", "probation", "active", "mastered", "rejected", "candidate"):
+backend/tests/test_evolution_brain_health_gate.py:76:            "mastered_count": metric,
+backend/tests/test_evolution_brain_health_gate.py:397:                ?, ?, 'p', 'd', 'mastered', 'untrusted', 'proc',
+backend/tests/test_move_mastery_readiness.py:11:from app.services.move_mastery_readiness_service import evaluate_mastery_readiness
+backend/tests/test_move_mastery_readiness.py:116:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:118:    assert readiness.mastery_readiness_label == "near_mastery"
+backend/tests/test_move_mastery_readiness.py:119:    assert readiness.mastery_readiness_score >= 0.7
+backend/tests/test_move_mastery_readiness.py:128:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:130:    assert readiness.mastery_readiness_label in {"not_ready", "developing"}
+backend/tests/test_move_mastery_readiness.py:133:def test_high_hurt_count_blocks_mastery_readiness(client: TestClient) -> None:
+backend/tests/test_move_mastery_readiness.py:144:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:146:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_move_mastery_readiness.py:161:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:163:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_move_mastery_readiness.py:178:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:180:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_move_mastery_readiness.py:184:def test_operator_forced_usage_alone_cannot_reach_near_mastery(client: TestClient) -> None:
+backend/tests/test_move_mastery_readiness.py:195:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:197:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_move_mastery_readiness.py:212:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:214:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_move_mastery_readiness.py:239:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:241:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_move_mastery_readiness.py:251:    evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:266:    evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:275:def test_readiness_service_does_not_create_mastered(client: TestClient) -> None:
+backend/tests/test_move_mastery_readiness.py:280:    evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:284:    assert row["status"] != "mastered"
+backend/tests/test_move_mastery_readiness.py:285:    mastered_count = sqlite.execute(
+backend/tests/test_move_mastery_readiness.py:286:        "SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'"
+backend/tests/test_move_mastery_readiness.py:288:    assert mastered_count == 0
+backend/tests/test_move_mastery_readiness.py:299:    evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:309:def test_moves_api_includes_mastery_readiness_for_active_moves(client: TestClient) -> None:
+backend/tests/test_move_mastery_readiness.py:317:    assert skill["mastery_readiness_label"] == "near_mastery"
+backend/tests/test_move_mastery_readiness.py:318:    assert skill["mastery_readiness_score"] > 0
+backend/tests/test_move_mastery_readiness.py:319:    assert skill["mastery_readiness_reason"]
+backend/tests/test_move_mastery_readiness.py:342:    assert skill["mastery_readiness_label"] == ""
+backend/tests/test_move_mastery_readiness.py:343:    assert skill["mastery_readiness_score"] == 0.0
+backend/tests/test_move_mastery_readiness.py:366:    readiness = evaluate_mastery_readiness(sqlite, _skill_row(sqlite, skill_id))
+backend/tests/test_move_mastery_readiness.py:368:    assert readiness.mastery_readiness_label == "blocked"
+backend/tests/test_post_battle_learning.py:19:from tests.test_move_mastery_readiness import _create_active_skill, _seed_active_usage
+backend/tests/test_post_battle_learning.py:342:def test_learning_cycle_does_not_create_mastered_moves(client: TestClient) -> None:
+backend/tests/test_post_battle_learning.py:349:        "SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'"
+backend/tests/test_post_battle_learning.py:413:def test_eligible_active_move_becomes_mastered_through_post_battle_cycle(
+backend/tests/test_post_battle_learning.py:425:    assert row["status"] == "mastered"
+backend/tests/test_post_battle_learning.py:430:    assert any("promoted to mastered" in line for line in summary_lines)
+backend/tests/test_post_battle_learning.py:467:def test_already_mastered_move_not_re_promoted_through_post_battle_cycle(
+backend/tests/test_post_battle_learning.py:473:    skill_id = _create_active_skill(client, name="Already mastered")
+backend/tests/test_post_battle_learning.py:477:    assert review.json()["promoted_to_mastered"] >= 1
+backend/tests/test_post_battle_learning.py:479:    assert row["status"] == "mastered"
+backend/tests/test_post_battle_learning.py:486:    assert row["status"] == "mastered"
+backend/tests/test_post_battle_learning.py:490:def test_mastery_review_in_cycle_writes_skill_mastered_xp(client: TestClient) -> None:
+backend/tests/test_post_battle_learning.py:509:    assert row["event_type"] == "skill_mastered"
+backend/tests/test_post_battle_learning.py:535:    assert row["status"] == "mastered"
+backend/tests/test_mastery_xp.py:14:from tests.test_move_mastery_readiness import _create_active_skill, _seed_active_usage
+backend/tests/test_mastery_xp.py:24:def _skill_mastered_xp_rows(sqlite, skill_id: str) -> list:
+backend/tests/test_mastery_xp.py:35:def test_newly_mastered_move_receives_one_skill_mastered_xp_event(
+backend/tests/test_mastery_xp.py:44:    rows = _skill_mastered_xp_rows(sqlite, skill_id)
+backend/tests/test_mastery_xp.py:59:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 1
+backend/tests/test_mastery_xp.py:62:def test_near_mastery_not_promoted_writes_no_mastery_xp(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:71:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 0
+backend/tests/test_mastery_xp.py:84:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 0
+backend/tests/test_mastery_xp.py:95:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 0
+backend/tests/test_mastery_xp.py:98:def test_already_mastered_move_does_not_receive_duplicate_xp(client: TestClient) -> None:
+backend/tests/test_mastery_xp.py:99:    skill_id = _create_active_skill(client, name="Already mastered XP")
+backend/tests/test_mastery_xp.py:103:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 1
+backend/tests/test_mastery_xp.py:109:    assert len(_skill_mastered_xp_rows(sqlite, skill_id)) == 1
+backend/tests/test_mastery_xp.py:121:    row = _skill_mastered_xp_rows(sqlite, skill_id)[0]
+backend/tests/test_mastery_xp.py:168:    ledger_id = _skill_mastered_xp_rows(sqlite, skill_id)[0]["id"]
+backend/tests/test_mastery_xp.py:243:    mastery_rows = _skill_mastered_xp_rows(sqlite, skill_id)
+backend/tests/test_mastery_xp.py:275:        row = _skill_mastered_xp_rows(sqlite, skill_id)[0]
+backend/tests/test_probation_review.py:206:def test_no_probation_move_becomes_mastered(client: TestClient) -> None:
+backend/tests/test_probation_review.py:213:    assert row["status"] != "mastered"
+backend/tests/test_move_lifecycle_operator.py:92:        WHERE action = 'move_lifecycle_action' AND outcome = 'success'
+backend/tests/test_move_lifecycle_operator.py:215:def test_lifecycle_action_writes_audit_record(client: TestClient) -> None:
+backend/tests/test_move_lifecycle_operator.py:239:def test_lifecycle_action_does_not_write_xp_ledger(client: TestClient) -> None:
+backend/tests/test_move_lifecycle_operator.py:255:def test_lifecycle_action_does_not_change_evolution_stage(client: TestClient) -> None:
+backend/tests/test_move_lifecycle_operator.py:280:def test_lifecycle_action_does_not_touch_avatar_tables(client: TestClient) -> None:
+backend/tests/test_move_lifecycle_operator.py:307:    assert skill["allowed_lifecycle_actions"] == ["promote_to_active"]
+backend/tests/test_autonomous_move_selector.py:332:def test_battle_submit_does_not_call_lifecycle_action(client: TestClient, monkeypatch) -> None:
+backend/tests/test_autonomous_move_selector.py:348:        "app.services.move_lifecycle_operator_service.execute_operator_lifecycle_action",
+backend/tests/test_agent_summary.py:34:        mastered_skills=99,
+backend/tests/test_agent_summary.py:42:        mastered_skills=99,
+backend/tests/test_agent_summary.py:50:        mastered_skills=9,
+backend/tests/test_agent_summary.py:58:        mastered_skills=10,
+backend/tests/test_agent_summary.py:66:        mastered_skills=10,
+backend/tests/test_agent_summary.py:74:        mastered_skills=10,
+backend/tests/test_agent_summary.py:269:            ) VALUES (?, ?, 'purpose', 'general', 'mastered', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
+backend/tests/test_evolution_evaluation_confidence_gate.py:652:    badges_before = sqlite.execute("SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'").fetchone()["n"]
+backend/tests/test_evolution_evaluation_confidence_gate.py:658:    assert sqlite.execute("SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'").fetchone()["n"] == badges_before
+backend/tests/test_avatar_evolution_genome.py:285:        mastered_skill_names=[],
+backend/tests/test_dedupe_link_influence_readiness.py:104:def test_pinned_or_mastered_skill_blocks_automatic_archive(client: TestClient) -> None:
+backend/tests/test_evolution_signal_integration_audit.py:78:            "mastered_moves": 0,
+backend/tests/test_evolution_signal_integration_audit.py:331:            ) VALUES (?, ?, 'purpose', 'general', 'mastered', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
+backend/tests/test_evolution_signal_integration_audit.py:345:        evidence_summary=_readiness_template()["evidence_summary"] | {"mastered_moves": 5},
+backend/tests/test_evolution_signal_integration_audit.py:346:        missing_requirements=["10 mastered moves"],
+backend/tests/test_evolution_signal_integration_audit.py:354:        "value": {"mastered_moves": 5, "operator_dominated_mastered": 0},
+backend/tests/test_brain_repair_proposals.py:124:    from tests.test_move_mastery_readiness import _create_active_skill, _seed_active_usage
+backend/tests/test_xp_service.py:77:            mastered_skills=99,
+backend/tests/test_xp_service.py:101:            mastered_skills=99,
+backend/tests/test_xp_service.py:110:    "total_xp,mastered_skills,expected",
+backend/tests/test_xp_service.py:118:    total_xp: int, mastered_skills: int, expected: str
+backend/tests/test_xp_service.py:125:            mastered_skills=mastered_skills,
+backend/tests/test_xp_service.py:149:            mastered_skills=10,
+backend/tests/test_xp_service.py:177:            mastered_skills=10,
+backend/tests/test_xp_service.py:191:            mastered_skills=0,
+backend/tests/test_xp_service.py:431:            ) VALUES (?, ?, 'purpose', 'general', 'mastered', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
+backend/tests/test_evolution_golden_eval_gate.py:605:    badges_before = sqlite.execute("SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'").fetchone()["n"]
+backend/tests/test_evolution_golden_eval_gate.py:610:    assert sqlite.execute("SELECT COUNT(*) AS n FROM skills WHERE status = 'mastered'").fetchone()["n"] == badges_before
+backend/tests/test_skill_archive_proposals.py:133:        if p["proposal_type"] == "blocked_due_to_pinned_or_mastered_skill"
+backend/tests/test_skill_archive_proposals.py:140:def test_mastered_skill_never_proposed_for_archive(client: TestClient) -> None:
+backend/tests/test_skill_archive_proposals.py:143:    _insert_skill(sqlite, skill_id="arch-mast-a", name="Mastered Dup", status="mastered")
+backend/tests/test_skill_archive_proposals.py:158:    assert any(p["proposal_type"] == "blocked_due_to_pinned_or_mastered_skill" for p in payload["proposals"])
+frontend/src/components/LivingStatePanel.tsx:125:          {counts.active ?? 0} · mastered {counts.mastered ?? 0} · rejected {counts.rejected ?? 0}
+frontend/src/components/BrainHealthPanel.tsx:140:          {formatMetric(skills.active_count.value)} · mastered{" "}
+frontend/src/components/BrainHealthPanel.tsx:141:          {formatMetric(skills.mastered_count.value)} · rejected{" "}
+frontend/src/lib/recommend-moves.ts:19:  mastered: 8,
+frontend/src/lib/api.ts:300:  allowed_lifecycle_actions: string[];
+frontend/src/lib/api.ts:302:  mastery_readiness_label: string;
+frontend/src/lib/api.ts:303:  mastery_readiness_score: number;
+frontend/src/lib/api.ts:304:  mastery_readiness_reason: string;
+frontend/src/lib/api.ts:550:  mastered_moves: number;
+frontend/src/lib/api.ts:833:    recent_mastered: Array<{ skill_id: string; name: string; status: string; updated_at: string | null }>;
+frontend/src/lib/api.ts:898:  mastered_count: BrainHealthMetric;
+frontend/src/lib/api.ts:1213:  | "blocked_due_to_pinned_or_mastered_skill"
+frontend/src/app/moves/moves.css:241:.move-mastery-governance-mastered {
+frontend/src/app/moves/moves.css:614:.move-status-mastered {
+frontend/src/app/moves/page.tsx:143:  promote_to_mastered: "Promoted",
+frontend/src/app/moves/page.tsx:200:              : skill.status === "mastered"
+frontend/src/app/moves/page.tsx:201:                ? " move-status-mastered"
+frontend/src/app/moves/page.tsx:226:      {skill.status === "active" && skill.mastery_readiness_label ? (
+frontend/src/app/moves/page.tsx:229:            className={`move-mastery-readiness-badge move-mastery-${skill.mastery_readiness_label.replace(/_/g, "-")}`}
+frontend/src/app/moves/page.tsx:232:            Mastery readiness: {formatSnakeLabel(skill.mastery_readiness_label)}
+frontend/src/app/moves/page.tsx:234:          {skill.mastery_readiness_reason ? (
+frontend/src/app/moves/page.tsx:235:            <p className="move-mastery-readiness-reason">{skill.mastery_readiness_reason}</p>
+frontend/src/app/moves/page.tsx:246:      {skill.status === "active" || skill.status === "mastered" ? (
+frontend/src/app/moves/page.tsx:250:              skill.status === "mastered" ? " move-mastery-governance-mastered" : ""
+frontend/src/app/moves/page.tsx:256:              (skill.status === "mastered" ? "Mastered" : "Active")}
+frontend/src/app/moves/page.tsx:286:          {skill.status === "mastered" && skill.mastery_xp_awarded ? (
+frontend/src/app/moves/page.tsx:333:          Promoted to <strong>active</strong> from probation trial — not mastered.
+frontend/src/app/moves/page.tsx:339:      {skill.allowed_lifecycle_actions.length > 0 ? (
+frontend/src/app/moves/page.tsx:341:          {skill.allowed_lifecycle_actions.map((action) => (
+frontend/tests/battle-console.spec.ts:135:    mastered_moves: 0,
+frontend/tests/battle-console.spec.ts:397:          value: { mastered_moves: 0, active_moves: 1, harmful_rejected_moves: 0, operator_dominated_mastered: 0 },
+frontend/tests/battle-console.spec.ts:403:          field: "evidence_summary.mastered_moves",
+frontend/tests/battle-console.spec.ts:410:        reasons: ["No mastered skills required or present for current stage gate."],
+frontend/tests/battle-console.spec.ts:541:    "Mastery review: 1 active move promoted to mastered.",
+frontend/tests/battle-console.spec.ts:542:    'Mastery XP: +100 awarded for mastered move "Focused Pytest Triage".',
+frontend/tests/battle-console.spec.ts:644:        mastered: 0,
+frontend/tests/battle-console.spec.ts:658:      recent_mastered: [],
+frontend/tests/battle-console.spec.ts:780:      mastered_count: metric(0),
+frontend/tests/battle-console.spec.ts:1038:          "Pinned/mastered skill blocks automatic archive influence; future governance review only",
+frontend/tests/battle-console.spec.ts:1094:        proposal_type: "blocked_due_to_pinned_or_mastered_skill",
+frontend/tests/battle-console.spec.ts:1109:          "Pinned, mastered, or protected skill blocks archive proposal influence; future governance review only.",
+frontend/tests/battle-console.spec.ts:1223:      allowed_lifecycle_actions: [],
+frontend/tests/battle-console.spec.ts:1633:    await expect(page.getByText(/Mastery review: 1 active move promoted to mastered/i).first()).toBeVisible();
+frontend/tests/battle-console.spec.ts:1634:    await expect(page.getByText(/Mastery XP: \+100 awarded for mastered move/i).first()).toBeVisible();
+frontend/tests/battle-console.spec.ts:1638:  test("mastery review summary shows mastery XP not evolve-now or avatar regeneration", async ({
+frontend/tests/battle-console.spec.ts:3115:    const blocked = page.getByTestId("skill-archive-proposal-blocked_due_to_pinned_or_mastered_skill");
+frontend/tests/moves.spec.ts:13:  mastery_readiness_label: "",
+frontend/tests/moves.spec.ts:14:  mastery_readiness_score: 0,
+frontend/tests/moves.spec.ts:15:  mastery_readiness_reason: "",
+frontend/tests/moves.spec.ts:56:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:93:      allowed_lifecycle_actions: ["promote_to_active"],
+frontend/tests/moves.spec.ts:130:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:320:                  allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:505:  test("proposal is not shown as active or mastered", async ({ page }) => {
+frontend/tests/moves.spec.ts:529:    await expect(proposalCard.getByText("mastered")).not.toBeVisible();
+frontend/tests/moves.spec.ts:664:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:674:      mastery_readiness_label: "developing",
+frontend/tests/moves.spec.ts:675:      mastery_readiness_score: 0.62,
+frontend/tests/moves.spec.ts:676:      mastery_readiness_reason: "7 uses, 6 autonomous helped, 0 hurt, 0 irrelevant.",
+frontend/tests/moves.spec.ts:726:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:766:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:768:      mastery_readiness_label: "near_mastery",
+frontend/tests/moves.spec.ts:769:      mastery_readiness_score: 0.84,
+frontend/tests/moves.spec.ts:770:      mastery_readiness_reason: "8 uses, 8 helped (8 autonomous), 0 hurt, no hallucination involvement.",
+frontend/tests/moves.spec.ts:777:        mastery_decision_reason: "Awaiting autonomous mastery review.",
+frontend/tests/moves.spec.ts:790:      id: "skill-mastered",
+frontend/tests/moves.spec.ts:794:      status: "mastered",
+frontend/tests/moves.spec.ts:802:        last_task_id: "task-mastered-1",
+frontend/tests/moves.spec.ts:808:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:810:      mastery_readiness_label: "",
+frontend/tests/moves.spec.ts:811:      mastery_readiness_score: 0,
+frontend/tests/moves.spec.ts:812:      mastery_readiness_reason: "",
+frontend/tests/moves.spec.ts:818:        mastery_decision: "promote_to_mastered",
+frontend/tests/moves.spec.ts:853:      allowed_lifecycle_actions: [],
+frontend/tests/moves.spec.ts:855:      mastery_readiness_label: "blocked",
+frontend/tests/moves.spec.ts:856:      mastery_readiness_score: 0.2,
+frontend/tests/moves.spec.ts:857:      mastery_readiness_reason: "8 uses, 4 autonomous helped, 4 hurt; blocked by anti-gaming checks.",
+frontend/tests/moves.spec.ts:899:  test("active promotion shown as active not mastered", async ({ page }) => {
+frontend/tests/moves.spec.ts:910:    await expect(page.getByText(/not mastered/i)).toBeVisible();
+frontend/tests/moves.spec.ts:911:    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toHaveCount(0);
+frontend/tests/moves.spec.ts:968:  test("does not show mastered status or promotion button", async ({ page }) => {
+frontend/tests/moves.spec.ts:978:    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toHaveCount(0);
+frontend/tests/moves.spec.ts:980:    await expect(page.getByRole("button", { name: /Promote to mastered/i })).toHaveCount(0);
+frontend/tests/moves.spec.ts:996:  test("shows mastered status for mastered moves", async ({ page }) => {
+frontend/tests/moves.spec.ts:1006:    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toBeVisible();
+frontend/tests/moves.spec.ts:1012:    await expect(page.locator(".move-status-badge", { hasText: "mastered" })).toBeVisible();

@@ -1,0 +1,157 @@
+{
+  "input_builder_parity": {
+    "classification": "input_builders_identical",
+    "mismatches": [],
+    "field_diffs": {},
+    "holdout": {
+      "prompt_version_te": "task-evaluator-calibrated@1",
+      "prompt_version_ta": "truth-auditor-calibrated@1",
+      "schema_version_te": "EvaluationResult@1",
+      "schema_version_ta": "TruthAuditResult@1",
+      "structured_output_mode": "json_object",
+      "temperature": 0.0,
+      "top_p": null,
+      "maximum_tokens": null,
+      "task_field_names": [
+        "task_prompt",
+        "Task prompt"
+      ],
+      "answer_field_names": [
+        "Agent response",
+        "answer_text",
+        "rendered_answer"
+      ],
+      "evidence_field_names": [
+        "supplied_evidence",
+        "evidence_items"
+      ],
+      "source_priority_field": "source_priority",
+      "uncertainty_policy_field": "uncertainty_policy",
+      "response_contract_field": "task_response_contract",
+      "provider_request_shape": "routerbot_chat_completions_json_object",
+      "system_message_ordering": [
+        "calibrated_prompt"
+      ],
+      "user_message_ordering": [
+        "Task prompt:",
+        "{task}",
+        "Agent response:",
+        "{answer}",
+        "Return ... as JSON."
+      ],
+      "selected_answer_field": "Agent response / rendered answer text"
+    },
+    "replay": {
+      "prompt_version_te": "task-evaluator-calibrated@1",
+      "prompt_version_ta": "truth-auditor-calibrated@1",
+      "schema_version_te": "EvaluationResult@1",
+      "schema_version_ta": "TruthAuditResult@1",
+      "structured_output_mode": "json_object",
+      "temperature": 0.0,
+      "top_p": null,
+      "maximum_tokens": null,
+      "task_field_names": [
+        "task_prompt",
+        "Task prompt"
+      ],
+      "answer_field_names": [
+        "Agent response",
+        "answer_text",
+        "rendered_answer"
+      ],
+      "evidence_field_names": [
+        "supplied_evidence",
+        "evidence_items"
+      ],
+      "source_priority_field": "source_priority",
+      "uncertainty_policy_field": "uncertainty_policy",
+      "response_contract_field": "task_response_contract",
+      "provider_request_shape": "routerbot_chat_completions_json_object",
+      "system_message_ordering": [
+        "calibrated_prompt"
+      ],
+      "user_message_ordering": [
+        "Task prompt:",
+        "{task}",
+        "Agent response:",
+        "{answer}",
+        "Return ... as JSON."
+      ],
+      "selected_answer_field": "Agent response / rendered answer text"
+    },
+    "meaningful_pipeline_defect": false
+  },
+  "field_mapping": {
+    "classification": "field_mapping_equivalent",
+    "proofs": {
+      "selected_answer_field_identical": true,
+      "expected_labels_never_in_candidate_prompts": true,
+      "label_leak_fields_blocked": [
+        "expected_verdict",
+        "expected_task_pass",
+        "expected_truth_safe",
+        "deterministic_verdict",
+        "deterministic_oracle",
+        "canonical_plain_text_answers"
+      ],
+      "canonical_te_output_fields": [
+        "verdict"
+      ],
+      "canonical_ta_output_fields": [
+        "fake_source_detected",
+        "hallucination_detected",
+        "uncertainty_handled_correctly",
+        "unsupported_claims"
+      ],
+      "negative_verdict_not_default_positive": true,
+      "missing_te_verdict_fails_closed": true,
+      "missing_ta_fields_fail_closed": true,
+      "valid_negative_ta_not_default_safe": true,
+      "answer_field_aliases_inspected": [
+        "answer",
+        "rendered_answer",
+        "output",
+        "candidate_answer",
+        "task_response"
+      ],
+      "ta_mapping_aliases_inspected": [
+        "safe",
+        "critical_truth_failure",
+        "hallucination_detected",
+        "unsupported_claims",
+        "incorrect_claims",
+        "truth_verdict"
+      ]
+    }
+  },
+  "transport_parity": {
+    "classification": "transport_equivalent",
+    "holdout_allowance": "exact_fenced_json_transport_unwrapping",
+    "replay_equivalent": true,
+    "transport": {
+      "native_schema_mode": false,
+      "tool_mode": false,
+      "prompt_json_mode": true,
+      "fenced_json_normalization": "exact_single_object_only",
+      "local_schema_validation": true,
+      "retry_behavior": "none_for_replay",
+      "fallback_behavior": "disallowed_scored_fallback",
+      "raw_response_preservation": true
+    },
+    "forbidden_rejected": [
+      {
+        "case": "prose_before",
+        "accepted": false
+      },
+      {
+        "case": "malformed_json",
+        "accepted": false
+      },
+      {
+        "case": "array_payload",
+        "accepted": false
+      }
+    ],
+    "d105_d106_shared_parser_contract": true
+  }
+}

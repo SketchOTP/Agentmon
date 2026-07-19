@@ -1,0 +1,62 @@
+resolved database: backend/data/agentmon.sqlite
+{
+  "campaign_id": "grc-acdd53ab70147db6890026659646d9b7",
+  "agent_id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+  "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+  "suite_id": "core-specialist",
+  "suite_version": "1",
+  "campaign_request_id": "d096-adaptive-remediation-1",
+  "status": "completed",
+  "governance_decision": "blocked_no_behavior_delta",
+  "policy_version": "adaptive-remediation-v1",
+  "task_count": 0,
+  "completed_task_count": 0,
+  "trusted_success_count": 0,
+  "trusted_failure_count": 0,
+  "untrusted_result_count": 0,
+  "critical_truth_failure_count": 0,
+  "created_at": "2026-07-15T13:40:26.172953+00:00",
+  "started_at": "2026-07-15T13:40:26.172953+00:00",
+  "completed_at": "2026-07-15T13:40:26.175072+00:00",
+  "rerun_eligible": false,
+  "rerun_run_id": null,
+  "source_fingerprint": "912175dd8c41bf2ec66f40f72ad017302d112deeb4dcc9972c70fa817aff2a1a",
+  "progress": {
+    "wave_progress": {
+      "diagnostic": {
+        "reused": true
+      }
+    },
+    "evaluator_shape_count": 0
+  },
+  "blocking_reasons": [
+    "target_holdout_not_satisfied"
+  ],
+  "schema_version": "1",
+  "current_wave": "foundation",
+  "prompt_contract_status": "diagnostic_baseline",
+  "prompt_contract_fingerprint": "",
+  "category_metrics": {
+    "diagnostic": {
+      "reused": true
+    }
+  },
+  "behavior_delta": {
+    "baseline_evaluator_shape_count": 0,
+    "baseline_trusted_count": 0,
+    "waves": {},
+    "behavior_improved": false,
+    "fingerprint": "99b4a00ac24781eb8db63c52b394521c"
+  },
+  "behavior_metrics_fingerprint": "99b4a00ac24781eb8db63c52b394521c",
+  "provider_capability_decision": "",
+  "target_holdout_satisfied": false,
+  "wave_progress": {
+    "diagnostic": {
+      "reused": true
+    }
+  },
+  "evaluator_shape_count": 0,
+  "tasks": [],
+  "rejected_tasks": []
+}

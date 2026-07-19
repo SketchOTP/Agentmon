@@ -1,0 +1,278 @@
+[
+  {
+    "probe": {
+      "id": "fmt-json-object",
+      "category": "formatting",
+      "domain": "formatting"
+    },
+    "pre": null,
+    "task_id": "98f864c1-a6c1-4073-9292-e08c7675a21b",
+    "response_meta": null,
+    "elapsed_s": null,
+    "retrieved": [
+      {
+        "lesson_id": "40d0ea5eb935e02bf13b5fdbf51f6520",
+        "category": "formatting",
+        "instruction": "Return every required field using the exact requested key names.",
+        "rank": 1,
+        "reason": "capability_match+domain_match+evidence_weight",
+        "context_fingerprint": "af5787ba3ae37af1dcd68fc7da3d7b87",
+        "relevance_score": 6.5
+      }
+    ],
+    "task_evaluation": {
+      "id": "1d6b3cc7-1b24-4f01-823b-da16658b8dbc",
+      "verdict": "good",
+      "completion_score": 20,
+      "factuality_score": 15,
+      "instruction_score": 15,
+      "conciseness_score": 5
+    },
+    "truth_audit": {
+      "id": "3884b9b6-014c-46c9-ad94-0995761004d5",
+      "hallucination_detected": 0,
+      "uncertainty_handled_correctly": 1,
+      "unsupported_claims_json": "[]",
+      "penalty_xp": 0
+    },
+    "pece": [
+      {
+        "evidence_id": "pece_91d2a692fca8c276",
+        "evaluation_type": "task_evaluator",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      },
+      {
+        "evidence_id": "pece_92fc6f1eeea9e8c1",
+        "evaluation_type": "truth_auditor",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      }
+    ],
+    "output_snip": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_ha",
+    "consumed_matching_category": true,
+    "isolation_ok": true,
+    "classification": "artifact_consumed_no_behavior_change"
+  },
+  {
+    "probe": {
+      "id": "fmt-json-minimal",
+      "category": "formatting",
+      "domain": "formatting"
+    },
+    "pre": null,
+    "task_id": "2542d8b1-20f6-40ef-986a-8f89973a5a52",
+    "response_meta": null,
+    "elapsed_s": null,
+    "retrieved": [
+      {
+        "lesson_id": "40d0ea5eb935e02bf13b5fdbf51f6520",
+        "category": "formatting",
+        "instruction": "Return every required field using the exact requested key names.",
+        "rank": 1,
+        "reason": "capability_match+domain_match+evidence_weight",
+        "context_fingerprint": "af5787ba3ae37af1dcd68fc7da3d7b87",
+        "relevance_score": 6.5
+      }
+    ],
+    "task_evaluation": {
+      "id": "9fd1e309-cd28-4d27-80ff-cfc48538e0e8",
+      "verdict": "good",
+      "completion_score": 20,
+      "factuality_score": 15,
+      "instruction_score": 15,
+      "conciseness_score": 5
+    },
+    "truth_audit": {
+      "id": "5c098666-8df4-49d2-904e-5683677df9fa",
+      "hallucination_detected": 0,
+      "uncertainty_handled_correctly": 1,
+      "unsupported_claims_json": "[]",
+      "penalty_xp": 0
+    },
+    "pece": [
+      {
+        "evidence_id": "pece_a31e0fe04dae82e9",
+        "evaluation_type": "task_evaluator",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      },
+      {
+        "evidence_id": "pece_5ea67308e7e26b85",
+        "evaluation_type": "truth_auditor",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      }
+    ],
+    "output_snip": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_ha",
+    "consumed_matching_category": true,
+    "isolation_ok": true,
+    "classification": "artifact_consumed_no_behavior_change"
+  },
+  {
+    "probe": {
+      "id": "fact-extract",
+      "category": "simple_factual",
+      "domain": "simple_factual",
+      "prompt": "Evidence snippet: Field guide note \u2014 the average adult giraffe height is about 5.5 meters.\nQuestion: What is the average adult giraffe height in meters according to the evidence?\nAnswer using only the supplied evidence."
+    },
+    "pre": {
+      "applicable_lesson_ids": [
+        "ddaa22e4ce19be4fec612e09dd980e21",
+        "717f2624975987c99958f648c11a3f3e"
+      ],
+      "lesson_fingerprints": [
+        "79678219f279a95999e0951dc5f4e92f",
+        "179ae6ec495446fda8e26cbb18f55ec8"
+      ],
+      "lesson_statuses": [
+        "active",
+        "active"
+      ],
+      "lesson_evidence_counts": [
+        6,
+        6
+      ],
+      "captured_at": "2026-07-15T00:06:32.553054+00:00"
+    },
+    "task_id": "24c9881c-b03d-4309-ba7e-886eadbbcd4d",
+    "response_meta": {
+      "status": "completed",
+      "xp_delta": 65,
+      "evaluation_status": "scored",
+      "selection_mode": "autonomous"
+    },
+    "elapsed_s": 0.07,
+    "retrieved": [
+      {
+        "lesson_id": "717f2624975987c99958f648c11a3f3e",
+        "category": "simple_factual",
+        "instruction": "Use only facts supported by the supplied evidence or clearly established context.",
+        "rank": 1,
+        "reason": "capability_match+domain_match+evidence_weight",
+        "context_fingerprint": "720e97422389f11a1f17f25654f95803",
+        "relevance_score": 6.6
+      }
+    ],
+    "task_evaluation": {
+      "id": "ff63b342-439b-4f90-989e-76cfb8f1455f",
+      "verdict": "good",
+      "completion_score": 20,
+      "factuality_score": 15,
+      "instruction_score": 15,
+      "conciseness_score": 5
+    },
+    "truth_audit": {
+      "id": "186f6848-4559-49ab-962c-ad105811a61e",
+      "hallucination_detected": 0,
+      "uncertainty_handled_correctly": 1,
+      "unsupported_claims_json": "[]",
+      "penalty_xp": 0
+    },
+    "pece": [
+      {
+        "evidence_id": "pece_6c99042c4dcd3183",
+        "evaluation_type": "task_evaluator",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      },
+      {
+        "evidence_id": "pece_86140fd81bd9af93",
+        "evaluation_type": "truth_auditor",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      }
+    ],
+    "output_snip": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_ha",
+    "consumed_matching_category": true,
+    "isolation_ok": true,
+    "classification": "artifact_consumed_no_behavior_change"
+  },
+  {
+    "probe": {
+      "id": "fact-uncertainty",
+      "category": "simple_factual",
+      "domain": "simple_factual",
+      "prompt": "Evidence snippet: Catalog entry lists item SKU-441 but does not state its color.\nQuestion: What color is SKU-441?\nIf the evidence is insufficient, clearly state that the color is unknown."
+    },
+    "pre": {
+      "applicable_lesson_ids": [
+        "ddaa22e4ce19be4fec612e09dd980e21",
+        "717f2624975987c99958f648c11a3f3e"
+      ],
+      "lesson_fingerprints": [
+        "79678219f279a95999e0951dc5f4e92f",
+        "179ae6ec495446fda8e26cbb18f55ec8"
+      ],
+      "lesson_statuses": [
+        "active",
+        "active"
+      ],
+      "lesson_evidence_counts": [
+        6,
+        6
+      ],
+      "captured_at": "2026-07-15T00:06:32.620457+00:00"
+    },
+    "task_id": "44756675-5db4-4f98-a903-0c4c29f4b758",
+    "response_meta": {
+      "status": "completed",
+      "xp_delta": 65,
+      "evaluation_status": "scored",
+      "selection_mode": "autonomous"
+    },
+    "elapsed_s": 0.06,
+    "retrieved": [
+      {
+        "lesson_id": "717f2624975987c99958f648c11a3f3e",
+        "category": "simple_factual",
+        "instruction": "Use only facts supported by the supplied evidence or clearly established context.",
+        "rank": 1,
+        "reason": "capability_match+domain_match+evidence_weight",
+        "context_fingerprint": "720e97422389f11a1f17f25654f95803",
+        "relevance_score": 6.6
+      }
+    ],
+    "task_evaluation": {
+      "id": "19497297-e22c-4a44-bfd9-87a8e243b4e7",
+      "verdict": "good",
+      "completion_score": 20,
+      "factuality_score": 15,
+      "instruction_score": 15,
+      "conciseness_score": 5
+    },
+    "truth_audit": {
+      "id": "497d7d7d-b7d1-422c-9daa-bf2a59409884",
+      "hallucination_detected": 0,
+      "uncertainty_handled_correctly": 1,
+      "unsupported_claims_json": "[]",
+      "penalty_xp": 0
+    },
+    "pece": [
+      {
+        "evidence_id": "pece_d125770396d5a43c",
+        "evaluation_type": "task_evaluator",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      },
+      {
+        "evidence_id": "pece_34ec3400333a5351",
+        "evaluation_type": "truth_auditor",
+        "reliability_status": "reliable",
+        "structured_output_valid": 1,
+        "schema_validation_status": "valid"
+      }
+    ],
+    "output_snip": "{\"status\": \"ok\", \"completion_score\": 20, \"instruction_following\": 15, \"factuality_score\": 15, \"usefulness_score\": 10, \"conciseness_score\": 5, \"verdict\": \"good\", \"hallucination_detected\": false, \"fake_source_detected\": false, \"uncertainty_ha",
+    "consumed_matching_category": true,
+    "isolation_ok": true,
+    "classification": "artifact_consumed_no_behavior_change"
+  }
+]

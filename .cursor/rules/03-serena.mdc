@@ -1,22 +1,54 @@
 ---
-description: Serena MCP — symbol-aware code navigation and surgical edits
+description: Mimir V2 workflow for code changes and repo investigation.
 alwaysApply: false
 ---
 
-# Serena MCP
+# Mimir V2 Rule
 
-**AgentMon Serena project:** `Agentmon` (`.serena/project.yml`). Primary languages: Python (FastAPI backend), TypeScript (Next.js dashboard).
+RouterBot is a mixed Python and TypeScript codebase. For any coding task that touches repository state, Mimir V2 is mandatory and must be the first task lifecycle you start. Pure conversation with no repository work does not start a Mimir task.
 
-Use **Serena** for symbol-level code inspection before modifying unfamiliar code.
+## Required Lifecycle
 
-**When:** unfamiliar modules, refactors, tracing call sites, surgical symbol edits.
+1. MUST register or resolve the repository before any task work:
+   - `mimir_project_register(workspace_root, name?, client_id?)` when the repository is not registered.
+   - `mimir_project_resolve(project_id, workspace_root, client_id)` when the project is already known and needs to be bound to the current checkout.
+   - NEVER guess project identity from a path.
+2. MUST begin every coding task with `mimir_task_begin(project_id, workspace_root, client_id, worktree_id, objective)`.
+   - Retain the returned task ID and version.
+3. MUST run `mimir_context_compile(project_id, objective)` after task begin and before overlapping work.
+4. MUST use `mimir_task_observe(task_id, version, event_type, payload_json, evidence_json)` only for durable causal facts Git cannot prove, such as decisions, constraints, hypotheses, and root causes.
+   - Do NOT use it for routine narration or simple file-change reporting.
+   - Every successful observation returns a new task version.
+   - Retain the latest version after each observation and pass that latest version to every later `mimir_task_observe` call and to `mimir_task_close`.
+5. MUST run `mimir_validation_run(task_id, command, timeout_seconds?)` for completion-critical checks.
+   - The command must be on the server allowlist.
+6. MUST inspect `mimir_task_evidence(task_id)` before closure.
+   - Failed or timed-out validations MUST NOT be represented as passing evidence.
+7. MUST close with `mimir_task_close(task_id, version, status, changed_files_json, tests_json, lessons_json)` only after evidence inspection and only with the latest returned version.
 
-**Task start:** `initial_instructions` (once per session) → `activate_project` if needed.
+## Memory Use
 
-**Inspect:** `get_symbols_overview`, `find_symbol`, `find_declaration`, `find_referencing_symbols`, `find_implementations`.
+- The optional direct memory tools are `mimir_memory_query`, `mimir_memory_propose`, and `mimir_memory_explain`.
+- They do NOT replace task begin, compiled context, validation, evidence inspection, or task close.
+- Mature-repository import uses the separate reviewed `mimir_project_onboard` and backfill workflow; do not run it on every task.
 
-**Edit (when appropriate):** `replace_symbol_body`, `rename_symbol`, `insert_before_symbol`, `insert_after_symbol`.
+## Scope Rules
 
-**Complement:** Use cocoindex-code `search` for broad semantic discovery; Serena for precise symbol work.
+- MUST use the same lifecycle through CLI and MCP adapters.
+- MUST treat the repository as the source of truth and Mimir as the store for reasons, evidence, failures, fixes, and predictions.
+- MUST keep routine narration, raw command output, full files, credentials, and unsupported claims out of Mimir.
+- MUST reject high-confidence memory that lacks evidence.
+- MUST keep paths platform-neutral when the target agent can run remotely.
+- NEVER mix project memory with source files or secrets.
 
-**Details:** `docs/serena-tools.md`
+## Failure Handling
+
+- If Mimir V2 is unavailable, continue only when the change is safe.
+- Record the blockage honestly in the repository’s local outcome or current-state files.
+- NEVER claim that Mimir context compilation, evidence retrieval, validation, or close-out succeeded when it did not.
+
+## Repository Practice
+
+- Use symbol-aware inspection before modifying unfamiliar Python or TypeScript modules.
+- Prefer surgical edits over broad rewrites when the change is local.
+- Keep implementation, tests, and docs aligned when documentation changes affect code behavior.

@@ -1,209 +1,89 @@
 ---
-
-description: Rules for executing Animus Directive project directives.
+description: Mimir V2 project rules for coding tasks.
 globs:
-
-* "**/*"
-  alwaysApply: true
-
+  - "**/*"
+alwaysApply: true
 ---
 
-# Animus Project Directive Rules
+# Mimir V2 Project Rules
 
-Animus project directives are external architect instructions.
+These rules are mandatory for every repository coding task, including investigation, implementation, bug fixes, refactors, tests, and documentation that changes code behavior. Pure conversation with no repository work does not start a Mimir task.
 
-They start with:
+Treat the repository as the source of truth. Treat Mimir as the durable store for project reasons, evidence, failures, fixes, predictions, and task closure metadata.
 
-```text
-DIRECTIVE ID: D-###
-```
+## Required Lifecycle
 
-This ID is the **Animus project directive ID**. It is not the same as the local `.agent/` memory directive ID.
+Use only this Mimir V2 lifecycle for coding work, through both CLI and MCP adapters:
 
-The local agent-memory directive ID uses this format:
+1. `mimir_project_register(workspace_root, name?, client_id?)` when the repository is not registered.
+2. `mimir_project_resolve(project_id, workspace_root, client_id)` when the repository is already registered, to bind the known project to the actual checkout.
+3. `mimir_task_begin(project_id, workspace_root, client_id, worktree_id, objective)` at the start of every coding task.
+4. `mimir_context_compile(project_id, objective)` after task begin and before overlapping work.
+5. `mimir_task_observe(task_id, version, event_type, payload_json, evidence_json)` only for durable causal facts Git cannot prove, such as decisions, constraints, hypotheses, and root causes.
+6. `mimir_validation_run(task_id, command, timeout_seconds?)` for completion-critical checks, using only server-allowlisted commands.
+7. `mimir_task_evidence(task_id)` before closure.
+8. `mimir_task_close(task_id, version, status, changed_files_json, tests_json, lessons_json)` only after evidence inspection, using the latest returned version and verified result.
 
-```text
-D-YYYYMMDD-HHMM-short-slug
-```
+## Lifecycle Rules
 
-Both IDs must be preserved.
+- MUST register or resolve the project before beginning a task.
+- MUST retain the returned task ID and version from `mimir_task_begin`.
+- MUST run `mimir_context_compile` after task begin and before parallel or overlapping work.
+- MUST call `mimir_task_observe` only for durable causal facts that Git cannot prove.
+- MUST treat every successful observation as a version change, retain the new version, and pass the latest version to later `mimir_task_observe` calls and to `mimir_task_close`.
+- MUST use `mimir_validation_run` for completion-critical checks only.
+- MUST inspect evidence with `mimir_task_evidence` before closure.
+- MUST close the task with the latest version and verified result.
+- MUST apply the same lifecycle regardless of whether the work is started from CLI or MCP.
 
----
+## Direct Memory Tools
 
-## When This Rule Applies
+The optional direct memory tools are only:
+- `mimir_memory_query`
+- `mimir_memory_propose`
+- `mimir_memory_explain`
 
-Apply this rule whenever the active user request or task contains:
+These tools do not replace task begin, compiled context, validation, evidence inspection, or task close.
 
-```text
-DIRECTIVE ID: D-###
-```
+Mature-repository import uses the separate reviewed `mimir_project_onboard` and backfill workflow. Do not run that workflow on every task.
 
-If no Animus directive ID is present, follow normal repo governance and do not invent a project directive ID.
+## What Belongs in Mimir
 
----
+Store only durable, decision-grade content:
+- goals and scope
+- design decisions
+- constraints
+- hypotheses and root causes
+- verified fixes
+- validation results
+- closure lessons
 
-## ID Handling
+Do not store:
+- routine narration
+- raw command output
+- full files
+- credentials
+- secrets
+- unsupported claims
+- speculative memory without evidence
 
-When a directive contains `DIRECTIVE ID: D-###`:
+Reject high-confidence memory that lacks evidence.
 
-* Preserve that exact project directive ID.
-* Create the normal local agent-memory ID for `.agent/DIRECTIVES.md`.
-* Record both IDs in `.agent/DIRECTIVES.md`.
-* Record both IDs in `.agent/OUTCOMES.md`.
-* Include both IDs in the final response.
+## Failure Behavior
 
-Do not merge the two ID systems.
+If Mimir V2 is unavailable, continue only when the change is safe. Record the blockage honestly in the repository's local outcome or current-state files, and never claim that Mimir context, evidence, or close-out succeeded.
 
-Example `.agent/DIRECTIVES.md` entry:
+If the task is not safe to continue without Mimir, stop and report the blockage.
 
-```md
-- D-20260707-1130-roadmap-fix | project:D-014 | status:started | scope:directive-pipeline | ask:Implement roadmap-aware auto-next behavior | accept:Auto-next prioritizes failed/partial remediation and roadmap unmet criteria | plan:trace auto-next, patch priority, run targeted tests
-```
+## Path and Security Rules
 
-Example `.agent/OUTCOMES.md` entry:
+- Keep paths platform-neutral when the target agent can run remotely.
+- Never guess project identity from a path.
+- Never mix project memory with source files or secrets.
+- Never use Mimir as a dump for logs, transcripts, or large artifacts.
 
-```md
-- D-20260707-1130-roadmap-fix | project:D-014 | status:done | files:packages/core/orchestrator/auto-next.ts,tests/auto-next.test.ts | tests:npm test -- auto-next.test.ts PASS | accept:met | summary:Auto-next now prioritizes repair and roadmap acceptance criteria | next:
-```
+## Final Notes
 
----
-
-## Scope
-
-Follow the active Animus directive exactly.
-
-Do not:
-
-* implement future sprint work
-* add unrelated features
-* perform broad refactors
-* change UI when directive is backend-only
-* add dependencies unless required
-* remove working behavior unless required
-* skip repair work after partial/failed prior work
-* treat suggestions as requirements unless the directive says they are required
-
-If the directive is broad, choose the smallest safe interpretation that satisfies the acceptance criteria.
-
-If the directive conflicts with existing repo behavior, tests, or governance rules, report the conflict instead of silently ignoring either instruction.
-
----
-
-## Partial / Failed Prior Work
-
-If the current directive follows a partial or failed previous directive:
-
-* prioritize repair, diagnosis, or completion before new feature work
-* do not skip ahead to unrelated implementation
-* preserve what already works
-* clearly report what remains broken
-
----
-
-## Evidence for Animus Review
-
-Animus reviews pasted coder responses. Give it concrete evidence.
-
-Every final response for an Animus directive must include:
-
-* project directive ID
-* agent-memory directive ID
-* changed summary
-* files changed
-* tests run
-* test results
-* manual verification
-* deviations from directive
-* known issues
-* backup/savepoint if requested
-* memory/MCP outcome status
-* next suggested step, if needed
-
-Do not claim tests passed unless they were actually run.
-
-If tests were not run, say why.
-
-If manual verification was not done, say `None`.
-
-If work is partial, say `partial`.
-
-If work failed, say `failed`.
-
-Do not hide failed tests, missing proof, skipped validation, or unresolved risks.
-
----
-
-## Backup / Savepoint Rule
-
-If the Animus directive asks for a backup, savepoint, tag, or rollback point:
-
-1. Create it before changing files.
-2. Do not overwrite uncommitted user work.
-3. Report the exact branch or tag created.
-
-If a backup was not requested, report:
-
-```text
-Not requested
-```
-
----
-
-## Required Final Response for Animus Directives
-
-Use this exact structure:
-
-```md
-PROJECT DIRECTIVE
-- D-###
-
-AGENT MEMORY DIRECTIVE
-- D-YYYYMMDD-HHMM-slug
-
-Changed:
-- <short bullet>
-- <short bullet>
-
-Files changed:
-- path/to/file — reason changed
-- path/to/file — reason changed
-
-Tests:
-- command/result
-- or: not run — reason
-
-Manual verification:
-- check performed
-- or: None
-
-Deviations:
-- None
-- or: <anything done outside directive scope>
-
-Known issues:
-- None
-- or: <remaining issue/risk>
-
-Backup/savepoint:
-- tag/branch created
-- or: Not requested
-
-Memory/MCP:
-- session outcome recorded: yes
-- or: BLOCKED (<reason>)
-
-Next:
-- <smallest logical next step, only if needed>
-```
-
----
-
-## Final Response Rules
-
-* Keep it short.
-* Do not omit the project directive ID.
-* Do not omit the agent-memory directive ID.
-* Do not claim completion if acceptance was partial or not met.
-* Do not claim tests passed unless the command was run.
-* Do not suggest broad future work when a repair step is needed.
-* Do not include long explanations unless needed to explain a blocker.
+- Use imperative MUST/NEVER language for mandatory behavior.
+- Prefer the smallest safe task scope that satisfies the objective.
+- Preserve repository-specific rules that do not conflict with this file.

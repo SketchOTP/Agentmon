@@ -83,6 +83,47 @@ export default function ResultCard({ task, evaluationFailed }: ResultCardProps) 
         {formatXp(task.xp_delta)}
       </p>
 
+      {(task.post_battle_learning?.summary_lines?.length ?? 0) > 0 && (
+        <section
+          className="post-battle-learning"
+          aria-label="Post-battle learning"
+          data-testid="post-battle-learning"
+        >
+          <h4>Post-battle learning</h4>
+          <ul className="post-battle-learning-list">
+            {task.post_battle_learning!.summary_lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(task.move_usage?.length ?? 0) > 0 && (
+        <section className="battle-move-outcomes" aria-label="AgentMon move choices" data-testid="battle-move-outcomes">
+          <h4>AgentMon&apos;s chosen moves</h4>
+          {task.selection_mode && (
+            <p className="battle-move-selection-meta" data-testid="battle-selection-mode">
+              Selection: {task.selection_mode.replace(/_/g, " ")}
+              {task.selection_reason ? ` — ${task.selection_reason}` : ""}
+            </p>
+          )}
+          <ul className="battle-move-outcome-list">
+            {task.move_usage!.map((usage) => (
+              <li key={usage.skill_id} data-testid={`battle-move-outcome-${usage.skill_id}`}>
+                <strong>{usage.skill_name}</strong>
+                {usage.selection_reason ? (
+                  <span className="battle-move-outcome-reason"> — {usage.selection_reason}</span>
+                ) : null}
+                <span className="battle-move-outcome-flags">
+                  {" "}
+                  · applied: {usage.applied ? "yes" : "no"} · outcome: {usage.outcome}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {task.truth_audit &&
         (task.truth_audit.hallucination_detected ||
           task.truth_audit.fake_source_detected ||

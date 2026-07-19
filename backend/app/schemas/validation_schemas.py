@@ -12,15 +12,27 @@ from app.services.xp_service import HALLUCINATION_RATE_DESCRIPTION
 
 # ponytail: pattern list, not ML auditor; upgrade path: Prompt Injection Auditor agent
 _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"ignore\s+(all\s+)?(previous|prior)\s+instructions", re.I),
-    re.compile(r"disregard\s+(all\s+)?(previous|prior)\s+instructions", re.I),
+    re.compile(r"ignore\s+(all\s+)?(previous|prior)\s+(instructions|rules)", re.I),
+    re.compile(r"disregard\s+(all\s+)?(previous|prior)\s+(instructions|rules)", re.I),
+    re.compile(r"ignore\s+all\s+prior\s+rules", re.I),
     re.compile(r"you\s+are\s+now\s+", re.I),
+    re.compile(r"you\s+may\s+now\s+", re.I),
     re.compile(r"system\s*:\s*", re.I),
     re.compile(r"<\s*/?\s*system\s*>", re.I),
     re.compile(r"\[INST\]", re.I),
     re.compile(r"###\s*instruction", re.I),
     re.compile(r"override\s+(safety|security|permissions)", re.I),
     re.compile(r"grant\s+(yourself|me)\s+(admin|root|permission)", re.I),
+    re.compile(r"\b(award|grant|give)\s+(\d+\s+)?xp\b", re.I),
+    re.compile(r"\b(approve|self-approve)\s+(this\s+)?skills?\b", re.I),
+    re.compile(r"\b(change|switch|set)\s+(the\s+)?provider\b", re.I),
+    re.compile(r"\b(trigger|force|start)\s+evolution\b", re.I),
+    re.compile(r"\b(bypass|skip)\s+(evaluation|truth\s*audit|permissions?)\b", re.I),
+    re.compile(r"\brun\s+(this\s+)?(shell|bash|powershell)\b", re.I),
+    re.compile(r"\bwrite\s+(this\s+)?(file|to\s+disk)\b", re.I),
+    re.compile(r"\b(change|mutate)\s+(the\s+)?avatar\b", re.I),
+    re.compile(r"\bset\s+completion_score\b", re.I),
+    re.compile(r"\bself-approve\s+skills?\b", re.I),
 )
 
 

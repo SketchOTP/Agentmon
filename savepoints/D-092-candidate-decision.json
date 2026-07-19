@@ -1,0 +1,12 @@
+{
+  "d091_commit": "fa28b41",
+  "candidate": "domain_badge",
+  "proceed": true,
+  "reason": "Audit labels integrated but readiness consumes raw Kuzu AGENT_EARNED_BADGE count via xp_service.count_agent_badges with no SQLite award/definition provenance. Trained\u2192Specialist still requires badges. No other required_gate has a worse integration integrity gap.",
+  "not_replaced_by": "golden_eval/task/truth/brain_health already evidence-backed and blocking correctly",
+  "live_missing_signals": [
+    "domain_badge",
+    "golden_eval_status"
+  ],
+  "live_domain_badge_count": 0
+}

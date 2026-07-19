@@ -1,0 +1,39 @@
+
+> frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.2.10 (Turbopack)
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.4s
+  Running TypeScript ...
+  Finished TypeScript in 8.3s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/19) ...
+  Generating static pages using 11 workers (4/19) 
+  Generating static pages using 11 workers (9/19) 
+  Generating static pages using 11 workers (14/19) 
+✓ Generating static pages using 11 workers (19/19) in 813ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ● /[slug]
+│ ├ /codebase-graph
+│ ├ /evolution-lab
+│ ├ /avatar-studio
+│ └ [+4 more paths]
+├ ○ /agent-summary
+├ ○ /audit-ledger
+├ ○ /battle-console
+├ ○ /brain-map
+├ ○ /knowledge-dex
+├ ○ /moves
+├ ○ /provider-lab
+└ ○ /unknown-quests
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+

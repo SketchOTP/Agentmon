@@ -1,0 +1,15 @@
+{
+  "source_path": "backend/data/agentmon.sqlite",
+  "backup_path": "/home/sketch/Projects/Agentmon/savepoints/d097v-before-routerbot-comparison.sqlite",
+  "schema_version": 0,
+  "comparison_row_count": 0,
+  "authorization_row_count": 0,
+  "xp_event_count": 38,
+  "lesson_count": 5,
+  "skill_count": 1,
+  "unknown_count": 1,
+  "badge_count": 0,
+  "evolution_event_count": 0,
+  "sha256": "62c6d60fa47b650f6e81af44d998fb5d26093a110349ca33b33c6c3fb7425c16",
+  "timestamp": "2026-07-15T17:33:29.913937+00:00"
+}

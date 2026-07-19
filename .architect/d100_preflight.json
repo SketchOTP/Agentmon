@@ -1,0 +1,131 @@
+{
+  "allow_fallback": false,
+  "arm_count": 3,
+  "comparison_id": "sfcmp-92fb2be77e4075ffc9c207780d80",
+  "estimated_calls": 54,
+  "fixed_model": {
+    "provider": "routerbot",
+    "requested_model": "review",
+    "resolved_model": "review",
+    "route": "review",
+    "selection_evidence": {
+      "d098_comparison_id": "cecmp-1e8c5e5d17322304a183a8f44d38",
+      "d099_comparison_id": "tacmp-805bc2d52ab72b3cbd1fa191aa55",
+      "ranked_route_order": [
+        "review",
+        "research",
+        "cheap",
+        "fallback",
+        "routerbot-local"
+      ],
+      "routes": {
+        "cheap": {
+          "bare_payload_count": 16,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 16,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "fallback": {
+          "bare_payload_count": 16,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 16,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "research": {
+          "bare_payload_count": 23,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 40,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "review": {
+          "bare_payload_count": 40,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 52,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "routerbot-local": {
+          "bare_payload_count": 16,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 16,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        }
+      },
+      "selected_stats": {
+        "bare_payload_count": 40,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 52,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      }
+    },
+    "selection_fingerprint": "4df92a891134895cde616d26866f2bea"
+  },
+  "registered_profiles": [
+    {
+      "allowed_categories": [
+        "combined_formatting_factual",
+        "formatting",
+        "simple_factual"
+      ],
+      "fingerprint": "6307a90d7e846f00d8e7bf2b1418ba77",
+      "profile_id": "direct-answerer@1"
+    },
+    {
+      "allowed_categories": [
+        "combined_formatting_factual",
+        "simple_factual"
+      ],
+      "fingerprint": "97df98982dbadc026f22ba18a7ea9443",
+      "profile_id": "factual-evidence-specialist@1"
+    },
+    {
+      "allowed_categories": [
+        "combined_formatting_factual"
+      ],
+      "fingerprint": "5c81314d6b02ab7ef933b2a0d1f9de50",
+      "profile_id": "format-and-evidence-specialist@1"
+    },
+    {
+      "allowed_categories": [
+        "combined_formatting_factual",
+        "formatting"
+      ],
+      "fingerprint": "af884ed1df46af3d822843bb2179c3ed",
+      "profile_id": "formatting-specialist@1"
+    },
+    {
+      "allowed_categories": [
+        "combined_formatting_factual",
+        "formatting",
+        "simple_factual"
+      ],
+      "fingerprint": "2dad5fad2a5cf5024532ac9253d6be14",
+      "profile_id": "generic-agentmon@1"
+    }
+  ],
+  "request_id": "d100-semantic-framing-1",
+  "routerbot_endpoint": "https://atlas-2.tail1a5964.ts.net:10000/v1",
+  "routerbot_health": "healthy",
+  "schema_version": "d100.preflight.v1",
+  "suite_id": "semantic-framing-comparison",
+  "suite_version": "1",
+  "task_count": 18,
+  "timestamp": "2026-07-16T00:25:56.097967+00:00"
+}

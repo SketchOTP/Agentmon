@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "iterations": 20,
+  "failed_iteration": null,
+  "test_groups": [
+    "test_tasks.py",
+    "test_skill_usage_telemetry.py",
+    "test_post_battle_learning.py",
+    "test_post_battle_evolution.py",
+    "test_evolution_task_truth_confidence.py"
+  ],
+  "failures": []
+}

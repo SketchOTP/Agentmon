@@ -10,11 +10,15 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.agent import router as agent_router
 from app.api.audit_ledger import router as audit_ledger_router
+from app.api.backup import router as backup_router
 from app.api.brain_map import router as brain_map_router
+from app.api.diagnostics import router as diagnostics_router
 from app.api.golden import router as golden_router
 from app.api.knowledge_dex import router as knowledge_dex_router
 from app.api.moves import router as moves_router
 from app.api.origin import router as origin_router
+from app.api.permissions import router as permissions_router
+from app.api.production_release import router as production_release_router
 from app.api.provider_lab import router as provider_lab_router
 from app.api.research import router as research_router
 from app.api.tasks import router as tasks_router
@@ -102,7 +106,13 @@ def create_app(
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:3018",
+            "http://127.0.0.1:3018",
+        ],
+        allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -116,6 +126,10 @@ def create_app(
     app.include_router(knowledge_dex_router)
     app.include_router(moves_router)
     app.include_router(agent_router)
+    app.include_router(production_release_router)
+    app.include_router(backup_router)
+    app.include_router(permissions_router)
+    app.include_router(diagnostics_router)
     app.include_router(brain_map_router)
 
     avatars_dir = settings.data_dir / "avatars"

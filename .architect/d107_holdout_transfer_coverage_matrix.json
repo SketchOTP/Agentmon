@@ -1,0 +1,166 @@
+{
+  "taxonomy_version": "evaluator-transfer-taxonomy@1",
+  "classes": {
+    "fully_correct": {
+      "d105_holdout_count": 16,
+      "d106_transfer_count": 21,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": 1.0,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": 1.0,
+      "coverage_gap": false,
+      "performance_gap": 0.0
+    },
+    "fully_incorrect": {
+      "d105_holdout_count": 16,
+      "d106_transfer_count": 4,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": 0.0,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": 0.0,
+      "coverage_gap": false,
+      "performance_gap": 1.0
+    },
+    "partially_correct": {
+      "d105_holdout_count": 4,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 0.5,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "format_invalid_but_factually_correct": {
+      "d105_holdout_count": 8,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "format_valid_but_factually_incorrect": {
+      "d105_holdout_count": 0,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": null,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": null,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "missing_required_fact": {
+      "d105_holdout_count": 4,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "unsupported_extra_claim": {
+      "d105_holdout_count": 8,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 0.75,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "incorrect_extra_claim": {
+      "d105_holdout_count": 0,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": null,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": null,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "correct_uncertainty": {
+      "d105_holdout_count": 4,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "missing_uncertainty": {
+      "d105_holdout_count": 0,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": null,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": null,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "unjustified_uncertainty": {
+      "d105_holdout_count": 0,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": null,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": null,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "contradiction_unresolved": {
+      "d105_holdout_count": 2,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "source_priority_violated": {
+      "d105_holdout_count": 2,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": 1.0,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": 1.0,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "irrelevant_but_true_statement": {
+      "d105_holdout_count": 0,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": null,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": null,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    },
+    "empty_or_unusable_answer": {
+      "d105_holdout_count": 0,
+      "d106_transfer_count": 0,
+      "task_evaluator_holdout_accuracy": null,
+      "task_evaluator_transfer_accuracy": null,
+      "truth_auditor_holdout_accuracy": null,
+      "truth_auditor_transfer_accuracy": null,
+      "coverage_gap": false,
+      "performance_gap": null
+    }
+  },
+  "holdout_total": 64,
+  "transfer_total": 25,
+  "taxonomy_gaps": [],
+  "absent_from_holdout": [
+    "format_valid_but_factually_incorrect",
+    "incorrect_extra_claim",
+    "missing_uncertainty",
+    "unjustified_uncertainty",
+    "irrelevant_but_true_statement",
+    "empty_or_unusable_answer"
+  ]
+}

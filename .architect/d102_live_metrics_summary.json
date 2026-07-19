@@ -1,0 +1,24 @@
+{
+  "comparison_id": "smocmp-249c4d65ade43080c057e61157bc",
+  "decision": "evidence_selection_validated_downstream_failed",
+  "fixed_route": "review",
+  "fixed_provider": "codex",
+  "evidence_selection_valid": "22/24",
+  "evidence_selection_trusted_pass": "22/22",
+  "answerability_valid": "22/22",
+  "answerability_trusted_pass": "16/22",
+  "answer_payload_valid": "12/16",
+  "rendered": "12/12",
+  "micro_e2e_completed": "12/24",
+  "direct_trusted_success": "0/24",
+  "micro_trusted_success": "0/12",
+  "first_failure_stage_distribution": {
+    "none": 12,
+    "semantic_answer_payload": 4,
+    "evidence_selection": 2,
+    "answerability_decision": 6
+  },
+  "stage_runs_executed_excluding_not_reached": 62,
+  "stage_runs_total": 72,
+  "authorization": null
+}

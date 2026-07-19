@@ -168,9 +168,15 @@ NON_SECTION_10_2_TABLES = frozenset(
         "avatar_genomes",
         "avatar_images",
         "birth_certificates",
+        "domain_badge_awards",
+        "domain_badge_definitions",
+        "golden_eval_competency_gaps",
+        "golden_eval_remediation_campaign_tasks",
+        "golden_eval_remediation_campaigns",
         "golden_eval_runs",
         "golden_fixtures",
         "origin_sessions",
+        "provider_evaluator_confidence_evidence",
         "system_state",
     }
 )

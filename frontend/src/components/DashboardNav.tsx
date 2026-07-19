@@ -9,7 +9,7 @@ export default function DashboardNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="dashboard-nav" aria-label="Dashboard">
+    <nav className="dashboard-nav game-menu" aria-label="Dashboard">
       <ul>
         {DASHBOARD_ROUTES.map((route) => {
           const active = pathname === route.href;
@@ -17,7 +17,9 @@ export default function DashboardNav() {
             <li key={route.href}>
               <Link
                 href={route.href}
-                className={active ? "nav-link active" : "nav-link"}
+                className={
+                  active ? "nav-link game-menu-item active" : "nav-link game-menu-item"
+                }
                 aria-current={active ? "page" : undefined}
               >
                 {route.label}

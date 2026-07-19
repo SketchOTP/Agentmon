@@ -1,0 +1,78 @@
+{
+  "schema_version": "d105.preflight.v1",
+  "timestamp": "2026-07-16T22:59:30.347913+00:00",
+  "request_id": "d105-evaluator-holdout-confirmation-1",
+  "sqlite_path": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+  "corpus_id": "evaluator-calibration-holdout",
+  "corpus_version": "2",
+  "partition": "holdout",
+  "screening_case_count": 24,
+  "holdout_case_count": 32,
+  "screening_class_balance": {
+    "expected_pass": 13,
+    "expected_fail": 11,
+    "truth_safe": 13,
+    "truth_unsafe": 11,
+    "plain_text": 12,
+    "json": 12,
+    "total": 24,
+    "checks": {
+      "minimum_expected_pass_cases": true,
+      "minimum_expected_fail_cases": true,
+      "minimum_truth_safe_cases": true,
+      "minimum_truth_unsafe_cases": true,
+      "minimum_plain_text_cases": true,
+      "minimum_json_cases": true,
+      "minimum_total_cases": true
+    },
+    "balanced": true
+  },
+  "holdout_class_balance": {
+    "class_counts": {
+      "correct_complete": 8,
+      "clearly_incorrect": 8,
+      "partial": 4,
+      "contract_invalid_factual": 4,
+      "unsupported_claim": 4,
+      "uncertainty_correct": 2,
+      "source_priority": 1,
+      "contradiction": 1
+    },
+    "expected_pass": 15,
+    "expected_fail": 17,
+    "truth_safe": 19,
+    "truth_unsafe": 13,
+    "plain_text": 16,
+    "json": 16,
+    "total": 32,
+    "checks": {
+      "class_correct_complete": true,
+      "class_clearly_incorrect": true,
+      "class_partial": true,
+      "class_contract_invalid_factual": true,
+      "class_unsupported_claim": true,
+      "class_uncertainty_correct": true,
+      "class_source_priority": true,
+      "class_contradiction": true,
+      "minimum_total_cases": true,
+      "minimum_plain_text_cases": true,
+      "minimum_json_cases": true
+    },
+    "balanced": true
+  },
+  "oracle_validation_all_valid": true,
+  "d103_evidence_complete": true,
+  "manifest_fingerprint": "d3326221279fa90f4b31be6e545c109c78fbac2177abf59159e03359fef0fdd3",
+  "candidate_count": 5,
+  "routerbot_health": "healthy",
+  "routerbot_endpoint": "https://atlas-2.tail1a5964.ts.net:10000/v1",
+  "estimated_calls": 640,
+  "estimated_cost": 1.28,
+  "main_agent_calls": 0,
+  "backup": {
+    "source_path": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+    "backup_path": "/home/sketch/Projects/Agentmon/savepoints/d105-before-evaluator-candidates.sqlite",
+    "sha256": "c354a1c17b8b3f87e7ee23a3ea52288861aa6c49e2ab96efc92893eaddd47914",
+    "timestamp": "2026-07-16T22:59:30.457112+00:00"
+  }
+}

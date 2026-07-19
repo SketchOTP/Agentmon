@@ -20,6 +20,7 @@ from app.services.xp_service import (
     compute_final_xp,
     difficulty_multiplier,
     replay_agent_xp_from_ledger,
+    sync_agent_growth_state_from_ledger,
     xp_required_for_next_level,
 )
 from tests.conftest import complete_origin
@@ -400,3 +401,182 @@ def test_task_submit_unscorable_preserves_output_and_withholds_xp(app_config) ->
             "SELECT COUNT(*) AS n FROM xp_ledger WHERE task_id = ?", (data["task_id"],)
         ).fetchone()
         assert ledger["n"] == 0
+
+
+def _agent_growth_row(sqlite: sqlite3.Connection, agent_id: str) -> sqlite3.Row:
+    return sqlite.execute(
+        """
+        SELECT level, total_xp, current_level_xp, evolution_stage
+        FROM agents WHERE id = ?
+        """,
+        (agent_id,),
+    ).fetchone()
+
+
+def _kuzu_agent_growth(kuzu, agent_id: str) -> tuple[int, int, int, str]:
+    result = kuzu.execute(
+        """
+        MATCH (a:Agent {id: $id})
+        RETURN a.level, a.total_xp, a.current_level_xp, a.evolution_stage
+        """,
+        {"id": agent_id},
+    )
+    assert result.has_next()
+    level, total_xp, current_level_xp, evolution_stage = result.get_next()
+    return int(level), int(total_xp), int(current_level_xp), str(evolution_stage)
+
+
+def _avatar_snapshot(sqlite: sqlite3.Connection) -> tuple[list[tuple], list[tuple]]:
+    genomes = sqlite.execute(
+        "SELECT id, agent_id, genome_json, avatar_prompt, version FROM avatar_genomes ORDER BY id"
+    ).fetchall()
+    images = sqlite.execute(
+        "SELECT id, agent_id, genome_id, image_path FROM avatar_images ORDER BY id"
+    ).fetchall()
+    return [tuple(row) for row in genomes], [tuple(row) for row in images]
+
+
+def _evolution_event_count(kuzu) -> int:
+    result = kuzu.execute("MATCH (e:EvolutionEvent) RETURN COUNT(e) AS n")
+    assert result.has_next()
+    return int(result.get_next()[0])
+
+
+def test_task_submit_syncs_agent_growth_sqlite_and_kuzu(client: TestClient) -> None:
+    origin = complete_origin(client)
+    agent_id = origin["agent_id"]
+    sqlite = client.app.state.sqlite
+    kuzu = client.app.state.kuzu
+
+    before = _agent_growth_row(sqlite, agent_id)
+    assert int(before["total_xp"]) == 0
+
+    response = client.post(
+        "/api/tasks",
+        json={
+            "prompt": "What is 2+2?",
+            "task_type": "battle",
+            "difficulty": "normal",
+            "domain": "general",
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    task_id = data["task_id"]
+    xp_delta = data["xp_delta"]
+    assert xp_delta == compute_final_xp(83, "normal", 0)
+
+    expected_level, expected_total, expected_current = replay_agent_xp_from_ledger([xp_delta])
+
+    row = _agent_growth_row(sqlite, agent_id)
+    assert int(row["level"]) == expected_level
+    assert int(row["total_xp"]) == expected_total
+    assert int(row["current_level_xp"]) == expected_current
+    assert row["evolution_stage"] == "Hatchling"
+
+    k_level, k_total, k_current, k_stage = _kuzu_agent_growth(kuzu, agent_id)
+    assert (k_level, k_total, k_current, k_stage) == (
+        expected_level,
+        expected_total,
+        expected_current,
+        "Hatchling",
+    )
+
+    ledger_rows = sqlite.execute(
+        "SELECT id, xp_delta FROM xp_ledger WHERE task_id = ?", (task_id,)
+    ).fetchall()
+    assert len(ledger_rows) == 1
+    assert int(ledger_rows[0]["xp_delta"]) == xp_delta
+
+
+def test_task_submit_growth_sync_no_avatar_or_evolution_side_effects(
+    client: TestClient,
+) -> None:
+    complete_origin(client)
+    sqlite = client.app.state.sqlite
+    kuzu = client.app.state.kuzu
+
+    genomes_before, images_before = _avatar_snapshot(sqlite)
+    evolution_before = _evolution_event_count(kuzu)
+    assert genomes_before
+    assert images_before
+
+    response = client.post(
+        "/api/tasks",
+        json={
+            "prompt": "Summarize AgentMon.",
+            "task_type": "battle",
+            "difficulty": "normal",
+            "domain": "general",
+        },
+    )
+    assert response.status_code == 200, response.text
+
+    genomes_after, images_after = _avatar_snapshot(sqlite)
+    assert genomes_after == genomes_before
+    assert images_after == images_before
+    assert _evolution_event_count(kuzu) == evolution_before
+
+
+def test_task_submit_unscorable_leaves_growth_state_unchanged(app_config) -> None:
+    from app.config import AppConfig
+    from app.main import create_app
+
+    assert isinstance(app_config, AppConfig)
+    with TestClient(create_app(app_config, http_post=mock_unscorable_evaluator_http)) as client:
+        origin = complete_origin(client)
+        agent_id = origin["agent_id"]
+        sqlite = client.app.state.sqlite
+        kuzu = client.app.state.kuzu
+
+        before_sqlite = _agent_growth_row(sqlite, agent_id)
+        before_kuzu = _kuzu_agent_growth(kuzu, agent_id)
+        genomes_before, images_before = _avatar_snapshot(sqlite)
+        evolution_before = _evolution_event_count(kuzu)
+
+        response = client.post(
+            "/api/tasks",
+            json={
+                "prompt": "What is 2+2?",
+                "task_type": "battle",
+                "difficulty": "normal",
+                "domain": "general",
+            },
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["xp_delta"] is None
+
+        after_sqlite = _agent_growth_row(sqlite, agent_id)
+        after_kuzu = _kuzu_agent_growth(kuzu, agent_id)
+        assert tuple(after_sqlite) == tuple(before_sqlite)
+        assert after_kuzu == before_kuzu
+        assert _avatar_snapshot(sqlite) == (genomes_before, images_before)
+        assert _evolution_event_count(kuzu) == evolution_before
+
+
+def test_sync_agent_growth_state_from_ledger_matches_ledger_replay(
+    client: TestClient,
+) -> None:
+    origin = complete_origin(client)
+    agent_id = origin["agent_id"]
+    sqlite = client.app.state.sqlite
+    kuzu = client.app.state.kuzu
+
+    sqlite.execute(
+        """
+        INSERT INTO xp_ledger (
+            id, agent_id, event_type, xp_delta, reason, created_at
+        ) VALUES ('xp-helper-1', ?, 'task_reward', 83, 'test', '2026-01-02T00:00:00Z')
+        """,
+        (agent_id,),
+    )
+    sqlite.commit()
+
+    growth = sync_agent_growth_state_from_ledger(sqlite, kuzu, agent_id)
+    expected_level, expected_total, expected_current = replay_agent_xp_from_ledger([83])
+
+    assert growth["level"] == expected_level
+    assert growth["total_xp"] == expected_total
+    assert growth["current_level_xp"] == expected_current
+    assert growth["evolution_stage"] == "Hatchling"
+    assert growth["ledger_events"] == 1

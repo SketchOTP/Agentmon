@@ -14,6 +14,18 @@ from app.db.kuzudb import (
     update_skill as kuzu_update_skill,
 )
 
+_GOVERNANCE_TRANSITIONS: dict[str, frozenset[str]] = {
+    "proposed": frozenset({"probation", "rejected"}),
+}
+
+_PROBATION_GOVERNANCE_TRANSITIONS: dict[str, frozenset[str]] = {
+    "probation": frozenset({"active", "rejected"}),
+}
+
+_MASTERY_GOVERNANCE_TRANSITIONS: dict[str, frozenset[str]] = {
+    "active": frozenset({"mastered"}),
+}
+
 _ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
     "candidate": frozenset({"probation", "rejected"}),
     "probation": frozenset({"active"}),
@@ -88,6 +100,108 @@ class SkillLifecycleService:
             self._sqlite.rollback()
             raise
 
+    def mastery_governance_transition(self, skill_id: str, new_status: str) -> None:
+        """Autonomous mastery review — active → mastered only."""
+        row = self._sqlite.execute(
+            "SELECT status FROM skills WHERE id = ?", (skill_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"skill {skill_id} not found")
+        current = str(row["status"])
+        allowed = _MASTERY_GOVERNANCE_TRANSITIONS.get(current, frozenset())
+        if new_status not in allowed:
+            raise ValueError(
+                f"invalid mastery governance transition: {current} -> {new_status}"
+            )
+        if new_status != "mastered":
+            raise ValueError(
+                f"mastery governance cannot promote to {new_status}"
+            )
+        owns_tx = not self._sqlite.in_transaction
+        if owns_tx:
+            self._sqlite.execute("BEGIN IMMEDIATE")
+        try:
+            kuzu_update_skill(self._sqlite, self._kuzu, skill_id, status=new_status)
+            if owns_tx:
+                self._sqlite.commit()
+        except Exception:
+            if owns_tx:
+                self._sqlite.rollback()
+            raise
+
+    def probation_governance_transition(self, skill_id: str, new_status: str) -> None:
+        """Autonomous probation review — probation → active or rejected only."""
+        row = self._sqlite.execute(
+            "SELECT status FROM skills WHERE id = ?", (skill_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"skill {skill_id} not found")
+        current = str(row["status"])
+        allowed = _PROBATION_GOVERNANCE_TRANSITIONS.get(current, frozenset())
+        if new_status not in allowed:
+            raise ValueError(
+                f"invalid probation governance transition: {current} -> {new_status}"
+            )
+        if new_status in {"mastered", "archived"}:
+            raise ValueError(
+                f"probation governance cannot promote to {new_status}"
+            )
+        owns_tx = not self._sqlite.in_transaction
+        if owns_tx:
+            self._sqlite.execute("BEGIN IMMEDIATE")
+        try:
+            kuzu_update_skill(self._sqlite, self._kuzu, skill_id, status=new_status)
+            if owns_tx:
+                self._sqlite.commit()
+        except Exception:
+            if owns_tx:
+                self._sqlite.rollback()
+            raise
+
+    def governance_transition_status(self, skill_id: str, new_status: str) -> None:
+        """Autonomous Librarian transitions — proposed → probation or rejected only."""
+        row = self._sqlite.execute(
+            "SELECT status FROM skills WHERE id = ?", (skill_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"skill {skill_id} not found")
+        current = str(row["status"])
+        allowed = _GOVERNANCE_TRANSITIONS.get(current, frozenset())
+        if new_status not in allowed:
+            raise ValueError(
+                f"invalid governance transition: {current} -> {new_status}"
+            )
+        if new_status in {"active", "mastered", "archived"}:
+            raise ValueError(
+                f"governance cannot promote to {new_status}"
+            )
+        owns_tx = not self._sqlite.in_transaction
+        if owns_tx:
+            self._sqlite.execute("BEGIN IMMEDIATE")
+        try:
+            kuzu_update_skill(self._sqlite, self._kuzu, skill_id, status=new_status)
+            if owns_tx:
+                self._sqlite.commit()
+        except Exception:
+            if owns_tx:
+                self._sqlite.rollback()
+            raise
+
+    def operator_transition_status(self, skill_id: str, new_status: str) -> None:
+        """Operator Librarian transitions — separate from declarative patch flow."""
+        row = self._sqlite.execute(
+            "SELECT status FROM skills WHERE id = ?", (skill_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"skill {skill_id} not found")
+        self._sqlite.execute("BEGIN IMMEDIATE")
+        try:
+            kuzu_update_skill(self._sqlite, self._kuzu, skill_id, status=new_status)
+            self._sqlite.commit()
+        except Exception:
+            self._sqlite.rollback()
+            raise
+
     def transition_status(self, skill_id: str, new_status: str) -> None:
         row = self._sqlite.execute(
             "SELECT status FROM skills WHERE id = ?", (skill_id,)
@@ -157,7 +271,9 @@ class SkillLifecycleService:
         usage_id: str | None = None,
         **fields: Any,
     ) -> str:
-        self._sqlite.execute("BEGIN IMMEDIATE")
+        owns_tx = not self._sqlite.in_transaction
+        if owns_tx:
+            self._sqlite.execute("BEGIN IMMEDIATE")
         try:
             new_usage_id = kuzu_record_skill_usage(
                 self._sqlite,
@@ -167,8 +283,10 @@ class SkillLifecycleService:
                 usage_id=usage_id,
                 **fields,
             )
-            self._sqlite.commit()
+            if owns_tx:
+                self._sqlite.commit()
             return new_usage_id
         except Exception:
-            self._sqlite.rollback()
+            if owns_tx:
+                self._sqlite.rollback()
             raise

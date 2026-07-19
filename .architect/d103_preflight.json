@@ -1,0 +1,97 @@
+{
+  "allow_fallback": false,
+  "answerability_call_count": 24,
+  "arm_count": 3,
+  "comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+  "estimated_calls": 96,
+  "fixed_model": {
+    "provider": "routerbot",
+    "requested_model": "review",
+    "resolved_model": "review",
+    "route": "review",
+    "selection_evidence": {
+      "d098_comparison_id": "cecmp-1e8c5e5d17322304a183a8f44d38",
+      "d099_comparison_id": "tacmp-805bc2d52ab72b3cbd1fa191aa55",
+      "ranked_route_order": [
+        "review",
+        "research",
+        "cheap",
+        "fallback",
+        "routerbot-local"
+      ],
+      "routes": {
+        "cheap": {
+          "bare_payload_count": 16,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 16,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "fallback": {
+          "bare_payload_count": 16,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 16,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "research": {
+          "bare_payload_count": 23,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 40,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "review": {
+          "bare_payload_count": 40,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 52,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        },
+        "routerbot-local": {
+          "bare_payload_count": 16,
+          "critical_truth_failures": 0,
+          "direct_answer_count": 0,
+          "evaluator_shape_count": 0,
+          "result_count": 16,
+          "trusted_success_count": 0,
+          "unsupported_claim_count": 0
+        }
+      },
+      "selected_stats": {
+        "bare_payload_count": 40,
+        "critical_truth_failures": 0,
+        "direct_answer_count": 0,
+        "evaluator_shape_count": 0,
+        "result_count": 52,
+        "trusted_success_count": 0,
+        "unsupported_claim_count": 0
+      }
+    },
+    "selection_fingerprint": "4df92a891134895cde616d26866f2bea"
+  },
+  "framing_profile_id": "direct-answerer@1",
+  "max_generation_calls": 72,
+  "oracle_version": "SemanticTaskOracle@1",
+  "packet_version": "1",
+  "renderer_version": "semantic-micro-answer-renderer-v1",
+  "request_id": "d103-answerability-generation-2",
+  "required_fixed_provider": "codex",
+  "required_fixed_route": "review",
+  "routerbot_endpoint": "https://atlas-2.tail1a5964.ts.net:10000/v1",
+  "routerbot_health": "healthy",
+  "schema_version": "d103.preflight.v1",
+  "suite_id": "answerability-generation-isolation",
+  "suite_version": "1",
+  "task_count": 24,
+  "timestamp": "2026-07-16T16:05:56.811568+00:00",
+  "workflow_version": "answerability-generation-isolation-workflow@1"
+}

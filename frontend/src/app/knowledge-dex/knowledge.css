@@ -34,8 +34,8 @@
 
 .dex-search input,
 .dex-filter select {
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   background: color-mix(in srgb, var(--bg) 70%, transparent);
   color: var(--text);
   padding: 0.5rem 0.65rem;
@@ -78,11 +78,10 @@
 }
 
 .dex-claim-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   padding: 0.85rem;
-  box-shadow: var(--shadow);
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
   height: 100%;
 }
 

@@ -1,0 +1,32 @@
+.provider-lab-page .provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.provider-lab-page .provider-card {
+  border: 3px solid var(--px-border);
+  border-radius: 0;
+  box-shadow: var(--shadow);
+  padding: 0.85rem;
+  background: color-mix(in srgb, var(--bg) 35%, var(--panel));
+}
+
+.provider-lab-page .provider-card-head h2 {
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.provider-lab-page .alert {
+  border-radius: 0;
+  border-width: 3px;
+}
+
+.provider-lab-page .provider-report pre {
+  border-radius: 0;
+  border: 2px solid var(--px-border);
+}
+
+.provider-lab-page .capability-table {
+  width: 100%;
+}

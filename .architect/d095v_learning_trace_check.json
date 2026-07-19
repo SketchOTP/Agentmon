@@ -1,0 +1,7 @@
+{
+  "historical_all_no_learning_artifact": true,
+  "diag_counts": {
+    "no_learning_artifact": 11
+  },
+  "campaign_classification": "no_learning_artifact"
+}

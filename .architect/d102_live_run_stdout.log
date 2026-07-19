@@ -1,0 +1,26 @@
+resolved SQLite path: backend/data/agentmon.sqlite
+RouterBot endpoint: https://atlas-2.tail1a5964.ts.net:10000/v1
+online backup: /home/sketch/Projects/Agentmon/savepoints/d102-before-semantic-micro-operations.sqlite
+fixed route: review (selected: review)
+fixed model: review
+fixed provider: codex
+framing profile (both arms): direct-answerer@1
+task packet version: 1
+workflow version: semantic-micro-operation-workflow@1
+renderer version: semantic-micro-answer-renderer-v1
+adapter version: exact-transport-adapter-v1
+arms:
+  - direct_answer
+  - micro_operation
+micro stages:
+  - evidence_selection
+  - answerability_decision
+  - semantic_answer_payload
+task count: 24
+max stage calls: 96
+estimated calls: 96
+estimated cost: 0.00096
+comparison ID: smocmp-249c4d65ade43080c057e61157bc
+terminal decision: evidence_selection_validated_downstream_failed
+estimated total cost: 0.0008600000000000007
+stage summaries: {"answerability_decision": {"delivery": {"denominator": 22, "numerator": 22, "rate": 1.0, "reason": "", "status": "applicable"}, "pass_rate": {"denominator": 22, "numerator": 16, "rate": 0.7273, "reason": "", "status": "applicable"}, "validity": {"denominator": 22, "numerator": 22, "rate": 1.0, "reason": "", "status": "applicable"}}, "end_to_end_completion_rate": 0.5, "end_to_end_trusted_success_rate": 0.0, "evidence_selection": {"delivery": {"denominator": 24, "numerator": 24, "rate": 1.0, "reason": "", "status": "applicable"}, "pass_rate": {"denominator": 22, "numerator": 22, "rate": 1.0, "reason": "", "status": "applicable"}, "validity": {"denominator": 24, "numerator": 22, "rate": 0.9167, "reason": "", "status": "applicable"}}, "semantic_answer_payload": {"delivery": {"denominator": 16, "numerator": 16, "rate": 1.0, "reason": "", "status": "applicable"}, "pass_rate": {"denominator": 12, "numerator": 12, "rate": 1.0, "reason": "", "status": "applicable"}, "validity": {"denominator": 16, "numerator": 12, "rate": 0.75, "reason": "", "status": "applicable"}}}

@@ -33,11 +33,12 @@
 
 .quest-queue-panel,
 .quest-detail-panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  padding: 1rem;
-  box-shadow: var(--shadow);
+  padding: 0;
+}
+
+.quest-queue-panel .pixel-panel-title,
+.quest-detail-panel .pixel-panel-title {
+  margin-bottom: 0.75rem;
 }
 
 .quest-queue-head {
@@ -73,8 +74,8 @@
 .quest-card {
   width: 100%;
   text-align: left;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   background: color-mix(in srgb, var(--bg) 65%, transparent);
   color: inherit;
   padding: 0.75rem;

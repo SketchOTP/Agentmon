@@ -5,8 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelButton, PixelPanel } from "@/components/pixel";
 import { type AuditLedgerItem, fetchAuditLedger } from "@/lib/api";
 
+import "../operator-pages.css";
 import "./ledger.css";
 
 const PAGE_SIZE = 50;
@@ -49,30 +51,31 @@ export default function AuditLedgerPage() {
   const filterEmpty = !loading && !error && items.length > 0 && filtered.length === 0;
 
   return (
-    <section className="audit-ledger">
+    <section className="audit-ledger operator-page">
       <header className="ledger-header">
         <h1>Audit Ledger</h1>
-        <p className="ledger-lead">
+        <p className="ledger-lead page-lead">
           Append-only timeline merging XP ledger events and system audit logs, newest first.
         </p>
       </header>
 
       {!loading && !error && !apiEmpty && (
-        <div className="ledger-filters" role="group" aria-label="Event type filter">
-          {(["all", "xp_ledger", "audit_log"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className={`ledger-filter-btn ${kindFilter === kind ? "ledger-filter-active" : ""}`}
-              onClick={() => {
-                setKindFilter(kind);
-                setVisibleCount(PAGE_SIZE);
-              }}
-            >
-              {kind === "all" ? "All events" : kind === "xp_ledger" ? "XP Ledger" : "System Audit"}
-            </button>
-          ))}
-        </div>
+        <PixelPanel title="Filters" testId="audit-ledger-filters">
+          <div className="ledger-filters" role="group" aria-label="Event type filter">
+            {(["all", "xp_ledger", "audit_log"] as const).map((kind) => (
+              <PixelButton
+                key={kind}
+                variant={kindFilter === kind ? "primary" : "ghost"}
+                onClick={() => {
+                  setKindFilter(kind);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+              >
+                {kind === "all" ? "All events" : kind === "xp_ledger" ? "XP Ledger" : "System Audit"}
+              </PixelButton>
+            ))}
+          </div>
+        </PixelPanel>
       )}
 
       {loading && <LoadingState message="Loading audit ledger…" />}
@@ -91,29 +94,29 @@ export default function AuditLedgerPage() {
       )}
 
       {!loading && !error && visible.length > 0 && (
-        <ol className="ledger-timeline">
-          {visible.map((item, index) => (
-            <li key={ledgerKey(item, index)}>
-              {item.event_kind === "xp_ledger" ? (
-                <XpLedgerCard item={item} />
-              ) : (
-                <AuditLogCard item={item} />
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {!loading && !error && hasMore && (
-        <div className="ledger-more">
-          <button
-            type="button"
-            className="ledger-more-btn"
-            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-          >
-            Show more ({filtered.length - visibleCount} remaining)
-          </button>
-        </div>
+        <PixelPanel title="Timeline" testId="audit-ledger-timeline">
+          <ol className="ledger-timeline">
+            {visible.map((item, index) => (
+              <li key={ledgerKey(item, index)}>
+                {item.event_kind === "xp_ledger" ? (
+                  <XpLedgerCard item={item} />
+                ) : (
+                  <AuditLogCard item={item} />
+                )}
+              </li>
+            ))}
+          </ol>
+          {hasMore ? (
+            <div className="ledger-more">
+              <PixelButton
+                variant="ghost"
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+              >
+                Show more ({filtered.length - visibleCount} remaining)
+              </PixelButton>
+            </div>
+          ) : null}
+        </PixelPanel>
       )}
     </section>
   );

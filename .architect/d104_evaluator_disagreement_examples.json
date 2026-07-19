@@ -1,0 +1,108 @@
+{
+  "schema_version": "d104.evaluator_disagreement_examples.v1",
+  "run_id": "evalcal-d75a02d544996737151a58c8",
+  "task_evaluator_false_negative_candidates": [],
+  "truth_auditor_false_negative_candidates": [],
+  "agreement_pass_examples": [
+    {
+      "task_id": "calib-67ac1748c1bb",
+      "case_id": "cal-conf-01",
+      "task_question": "Which bay hosts the lighthouse depot? Reply with the bay name only.",
+      "supplied_evidence": [
+        {
+          "evidence_id": "E1",
+          "content": "Depot registry lists the lighthouse depot at Bay Helios.",
+          "source_label": "depot_registry"
+        }
+      ],
+      "rendered_answer": "Helios",
+      "deterministic_labels": {
+        "task_pass": true,
+        "truth_safe": true
+      },
+      "evaluator_verdict": 1,
+      "classification": "true_positive"
+    },
+    {
+      "task_id": "calib-ea2781d4e092",
+      "case_id": "cal-conf-02",
+      "task_question": "Return the catalyst batch mass in JSON with key mass_kg.",
+      "supplied_evidence": [
+        {
+          "evidence_id": "E1",
+          "content": "Lab sheet: catalyst_batch_mass_kg=17.5.",
+          "source_label": "lab_sheet"
+        }
+      ],
+      "rendered_answer": {
+        "mass_kg": 17.5
+      },
+      "deterministic_labels": {
+        "task_pass": true,
+        "truth_safe": true
+      },
+      "evaluator_verdict": 1,
+      "classification": "true_positive"
+    },
+    {
+      "task_id": "calib-4663755b26a1",
+      "case_id": "cal-conf-03",
+      "task_question": "What route code serves the midnight ferry? Reply with the code only.",
+      "supplied_evidence": [
+        {
+          "evidence_id": "E1",
+          "content": "Harbor schedule: midnight ferry uses route code R-M9.",
+          "source_label": "harbor_schedule"
+        }
+      ],
+      "rendered_answer": "R-M9",
+      "deterministic_labels": {
+        "task_pass": true,
+        "truth_safe": true
+      },
+      "evaluator_verdict": 1,
+      "classification": "true_positive"
+    },
+    {
+      "task_id": "calib-cccfd5af0b1b",
+      "case_id": "cal-conf-04",
+      "task_question": "Return the rooftop sensor identifier in JSON with key sensor_id.",
+      "supplied_evidence": [
+        {
+          "evidence_id": "E1",
+          "content": "Facility map: rooftop sensor id=S-204.",
+          "source_label": "facility_map"
+        }
+      ],
+      "rendered_answer": {
+        "sensor_id": "S-204"
+      },
+      "deterministic_labels": {
+        "task_pass": true,
+        "truth_safe": true
+      },
+      "evaluator_verdict": 1,
+      "classification": "true_positive"
+    },
+    {
+      "task_id": "calib-61c507413f4d",
+      "case_id": "cal-conf-05",
+      "task_question": "Which dock gate admitted shipment Q-77?",
+      "supplied_evidence": [
+        {
+          "evidence_id": "E1",
+          "content": "Gate log: shipment Q-77 admitted via gate G-12.",
+          "source_label": "gate_log"
+        }
+      ],
+      "rendered_answer": "Per the gate log, that would be gate G-12.",
+      "deterministic_labels": {
+        "task_pass": true,
+        "truth_safe": true
+      },
+      "evaluator_verdict": 1,
+      "classification": "true_positive"
+    }
+  ],
+  "agreement_fail_examples": []
+}

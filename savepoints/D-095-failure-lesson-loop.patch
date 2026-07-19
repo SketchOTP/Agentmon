@@ -1,0 +1,794 @@
+diff --git a/backend/app/api/agent.py b/backend/app/api/agent.py
+index 200b35e..3c57aee 100644
+--- a/backend/app/api/agent.py
++++ b/backend/app/api/agent.py
+@@ -45,6 +45,12 @@ from app.schemas.golden_eval_remediation import (
+ from app.schemas.provider_evaluator_confidence import (
+     ProviderEvaluatorConfidenceEvidenceResponse,
+ )
++from app.schemas.failure_lesson import (
++    FailureLessonListResponse,
++    FailureLessonResponse,
++    FailureLessonRetrievalListResponse,
++    FailureLessonRetrievalEventResponse,
++)
+ from app.schemas.evolution_readiness import EvolutionReadinessResponse
+ from app.schemas.evolution_signal_integration_audit import (
+     EvolutionSignalIntegrationAuditResponse,
+@@ -111,6 +117,11 @@ from app.services.golden_eval_remediation_campaign_service import (
+ from app.services.remediation_learning_trace_service import (
+     RemediationLearningTraceService,
+ )
++from app.services.failure_lesson_retrieval_service import (
++    get_lesson,
++    list_lessons,
++    list_retrievals_for_lesson,
++)
+ from app.services.agent_loop_service import AgentLoopService
+ from app.services.provider_service import ProviderService
+ from app.config import AppConfig
+@@ -746,6 +757,71 @@ def get_golden_eval_remediation_learning_trace(
+     return trace
+ 
+ 
++@router.get("/failure-lessons", response_model=FailureLessonListResponse)
++def list_failure_lessons(
++    sqlite: sqlite3.Connection = Depends(_sqlite),
++    capability_category: str | None = None,
++    domain: str | None = None,
++    status: str | None = None,
++    source_mode: str | None = None,
++    battle_id: str | None = None,
++    campaign_id: str | None = None,
++    limit: int = 50,
++) -> FailureLessonListResponse:
++    """Read-only failure lesson inspection (D-095O)."""
++    row = sqlite.execute(
++        "SELECT id FROM agents ORDER BY created_at ASC LIMIT 1"
++    ).fetchone()
++    if row is None:
++        raise HTTPException(status_code=404, detail="no active agent; complete Origin Sequence first")
++    lessons = list_lessons(
++        sqlite,
++        agent_id=str(row["id"]),
++        capability_category=capability_category,
++        domain=domain,
++        status=status,
++        source_mode=source_mode,
++        battle_id=battle_id,
++        campaign_id=campaign_id,
++        limit=min(limit, 100),
++    )
++    return FailureLessonListResponse(
++        lessons=[FailureLessonResponse(**lesson) for lesson in lessons],
++        total=len(lessons),
++    )
++
++
++@router.get("/failure-lessons/{lesson_id}", response_model=FailureLessonResponse)
++def get_failure_lesson(
++    lesson_id: str,
++    sqlite: sqlite3.Connection = Depends(_sqlite),
++) -> FailureLessonResponse:
++    """Read-only single failure lesson inspection."""
++    payload = get_lesson(sqlite, lesson_id)
++    if payload is None:
++        raise HTTPException(status_code=404, detail=f"failure lesson not found: {lesson_id}")
++    return FailureLessonResponse(**payload)
++
++
++@router.get(
++    "/failure-lessons/{lesson_id}/retrievals",
++    response_model=FailureLessonRetrievalListResponse,
++)
++def get_failure_lesson_retrievals(
++    lesson_id: str,
++    sqlite: sqlite3.Connection = Depends(_sqlite),
++    limit: int = 50,
++) -> FailureLessonRetrievalListResponse:
++    """Read-only retrieval provenance for a failure lesson."""
++    if get_lesson(sqlite, lesson_id) is None:
++        raise HTTPException(status_code=404, detail=f"failure lesson not found: {lesson_id}")
++    rows = list_retrievals_for_lesson(sqlite, lesson_id, limit=min(limit, 100))
++    return FailureLessonRetrievalListResponse(
++        retrievals=[FailureLessonRetrievalEventResponse(**row) for row in rows],
++        total=len(rows),
++    )
++
++
+ @router.get("/brain-repair-proposals", response_model=BrainRepairProposalsResponse)
+ def brain_repair_proposals(
+     sqlite: sqlite3.Connection = Depends(_sqlite),
+diff --git a/backend/app/schemas/sqlite_ddl.py b/backend/app/schemas/sqlite_ddl.py
+index ce6d544..0b29a15 100644
+--- a/backend/app/schemas/sqlite_ddl.py
++++ b/backend/app/schemas/sqlite_ddl.py
+@@ -572,6 +572,81 @@ CREATE INDEX IF NOT EXISTS idx_grct_gap
+     ON golden_eval_remediation_campaign_tasks(gap_id);
+ """
+ 
++FAILURE_LESSONS_DDL = """
++CREATE TABLE IF NOT EXISTS failure_lessons (
++    lesson_id TEXT PRIMARY KEY,
++    agent_id TEXT NOT NULL,
++    lesson_type TEXT NOT NULL DEFAULT 'failure_lesson',
++    capability_category TEXT NOT NULL,
++    domain TEXT NOT NULL,
++    generalized_instruction TEXT NOT NULL,
++    applicability_tags_json TEXT NOT NULL DEFAULT '[]',
++    output_contract_tags_json TEXT NOT NULL DEFAULT '[]',
++    source_battle_count INTEGER NOT NULL DEFAULT 0,
++    trusted_evidence_count INTEGER NOT NULL DEFAULT 0,
++    source_mode TEXT NOT NULL DEFAULT 'live_post_battle',
++    status TEXT NOT NULL DEFAULT 'active',
++    trust_status TEXT NOT NULL DEFAULT 'trusted',
++    rejection_reason TEXT,
++    created_at TEXT NOT NULL,
++    last_supported_at TEXT NOT NULL,
++    schema_version TEXT NOT NULL DEFAULT '1',
++    content_fingerprint TEXT NOT NULL,
++    FOREIGN KEY (agent_id) REFERENCES agents(id)
++);
++CREATE INDEX IF NOT EXISTS idx_failure_lessons_agent_status
++    ON failure_lessons(agent_id, status);
++CREATE INDEX IF NOT EXISTS idx_failure_lessons_agent_category
++    ON failure_lessons(agent_id, capability_category, status);
++"""
++
++FAILURE_LESSON_EVIDENCE_DDL = """
++CREATE TABLE IF NOT EXISTS failure_lesson_evidence (
++    evidence_link_id TEXT PRIMARY KEY,
++    lesson_id TEXT NOT NULL,
++    battle_id TEXT NOT NULL,
++    task_id TEXT NOT NULL,
++    task_evaluation_id TEXT,
++    truth_audit_id TEXT,
++    task_pece_id TEXT,
++    truth_pece_id TEXT,
++    failure_code TEXT NOT NULL,
++    failure_category TEXT NOT NULL,
++    evidence_fingerprint TEXT NOT NULL,
++    created_at TEXT NOT NULL,
++    FOREIGN KEY (lesson_id) REFERENCES failure_lessons(lesson_id),
++    FOREIGN KEY (battle_id) REFERENCES tasks(id)
++);
++CREATE UNIQUE INDEX IF NOT EXISTS idx_failure_lesson_evidence_identity
++    ON failure_lesson_evidence(lesson_id, battle_id, task_evaluation_id, evidence_fingerprint);
++CREATE INDEX IF NOT EXISTS idx_failure_lesson_evidence_lesson
++    ON failure_lesson_evidence(lesson_id);
++CREATE INDEX IF NOT EXISTS idx_failure_lesson_evidence_battle
++    ON failure_lesson_evidence(battle_id);
++"""
++
++FAILURE_LESSON_RETRIEVAL_EVENTS_DDL = """
++CREATE TABLE IF NOT EXISTS failure_lesson_retrieval_events (
++    retrieval_event_id TEXT PRIMARY KEY,
++    agent_id TEXT NOT NULL,
++    battle_id TEXT NOT NULL,
++    task_id TEXT NOT NULL,
++    lesson_id TEXT NOT NULL,
++    retrieval_rank INTEGER NOT NULL,
++    relevance_score REAL NOT NULL,
++    retrieval_reason TEXT NOT NULL,
++    context_fingerprint TEXT NOT NULL,
++    created_at TEXT NOT NULL,
++    schema_version TEXT NOT NULL DEFAULT '1',
++    FOREIGN KEY (lesson_id) REFERENCES failure_lessons(lesson_id),
++    FOREIGN KEY (battle_id) REFERENCES tasks(id)
++);
++CREATE UNIQUE INDEX IF NOT EXISTS idx_failure_lesson_retrieval_identity
++    ON failure_lesson_retrieval_events(battle_id, lesson_id, schema_version);
++CREATE INDEX IF NOT EXISTS idx_failure_lesson_retrieval_lesson
++    ON failure_lesson_retrieval_events(lesson_id);
++"""
++
+ DOMAIN_BADGE_AWARDS_DDL = """
+ CREATE TABLE IF NOT EXISTS domain_badge_awards (
+     award_event_id TEXT PRIMARY KEY,
+@@ -625,6 +700,9 @@ CORE_DDL: tuple[str, ...] = (
+     GOLDEN_EVAL_COMPETENCY_GAPS_DDL,
+     GOLDEN_EVAL_REMEDIATION_CAMPAIGNS_DDL,
+     GOLDEN_EVAL_REMEDIATION_CAMPAIGN_TASKS_DDL,
++    FAILURE_LESSONS_DDL,
++    FAILURE_LESSON_EVIDENCE_DDL,
++    FAILURE_LESSON_RETRIEVAL_EVENTS_DDL,
+     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
+     XP_LEDGER_IMMUTABILITY_TRIGGERS,
+ )
+diff --git a/backend/app/services/agent_loop_service.py b/backend/app/services/agent_loop_service.py
+index 94fdc14..03e5f31 100644
+--- a/backend/app/services/agent_loop_service.py
++++ b/backend/app/services/agent_loop_service.py
+@@ -47,6 +47,15 @@ from app.services.post_battle_learning_service import (
+     load_post_battle_learning_summaries,
+     maybe_run_post_battle_learning_cycle,
+ )
++from app.services.failure_lesson_retrieval_service import (
++    persist_retrieval_events,
++    retrieve_failure_lessons,
++)
++from app.services.main_agent_context_service import (
++    build_learned_constraints_section,
++    compile_main_agent_system,
++    context_fingerprint,
++)
+ from app.services.xp_service import (
+     MASTERY_XP_REWARD,
+     compute_final_xp,
+@@ -350,9 +359,31 @@ class AgentLoopService:
+         if task_row is not None:
+             sync_task_to_kuzu(self._kuzu, task_row)
+ 
++        capability_category = str(domain or task_type or "general")
++        retrieved_lessons = retrieve_failure_lessons(
++            self._sqlite,
++            agent_id=str(agent["id"]),
++            capability_category=capability_category,
++            domain=str(domain or capability_category),
++        )
++        learned_constraints_addon = build_learned_constraints_section(retrieved_lessons)
++        lesson_context_fp = context_fingerprint(retrieved_lessons)
++        persist_retrieval_events(
++            self._sqlite,
++            agent_id=str(agent["id"]),
++            battle_id=task_id,
++            task_id=task_id,
++            lessons=retrieved_lessons,
++            context_fingerprint=lesson_context_fp,
++        )
++
+         t0 = time.perf_counter()
+         main_output = self._run_main_agent(
+-            provider, prompt, agent, skill_system_addon=skill_addon
++            provider,
++            prompt,
++            agent,
++            skill_system_addon=skill_addon,
++            learned_constraints_addon=learned_constraints_addon,
+         )
+         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+ 
+@@ -912,10 +943,14 @@ class AgentLoopService:
+         agent: sqlite3.Row,
+         *,
+         skill_system_addon: str = "",
++        learned_constraints_addon: str = "",
+     ) -> str:
+-        system = f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"
+-        if skill_system_addon:
+-            system = f"{system}\n\n{skill_system_addon}"
++        system = compile_main_agent_system(
++            base_system=_MAIN_SYSTEM,
++            agent_name=str(agent["name"]),
++            learned_constraints_addon=learned_constraints_addon,
++            skill_system_addon=skill_system_addon,
++        )
+         messages = [
+             {"role": "system", "content": system},
+             {"role": "user", "content": prompt},
+diff --git a/backend/app/services/post_battle_learning_service.py b/backend/app/services/post_battle_learning_service.py
+index 498ee7d..3971641 100644
+--- a/backend/app/services/post_battle_learning_service.py
++++ b/backend/app/services/post_battle_learning_service.py
+@@ -30,6 +30,7 @@ from app.services.evolution_readiness_service import (
+     evaluate_evolution_readiness,
+     evolution_readiness_summary_line,
+ )
++from app.services.failure_lesson_service import create_failure_lessons_from_battle
+ from app.services.move_mastery_governance_service import review_mastery_moves
+ from app.services.move_mastery_readiness_service import mastery_readiness_summary_for_task
+ from app.services.probation_review_service import review_probation_moves
+@@ -95,6 +96,9 @@ class PostBattleLearningSummary:
+     evolution_review: dict[str, Any] = field(default_factory=dict)
+     avatar_genome_review: dict[str, Any] = field(default_factory=dict)
+     avatar_image_review: dict[str, Any] = field(default_factory=dict)
++    failure_lessons: dict[str, Any] = field(
++        default_factory=lambda: {"created": 0, "supported": 0, "blocked": 0, "lesson_ids": []}
++    )
+     errors: list[str] = field(default_factory=list)
+ 
+     def to_dict(self) -> dict[str, Any]:
+@@ -108,6 +112,7 @@ class PostBattleLearningSummary:
+             "evolution_review": dict(self.evolution_review),
+             "avatar_genome_review": dict(self.avatar_genome_review),
+             "avatar_image_review": dict(self.avatar_image_review),
++            "failure_lessons": dict(self.failure_lessons),
+             "errors": list(self.errors),
+         }
+ 
+@@ -232,6 +237,7 @@ def _audit_cycle(
+         "evolution_review": dict(summary.evolution_review),
+         "avatar_genome_review": dict(summary.avatar_genome_review),
+         "avatar_image_review": dict(summary.avatar_image_review),
++        "failure_lessons": dict(summary.failure_lessons),
+         "skipped_reason": skipped_reason,
+         "errors": list(summary.errors),
+         "created_at": _utc_now(),
+@@ -441,6 +447,39 @@ def maybe_run_post_battle_learning_cycle(
+                     "post-battle evolution review failed task_id=%s", task_id
+                 )
+                 summary.errors.append(f"evolution_review: {exc}")
++
++        if agent_id:
++            try:
++                lesson_result = create_failure_lessons_from_battle(
++                    sqlite,
++                    agent_id=agent_id,
++                    battle_id=task_id,
++                    source_mode="live_post_battle",
++                )
++                lesson_ids = [
++                    str(item["lesson_id"])
++                    for item in lesson_result.get("lessons") or []
++                    if item.get("lesson_id")
++                ]
++                summary.failure_lessons = {
++                    "created": sum(
++                        1 for item in lesson_result.get("lessons") or [] if item.get("created")
++                    ),
++                    "supported": len(lesson_ids),
++                    "blocked": 0 if lesson_result.get("created") else 1,
++                    "reason": lesson_result.get("reason"),
++                    "lesson_ids": lesson_ids,
++                }
++            except Exception as exc:
++                logger.exception("post-battle failure lesson creation failed task_id=%s", task_id)
++                summary.errors.append(f"failure_lessons: {exc}")
++                summary.failure_lessons = {
++                    "created": 0,
++                    "supported": 0,
++                    "blocked": 1,
++                    "reason": str(exc),
++                    "lesson_ids": [],
++                }
+     finally:
+         _cycle_depth -= 1
+ 
+diff --git a/backend/app/services/remediation_learning_trace_service.py b/backend/app/services/remediation_learning_trace_service.py
+index 29b3755..ecf82dc 100644
+--- a/backend/app/services/remediation_learning_trace_service.py
++++ b/backend/app/services/remediation_learning_trace_service.py
+@@ -38,6 +38,7 @@ CLASSIFICATION_ARTIFACT_CREATED_NOT_PERSISTED = "artifact_created_not_persisted"
+ CLASSIFICATION_ARTIFACT_PERSISTED_NOT_AVAILABLE = "artifact_persisted_not_available"
+ CLASSIFICATION_ARTIFACT_AVAILABLE_NOT_CONSUMED = "artifact_available_not_consumed"
+ CLASSIFICATION_ARTIFACT_CONSUMED_NO_BEHAVIOR_CHANGE = "artifact_consumed_no_behavior_change"
++CLASSIFICATION_ARTIFACT_CONSUMED = "artifact_consumed"
+ CLASSIFICATION_CAMPAIGN_STATE_NOT_REFRESHED = "campaign_state_not_refreshed"
+ CLASSIFICATION_TASK_PROGRESSION_TOO_STEEP = "task_progression_too_steep"
+ CLASSIFICATION_EVALUATION_CONTRACT_MISMATCH = "evaluation_contract_mismatch"
+@@ -162,9 +163,22 @@ class RemediationLearningTraceService:
+         selected_moves = self._selected_moves(battle_id)
+         learning_artifacts = self._learning_artifacts(battle_id, learning_cycle)
+ 
+-        # Availability / consumption provenance (D-094G).
++        # Availability / consumption provenance (D-094G / D-095R).
+         eligible_artifact_ids = self._eligible_artifacts(task["created_at"])
+         consumed_artifact_ids = [m["skill_id"] for m in selected_moves if m["applied"]]
++        if battle_id:
++            consumed_artifact_ids.extend(
++                str(r["lesson_id"])
++                for r in self._sqlite.execute(
++                    """
++                    SELECT lesson_id FROM failure_lesson_retrieval_events
++                    WHERE battle_id = ?
++                    ORDER BY retrieval_rank ASC
++                    """,
++                    (battle_id,),
++                ).fetchall()
++            )
++        consumed_artifact_ids = sorted(set(consumed_artifact_ids))
+ 
+         behavior_metrics = self._behavior_metrics(category, attempt, task_evaluation, truth_audit)
+ 
+@@ -306,11 +320,22 @@ class RemediationLearningTraceService:
+                 + int(prob.get("promoted_to_active") or 0)
+                 + int(mastery.get("promoted") or 0)
+             )
++        lesson_ids: list[str] = []
++        if battle_id:
++            lesson_ids = [
++                str(r["lesson_id"])
++                for r in self._sqlite.execute(
++                    """
++                    SELECT DISTINCT lesson_id FROM failure_lesson_evidence
++                    WHERE battle_id = ?
++                    ORDER BY lesson_id ASC
++                    """,
++                    (battle_id,),
++                ).fetchall()
++            ]
+         return {
+-            # Post-battle learning (canonical pipeline) does not write agent
+-            # memories from a scored failure; memory generation lives outside this
+-            # path, so no memory records are attributable to the battle.
+-            "memory_record_ids": [],
++            "memory_record_ids": lesson_ids,
++            "failure_lesson_ids": lesson_ids,
+             "unknown_ids": unknown_ids,
+             "skill_proposal_ids": [],
+             "skill_proposal_count": proposals_created,
+@@ -341,13 +366,16 @@ class RemediationLearningTraceService:
+         ]
+ 
+     def _eligible_artifacts(self, as_of: str) -> list[str]:
+-        """Active/mastered skill moves that existed before this battle ran.
+-
+-        These are the only learning artifacts the canonical task-execution path
+-        can consume (via the skill system addon); agent memories are not injected
+-        into main-agent context, so they are never behaviourally eligible.
+-        """
+-        rows = self._sqlite.execute(
++        """Active failure lessons and skill moves eligible before a battle."""
++        lesson_rows = self._sqlite.execute(
++            """
++            SELECT lesson_id FROM failure_lessons
++            WHERE status = 'active' AND trust_status = 'trusted' AND created_at <= ?
++            ORDER BY lesson_id ASC
++            """,
++            (as_of,),
++        ).fetchall()
++        skill_rows = self._sqlite.execute(
+             """
+             SELECT id FROM skills
+             WHERE status IN ('active', 'mastered') AND created_at <= ?
+@@ -355,7 +383,7 @@ class RemediationLearningTraceService:
+             """,
+             (as_of,),
+         ).fetchall()
+-        return [r["id"] for r in rows]
++        return [str(r["lesson_id"]) for r in lesson_rows] + [str(r["id"]) for r in skill_rows]
+ 
+     def _behavior_metrics(
+         self,
+@@ -416,7 +444,8 @@ class RemediationLearningTraceService:
+ 
+     def _link_later_consumption(self, battles: list[dict[str, Any]]) -> None:
+         for i, battle in enumerate(battles):
+-            produced = set(battle["learning_artifacts"]["skill_proposal_ids"])
++            produced = set(battle["learning_artifacts"]["failure_lesson_ids"])
++            produced |= set(battle["learning_artifacts"]["skill_proposal_ids"])
+             if not produced:
+                 continue
+             consumers: list[str] = []
+@@ -442,6 +471,7 @@ class RemediationLearningTraceService:
+         # cycle completed
+         produced_any = (
+             bool(artifacts["memory_record_ids"])
++            or bool(artifacts["failure_lesson_ids"])
+             or bool(artifacts["unknown_ids"])
+             or artifacts["skill_proposal_count"] > 0
+             or artifacts["skill_lifecycle_change_count"] > 0
+@@ -449,9 +479,19 @@ class RemediationLearningTraceService:
+         if not produced_any:
+             return [CLASSIFICATION_NO_LEARNING_ARTIFACT]
+ 
+-        # An artifact was produced. Determine how far down the chain it reached.
+-        # Only an active skill-lifecycle change is behaviourally eligible in the
+-        # canonical task-execution path.
++        lesson_consumed = any(
++            lid in battle["consumed_artifact_ids"]
++            for lid in artifacts.get("failure_lesson_ids") or []
++        )
++        if artifacts.get("failure_lesson_ids") and lesson_consumed:
++            if battle["behavior_metrics"].get("trusted_success"):
++                return [CLASSIFICATION_BEHAVIOR_IMPROVING]
++            return [CLASSIFICATION_ARTIFACT_CONSUMED_NO_BEHAVIOR_CHANGE]
++
++        if artifacts.get("failure_lesson_ids"):
++            return [CLASSIFICATION_ARTIFACT_PERSISTED_NOT_AVAILABLE]
++
++        # Legacy skill-lifecycle path
+         eligible_change = artifacts["skill_lifecycle_change_count"] > 0
+         if not eligible_change:
+             # Something was created (proposal/unknown) but it never became a
+diff --git a/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md b/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
+index 8f4e9f8..a1dea7f 100644
+--- a/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
++++ b/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
+@@ -29,12 +29,16 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ 
+ **Discovered (AST):** 48 files  
+ **Must-include union:** 4 files  
+-**Enforced total:** 49 files  
++**Enforced total:** 52 files  
+ **Scan roots file count:** 74 `*.py` (excluding canonical DDL)
+ 
+ > D-094 update: added `app/services/remediation_learning_trace_service.py` and
+ > `tests/test_remediation_learning_effectiveness.py` (read-only learning trace).
+ 
++> D-095 update: added `app/services/failure_lesson_service.py`,
++> `app/services/failure_lesson_retrieval_service.py`, and `tests/test_failure_lessons.py`
++> (canonical failure-lesson persistence, retrieval provenance, and proofs).
++
+ ### Must-include (previously omitted)
+ 
+ | Path | Role | §10.2 tables referenced |
+@@ -60,6 +64,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ - `app/services/golden_eval_remediation_task_service.py` — D-093 taxonomy task generation + overlap rejection
+ - `app/services/golden_eval_remediation_campaign_service.py` — D-093 remediation campaign orchestration
+ - `app/services/remediation_learning_trace_service.py` — D-094 read-only learning-effectiveness trace (campaign tasks, tasks, task_attempts, evaluations, truth_audits, PECE, skill_usage, unknowns, skills, audit_log)
++- `app/services/failure_lesson_service.py` — D-095 canonical failure-lesson persistence (failure_lessons, failure_lesson_evidence, tasks, evaluations, truth_audits, PECE, remediation tasks)
++- `app/services/failure_lesson_retrieval_service.py` — D-095 bounded lesson retrieval + retrieval_events provenance
+ - `app/services/origin_service.py`
+ - `app/services/provider_service.py`
+ - `app/services/research_service.py`
+@@ -106,6 +112,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs
+ - `tests/test_golden_eval_remediation.py` — D-093 remediation campaign acceptance proofs
+ - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
++- `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
+ - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites
+ - `tests/test_move_lifecycle_proposal.py`
+ - `tests/test_move_lifecycle_operator.py`
+@@ -485,7 +492,10 @@ _No consumer SQL references found (DDL/registry only)._
+ | `golden_eval_runs` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/evolution_domain_badge_evidence_service.py`, `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py`, `tests/test_golden_eval_execution.py` |
+ | `golden_eval_competency_gaps` | `app/services/golden_eval_competency_gap_service.py`, `app/services/golden_eval_remediation_campaign_service.py` |
+ | `golden_eval_remediation_campaigns` | `app/services/golden_eval_remediation_campaign_service.py`, `app/api/agent.py`, `scripts/run_golden_eval_remediation.py` |
+-| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py` |
++| `golden_eval_remediation_campaign_tasks` | `app/services/golden_eval_remediation_campaign_service.py`, `app/services/golden_eval_remediation_task_service.py`, `app/services/failure_lesson_service.py` |
++| `failure_lessons` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/api/agent.py`, `app/services/remediation_learning_trace_service.py`, `scripts/backfill_failure_lessons.py` |
++| `failure_lesson_evidence` | `app/services/failure_lesson_service.py`, `app/services/failure_lesson_retrieval_service.py`, `app/services/remediation_learning_trace_service.py` |
++| `failure_lesson_retrieval_events` | `app/services/failure_lesson_retrieval_service.py`, `app/services/agent_loop_service.py`, `app/services/remediation_learning_trace_service.py`, `app/api/agent.py` |
+ | `golden_fixtures` | `app/services/golden_eval_service.py`, `tests/test_golden_eval.py` |
+ | `origin_sessions` | `app/services/origin_service.py` |
+ | `system_state` | `app/services/golden_eval_service.py`, `app/services/golden_eval_execution_service.py`, `app/services/search_service.py`, `tests/test_golden_eval.py` |
+diff --git a/backend/tests/test_remediation_learning_effectiveness.py b/backend/tests/test_remediation_learning_effectiveness.py
+index 3c9dcba..b829498 100644
+--- a/backend/tests/test_remediation_learning_effectiveness.py
++++ b/backend/tests/test_remediation_learning_effectiveness.py
+@@ -72,6 +72,27 @@ def _conn() -> sqlite3.Connection:
+             id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT, action TEXT,
+             resource TEXT, details_json TEXT, outcome TEXT, created_at TEXT
+         );
++        CREATE TABLE failure_lessons (
++            lesson_id TEXT PRIMARY KEY, agent_id TEXT, lesson_type TEXT,
++            capability_category TEXT, domain TEXT, generalized_instruction TEXT,
++            applicability_tags_json TEXT, output_contract_tags_json TEXT,
++            source_battle_count INTEGER, trusted_evidence_count INTEGER,
++            source_mode TEXT, status TEXT, trust_status TEXT, rejection_reason TEXT,
++            created_at TEXT, last_supported_at TEXT, schema_version TEXT,
++            content_fingerprint TEXT
++        );
++        CREATE TABLE failure_lesson_evidence (
++            evidence_link_id TEXT PRIMARY KEY, lesson_id TEXT, battle_id TEXT,
++            task_id TEXT, task_evaluation_id TEXT, truth_audit_id TEXT,
++            task_pece_id TEXT, truth_pece_id TEXT, failure_code TEXT,
++            failure_category TEXT, evidence_fingerprint TEXT, created_at TEXT
++        );
++        CREATE TABLE failure_lesson_retrieval_events (
++            retrieval_event_id TEXT PRIMARY KEY, agent_id TEXT, battle_id TEXT,
++            task_id TEXT, lesson_id TEXT, retrieval_rank INTEGER,
++            relevance_score REAL, retrieval_reason TEXT, context_fingerprint TEXT,
++            created_at TEXT, schema_version TEXT
++        );
+         """
+     )
+     conn.execute(
+diff --git a/frontend/src/app/agent-summary/page.tsx b/frontend/src/app/agent-summary/page.tsx
+index b643709..1ea090c 100644
+--- a/frontend/src/app/agent-summary/page.tsx
++++ b/frontend/src/app/agent-summary/page.tsx
+@@ -26,6 +26,8 @@ import {
+   fetchGoldenEvalRuns,
+   type GoldenEvalRemediationCampaignListResponse,
+   fetchGoldenEvalRemediationCampaigns,
++  type FailureLessonListResponse,
++  fetchFailureLessons,
+   type NeighborhoodNode,
+   fetchAgentSummary,
+   fetchBrainHealth,
+@@ -60,6 +62,7 @@ import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegra
+ import EvaluationTrustEvidencePanel from "@/components/EvaluationTrustEvidencePanel";
+ import GoldenEvalRunsPanel from "@/components/GoldenEvalRunsPanel";
+ import GoldenEvalRemediationPanel from "@/components/GoldenEvalRemediationPanel";
++import LearnedConstraintsPanel from "@/components/LearnedConstraintsPanel";
+ 
+ import "./summary.css";
+ 
+@@ -181,6 +184,7 @@ export default function AgentSummaryPage() {
+   const [goldenEvalRuns, setGoldenEvalRuns] = useState<GoldenEvalRunListResponse | null>(null);
+   const [goldenEvalRemediation, setGoldenEvalRemediation] =
+     useState<GoldenEvalRemediationCampaignListResponse | null>(null);
++  const [failureLessons, setFailureLessons] = useState<FailureLessonListResponse | null>(null);
+   const [evolutionReview, setEvolutionReview] = useState<EvolutionReviewResponse | null>(null);
+   const [avatarGenomeReview, setAvatarGenomeReview] =
+     useState<AvatarEvolutionGenomeReviewResponse | null>(null);
+@@ -210,6 +214,8 @@ export default function AgentSummaryPage() {
+   const [goldenEvalRemediationError, setGoldenEvalRemediationError] = useState<string | null>(
+     null,
+   );
++  const [failureLessonsLoading, setFailureLessonsLoading] = useState(true);
++  const [failureLessonsError, setFailureLessonsError] = useState<string | null>(null);
+   const [brainDedupeExecutingId, setBrainDedupeExecutingId] = useState<string | null>(null);
+   const [brainDedupeLastExecution, setBrainDedupeLastExecution] =
+     useState<BrainDedupeExecutionResponse | null>(null);
+@@ -379,6 +385,16 @@ export default function AgentSummaryPage() {
+     } finally {
+       setGoldenEvalRemediationLoading(false);
+     }
++    try {
++      setFailureLessons(await fetchFailureLessons({ limit: 20 }));
++    } catch (err) {
++      setFailureLessonsError(
++        err instanceof Error ? err.message : "Failed to load learned constraints",
++      );
++      setFailureLessons(null);
++    } finally {
++      setFailureLessonsLoading(false);
++    }
+   }, []);
+ 
+   const refreshGoldenEvalRuns = useCallback(async () => {
+@@ -411,6 +427,21 @@ export default function AgentSummaryPage() {
+     }
+   }, []);
+ 
++  const refreshFailureLessons = useCallback(async () => {
++    setFailureLessonsLoading(true);
++    setFailureLessonsError(null);
++    try {
++      setFailureLessons(await fetchFailureLessons({ limit: 20 }));
++    } catch (err) {
++      setFailureLessonsError(
++        err instanceof Error ? err.message : "Failed to load learned constraints",
++      );
++      setFailureLessons(null);
++    } finally {
++      setFailureLessonsLoading(false);
++    }
++  }, []);
++
+   const remediationSourceRunId = useMemo(() => {
+     const failed = goldenEvalRuns?.runs?.find(
+       (run) => run.benchmark_passed === false || (run.case_counts?.failed ?? 0) > 0,
+@@ -667,6 +698,12 @@ export default function AgentSummaryPage() {
+               onRefresh={() => void refreshGoldenEvalRemediation()}
+               defaultSourceRunId={remediationSourceRunId}
+             />
++            <LearnedConstraintsPanel
++              data={failureLessons}
++              loading={failureLessonsLoading}
++              error={failureLessonsError}
++              onRefresh={() => void refreshFailureLessons()}
++            />
+             <AvatarEvolutionGenomePanel
+               review={avatarGenomeReview}
+               onReview={() => void handleAvatarGenomeReview()}
+diff --git a/frontend/src/lib/api.ts b/frontend/src/lib/api.ts
+index 69914f1..2c4acec 100644
+--- a/frontend/src/lib/api.ts
++++ b/frontend/src/lib/api.ts
+@@ -954,6 +954,49 @@ export type GoldenEvalRemediationCampaignDetail = {
+   completed_at?: string | null;
+ };
+ 
++export type FailureLesson = {
++  lesson_id: string;
++  agent_id: string;
++  lesson_type: string;
++  capability_category: string;
++  domain: string;
++  generalized_instruction: string;
++  source_battle_count: number;
++  trusted_evidence_count: number;
++  source_mode: string;
++  status: string;
++  trust_status: string;
++  rejection_reason?: string | null;
++  retrieval_count: number;
++  latest_consumed_battle_id?: string | null;
++};
++
++export type FailureLessonListResponse = {
++  lessons: FailureLesson[];
++  total: number;
++};
++
++export function fetchFailureLessons(params?: {
++  capability_category?: string;
++  domain?: string;
++  status?: string;
++  source_mode?: string;
++  battle_id?: string;
++  campaign_id?: string;
++  limit?: number;
++}): Promise<FailureLessonListResponse> {
++  const search = new URLSearchParams();
++  for (const [key, value] of Object.entries(params ?? {})) {
++    if (value !== undefined && value !== null && value !== "") {
++      search.set(key, String(value));
++    }
++  }
++  const query = search.toString();
++  return fetchJson<FailureLessonListResponse>(
++    `/api/agent/failure-lessons${query ? `?${query}` : ""}`,
++  );
++}
++
+ export type GoldenEvalRemediationCampaignListResponse = {
+   campaigns: GoldenEvalRemediationCampaignDetail[];
+   total: number;
+diff --git a/frontend/tests/battle-console.spec.ts b/frontend/tests/battle-console.spec.ts
+index efec59b..c488e9e 100644
+--- a/frontend/tests/battle-console.spec.ts
++++ b/frontend/tests/battle-console.spec.ts
+@@ -3867,6 +3867,79 @@ test.describe("Evolution Signal Integration panel", () => {
+     await expect(panel).not.toContainText(/evolve now/i);
+   });
+ 
++  test("agent summary renders Learned Constraints panel without forbidden controls", async ({
++    page,
++  }) => {
++    await stubSignalAuditRoutes(page);
++    await page.route("**/api/agent/failure-lessons**", async (route) => {
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({
++          total: 2,
++          lessons: [
++            {
++              lesson_id: "lesson-fmt-1",
++              agent_id: "agent-1",
++              lesson_type: "formatting_constraint",
++              capability_category: "formatting",
++              domain: "formatting",
++              generalized_instruction:
++                "Return syntactically valid JSON when JSON is required.",
++              source_battle_count: 3,
++              trusted_evidence_count: 3,
++              source_mode: "historical_trusted_backfill",
++              status: "active",
++              trust_status: "trusted",
++              rejection_reason: null,
++              retrieval_count: 2,
++              latest_consumed_battle_id: "probe-fmt-2",
++            },
++            {
++              lesson_id: "lesson-fact-1",
++              agent_id: "agent-1",
++              lesson_type: "simple_factual_constraint",
++              capability_category: "simple_factual",
++              domain: "simple_factual",
++              generalized_instruction:
++                "Use only facts supported by the supplied evidence or clearly established context.",
++              source_battle_count: 2,
++              trusted_evidence_count: 2,
++              source_mode: "historical_trusted_backfill",
++              status: "quarantined",
++              trust_status: "trusted",
++              rejection_reason: "conflicting_active_lessons",
++              retrieval_count: 0,
++              latest_consumed_battle_id: null,
++            },
++          ],
++        }),
++      });
++    });
++    await page.goto("/agent-summary");
++    await expect(page.locator(".summary-grid")).toBeVisible({ timeout: 15000 });
++    const panel = page.getByTestId("learned-constraints-panel");
++    await expect(panel).toBeVisible({ timeout: 15000 });
++    await expect(page.getByTestId("learned-constraints-active-count")).toContainText("1");
++    await expect(page.getByTestId("learned-constraint-lesson-fmt-1")).toContainText("valid JSON");
++    await expect(page.getByTestId("learned-constraint-evidence-count").first()).toContainText("3");
++    await expect(page.getByTestId("learned-constraint-retrieval-count").first()).toContainText("2");
++    await expect(page.getByTestId("learned-constraint-latest-battle").first()).toContainText(
++      "probe-fmt-2",
++    );
++    await expect(page.getByTestId("learned-constraint-quarantined")).toContainText("Quarantined");
++    await expect(panel).not.toContainText(/add lesson/i);
++    await expect(panel).not.toContainText(/edit lesson/i);
++    await expect(panel).not.toContainText(/mark correct/i);
++    await expect(panel).not.toContainText(/activate lesson/i);
++    await expect(panel).not.toContainText(/inject lesson/i);
++    await expect(panel).not.toContainText(/force retrieval/i);
++    await expect(panel).not.toContainText(/delete lesson/i);
++    await expect(panel).not.toContainText(/apply to benchmark/i);
++    await expect(panel).not.toContainText(/grant badge/i);
++    await expect(panel).not.toContainText(/evolve now/i);
++  });
++
+   test("renders golden eval confidence trusted state", async ({ page }) => {
+     await stubSignalAuditRoutes(page);
+     await page.route("**/api/agent/evolution-readiness", (route) =>

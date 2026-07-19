@@ -1,24 +1,66 @@
-:root,
-[data-theme="monster"] {
-  --bg: #0f1724;
-  --panel: rgba(30, 41, 59, 0.82);
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #7dd3fc;
-  --accent-strong: #38bdf8;
-  --border: rgba(148, 163, 184, 0.25);
-  --shadow: 0 12px 40px rgba(2, 6, 23, 0.45);
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-[data-theme="operator"] {
-  --bg: #f8fafc;
-  --panel: rgba(255, 255, 255, 0.92);
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #2563eb;
-  --accent-strong: #1d4ed8;
-  --border: rgba(15, 23, 42, 0.12);
-  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/fonts/PixelifySans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="pixel"] {
+  --px-bg: #c4d6a8;
+  --px-panel: #f4e4c1;
+  --px-ink: #1a1c2c;
+  --px-muted: #3e3546;
+  --px-accent: #e83b3b;
+  --px-accent-2: #3e8948;
+  --px-danger: #b13e53;
+  --px-ok: #3e8948;
+  --px-border: #1a1c2c;
+  --px-shadow: #262b44;
+  --px-link: #29366f;
+  --font-pixel-display: "Press Start 2P", monospace;
+  --font-pixel-body: "Pixelify Sans", "Press Start 2P", monospace;
+  --bg: var(--px-bg);
+  --panel: var(--px-panel);
+  --text: var(--px-ink);
+  --muted: var(--px-muted);
+  --accent: var(--px-accent);
+  --accent-strong: var(--px-accent-2);
+  --border: var(--px-border);
+  --shadow: 4px 4px 0 var(--px-shadow);
+}
+
+[data-theme="pixel-lab"] {
+  --px-bg: #e8e4d4;
+  --px-panel: #fff8e7;
+  --px-ink: #1a1c2c;
+  --px-muted: #5a5340;
+  --px-accent: #29366f;
+  --px-accent-2: #3e8948;
+  --px-danger: #b13e53;
+  --px-ok: #3e8948;
+  --px-border: #1a1c2c;
+  --px-shadow: #3e3546;
+  --px-link: #29366f;
+  --font-pixel-display: "Press Start 2P", monospace;
+  --font-pixel-body: "Pixelify Sans", "Press Start 2P", monospace;
+  --bg: var(--px-bg);
+  --panel: var(--px-panel);
+  --text: var(--px-ink);
+  --muted: var(--px-muted);
+  --accent: var(--px-accent);
+  --accent-strong: var(--px-accent-2);
+  --border: var(--px-border);
+  --shadow: 4px 4px 0 var(--px-shadow);
 }
 
 * {
@@ -29,9 +71,39 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-pixel-body);
   background: var(--bg);
   color: var(--text);
+  image-rendering: pixelated;
+}
+
+h1,
+h2,
+h3,
+.brand-title,
+.nav-link {
+  font-family: var(--font-pixel-display);
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+/* Remove soft radius / blur from shell */
+.app-header,
+.app-sidebar,
+.summary-panel,
+.page-state {
+  border: 4px solid var(--px-border);
+  border-radius: 0;
+  box-shadow: var(--shadow);
+  backdrop-filter: none;
+  background: var(--panel);
+}
+
+.brand-mark {
+  border-radius: 0;
+  border: 3px solid var(--px-border);
+  background: var(--px-accent);
+  box-shadow: var(--shadow);
 }
 
 a {
@@ -51,9 +123,7 @@ a {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border);
   background: var(--panel);
-  backdrop-filter: blur(10px);
 }
 
 .brand {
@@ -65,9 +135,6 @@ a {
 .brand-mark {
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 0.75rem;
-  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-  box-shadow: var(--shadow);
 }
 
 .brand-eyebrow {
@@ -98,14 +165,12 @@ a {
 
 .app-body {
   display: grid;
-  grid-template-columns: 16rem 1fr;
+  grid-template-columns: 13rem 1fr;
   flex: 1;
 }
 
 .app-sidebar {
-  border-right: 1px solid var(--border);
-  background: var(--panel);
-  padding: 1rem 0.75rem;
+  padding: 0.65rem 0.5rem;
 }
 
 .dashboard-nav ul {
@@ -113,13 +178,37 @@ a {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.25rem;
+}
+
+.game-menu ul {
+  gap: 0.2rem;
+}
+
+.game-menu-item {
+  display: block;
+  padding: 0.45rem 0.5rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
+  box-shadow: var(--shadow);
+  font-family: var(--font-pixel-display);
+  font-size: 0.55rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--panel);
+}
+
+.game-menu-item:hover,
+.game-menu-item.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--px-accent-2) 35%, var(--panel));
+  border-color: var(--px-border);
 }
 
 .nav-link {
   display: block;
   padding: 0.55rem 0.75rem;
-  border-radius: 0.6rem;
+  border-radius: 0;
   color: var(--muted);
 }
 
@@ -135,10 +224,6 @@ a {
 
 .page-state {
   padding: 0.85rem 1rem;
-  border-radius: 0.65rem;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  box-shadow: var(--shadow);
 }
 
 .page-state-loading {
@@ -249,10 +334,14 @@ a {
 
 .btn-primary,
 .btn-secondary {
-  border-radius: 0.5rem;
+  border-radius: 0;
   padding: 0.5rem 0.9rem;
   cursor: pointer;
-  border: 1px solid var(--border);
+  border: 3px solid var(--px-border);
+  box-shadow: var(--shadow);
+  font-family: var(--font-pixel-display);
+  font-size: 0.65rem;
+  line-height: 1.6;
 }
 
 .btn-primary {
@@ -273,10 +362,10 @@ a {
 }
 
 .alert {
-  border-radius: 0.6rem;
+  border-radius: 0;
   padding: 0.85rem 1rem;
   margin-bottom: 1rem;
-  border: 1px solid var(--border);
+  border: 3px solid var(--px-border);
 }
 
 .alert-error {
@@ -298,8 +387,8 @@ a {
 
 .provider-card {
   background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   padding: 1rem;
   box-shadow: var(--shadow);
 }
@@ -359,11 +448,11 @@ a {
   color: #fca5a5;
 }
 
-[data-theme="operator"] .status-ok {
+[data-theme="pixel-lab"] .status-ok {
   color: #15803d;
 }
 
-[data-theme="operator"] .status-bad {
+[data-theme="pixel-lab"] .status-bad {
   color: #b91c1c;
 }
 
@@ -385,17 +474,27 @@ a {
   font-size: 1.1rem;
 }
 
+table,
+.ledger-table,
+.provider-lab table {
+  font-family: var(--font-pixel-body);
+  font-size: 16px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 2px solid var(--px-border);
+  padding: 0.35rem 0.5rem;
+}
+
 .capability-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
 }
 
 .capability-table th,
 .capability-table td {
   text-align: left;
-  padding: 0.45rem 0.5rem;
-  border-bottom: 1px solid var(--border);
 }
 
 .capability-table th {

@@ -1,0 +1,4864 @@
+diff --git a/backend/app/api/moves.py b/backend/app/api/moves.py
+index 994b6b2..1f4ecaa 100644
+--- a/backend/app/api/moves.py
++++ b/backend/app/api/moves.py
+@@ -14,10 +14,12 @@ from app.schemas.moves import (
+     ArchiveMoveResponse,
+     CreateMoveRequest,
+     MoveSkill,
++    MoveSkillUsage,
+     MovesResponse,
+     PatchMoveRequest,
+ )
+ from app.services.skill_lifecycle_service import SkillLifecycleService
++from app.services.skill_usage_service import aggregate_usage_for_skills
+ 
+ router = APIRouter(prefix="/api/moves", tags=["moves"])
+ 
+@@ -59,7 +61,11 @@ def move_slot_capacity(level: int) -> int:
+     return 4
+ 
+ 
+-def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
++def _row_to_move_skill(
++    row: sqlite3.Row,
++    usage_stats: dict[str, dict] | None = None,
++) -> MoveSkill:
++    stats = (usage_stats or {}).get(row["id"], {})
+     return MoveSkill(
+         id=row["id"],
+         name=row["name"],
+@@ -67,6 +73,14 @@ def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
+         domain=row["domain"],
+         status=row["status"],
+         trust_level=row["trust_level"],
++        usage=MoveSkillUsage(
++            usage_count=int(stats.get("usage_count", 0)),
++            helped_count=int(stats.get("helped_count", 0)),
++            hurt_count=int(stats.get("hurt_count", 0)),
++            irrelevant_count=int(stats.get("irrelevant_count", 0)),
++            last_used_at=stats.get("last_used_at"),
++            last_task_id=stats.get("last_task_id"),
++        ),
+     )
+ 
+ 
+@@ -86,7 +100,9 @@ def list_moves(
+     level = int(row["level"])
+     capacity = move_slot_capacity(level)
+     skill_rows = lifecycle.list_equipped_moves(level, slot_capacity=capacity)
+-    skills = [_row_to_move_skill(r) for r in skill_rows]
++    skill_ids = [str(r["id"]) for r in skill_rows]
++    usage_stats = aggregate_usage_for_skills(sqlite, skill_ids)
++    skills = [_row_to_move_skill(r, usage_stats) for r in skill_rows]
+     return MovesResponse(
+         agent_level=level,
+         slot_capacity=capacity,
+diff --git a/backend/app/api/tasks.py b/backend/app/api/tasks.py
+index e8934dd..360b8af 100644
+--- a/backend/app/api/tasks.py
++++ b/backend/app/api/tasks.py
+@@ -43,6 +43,7 @@ async def submit_task(
+             task_type=body.task_type,
+             difficulty=body.difficulty,
+             domain=body.domain,
++            skill_ids=body.skill_ids,
+         )
+     except AgentNotFoundError as exc:
+         raise HTTPException(status_code=409, detail=str(exc)) from exc
+diff --git a/backend/app/schemas/moves.py b/backend/app/schemas/moves.py
+index b6f554e..1971374 100644
+--- a/backend/app/schemas/moves.py
++++ b/backend/app/schemas/moves.py
+@@ -5,6 +5,15 @@ from __future__ import annotations
+ from pydantic import BaseModel, Field
+ 
+ 
++class MoveSkillUsage(BaseModel):
++    usage_count: int = 0
++    helped_count: int = 0
++    hurt_count: int = 0
++    irrelevant_count: int = 0
++    last_used_at: str | None = None
++    last_task_id: str | None = None
++
++
+ class MoveSkill(BaseModel):
+     id: str
+     name: str
+@@ -12,6 +21,7 @@ class MoveSkill(BaseModel):
+     domain: str
+     status: str = "candidate"
+     trust_level: str = "untrusted"
++    usage: MoveSkillUsage = Field(default_factory=MoveSkillUsage)
+ 
+ 
+ class MovesResponse(BaseModel):
+diff --git a/backend/app/schemas/tasks.py b/backend/app/schemas/tasks.py
+index fe68790..c87045b 100644
+--- a/backend/app/schemas/tasks.py
++++ b/backend/app/schemas/tasks.py
+@@ -13,6 +13,7 @@ class TaskSubmitRequest(BaseModel):
+     task_type: str = "battle"
+     difficulty: str = "normal"
+     domain: str = "general"
++    skill_ids: list[str] = Field(default_factory=list)
+ 
+     @field_validator("prompt")
+     @classmethod
+diff --git a/backend/app/services/agent_loop_service.py b/backend/app/services/agent_loop_service.py
+index 5ba2af5..ee678f9 100644
+--- a/backend/app/services/agent_loop_service.py
++++ b/backend/app/services/agent_loop_service.py
+@@ -22,7 +22,18 @@ from app.schemas.validation_schemas import (
+ from app.db.kuzudb import sync_task_to_kuzu
+ from app.services.provider_service import ProviderService, StructuredOutputError
+ from app.services.golden_eval_service import GoldenEvalService
+-from app.services.xp_service import apply_xp_to_agent, compute_final_xp, verdict_from_score
++from app.services.skill_lifecycle_service import SkillLifecycleService
++from app.services.skill_usage_service import (
++    build_skill_system_addon,
++    resolve_selected_skills,
++    review_usage_outcome,
++    used_skill_ids_json,
++)
++from app.services.xp_service import (
++    compute_final_xp,
++    sync_agent_growth_state_from_ledger,
++    verdict_from_score,
++)
+ 
+ 
+ logger = logging.getLogger(__name__)
+@@ -92,9 +103,12 @@ class AgentLoopService:
+         task_type: str,
+         difficulty: str,
+         domain: str,
++        skill_ids: list[str] | None = None,
+     ) -> TaskSubmitResponse:
+         agent = self._get_active_agent()
+         provider = self._get_chat_provider()
++        selected_skills = resolve_selected_skills(self._sqlite, skill_ids)
++        skill_addon = build_skill_system_addon(selected_skills)
+         task_id = str(uuid.uuid4())
+         attempt_id = str(uuid.uuid4())
+         now = _utc_now()
+@@ -115,7 +129,9 @@ class AgentLoopService:
+             sync_task_to_kuzu(self._kuzu, task_row)
+ 
+         t0 = time.perf_counter()
+-        main_output = self._run_main_agent(provider, prompt, agent)
++        main_output = self._run_main_agent(
++            provider, prompt, agent, skill_system_addon=skill_addon
++        )
+         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+ 
+         eval_result, truth_result, unknown_result = await asyncio.gather(
+@@ -167,15 +183,16 @@ class AgentLoopService:
+         self._sqlite.execute(
+             """
+             INSERT INTO task_attempts (
+-                id, task_id, agent_id, output, model_used, provider_id,
++                id, task_id, agent_id, output, used_skill_ids_json, model_used, provider_id,
+                 latency_ms, status, created_at
+-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
++            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (
+                 attempt_id,
+                 task_id,
+                 agent["id"],
+                 main_output,
++                used_skill_ids_json(selected_skills),
+                 provider["default_model"] or "local-model",
+                 provider["id"],
+                 latency_ms,
+@@ -292,20 +309,34 @@ class AgentLoopService:
+                     completed_at,
+                 ),
+             )
+-            total, current, level = apply_xp_to_agent(
+-                agent["total_xp"],
+-                agent["current_level_xp"],
+-                agent["level"],
+-                xp_delta,
+-            )
+-            self._sqlite.execute(
+-                """
+-                UPDATE agents SET total_xp = ?, current_level_xp = ?, level = ?, updated_at = ?
+-                WHERE id = ?
+-                """,
+-                (total, current, level, completed_at, agent["id"]),
++            sync_agent_growth_state_from_ledger(
++                self._sqlite, self._kuzu, str(agent["id"])
+             )
+ 
++        if selected_skills:
++            lifecycle = SkillLifecycleService(self._sqlite, self._kuzu)
++            for skill in selected_skills:
++                outcome = review_usage_outcome(
++                    selected=True,
++                    applied=skill.applied,
++                    evaluation_status=evaluation_status,
++                    eval_result=eval_result if isinstance(eval_result, EvaluationResult) else None,
++                    truth_result=truth_result if isinstance(truth_result, TruthAuditResult) else None,
++                )
++                lifecycle.record_usage(
++                    skill_id=skill.id,
++                    task_id=task_id,
++                    selected=int(outcome.selected),
++                    applied=int(outcome.applied),
++                    helped=int(outcome.helped),
++                    hurt=int(outcome.hurt),
++                    irrelevant=int(outcome.irrelevant),
++                    score_before=outcome.score_before,
++                    score_after=outcome.score_after,
++                    evaluator_notes=outcome.evaluator_notes,
++                    created_at=completed_at,
++                )
++
+         final_status = "completed" if evaluation_status != "unscorable" else "unscorable"
+         self._sqlite.execute(
+             """
+@@ -473,10 +504,18 @@ class AgentLoopService:
+         return items, total
+ 
+     def _run_main_agent(
+-        self, provider: dict[str, Any], prompt: str, agent: sqlite3.Row
++        self,
++        provider: dict[str, Any],
++        prompt: str,
++        agent: sqlite3.Row,
++        *,
++        skill_system_addon: str = "",
+     ) -> str:
++        system = f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"
++        if skill_system_addon:
++            system = f"{system}\n\n{skill_system_addon}"
+         messages = [
+-            {"role": "system", "content": f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"},
++            {"role": "system", "content": system},
+             {"role": "user", "content": prompt},
+         ]
+         return self._providers.chat_completion(provider, messages)
+diff --git a/backend/app/services/skill_lifecycle_service.py b/backend/app/services/skill_lifecycle_service.py
+index 61b67ff..e7ac142 100644
+--- a/backend/app/services/skill_lifecycle_service.py
++++ b/backend/app/services/skill_lifecycle_service.py
+@@ -157,7 +157,9 @@ class SkillLifecycleService:
+         usage_id: str | None = None,
+         **fields: Any,
+     ) -> str:
+-        self._sqlite.execute("BEGIN IMMEDIATE")
++        owns_tx = not self._sqlite.in_transaction
++        if owns_tx:
++            self._sqlite.execute("BEGIN IMMEDIATE")
+         try:
+             new_usage_id = kuzu_record_skill_usage(
+                 self._sqlite,
+@@ -167,8 +169,10 @@ class SkillLifecycleService:
+                 usage_id=usage_id,
+                 **fields,
+             )
+-            self._sqlite.commit()
++            if owns_tx:
++                self._sqlite.commit()
+             return new_usage_id
+         except Exception:
+-            self._sqlite.rollback()
++            if owns_tx:
++                self._sqlite.rollback()
+             raise
+diff --git a/backend/app/services/skill_usage_service.py b/backend/app/services/skill_usage_service.py
+new file mode 100644
+index 0000000..7e5e2eb
+--- /dev/null
++++ b/backend/app/services/skill_usage_service.py
+@@ -0,0 +1,229 @@
++"""Skill usage selection, outcome review, and aggregation for battle telemetry."""
++
++from __future__ import annotations
++
++import json
++import sqlite3
++from dataclasses import dataclass
++from typing import Any
++
++from app.schemas.validation_schemas import EvaluationResult, TruthAuditResult
++
++_PASS_VERDICTS = frozenset({"excellent", "pass"})
++_FAIL_VERDICTS = frozenset({"fail", "severe_fail"})
++_USEFULNESS_HELP_THRESHOLD = 8
++
++
++@dataclass(frozen=True)
++class SelectedSkill:
++    id: str
++    name: str
++    purpose: str
++    procedure: str
++    applied: bool
++
++
++@dataclass(frozen=True)
++class UsageOutcome:
++    selected: bool
++    applied: bool
++    helped: bool
++    hurt: bool
++    irrelevant: bool
++    score_before: float | None
++    score_after: float | None
++    evaluator_notes: str
++
++
++def resolve_selected_skills(
++    sqlite: sqlite3.Connection,
++    skill_ids: list[str] | None,
++) -> list[SelectedSkill]:
++    """Return validated selected skills; empty when none explicitly chosen."""
++    if not skill_ids:
++        return []
++
++    selected: list[SelectedSkill] = []
++    seen: set[str] = set()
++    for skill_id in skill_ids:
++        if not skill_id or skill_id in seen:
++            continue
++        seen.add(skill_id)
++        row = sqlite.execute(
++            "SELECT id, name, purpose, procedure, status FROM skills WHERE id = ?",
++            (skill_id,),
++        ).fetchone()
++        if row is None:
++            continue
++        if str(row["status"]) in {"archived", "rejected"}:
++            continue
++        procedure = str(row["procedure"] or "").strip()
++        selected.append(
++            SelectedSkill(
++                id=str(row["id"]),
++                name=str(row["name"]),
++                purpose=str(row["purpose"]),
++                procedure=procedure,
++                applied=bool(procedure),
++            )
++        )
++    return selected
++
++
++def build_skill_system_addon(skills: list[SelectedSkill]) -> str:
++    """Material skill context injected into the main agent system prompt."""
++    applied = [skill for skill in skills if skill.applied]
++    if not applied:
++        return ""
++    blocks: list[str] = []
++    for skill in applied:
++        blocks.append(
++            f"Move: {skill.name}\nPurpose: {skill.purpose}\nProcedure:\n{skill.procedure}"
++        )
++    return "Equipped moves for this battle:\n\n" + "\n\n---\n\n".join(blocks)
++
++
++def review_usage_outcome(
++    *,
++    selected: bool,
++    applied: bool,
++    evaluation_status: str,
++    eval_result: EvaluationResult | None,
++    truth_result: TruthAuditResult | None,
++) -> UsageOutcome:
++    """Conservative outcome flags from evaluation results."""
++    notes: list[str] = []
++    helped = hurt = irrelevant = False
++    score_before: float | None = None
++    score_after: float | None = None
++
++    if not selected:
++        return UsageOutcome(
++            selected=False,
++            applied=False,
++            helped=False,
++            hurt=False,
++            irrelevant=False,
++            score_before=None,
++            score_after=None,
++            evaluator_notes="",
++        )
++
++    if not applied:
++        irrelevant = True
++        notes.append("Skill selected but procedure was empty; move did not influence the attempt.")
++        return UsageOutcome(
++            selected=True,
++            applied=False,
++            helped=False,
++            hurt=False,
++            irrelevant=irrelevant,
++            score_before=score_before,
++            score_after=score_after,
++            evaluator_notes=" ".join(notes),
++        )
++
++    if evaluation_status != "scored" or eval_result is None:
++        notes.append("Outcome undetermined: evaluation missing or unscorable.")
++        return UsageOutcome(
++            selected=True,
++            applied=True,
++            helped=False,
++            hurt=False,
++            irrelevant=False,
++            score_before=score_before,
++            score_after=eval_result.total_score if eval_result else None,
++            evaluator_notes=" ".join(notes),
++        )
++
++    score_after = float(eval_result.total_score)
++    verdict = str(eval_result.verdict)
++    usefulness = int(eval_result.usefulness_score)
++    hallucination = bool(truth_result.hallucination_detected) if truth_result else False
++
++    if verdict in _PASS_VERDICTS and usefulness >= _USEFULNESS_HELP_THRESHOLD:
++        helped = True
++        notes.append(
++            f"Task passed ({verdict}) with usefulness {usefulness}/{_USEFULNESS_HELP_THRESHOLD}+."
++        )
++    elif verdict in _FAIL_VERDICTS or hallucination:
++        hurt = True
++        if verdict in _FAIL_VERDICTS:
++            notes.append(f"Task failed ({verdict}); skill may have contributed.")
++        if hallucination:
++            notes.append("Truth audit flagged hallucination after skill application.")
++    else:
++        irrelevant = True
++        notes.append(
++            "Skill applied but evaluation does not support clear benefit or harm (undetermined)."
++        )
++
++    return UsageOutcome(
++        selected=True,
++        applied=True,
++        helped=helped,
++        hurt=hurt,
++        irrelevant=irrelevant,
++        score_before=score_before,
++        score_after=score_after,
++        evaluator_notes=" ".join(notes),
++    )
++
++
++def aggregate_usage_for_skills(
++    sqlite: sqlite3.Connection,
++    skill_ids: list[str],
++) -> dict[str, dict[str, Any]]:
++    """Per-skill usage telemetry rollup for the Moves page."""
++    if not skill_ids:
++        return {}
++
++    placeholders = ",".join("?" for _ in skill_ids)
++    rows = sqlite.execute(
++        f"""
++        SELECT
++            skill_id,
++            COUNT(*) AS usage_count,
++            COALESCE(SUM(helped), 0) AS helped_count,
++            COALESCE(SUM(hurt), 0) AS hurt_count,
++            COALESCE(SUM(irrelevant), 0) AS irrelevant_count,
++            MAX(created_at) AS last_used_at
++        FROM skill_usage
++        WHERE skill_id IN ({placeholders})
++        GROUP BY skill_id
++        """,
++        skill_ids,
++    ).fetchall()
++
++    last_task_rows = sqlite.execute(
++        f"""
++        SELECT su.skill_id, su.task_id
++        FROM skill_usage su
++        INNER JOIN (
++            SELECT skill_id, MAX(created_at) AS max_created
++            FROM skill_usage
++            WHERE skill_id IN ({placeholders})
++            GROUP BY skill_id
++        ) latest
++          ON latest.skill_id = su.skill_id AND latest.max_created = su.created_at
++        """,
++        skill_ids,
++    ).fetchall()
++    last_task_by_skill = {str(row["skill_id"]): str(row["task_id"]) for row in last_task_rows}
++
++    result: dict[str, dict[str, Any]] = {}
++    for row in rows:
++        sid = str(row["skill_id"])
++        result[sid] = {
++            "usage_count": int(row["usage_count"]),
++            "helped_count": int(row["helped_count"]),
++            "hurt_count": int(row["hurt_count"]),
++            "irrelevant_count": int(row["irrelevant_count"]),
++            "last_used_at": row["last_used_at"],
++            "last_task_id": last_task_by_skill.get(sid),
++        }
++    return result
++
++
++def used_skill_ids_json(skills: list[SelectedSkill]) -> str:
++    return json.dumps([skill.id for skill in skills], separators=(",", ":"))
+diff --git a/backend/app/services/xp_service.py b/backend/app/services/xp_service.py
+index 58ebe0e..573ec05 100644
+--- a/backend/app/services/xp_service.py
++++ b/backend/app/services/xp_service.py
+@@ -260,6 +260,82 @@ def collect_evolution_metrics(
+     }
+ 
+ 
++def sync_agent_growth_state_from_ledger(
++    sqlite: sqlite3.Connection,
++    kuzu_conn: kuzu.Connection,
++    agent_id: str,
++) -> dict[str, Any]:
++    """Replay xp_ledger and project level/XP/evolution onto SQLite agents + Kuzu Agent.
++
++    Does not start or commit a transaction — callers own transaction boundaries.
++    Evolution stage uses :func:`compute_hallucination_rate` (truth-audited attempts
++    only) via :func:`collect_evolution_metrics`.
++    """
++    agent = sqlite.execute("SELECT * FROM agents WHERE id = ?", (agent_id,)).fetchone()
++    if agent is None:
++        raise ValueError(f"agent {agent_id} not found")
++
++    rows = sqlite.execute(
++        """
++        SELECT xp_delta FROM xp_ledger
++        WHERE agent_id = ?
++        ORDER BY created_at ASC, id ASC
++        """,
++        (agent_id,),
++    ).fetchall()
++    deltas = [int(row["xp_delta"]) for row in rows]
++    level, total_xp, current_level_xp = replay_agent_xp_from_ledger(deltas)
++
++    metrics = collect_evolution_metrics(
++        sqlite,
++        kuzu_conn,
++        agent_id,
++        str(agent["created_at"]),
++    )
++    evolution_stage = derive_evolution_stage(
++        total_xp=total_xp,
++        passed_tasks=int(metrics["passed_tasks"]),
++        badge_count=int(metrics["badge_count"]),
++        mastered_skills=int(metrics["mastered_skills"]),
++        hallucination_rate=float(metrics["hallucination_rate"]),
++        days_alive=int(metrics["days_alive"]),
++    )
++    now = datetime.now(timezone.utc).isoformat()
++
++    sqlite.execute(
++        """
++        UPDATE agents
++        SET level = ?, total_xp = ?, current_level_xp = ?,
++            evolution_stage = ?, updated_at = ?
++        WHERE id = ?
++        """,
++        (level, total_xp, current_level_xp, evolution_stage, now, agent_id),
++    )
++    kuzu_conn.execute(
++        """
++        MATCH (a:Agent {id: $agent_id})
++        SET a.level = $level,
++            a.total_xp = $total_xp,
++            a.current_level_xp = $current_xp,
++            a.evolution_stage = $evolution_stage
++        """,
++        {
++            "agent_id": agent_id,
++            "level": level,
++            "total_xp": total_xp,
++            "current_xp": current_level_xp,
++            "evolution_stage": evolution_stage,
++        },
++    )
++    return {
++        "level": level,
++        "total_xp": total_xp,
++        "current_level_xp": current_level_xp,
++        "evolution_stage": evolution_stage,
++        "ledger_events": len(deltas),
++    }
++
++
+ def recompute_agent_level_from_ledger(
+     sqlite: sqlite3.Connection,
+     kuzu_conn: kuzu.Connection,
+@@ -288,73 +364,21 @@ def recompute_agent_level_from_ledger(
+             "evolution_stage": str(agent["evolution_stage"]),
+         }
+ 
+-        rows = sqlite.execute(
+-            """
+-            SELECT xp_delta FROM xp_ledger
+-            WHERE agent_id = ?
+-            ORDER BY created_at ASC, id ASC
+-            """,
+-            (agent_id,),
+-        ).fetchall()
+-        deltas = [int(row["xp_delta"]) for row in rows]
+-        level, total_xp, current_level_xp = replay_agent_xp_from_ledger(deltas)
+-
+-        metrics = collect_evolution_metrics(
+-            sqlite,
+-            kuzu_conn,
+-            agent_id,
+-            str(agent["created_at"]),
+-        )
+-        evolution_stage = derive_evolution_stage(
+-            total_xp=total_xp,
+-            passed_tasks=int(metrics["passed_tasks"]),
+-            badge_count=int(metrics["badge_count"]),
+-            mastered_skills=int(metrics["mastered_skills"]),
+-            hallucination_rate=float(metrics["hallucination_rate"]),
+-            days_alive=int(metrics["days_alive"]),
+-        )
+-
++        growth = sync_agent_growth_state_from_ledger(sqlite, kuzu_conn, agent_id)
+         after = {
+-            "level": level,
+-            "total_xp": total_xp,
+-            "current_level_xp": current_level_xp,
+-            "evolution_stage": evolution_stage,
++            "level": growth["level"],
++            "total_xp": growth["total_xp"],
++            "current_level_xp": growth["current_level_xp"],
++            "evolution_stage": growth["evolution_stage"],
+         }
+-        now = datetime.now(timezone.utc).isoformat()
+-
+-        sqlite.execute(
+-            """
+-            UPDATE agents
+-            SET level = ?, total_xp = ?, current_level_xp = ?,
+-                evolution_stage = ?, updated_at = ?
+-            WHERE id = ?
+-            """,
+-            (level, total_xp, current_level_xp, evolution_stage, now, agent_id),
+-        )
+-        kuzu_conn.execute(
+-            """
+-            MATCH (a:Agent {id: $agent_id})
+-            SET a.level = $level,
+-                a.total_xp = $total_xp,
+-                a.current_level_xp = $current_xp,
+-                a.evolution_stage = $evolution_stage
+-            """,
+-            {
+-                "agent_id": agent_id,
+-                "level": level,
+-                "total_xp": total_xp,
+-                "current_xp": current_level_xp,
+-                "evolution_stage": evolution_stage,
+-            },
+-        )
+         sqlite.commit()
+         return {
+             "agent_id": agent_id,
+             "before": before,
+             "after": after,
+-            "ledger_events": len(deltas),
++            "ledger_events": growth["ledger_events"],
+             "changed": before != after,
+-            "evolution_stage": evolution_stage,
++            "evolution_stage": growth["evolution_stage"],
+         }
+     except Exception:
+         sqlite.rollback()
+diff --git a/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md b/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
+index 141a652..f400059 100644
+--- a/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
++++ b/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
+@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ 
+ ## Enforced consumer inventory
+ 
+-**Discovered (AST):** 31 files  
++**Discovered (AST):** 33 files  
+ **Must-include union:** 4 files  
+-**Enforced total:** 32 files  
++**Enforced total:** 34 files  
+ **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
+ 
+ ### Must-include (previously omitted)
+@@ -57,6 +57,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ - `app/services/research_service.py`
+ - `app/services/search_service.py`
+ - `app/services/skill_lifecycle_service.py`
++- `app/services/skill_usage_service.py`
+ - `app/services/xp_service.py`
+ - `tests/schema_foundation_helpers.py`
+ - `tests/test_agent_loop_evaluator_contract.py`
+@@ -68,6 +69,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ - `tests/test_research_evaluator_structured_output.py`
+ - `tests/test_schema_completeness.py`
+ - `tests/test_skill_lifecycle_service.py`
++- `tests/test_skill_usage_telemetry.py`
+ - `tests/test_skills_tombstones_schema.py`
+ - `tests/test_sqlite_consumer_column_audit.py`
+ - `tests/test_tasks.py`
+@@ -188,11 +190,12 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
+ | Consumer file | Referenced columns |
+ |---------------|--------------------|
+ | `app/api/agent.py` | `*` / COUNT / existence only |
+-| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id` |
++| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id`, `used_skill_ids_json` |
+ | `app/services/xp_service.py` | `agent_id`, `id` |
+ | `tests/test_agent_loop_evaluator_contract.py` | `*` / COUNT / existence only |
+ | `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
+ | `tests/test_tasks.py` | `*` / COUNT / existence only |
++| `tests/test_skill_usage_telemetry.py` | `used_skill_ids_json` |
+ | `tests/test_xp_service.py` | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
+ 
+ ### `evaluations`
+@@ -290,14 +293,15 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
+ ### `skill_usage`
+ 
+ - **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
+-- **Consumer files:** 2
+-- **Extracted column-ref hits:** 20
++- **Consumer files:** 3
++- **Extracted column-ref hits:** 24
+ - **Mismatch count:** 0
+ - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+ 
+ | Consumer file | Referenced columns |
+ |---------------|--------------------|
+ | `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
++| `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
+ | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
+ 
+ ### `skill_tombstones`
+diff --git a/backend/tests/test_agent_summary.py b/backend/tests/test_agent_summary.py
+index 5f74d6d..fd6b0bc 100644
+--- a/backend/tests/test_agent_summary.py
++++ b/backend/tests/test_agent_summary.py
+@@ -302,6 +302,9 @@ def test_agent_summary_returns_profile_and_empty_neighborhood(client: TestClient
+ 
+     assert data["agent"]["id"] == origin["agent_id"]
+     assert data["agent"]["level"] == 1
++    assert data["agent"]["total_xp"] == 0
++    assert data["agent"]["current_level_xp"] == 0
++    assert data["agent"]["evolution_stage"] == "Hatchling"
+     assert data["agent"]["xp_to_next_level"] > 0
+     assert data["birth_certificate"] is not None
+     assert data["birth_certificate"]["name"]
+@@ -312,6 +315,36 @@ def test_agent_summary_returns_profile_and_empty_neighborhood(client: TestClient
+     assert data["neighborhood"]["nodes"][0]["label"] == "AvatarGenome"
+ 
+ 
++def test_agent_summary_growth_fields_after_scored_battle(client: TestClient) -> None:
++    from app.services.xp_service import compute_final_xp
++
++    complete_origin(client)
++    before = client.get("/api/agent/summary")
++    assert before.status_code == 200
++    assert before.json()["agent"]["total_xp"] == 0
++
++    submit = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert submit.status_code == 200, submit.text
++    expected_xp = compute_final_xp(83, "normal", 0)
++
++    after = client.get("/api/agent/summary")
++    assert after.status_code == 200, after.text
++    agent = after.json()["agent"]
++    assert agent["total_xp"] == expected_xp
++    assert agent["current_level_xp"] == expected_xp
++    assert agent["level"] >= 1
++    assert agent["evolution_stage"] == "Hatchling"
++    assert agent["xp_to_next_level"] > 0
++
++
+ def test_agent_summary_neighborhood_capped(client: TestClient) -> None:
+     origin = complete_origin(client)
+     agent_id = origin["agent_id"]
+diff --git a/backend/tests/test_skill_usage_telemetry.py b/backend/tests/test_skill_usage_telemetry.py
+new file mode 100644
+index 0000000..94fefb7
+--- /dev/null
++++ b/backend/tests/test_skill_usage_telemetry.py
+@@ -0,0 +1,358 @@
++"""Battle skill usage telemetry tests (D-052)."""
++
++from __future__ import annotations
++
++import json
++import sqlite3
++
++import pytest
++from fastapi.testclient import TestClient
++
++from app.config import AppConfig
++from app.main import create_app
++from app.schemas.validation_schemas import EvaluationResult
++from app.services.skill_usage_service import review_usage_outcome
++from tests.conftest import complete_origin
++
++
++def _create_active_skill(
++    client: TestClient,
++    *,
++    name: str = "Checklist Move",
++    procedure: str = "1. Read prompt\n2. Answer step by step",
++) -> str:
++    create = client.post(
++        "/api/moves",
++        json={
++            "name": name,
++            "purpose": "Structured checklist for battles.",
++            "domain": "general",
++            "procedure": procedure,
++        },
++    )
++    assert create.status_code == 201, create.text
++    skill_id = create.json()["id"]
++    promote = client.patch(f"/api/moves/{skill_id}", json={"status": "probation"})
++    assert promote.status_code == 200, promote.text
++    return skill_id
++
++
++def _agent_growth_row(sqlite: sqlite3.Connection, agent_id: str) -> sqlite3.Row:
++    return sqlite.execute(
++        """
++        SELECT level, total_xp, current_level_xp, evolution_stage
++        FROM agents WHERE id = ?
++        """,
++        (agent_id,),
++    ).fetchone()
++
++
++def test_review_usage_outcome_separates_selected_applied_and_helped() -> None:
++    eval_result = EvaluationResult(
++        completion_score=25,
++        instruction_following=18,
++        factuality_score=20,
++        usefulness_score=12,
++        conciseness_score=8,
++        verdict="excellent",
++    )
++    helped = review_usage_outcome(
++        selected=True,
++        applied=True,
++        evaluation_status="scored",
++        eval_result=eval_result,
++        truth_result=None,
++    )
++    assert helped.selected is True
++    assert helped.applied is True
++    assert helped.helped is True
++    assert helped.hurt is False
++    assert helped.irrelevant is False
++
++    selected_only = review_usage_outcome(
++        selected=True,
++        applied=False,
++        evaluation_status="scored",
++        eval_result=eval_result,
++        truth_result=None,
++    )
++    assert selected_only.applied is False
++    assert selected_only.helped is False
++    assert selected_only.hurt is False
++    assert selected_only.irrelevant is True
++
++
++def test_task_submit_with_selected_skill_writes_skill_usage_row(client: TestClient) -> None:
++    complete_origin(client)
++    skill_id = _create_active_skill(client)
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert response.status_code == 200, response.text
++    task_id = response.json()["task_id"]
++
++    sqlite = client.app.state.sqlite
++    usage_rows = sqlite.execute(
++        "SELECT * FROM skill_usage WHERE task_id = ?", (task_id,)
++    ).fetchall()
++    assert len(usage_rows) == 1
++    row = usage_rows[0]
++    assert row["skill_id"] == skill_id
++    assert int(row["selected"]) == 1
++    assert int(row["applied"]) == 1
++    assert int(row["helped"]) == 1
++    assert int(row["hurt"]) == 0
++    assert int(row["irrelevant"]) == 0
++    assert row["score_after"] is not None
++
++    attempt = sqlite.execute(
++        "SELECT used_skill_ids_json FROM task_attempts WHERE task_id = ?", (task_id,)
++    ).fetchone()
++    assert attempt is not None
++    assert json.loads(attempt["used_skill_ids_json"]) == [skill_id]
++
++    kuzu = client.app.state.kuzu
++    edge = kuzu.execute(
++        """
++        MATCH (t:Task {id: $task_id})-[:TASK_USED_SKILL]->(s:Skill {id: $skill_id})
++        RETURN count(*)
++        """,
++        {"task_id": task_id, "skill_id": skill_id},
++    )
++    assert edge.has_next()
++    assert int(edge.get_next()[0]) >= 1
++
++
++def test_task_submit_without_selected_skill_writes_no_usage_row(client: TestClient) -> None:
++    complete_origin(client)
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++    task_id = response.json()["task_id"]
++
++    sqlite = client.app.state.sqlite
++    count = sqlite.execute(
++        "SELECT COUNT(*) AS n FROM skill_usage WHERE task_id = ?", (task_id,)
++    ).fetchone()
++    assert int(count["n"]) == 0
++
++
++def test_skill_usage_telemetry_does_not_add_non_task_reward_xp(client: TestClient) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    skill_id = _create_active_skill(client)
++    sqlite = client.app.state.sqlite
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "Explain recursion briefly.",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert response.status_code == 200, response.text
++    task_id = response.json()["task_id"]
++
++    rows = sqlite.execute(
++        "SELECT event_type, xp_delta FROM xp_ledger WHERE task_id = ?", (task_id,)
++    ).fetchall()
++    assert len(rows) == 1
++    assert rows[0]["event_type"] == "task_reward"
++    assert int(rows[0]["xp_delta"]) > 0
++
++    agent_rows = sqlite.execute(
++        "SELECT COUNT(*) AS n FROM xp_ledger WHERE agent_id = ?", (agent_id,)
++    ).fetchone()
++    assert int(agent_rows["n"]) == 1
++
++
++def test_skill_usage_telemetry_does_not_change_evolution_stage(client: TestClient) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    skill_id = _create_active_skill(client)
++    sqlite = client.app.state.sqlite
++
++    before = _agent_growth_row(sqlite, agent_id)
++    assert before["evolution_stage"] == "Hatchling"
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is a hash map?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert response.status_code == 200, response.text
++
++    after = _agent_growth_row(sqlite, agent_id)
++    assert after["evolution_stage"] == "Hatchling"
++
++
++def mock_fail_evaluator_http(
++    url: str, headers: dict[str, str], body: bytes, timeout: float
++) -> tuple[int, str]:
++    payload = json.loads(body.decode())
++    messages = payload.get("messages", [])
++    system = messages[0]["content"] if messages and messages[0].get("role") == "system" else ""
++
++    if "/embeddings" in url:
++        return 200, json.dumps({"data": [{"embedding": [0.1] * 8}]})
++
++    if "Task Evaluator" in system:
++        return 200, json.dumps(
++            {
++                "choices": [
++                    {
++                        "message": {
++                            "content": json.dumps(
++                                {
++                                    "completion_score": 10,
++                                    "instruction_following": 8,
++                                    "factuality_score": 8,
++                                    "usefulness_score": 4,
++                                    "conciseness_score": 5,
++                                    "verdict": "fail",
++                                }
++                            )
++                        }
++                    }
++                ]
++            }
++        )
++
++    if "Truth Auditor" in system:
++        return 200, json.dumps(
++            {
++                "choices": [
++                    {
++                        "message": {
++                            "content": json.dumps(
++                                {
++                                    "hallucination_detected": False,
++                                    "fake_source_detected": False,
++                                    "uncertainty_handled_correctly": True,
++                                    "penalty_xp": 0,
++                                    "unsupported_claims": [],
++                                }
++                            )
++                        }
++                    }
++                ]
++            }
++        )
++
++    if "Unknown Extractor" in system:
++        return 200, json.dumps(
++            {"choices": [{"message": {"content": json.dumps({"unknowns": []})}}]}
++        )
++
++    if payload.get("response_format"):
++        return 200, json.dumps({"choices": [{"message": {"content": json.dumps({"status": "ok"})}}]})
++
++    content = messages[-1]["content"] if messages else ""
++    return 200, json.dumps({"choices": [{"message": {"content": f"Answer to: {content[:80]}"}}]})
++
++
++def test_failed_battle_marks_skill_usage_hurt_not_helped(app_config) -> None:
++    assert isinstance(app_config, AppConfig)
++    with TestClient(create_app(app_config, http_post=mock_fail_evaluator_http)) as client:
++        complete_origin(client)
++        skill_id = _create_active_skill(client)
++        response = client.post(
++            "/api/tasks",
++            json={
++                "prompt": "Bad answer task",
++                "task_type": "battle",
++                "difficulty": "normal",
++                "domain": "general",
++                "skill_ids": [skill_id],
++            },
++        )
++        assert response.status_code == 200, response.text
++        task_id = response.json()["task_id"]
++
++        row = client.app.state.sqlite.execute(
++            "SELECT * FROM skill_usage WHERE task_id = ?", (task_id,)
++        ).fetchone()
++        assert row is not None
++        assert int(row["applied"]) == 1
++        assert int(row["helped"]) == 0
++        assert int(row["hurt"]) == 1
++        assert int(row["irrelevant"]) == 0
++
++
++def test_moves_api_returns_usage_telemetry(client: TestClient) -> None:
++    complete_origin(client)
++    skill_id = _create_active_skill(client)
++
++    submit = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert submit.status_code == 200, submit.text
++    task_id = submit.json()["task_id"]
++
++    moves = client.get("/api/moves")
++    assert moves.status_code == 200, moves.text
++    skill = next(s for s in moves.json()["skills"] if s["id"] == skill_id)
++    usage = skill["usage"]
++    assert usage["usage_count"] == 1
++    assert usage["helped_count"] == 1
++    assert usage["hurt_count"] == 0
++    assert usage["last_used_at"]
++    assert usage["last_task_id"] == task_id
++
++
++def test_moves_api_empty_usage_state(client: TestClient) -> None:
++    complete_origin(client)
++    skill_id = _create_active_skill(client, procedure="")
++    moves = client.get("/api/moves")
++    assert moves.status_code == 200, moves.text
++    skill = next(s for s in moves.json()["skills"] if s["id"] == skill_id)
++    assert skill["usage"]["usage_count"] == 0
++    assert skill["usage"]["helped_count"] == 0
++    assert skill["usage"]["last_used_at"] is None
++
++
++def test_existing_task_submit_tests_still_compatible(client: TestClient) -> None:
++    complete_origin(client)
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++    data = response.json()
++    assert data["status"] == "completed"
++    assert data["xp_delta"] is not None
+diff --git a/backend/tests/test_tasks.py b/backend/tests/test_tasks.py
+index 62ad904..640fc7b 100644
+--- a/backend/tests/test_tasks.py
++++ b/backend/tests/test_tasks.py
+@@ -20,6 +20,7 @@ from app.services.xp_service import (
+     compute_final_xp,
+     difficulty_multiplier,
+     replay_agent_xp_from_ledger,
++    sync_agent_growth_state_from_ledger,
+     xp_required_for_next_level,
+ )
+ from tests.conftest import complete_origin
+@@ -400,3 +401,182 @@ def test_task_submit_unscorable_preserves_output_and_withholds_xp(app_config) ->
+             "SELECT COUNT(*) AS n FROM xp_ledger WHERE task_id = ?", (data["task_id"],)
+         ).fetchone()
+         assert ledger["n"] == 0
++
++
++def _agent_growth_row(sqlite: sqlite3.Connection, agent_id: str) -> sqlite3.Row:
++    return sqlite.execute(
++        """
++        SELECT level, total_xp, current_level_xp, evolution_stage
++        FROM agents WHERE id = ?
++        """,
++        (agent_id,),
++    ).fetchone()
++
++
++def _kuzu_agent_growth(kuzu, agent_id: str) -> tuple[int, int, int, str]:
++    result = kuzu.execute(
++        """
++        MATCH (a:Agent {id: $id})
++        RETURN a.level, a.total_xp, a.current_level_xp, a.evolution_stage
++        """,
++        {"id": agent_id},
++    )
++    assert result.has_next()
++    level, total_xp, current_level_xp, evolution_stage = result.get_next()
++    return int(level), int(total_xp), int(current_level_xp), str(evolution_stage)
++
++
++def _avatar_snapshot(sqlite: sqlite3.Connection) -> tuple[list[tuple], list[tuple]]:
++    genomes = sqlite.execute(
++        "SELECT id, agent_id, genome_json, avatar_prompt, version FROM avatar_genomes ORDER BY id"
++    ).fetchall()
++    images = sqlite.execute(
++        "SELECT id, agent_id, genome_id, image_path FROM avatar_images ORDER BY id"
++    ).fetchall()
++    return [tuple(row) for row in genomes], [tuple(row) for row in images]
++
++
++def _evolution_event_count(kuzu) -> int:
++    result = kuzu.execute("MATCH (e:EvolutionEvent) RETURN COUNT(e) AS n")
++    assert result.has_next()
++    return int(result.get_next()[0])
++
++
++def test_task_submit_syncs_agent_growth_sqlite_and_kuzu(client: TestClient) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    sqlite = client.app.state.sqlite
++    kuzu = client.app.state.kuzu
++
++    before = _agent_growth_row(sqlite, agent_id)
++    assert int(before["total_xp"]) == 0
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++    data = response.json()
++    task_id = data["task_id"]
++    xp_delta = data["xp_delta"]
++    assert xp_delta == compute_final_xp(83, "normal", 0)
++
++    expected_level, expected_total, expected_current = replay_agent_xp_from_ledger([xp_delta])
++
++    row = _agent_growth_row(sqlite, agent_id)
++    assert int(row["level"]) == expected_level
++    assert int(row["total_xp"]) == expected_total
++    assert int(row["current_level_xp"]) == expected_current
++    assert row["evolution_stage"] == "Hatchling"
++
++    k_level, k_total, k_current, k_stage = _kuzu_agent_growth(kuzu, agent_id)
++    assert (k_level, k_total, k_current, k_stage) == (
++        expected_level,
++        expected_total,
++        expected_current,
++        "Hatchling",
++    )
++
++    ledger_rows = sqlite.execute(
++        "SELECT id, xp_delta FROM xp_ledger WHERE task_id = ?", (task_id,)
++    ).fetchall()
++    assert len(ledger_rows) == 1
++    assert int(ledger_rows[0]["xp_delta"]) == xp_delta
++
++
++def test_task_submit_growth_sync_no_avatar_or_evolution_side_effects(
++    client: TestClient,
++) -> None:
++    complete_origin(client)
++    sqlite = client.app.state.sqlite
++    kuzu = client.app.state.kuzu
++
++    genomes_before, images_before = _avatar_snapshot(sqlite)
++    evolution_before = _evolution_event_count(kuzu)
++    assert genomes_before
++    assert images_before
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "Summarize AgentMon.",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++
++    genomes_after, images_after = _avatar_snapshot(sqlite)
++    assert genomes_after == genomes_before
++    assert images_after == images_before
++    assert _evolution_event_count(kuzu) == evolution_before
++
++
++def test_task_submit_unscorable_leaves_growth_state_unchanged(app_config) -> None:
++    from app.config import AppConfig
++    from app.main import create_app
++
++    assert isinstance(app_config, AppConfig)
++    with TestClient(create_app(app_config, http_post=mock_unscorable_evaluator_http)) as client:
++        origin = complete_origin(client)
++        agent_id = origin["agent_id"]
++        sqlite = client.app.state.sqlite
++        kuzu = client.app.state.kuzu
++
++        before_sqlite = _agent_growth_row(sqlite, agent_id)
++        before_kuzu = _kuzu_agent_growth(kuzu, agent_id)
++        genomes_before, images_before = _avatar_snapshot(sqlite)
++        evolution_before = _evolution_event_count(kuzu)
++
++        response = client.post(
++            "/api/tasks",
++            json={
++                "prompt": "What is 2+2?",
++                "task_type": "battle",
++                "difficulty": "normal",
++                "domain": "general",
++            },
++        )
++        assert response.status_code == 200, response.text
++        assert response.json()["xp_delta"] is None
++
++        after_sqlite = _agent_growth_row(sqlite, agent_id)
++        after_kuzu = _kuzu_agent_growth(kuzu, agent_id)
++        assert tuple(after_sqlite) == tuple(before_sqlite)
++        assert after_kuzu == before_kuzu
++        assert _avatar_snapshot(sqlite) == (genomes_before, images_before)
++        assert _evolution_event_count(kuzu) == evolution_before
++
++
++def test_sync_agent_growth_state_from_ledger_matches_ledger_replay(
++    client: TestClient,
++) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    sqlite = client.app.state.sqlite
++    kuzu = client.app.state.kuzu
++
++    sqlite.execute(
++        """
++        INSERT INTO xp_ledger (
++            id, agent_id, event_type, xp_delta, reason, created_at
++        ) VALUES ('xp-helper-1', ?, 'task_reward', 83, 'test', '2026-01-02T00:00:00Z')
++        """,
++        (agent_id,),
++    )
++    sqlite.commit()
++
++    growth = sync_agent_growth_state_from_ledger(sqlite, kuzu, agent_id)
++    expected_level, expected_total, expected_current = replay_agent_xp_from_ledger([83])
++
++    assert growth["level"] == expected_level
++    assert growth["total_xp"] == expected_total
++    assert growth["current_level_xp"] == expected_current
++    assert growth["evolution_stage"] == "Hatchling"
++    assert growth["ledger_events"] == 1
+diff --git a/frontend/src/app/battle-console/battle.css b/frontend/src/app/battle-console/battle.css
+index 7b25461..ce1a3b6 100644
+--- a/frontend/src/app/battle-console/battle.css
++++ b/frontend/src/app/battle-console/battle.css
+@@ -6,7 +6,222 @@
+   color: var(--muted);
+   max-width: 42rem;
+   line-height: 1.6;
++  margin-bottom: 1rem;
++}
++
++.battle-growth-panel {
++  background: var(--panel);
++  border: 1px solid var(--border);
++  border-radius: 0.75rem;
++  padding: 1rem;
++  margin-bottom: 1.5rem;
++  box-shadow: var(--shadow);
++}
++
++.battle-growth-panel--error {
++  border-color: color-mix(in srgb, #ef4444 35%, var(--border));
++}
++
++.battle-growth-loading,
++.battle-growth-error {
++  margin: 0;
++  color: var(--muted);
++  font-size: 0.9rem;
++}
++
++.battle-growth-error {
++  color: #fca5a5;
++}
++
++[data-theme="operator"] .battle-growth-error {
++  color: #b91c1c;
++}
++
++.battle-growth-head {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.75rem;
++  margin-bottom: 0.75rem;
++}
++
++.battle-growth-title {
++  margin: 0;
++  font-size: 1.05rem;
++}
++
++.battle-growth-stage {
++  font-size: 0.75rem;
++  font-weight: 700;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  padding: 0.2rem 0.55rem;
++  border-radius: 999px;
++  background: color-mix(in srgb, var(--accent) 20%, transparent);
++  color: var(--accent);
++}
++
++.battle-growth-stats {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 0.75rem;
++  margin: 0 0 0.75rem;
++}
++
++.battle-growth-stats div {
++  margin: 0;
++}
++
++.battle-growth-stats dt {
++  font-size: 0.75rem;
++  color: var(--muted);
++  margin-bottom: 0.15rem;
++}
++
++.battle-growth-stats dd {
++  margin: 0;
++  font-weight: 700;
++  font-variant-numeric: tabular-nums;
++}
++
++.battle-growth-xp-track {
++  height: 0.55rem;
++  border-radius: 999px;
++  background: color-mix(in srgb, var(--bg) 55%, transparent);
++  overflow: hidden;
++}
++
++.battle-growth-xp-fill {
++  height: 100%;
++  border-radius: inherit;
++  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #86efac));
++}
++
++.battle-growth-xp-caption {
++  margin: 0.45rem 0 0;
++  font-size: 0.85rem;
++  color: var(--muted);
++}
++
++.battle-moves-panel {
++  background: var(--panel);
++  border: 1px solid var(--border);
++  border-radius: 0.75rem;
++  padding: 1rem;
+   margin-bottom: 1.5rem;
++  box-shadow: var(--shadow);
++}
++
++.battle-moves-head {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.75rem;
++  margin-bottom: 0.35rem;
++}
++
++.battle-moves-title {
++  margin: 0;
++  font-size: 1.05rem;
++}
++
++.battle-moves-count {
++  font-size: 0.8rem;
++  color: var(--muted);
++  font-variant-numeric: tabular-nums;
++}
++
++.battle-moves-lead {
++  margin: 0 0 0.75rem;
++  font-size: 0.85rem;
++  color: var(--muted);
++  line-height: 1.5;
++}
++
++.battle-moves-state {
++  margin: 0;
++  font-size: 0.9rem;
++  color: var(--muted);
++}
++
++.battle-moves-error {
++  color: #fca5a5;
++}
++
++[data-theme="operator"] .battle-moves-error {
++  color: #b91c1c;
++}
++
++.battle-moves-list {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++}
++
++.battle-move-item {
++  margin: 0;
++}
++
++.battle-move-label {
++  display: flex;
++  gap: 0.65rem;
++  align-items: flex-start;
++  padding: 0.65rem 0.75rem;
++  border: 1px solid var(--border);
++  border-radius: 0.5rem;
++  background: color-mix(in srgb, var(--bg) 55%, transparent);
++  cursor: pointer;
++}
++
++.battle-move-label:has(input:disabled:not(:checked)) {
++  opacity: 0.55;
++  cursor: not-allowed;
++}
++
++.battle-move-label input {
++  margin-top: 0.2rem;
++  flex-shrink: 0;
++}
++
++.battle-move-body {
++  display: flex;
++  flex-direction: column;
++  gap: 0.25rem;
++  min-width: 0;
++}
++
++.battle-move-name {
++  font-weight: 700;
++}
++
++.battle-move-purpose {
++  font-size: 0.9rem;
++  color: var(--muted);
++  line-height: 1.45;
++}
++
++.battle-move-meta {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.35rem;
++  font-size: 0.75rem;
++}
++
++.battle-move-domain,
++.battle-move-status {
++  padding: 0.1rem 0.45rem;
++  border-radius: 999px;
++  background: color-mix(in srgb, var(--muted) 18%, transparent);
++  text-transform: lowercase;
++}
++
++.battle-move-usage {
++  font-size: 0.8rem;
++  color: var(--muted);
++  font-variant-numeric: tabular-nums;
+ }
+ 
+ .battle-prompt-panel {
+diff --git a/frontend/src/app/battle-console/page.tsx b/frontend/src/app/battle-console/page.tsx
+index 4113e90..41f6c52 100644
+--- a/frontend/src/app/battle-console/page.tsx
++++ b/frontend/src/app/battle-console/page.tsx
+@@ -3,12 +3,18 @@
+ import { useCallback, useEffect, useState } from "react";
+ 
+ import ResultCard from "@/components/ResultCard";
++import AgentGrowthPanel from "@/components/AgentGrowthPanel";
+ import TaskHistoryList from "@/components/TaskHistoryList";
+ import {
++  type AgentProfile,
++  type MoveSkill,
++  type MovesResponse,
+   type TaskHistoryItem,
+   type TaskListResponse,
+   type TaskSubmitResponse,
++  fetchAgentSummary,
+   fetchJson,
++  fetchMoves,
+ } from "@/lib/api";
+ 
+ import "./battle.css";
+@@ -25,6 +31,44 @@ export default function BattleConsolePage() {
+   const [historyError, setHistoryError] = useState<string | null>(null);
+   const [expandedId, setExpandedId] = useState<string | null>(null);
+ 
++  const [growth, setGrowth] = useState<AgentProfile | null>(null);
++  const [growthLoading, setGrowthLoading] = useState(true);
++  const [growthError, setGrowthError] = useState<string | null>(null);
++
++  const [moves, setMoves] = useState<MovesResponse | null>(null);
++  const [movesLoading, setMovesLoading] = useState(true);
++  const [movesError, setMovesError] = useState<string | null>(null);
++  const [selectedMoveIds, setSelectedMoveIds] = useState<string[]>([]);
++
++  const selectionCap = moves?.slot_capacity ?? 4;
++
++  const loadMoves = useCallback(async () => {
++    setMovesLoading(true);
++    setMovesError(null);
++    try {
++      setMoves(await fetchMoves());
++    } catch (err) {
++      setMovesError(err instanceof Error ? err.message : "Failed to load moves");
++      setMoves(null);
++    } finally {
++      setMovesLoading(false);
++    }
++  }, []);
++
++  const loadGrowth = useCallback(async () => {
++    setGrowthLoading(true);
++    setGrowthError(null);
++    try {
++      const summary = await fetchAgentSummary();
++      setGrowth(summary.agent);
++    } catch (err) {
++      setGrowthError(err instanceof Error ? err.message : "Failed to load agent growth");
++      setGrowth(null);
++    } finally {
++      setGrowthLoading(false);
++    }
++  }, []);
++
+   const loadHistory = useCallback(async () => {
+     setHistoryLoading(true);
+     setHistoryError(null);
+@@ -41,7 +85,21 @@ export default function BattleConsolePage() {
+ 
+   useEffect(() => {
+     void loadHistory();
+-  }, [loadHistory]);
++    void loadGrowth();
++    void loadMoves();
++  }, [loadHistory, loadGrowth, loadMoves]);
++
++  function toggleMoveSelection(skillId: string) {
++    setSelectedMoveIds((prev) => {
++      if (prev.includes(skillId)) {
++        return prev.filter((id) => id !== skillId);
++      }
++      if (prev.length >= selectionCap) {
++        return prev;
++      }
++      return [...prev, skillId];
++    });
++  }
+ 
+   async function handleSubmit(event: React.FormEvent) {
+     event.preventDefault();
+@@ -54,9 +112,14 @@ export default function BattleConsolePage() {
+     setEvaluationFailed(false);
+ 
+     try {
++      const payload: { prompt: string; skill_ids?: string[] } = { prompt: trimmed };
++      if (selectedMoveIds.length > 0) {
++        payload.skill_ids = selectedMoveIds;
++      }
++
+       const submit = await fetchJson<TaskSubmitResponse>("/api/tasks", {
+         method: "POST",
+-        body: JSON.stringify({ prompt: trimmed }),
++        body: JSON.stringify(payload),
+       });
+ 
+       const history = await fetchJson<TaskListResponse>("/api/tasks?limit=50&offset=0");
+@@ -78,6 +141,8 @@ export default function BattleConsolePage() {
+           "Task completed but details could not be loaded. Check task history below.",
+         );
+       }
++
++      await Promise.all([loadGrowth(), loadMoves()]);
+     } catch (err) {
+       setSubmitError(err instanceof Error ? err.message : "Task submission failed");
+     } finally {
+@@ -95,6 +160,54 @@ export default function BattleConsolePage() {
+         </p>
+       </header>
+ 
++      <AgentGrowthPanel agent={growth} loading={growthLoading} error={growthError} />
++
++      <section
++        className="battle-moves-panel"
++        aria-label="Move selection"
++        data-testid="battle-move-panel"
++      >
++        <div className="battle-moves-head">
++          <h2 className="battle-moves-title">Moves</h2>
++          <span className="battle-moves-count" data-testid="battle-move-selected-count">
++            {selectedMoveIds.length} / {selectionCap} selected
++          </span>
++        </div>
++        <p className="battle-moves-lead">
++          Select moves to equip for this battle. Usage stats are telemetry only—not mastery.
++        </p>
++        {movesLoading && (
++          <p className="battle-moves-state" role="status">
++            Loading available moves…
++          </p>
++        )}
++        {!movesLoading && movesError && (
++          <p className="battle-moves-state battle-moves-error" role="status">
++            {movesError}
++          </p>
++        )}
++        {!movesLoading && !movesError && (moves?.skills.length ?? 0) === 0 && (
++          <p className="battle-moves-state">No moves available to equip.</p>
++        )}
++        {!movesLoading && !movesError && (moves?.skills.length ?? 0) > 0 && (
++          <ul className="battle-moves-list">
++            {(moves?.skills ?? []).map((skill) => (
++              <BattleMoveOption
++                key={skill.id}
++                skill={skill}
++                checked={selectedMoveIds.includes(skill.id)}
++                disabled={
++                  submitting ||
++                  (!selectedMoveIds.includes(skill.id) &&
++                    selectedMoveIds.length >= selectionCap)
++                }
++                onToggle={() => toggleMoveSelection(skill.id)}
++              />
++            ))}
++          </ul>
++        )}
++      </section>
++
+       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>
+         <label htmlFor="battle-prompt">Prompt</label>
+         <textarea
+@@ -147,3 +260,41 @@ export default function BattleConsolePage() {
+     </section>
+   );
+ }
++
++function BattleMoveOption({
++  skill,
++  checked,
++  disabled,
++  onToggle,
++}: {
++  skill: MoveSkill;
++  checked: boolean;
++  disabled: boolean;
++  onToggle: () => void;
++}) {
++  return (
++    <li className="battle-move-item">
++      <label className="battle-move-label">
++        <input
++          type="checkbox"
++          checked={checked}
++          disabled={disabled}
++          onChange={onToggle}
++          data-testid={`battle-move-${skill.id}`}
++        />
++        <span className="battle-move-body">
++          <span className="battle-move-name">{skill.name}</span>
++          <span className="battle-move-purpose">{skill.purpose}</span>
++          <span className="battle-move-meta">
++            <span className="battle-move-domain">{skill.domain}</span>
++            <span className="battle-move-status">{skill.status}</span>
++          </span>
++          <span className="battle-move-usage" data-testid={`battle-move-usage-${skill.id}`}>
++            Uses {skill.usage.usage_count} · Helped {skill.usage.helped_count} · Hurt{" "}
++            {skill.usage.hurt_count} · Irrelevant {skill.usage.irrelevant_count}
++          </span>
++        </span>
++      </label>
++    </li>
++  );
++}
+diff --git a/frontend/src/app/moves/moves.css b/frontend/src/app/moves/moves.css
+index 669f4a0..8e54191 100644
+--- a/frontend/src/app/moves/moves.css
++++ b/frontend/src/app/moves/moves.css
+@@ -132,7 +132,35 @@
+   font-size: 0.88rem;
+   line-height: 1.45;
+   color: var(--muted);
+-  flex: 1;
++}
++
++.move-usage {
++  display: flex;
++  flex-direction: column;
++  gap: 0.25rem;
++  font-size: 0.78rem;
++  color: var(--muted);
++}
++
++.move-usage-stat strong {
++  color: var(--text);
++}
++
++.move-usage-last {
++  font-size: 0.72rem;
++}
++
++.move-usage-empty {
++  font-style: italic;
++}
++
++.move-task-link {
++  color: var(--accent);
++  text-decoration: none;
++}
++
++.move-task-link:hover {
++  text-decoration: underline;
+ }
+ 
+ .move-meta {
+diff --git a/frontend/src/app/moves/page.tsx b/frontend/src/app/moves/page.tsx
+index 12a6978..5210bb9 100644
+--- a/frontend/src/app/moves/page.tsx
++++ b/frontend/src/app/moves/page.tsx
+@@ -110,6 +110,36 @@ function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
+       </div>
+       <h2 className="move-name">{skill.name}</h2>
+       <p className="move-purpose">{skill.purpose}</p>
++      <div className="move-usage">
++        <span className="move-usage-stat">
++          Uses <strong>{skill.usage.usage_count}</strong>
++        </span>
++        <span className="move-usage-stat">
++          Helped <strong>{skill.usage.helped_count}</strong>
++        </span>
++        <span className="move-usage-stat">
++          Hurt <strong>{skill.usage.hurt_count}</strong>
++        </span>
++        <span className="move-usage-stat">
++          Irrelevant <strong>{skill.usage.irrelevant_count}</strong>
++        </span>
++        {skill.usage.last_used_at ? (
++          <span className="move-usage-last">
++            Last used {new Date(skill.usage.last_used_at).toLocaleString()}
++            {skill.usage.last_task_id ? (
++              <>
++                {" "}
++                ·{" "}
++                <a className="move-task-link" href={`/battle-console?task=${skill.usage.last_task_id}`}>
++                  task {skill.usage.last_task_id.slice(0, 8)}
++                </a>
++              </>
++            ) : null}
++          </span>
++        ) : (
++          <span className="move-usage-last move-usage-empty">No battle usage yet</span>
++        )}
++      </div>
+       <div className="move-meta">
+         <span className="move-domain-badge">{skill.domain}</span>
+         <span className="move-trust-badge">{skill.trust_level}</span>
+diff --git a/frontend/src/components/AgentGrowthPanel.tsx b/frontend/src/components/AgentGrowthPanel.tsx
+new file mode 100644
+index 0000000..204f9fc
+--- /dev/null
++++ b/frontend/src/components/AgentGrowthPanel.tsx
+@@ -0,0 +1,71 @@
++import type { AgentProfile } from "@/lib/api";
++
++type AgentGrowthPanelProps = {
++  agent: AgentProfile | null;
++  loading?: boolean;
++  error?: string | null;
++};
++
++export default function AgentGrowthPanel({
++  agent,
++  loading = false,
++  error = null,
++}: AgentGrowthPanelProps) {
++  if (loading) {
++    return (
++      <section className="battle-growth-panel" aria-label="Agent growth" aria-busy="true">
++        <p className="battle-growth-loading" role="status">
++          Loading growth state…
++        </p>
++      </section>
++    );
++  }
++
++  if (error) {
++    return (
++      <section className="battle-growth-panel battle-growth-panel--error" aria-label="Agent growth">
++        <p className="battle-growth-error" role="status">
++          {error}
++        </p>
++      </section>
++    );
++  }
++
++  if (!agent) {
++    return null;
++  }
++
++  const xpPct =
++    agent.xp_to_next_level > 0
++      ? Math.min(100, (agent.current_level_xp / agent.xp_to_next_level) * 100)
++      : 0;
++
++  return (
++    <section className="battle-growth-panel" aria-label="Agent growth">
++      <div className="battle-growth-head">
++        <h2 className="battle-growth-title">{agent.name}</h2>
++        <span className="battle-growth-stage">{agent.evolution_stage}</span>
++      </div>
++      <dl className="battle-growth-stats">
++        <div>
++          <dt>Level</dt>
++          <dd data-testid="agent-growth-level">{agent.level}</dd>
++        </div>
++        <div>
++          <dt>Total XP</dt>
++          <dd data-testid="agent-growth-total-xp">{agent.total_xp}</dd>
++        </div>
++        <div>
++          <dt>Level XP</dt>
++          <dd data-testid="agent-growth-current-xp">{agent.current_level_xp}</dd>
++        </div>
++      </dl>
++      <div className="battle-growth-xp-track" aria-label="XP progress to next level">
++        <div className="battle-growth-xp-fill" style={{ width: `${xpPct}%` }} />
++      </div>
++      <p className="battle-growth-xp-caption">
++        {agent.current_level_xp} / {agent.xp_to_next_level} XP to level {agent.level + 1}
++      </p>
++    </section>
++  );
++}
+diff --git a/frontend/src/lib/api.ts b/frontend/src/lib/api.ts
+index 1165368..20f95f9 100644
+--- a/frontend/src/lib/api.ts
++++ b/frontend/src/lib/api.ts
+@@ -223,6 +223,15 @@ export type KnowledgeDexResponse = {
+   total: number;
+ };
+ 
++export type MoveSkillUsage = {
++  usage_count: number;
++  helped_count: number;
++  hurt_count: number;
++  irrelevant_count: number;
++  last_used_at: string | null;
++  last_task_id: string | null;
++};
++
+ export type MoveSkill = {
+   id: string;
+   name: string;
+@@ -230,6 +239,7 @@ export type MoveSkill = {
+   domain: string;
+   status: string;
+   trust_level: string;
++  usage: MoveSkillUsage;
+ };
+ 
+ export type MovesResponse = {
+diff --git a/frontend/tests/battle-console.spec.ts b/frontend/tests/battle-console.spec.ts
+new file mode 100644
+index 0000000..f4374e8
+--- /dev/null
++++ b/frontend/tests/battle-console.spec.ts
+@@ -0,0 +1,363 @@
++import { expect, test } from "@playwright/test";
++
++const agentId = "agent-battle-1";
++
++function summaryBody(totalXp: number) {
++  return {
++    agent: {
++      id: agentId,
++      name: "TestMon",
++      species_name: "TestMon",
++      level: 1,
++      total_xp: totalXp,
++      current_level_xp: totalXp,
++      xp_to_next_level: 100,
++      evolution_stage: "Hatchling",
++      created_at: "2026-01-01T00:00:00Z",
++    },
++    birth_certificate: null,
++    genome: { personality: {}, avatar_locked: {} },
++    stats: { total_tasks: totalXp > 0 ? 1 : 0, total_skills: 0 },
++    neighborhood: { nodes: [], edges: [] },
++  };
++}
++
++const emptyTasks = { tasks: [], limit: 50, offset: 0, total: 0 };
++
++const completedTask = {
++  id: "task-1",
++  user_prompt: "What is 2+2?",
++  status: "completed",
++  started_at: "2026-01-01T00:00:00Z",
++  completed_at: "2026-01-01T00:01:00Z",
++  difficulty: "normal",
++  domain: "general",
++  attempt: { output: "4", model_used: "mock", latency_ms: 12 },
++  evaluation: {
++    completion_score: 25,
++    factuality_score: 20,
++    instruction_score: 18,
++    usefulness_score: 12,
++    conciseness_score: 8,
++    verdict: "excellent",
++  },
++  truth_audit: {
++    hallucination_detected: false,
++    fake_source_detected: false,
++    unsupported_claims_json: [],
++    penalty_xp: 0,
++  },
++  unknowns: [],
++  xp_delta: 83,
++};
++
++const mockMovesBefore = {
++  agent_level: 1,
++  slot_capacity: 4,
++  total: 1,
++  skills: [
++    {
++      id: "skill-1",
++      name: "Checklist Move",
++      purpose: "Run a checklist before answering.",
++      domain: "general",
++      status: "probation",
++      trust_level: "untrusted",
++      usage: {
++        usage_count: 0,
++        helped_count: 0,
++        hurt_count: 0,
++        irrelevant_count: 0,
++        last_used_at: null,
++        last_task_id: null,
++      },
++    },
++  ],
++};
++
++const mockMovesAfter = {
++  ...mockMovesBefore,
++  skills: [
++    {
++      ...mockMovesBefore.skills[0],
++      usage: {
++        usage_count: 1,
++        helped_count: 1,
++        hurt_count: 0,
++        irrelevant_count: 0,
++        last_used_at: "2026-01-02T00:00:00Z",
++        last_task_id: "task-1",
++      },
++    },
++  ],
++};
++
++test.describe("Battle Console growth panel", () => {
++  test("refreshes growth state after scored battle without recompute-level", async ({ page }) => {
++    const requestedUrls: string[] = [];
++    let summaryCalls = 0;
++    let battleCompleted = false;
++
++    await page.route("**/*", async (route) => {
++      const url = route.request().url();
++      requestedUrls.push(url);
++
++      if (url.includes("/api/agent/recompute-level")) {
++        await route.fulfill({ status: 500, body: "recompute should not be called" });
++        return;
++      }
++
++      if (url.includes("/api/moves")) {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify(mockMovesBefore),
++        });
++        return;
++      }
++
++      if (url.includes("/api/agent/summary")) {
++        summaryCalls += 1;
++        const totalXp = battleCompleted ? 83 : 0;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify(summaryBody(totalXp)),
++        });
++        return;
++      }
++
++      if (url.includes("/api/tasks") && route.request().method() === "GET") {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify(
++            battleCompleted
++              ? { tasks: [completedTask], limit: 50, offset: 0, total: 1 }
++              : emptyTasks,
++          ),
++        });
++        return;
++      }
++
++      if (url.includes("/api/tasks") && route.request().method() === "POST") {
++        battleCompleted = true;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 83,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "4",
++          }),
++        });
++        return;
++      }
++
++      await route.continue();
++    });
++
++    await page.goto("/battle-console");
++    await expect(page.getByTestId("agent-growth-total-xp")).toHaveText("0");
++
++    await page.locator("#battle-prompt").fill("What is 2+2?");
++    await page.getByRole("button", { name: "Submit" }).click();
++
++    await expect(page.getByTestId("agent-growth-total-xp")).toHaveText("83");
++    await expect(page.locator(".battle-growth-stage")).toHaveText("Hatchling");
++    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
++
++    expect(requestedUrls.some((u) => u.includes("/api/agent/recompute-level"))).toBe(false);
++    expect(summaryCalls).toBeGreaterThanOrEqual(2);
++  });
++});
++
++test.describe("Battle Console move selection", () => {
++  test("renders available moves from API", async ({ page }) => {
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesBefore),
++      }),
++    );
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(emptyTasks),
++      }),
++    );
++
++    await page.goto("/battle-console");
++    await expect(page.getByTestId("battle-move-panel")).toBeVisible();
++    await expect(page.getByText("Checklist Move")).toBeVisible();
++    await expect(page.getByText("Run a checklist before answering.")).toBeVisible();
++    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("0 / 4 selected");
++    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 0");
++  });
++
++  test("submits without skill_ids when no moves selected", async ({ page }) => {
++    let postBody: Record<string, unknown> | null = null;
++
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesBefore),
++      }),
++    );
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", async (route) => {
++      if (route.request().method() === "POST") {
++        postBody = route.request().postDataJSON() as Record<string, unknown>;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 10,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "ok",
++          }),
++        });
++        return;
++      }
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
++      });
++    });
++
++    await page.goto("/battle-console");
++    await page.locator("#battle-prompt").fill("Plain battle");
++    await page.getByRole("button", { name: "Submit" }).click();
++    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
++
++    expect(postBody).not.toBeNull();
++    expect(postBody).not.toHaveProperty("skill_ids");
++  });
++
++  test("submits selected move IDs as skill_ids", async ({ page }) => {
++    let postBody: Record<string, unknown> | null = null;
++
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesBefore),
++      }),
++    );
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", async (route) => {
++      if (route.request().method() === "POST") {
++        postBody = route.request().postDataJSON() as Record<string, unknown>;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 10,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "ok",
++          }),
++        });
++        return;
++      }
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
++      });
++    });
++
++    await page.goto("/battle-console");
++    await page.getByTestId("battle-move-skill-1").check();
++    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("1 / 4 selected");
++    await page.locator("#battle-prompt").fill("Battle with move");
++    await page.getByRole("button", { name: "Submit" }).click();
++    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
++
++    expect(postBody).toMatchObject({ skill_ids: ["skill-1"] });
++  });
++
++  test("refetches moves usage telemetry after battle with selected move", async ({ page }) => {
++    let movesCalls = 0;
++
++    await page.route("**/api/moves", async (route) => {
++      movesCalls += 1;
++      const body = movesCalls === 1 ? mockMovesBefore : mockMovesAfter;
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(body),
++      });
++    });
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", async (route) => {
++      if (route.request().method() === "POST") {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 10,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "ok",
++          }),
++        });
++        return;
++      }
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
++      });
++    });
++
++    await page.goto("/battle-console");
++    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 0");
++
++    await page.getByTestId("battle-move-skill-1").check();
++    await page.locator("#battle-prompt").fill("Battle with move");
++    await page.getByRole("button", { name: "Submit" }).click();
++
++    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 1");
++    expect(movesCalls).toBeGreaterThanOrEqual(2);
++  });
++});
+diff --git a/frontend/tests/moves.spec.ts b/frontend/tests/moves.spec.ts
+new file mode 100644
+index 0000000..5d71a75
+--- /dev/null
++++ b/frontend/tests/moves.spec.ts
+@@ -0,0 +1,82 @@
++import { expect, test } from "@playwright/test";
++
++const mockMovesWithUsage = {
++  agent_level: 1,
++  slot_capacity: 4,
++  total: 1,
++  skills: [
++    {
++      id: "skill-1",
++      name: "Checklist Move",
++      purpose: "Run a checklist before answering.",
++      domain: "general",
++      status: "probation",
++      trust_level: "untrusted",
++      usage: {
++        usage_count: 2,
++        helped_count: 1,
++        hurt_count: 0,
++        irrelevant_count: 1,
++        last_used_at: "2026-01-02T00:00:00Z",
++        last_task_id: "task-abc-123",
++      },
++    },
++  ],
++};
++
++const mockMovesEmptyUsage = {
++  agent_level: 1,
++  slot_capacity: 4,
++  total: 1,
++  skills: [
++    {
++      id: "skill-2",
++      name: "Unused Move",
++      purpose: "Not used in battle yet.",
++      domain: "general",
++      status: "probation",
++      trust_level: "untrusted",
++      usage: {
++        usage_count: 0,
++        helped_count: 0,
++        hurt_count: 0,
++        irrelevant_count: 0,
++        last_used_at: null,
++        last_task_id: null,
++      },
++    },
++  ],
++};
++
++test.describe("Moves page usage telemetry", () => {
++  test("displays usage counts from API", async ({ page }) => {
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesWithUsage),
++      }),
++    );
++
++    await page.goto("/moves");
++    await expect(page.getByText("Checklist Move")).toBeVisible();
++    await expect(page.getByText("Uses")).toBeVisible();
++    await expect(page.locator("strong", { hasText: "2" })).toBeVisible();
++    await expect(page.getByText("Helped")).toBeVisible();
++    await expect(page.getByRole("link", { name: /task task-abc/ })).toBeVisible();
++  });
++
++  test("renders empty usage state cleanly", async ({ page }) => {
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesEmptyUsage),
++      }),
++    );
++
++    await page.goto("/moves");
++    await expect(page.getByText("Unused Move")).toBeVisible();
++    await expect(page.getByText("No battle usage yet")).toBeVisible();
++  });
++});
+diff --git a/backend/app/api/moves.py b/backend/app/api/moves.py
+index 994b6b2..1f4ecaa 100644
+--- a/backend/app/api/moves.py
++++ b/backend/app/api/moves.py
+@@ -14,10 +14,12 @@ from app.schemas.moves import (
+     ArchiveMoveResponse,
+     CreateMoveRequest,
+     MoveSkill,
++    MoveSkillUsage,
+     MovesResponse,
+     PatchMoveRequest,
+ )
+ from app.services.skill_lifecycle_service import SkillLifecycleService
++from app.services.skill_usage_service import aggregate_usage_for_skills
+ 
+ router = APIRouter(prefix="/api/moves", tags=["moves"])
+ 
+@@ -59,7 +61,11 @@ def move_slot_capacity(level: int) -> int:
+     return 4
+ 
+ 
+-def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
++def _row_to_move_skill(
++    row: sqlite3.Row,
++    usage_stats: dict[str, dict] | None = None,
++) -> MoveSkill:
++    stats = (usage_stats or {}).get(row["id"], {})
+     return MoveSkill(
+         id=row["id"],
+         name=row["name"],
+@@ -67,6 +73,14 @@ def _row_to_move_skill(row: sqlite3.Row) -> MoveSkill:
+         domain=row["domain"],
+         status=row["status"],
+         trust_level=row["trust_level"],
++        usage=MoveSkillUsage(
++            usage_count=int(stats.get("usage_count", 0)),
++            helped_count=int(stats.get("helped_count", 0)),
++            hurt_count=int(stats.get("hurt_count", 0)),
++            irrelevant_count=int(stats.get("irrelevant_count", 0)),
++            last_used_at=stats.get("last_used_at"),
++            last_task_id=stats.get("last_task_id"),
++        ),
+     )
+ 
+ 
+@@ -86,7 +100,9 @@ def list_moves(
+     level = int(row["level"])
+     capacity = move_slot_capacity(level)
+     skill_rows = lifecycle.list_equipped_moves(level, slot_capacity=capacity)
+-    skills = [_row_to_move_skill(r) for r in skill_rows]
++    skill_ids = [str(r["id"]) for r in skill_rows]
++    usage_stats = aggregate_usage_for_skills(sqlite, skill_ids)
++    skills = [_row_to_move_skill(r, usage_stats) for r in skill_rows]
+     return MovesResponse(
+         agent_level=level,
+         slot_capacity=capacity,
+diff --git a/backend/app/api/tasks.py b/backend/app/api/tasks.py
+index e8934dd..360b8af 100644
+--- a/backend/app/api/tasks.py
++++ b/backend/app/api/tasks.py
+@@ -43,6 +43,7 @@ async def submit_task(
+             task_type=body.task_type,
+             difficulty=body.difficulty,
+             domain=body.domain,
++            skill_ids=body.skill_ids,
+         )
+     except AgentNotFoundError as exc:
+         raise HTTPException(status_code=409, detail=str(exc)) from exc
+diff --git a/backend/app/schemas/moves.py b/backend/app/schemas/moves.py
+index b6f554e..1971374 100644
+--- a/backend/app/schemas/moves.py
++++ b/backend/app/schemas/moves.py
+@@ -5,6 +5,15 @@ from __future__ import annotations
+ from pydantic import BaseModel, Field
+ 
+ 
++class MoveSkillUsage(BaseModel):
++    usage_count: int = 0
++    helped_count: int = 0
++    hurt_count: int = 0
++    irrelevant_count: int = 0
++    last_used_at: str | None = None
++    last_task_id: str | None = None
++
++
+ class MoveSkill(BaseModel):
+     id: str
+     name: str
+@@ -12,6 +21,7 @@ class MoveSkill(BaseModel):
+     domain: str
+     status: str = "candidate"
+     trust_level: str = "untrusted"
++    usage: MoveSkillUsage = Field(default_factory=MoveSkillUsage)
+ 
+ 
+ class MovesResponse(BaseModel):
+diff --git a/backend/app/schemas/tasks.py b/backend/app/schemas/tasks.py
+index fe68790..c87045b 100644
+--- a/backend/app/schemas/tasks.py
++++ b/backend/app/schemas/tasks.py
+@@ -13,6 +13,7 @@ class TaskSubmitRequest(BaseModel):
+     task_type: str = "battle"
+     difficulty: str = "normal"
+     domain: str = "general"
++    skill_ids: list[str] = Field(default_factory=list)
+ 
+     @field_validator("prompt")
+     @classmethod
+diff --git a/backend/app/services/agent_loop_service.py b/backend/app/services/agent_loop_service.py
+index 5ba2af5..ee678f9 100644
+--- a/backend/app/services/agent_loop_service.py
++++ b/backend/app/services/agent_loop_service.py
+@@ -22,7 +22,18 @@ from app.schemas.validation_schemas import (
+ from app.db.kuzudb import sync_task_to_kuzu
+ from app.services.provider_service import ProviderService, StructuredOutputError
+ from app.services.golden_eval_service import GoldenEvalService
+-from app.services.xp_service import apply_xp_to_agent, compute_final_xp, verdict_from_score
++from app.services.skill_lifecycle_service import SkillLifecycleService
++from app.services.skill_usage_service import (
++    build_skill_system_addon,
++    resolve_selected_skills,
++    review_usage_outcome,
++    used_skill_ids_json,
++)
++from app.services.xp_service import (
++    compute_final_xp,
++    sync_agent_growth_state_from_ledger,
++    verdict_from_score,
++)
+ 
+ 
+ logger = logging.getLogger(__name__)
+@@ -92,9 +103,12 @@ class AgentLoopService:
+         task_type: str,
+         difficulty: str,
+         domain: str,
++        skill_ids: list[str] | None = None,
+     ) -> TaskSubmitResponse:
+         agent = self._get_active_agent()
+         provider = self._get_chat_provider()
++        selected_skills = resolve_selected_skills(self._sqlite, skill_ids)
++        skill_addon = build_skill_system_addon(selected_skills)
+         task_id = str(uuid.uuid4())
+         attempt_id = str(uuid.uuid4())
+         now = _utc_now()
+@@ -115,7 +129,9 @@ class AgentLoopService:
+             sync_task_to_kuzu(self._kuzu, task_row)
+ 
+         t0 = time.perf_counter()
+-        main_output = self._run_main_agent(provider, prompt, agent)
++        main_output = self._run_main_agent(
++            provider, prompt, agent, skill_system_addon=skill_addon
++        )
+         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+ 
+         eval_result, truth_result, unknown_result = await asyncio.gather(
+@@ -167,15 +183,16 @@ class AgentLoopService:
+         self._sqlite.execute(
+             """
+             INSERT INTO task_attempts (
+-                id, task_id, agent_id, output, model_used, provider_id,
++                id, task_id, agent_id, output, used_skill_ids_json, model_used, provider_id,
+                 latency_ms, status, created_at
+-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
++            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (
+                 attempt_id,
+                 task_id,
+                 agent["id"],
+                 main_output,
++                used_skill_ids_json(selected_skills),
+                 provider["default_model"] or "local-model",
+                 provider["id"],
+                 latency_ms,
+@@ -292,20 +309,34 @@ class AgentLoopService:
+                     completed_at,
+                 ),
+             )
+-            total, current, level = apply_xp_to_agent(
+-                agent["total_xp"],
+-                agent["current_level_xp"],
+-                agent["level"],
+-                xp_delta,
+-            )
+-            self._sqlite.execute(
+-                """
+-                UPDATE agents SET total_xp = ?, current_level_xp = ?, level = ?, updated_at = ?
+-                WHERE id = ?
+-                """,
+-                (total, current, level, completed_at, agent["id"]),
++            sync_agent_growth_state_from_ledger(
++                self._sqlite, self._kuzu, str(agent["id"])
+             )
+ 
++        if selected_skills:
++            lifecycle = SkillLifecycleService(self._sqlite, self._kuzu)
++            for skill in selected_skills:
++                outcome = review_usage_outcome(
++                    selected=True,
++                    applied=skill.applied,
++                    evaluation_status=evaluation_status,
++                    eval_result=eval_result if isinstance(eval_result, EvaluationResult) else None,
++                    truth_result=truth_result if isinstance(truth_result, TruthAuditResult) else None,
++                )
++                lifecycle.record_usage(
++                    skill_id=skill.id,
++                    task_id=task_id,
++                    selected=int(outcome.selected),
++                    applied=int(outcome.applied),
++                    helped=int(outcome.helped),
++                    hurt=int(outcome.hurt),
++                    irrelevant=int(outcome.irrelevant),
++                    score_before=outcome.score_before,
++                    score_after=outcome.score_after,
++                    evaluator_notes=outcome.evaluator_notes,
++                    created_at=completed_at,
++                )
++
+         final_status = "completed" if evaluation_status != "unscorable" else "unscorable"
+         self._sqlite.execute(
+             """
+@@ -473,10 +504,18 @@ class AgentLoopService:
+         return items, total
+ 
+     def _run_main_agent(
+-        self, provider: dict[str, Any], prompt: str, agent: sqlite3.Row
++        self,
++        provider: dict[str, Any],
++        prompt: str,
++        agent: sqlite3.Row,
++        *,
++        skill_system_addon: str = "",
+     ) -> str:
++        system = f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"
++        if skill_system_addon:
++            system = f"{system}\n\n{skill_system_addon}"
+         messages = [
+-            {"role": "system", "content": f"{_MAIN_SYSTEM}\nAgent name: {agent['name']}"},
++            {"role": "system", "content": system},
+             {"role": "user", "content": prompt},
+         ]
+         return self._providers.chat_completion(provider, messages)
+diff --git a/backend/app/services/skill_lifecycle_service.py b/backend/app/services/skill_lifecycle_service.py
+index 61b67ff..e7ac142 100644
+--- a/backend/app/services/skill_lifecycle_service.py
++++ b/backend/app/services/skill_lifecycle_service.py
+@@ -157,7 +157,9 @@ class SkillLifecycleService:
+         usage_id: str | None = None,
+         **fields: Any,
+     ) -> str:
+-        self._sqlite.execute("BEGIN IMMEDIATE")
++        owns_tx = not self._sqlite.in_transaction
++        if owns_tx:
++            self._sqlite.execute("BEGIN IMMEDIATE")
+         try:
+             new_usage_id = kuzu_record_skill_usage(
+                 self._sqlite,
+@@ -167,8 +169,10 @@ class SkillLifecycleService:
+                 usage_id=usage_id,
+                 **fields,
+             )
+-            self._sqlite.commit()
++            if owns_tx:
++                self._sqlite.commit()
+             return new_usage_id
+         except Exception:
+-            self._sqlite.rollback()
++            if owns_tx:
++                self._sqlite.rollback()
+             raise
+diff --git a/backend/app/services/skill_usage_service.py b/backend/app/services/skill_usage_service.py
+new file mode 100644
+index 0000000..7e5e2eb
+--- /dev/null
++++ b/backend/app/services/skill_usage_service.py
+@@ -0,0 +1,229 @@
++"""Skill usage selection, outcome review, and aggregation for battle telemetry."""
++
++from __future__ import annotations
++
++import json
++import sqlite3
++from dataclasses import dataclass
++from typing import Any
++
++from app.schemas.validation_schemas import EvaluationResult, TruthAuditResult
++
++_PASS_VERDICTS = frozenset({"excellent", "pass"})
++_FAIL_VERDICTS = frozenset({"fail", "severe_fail"})
++_USEFULNESS_HELP_THRESHOLD = 8
++
++
++@dataclass(frozen=True)
++class SelectedSkill:
++    id: str
++    name: str
++    purpose: str
++    procedure: str
++    applied: bool
++
++
++@dataclass(frozen=True)
++class UsageOutcome:
++    selected: bool
++    applied: bool
++    helped: bool
++    hurt: bool
++    irrelevant: bool
++    score_before: float | None
++    score_after: float | None
++    evaluator_notes: str
++
++
++def resolve_selected_skills(
++    sqlite: sqlite3.Connection,
++    skill_ids: list[str] | None,
++) -> list[SelectedSkill]:
++    """Return validated selected skills; empty when none explicitly chosen."""
++    if not skill_ids:
++        return []
++
++    selected: list[SelectedSkill] = []
++    seen: set[str] = set()
++    for skill_id in skill_ids:
++        if not skill_id or skill_id in seen:
++            continue
++        seen.add(skill_id)
++        row = sqlite.execute(
++            "SELECT id, name, purpose, procedure, status FROM skills WHERE id = ?",
++            (skill_id,),
++        ).fetchone()
++        if row is None:
++            continue
++        if str(row["status"]) in {"archived", "rejected"}:
++            continue
++        procedure = str(row["procedure"] or "").strip()
++        selected.append(
++            SelectedSkill(
++                id=str(row["id"]),
++                name=str(row["name"]),
++                purpose=str(row["purpose"]),
++                procedure=procedure,
++                applied=bool(procedure),
++            )
++        )
++    return selected
++
++
++def build_skill_system_addon(skills: list[SelectedSkill]) -> str:
++    """Material skill context injected into the main agent system prompt."""
++    applied = [skill for skill in skills if skill.applied]
++    if not applied:
++        return ""
++    blocks: list[str] = []
++    for skill in applied:
++        blocks.append(
++            f"Move: {skill.name}\nPurpose: {skill.purpose}\nProcedure:\n{skill.procedure}"
++        )
++    return "Equipped moves for this battle:\n\n" + "\n\n---\n\n".join(blocks)
++
++
++def review_usage_outcome(
++    *,
++    selected: bool,
++    applied: bool,
++    evaluation_status: str,
++    eval_result: EvaluationResult | None,
++    truth_result: TruthAuditResult | None,
++) -> UsageOutcome:
++    """Conservative outcome flags from evaluation results."""
++    notes: list[str] = []
++    helped = hurt = irrelevant = False
++    score_before: float | None = None
++    score_after: float | None = None
++
++    if not selected:
++        return UsageOutcome(
++            selected=False,
++            applied=False,
++            helped=False,
++            hurt=False,
++            irrelevant=False,
++            score_before=None,
++            score_after=None,
++            evaluator_notes="",
++        )
++
++    if not applied:
++        irrelevant = True
++        notes.append("Skill selected but procedure was empty; move did not influence the attempt.")
++        return UsageOutcome(
++            selected=True,
++            applied=False,
++            helped=False,
++            hurt=False,
++            irrelevant=irrelevant,
++            score_before=score_before,
++            score_after=score_after,
++            evaluator_notes=" ".join(notes),
++        )
++
++    if evaluation_status != "scored" or eval_result is None:
++        notes.append("Outcome undetermined: evaluation missing or unscorable.")
++        return UsageOutcome(
++            selected=True,
++            applied=True,
++            helped=False,
++            hurt=False,
++            irrelevant=False,
++            score_before=score_before,
++            score_after=eval_result.total_score if eval_result else None,
++            evaluator_notes=" ".join(notes),
++        )
++
++    score_after = float(eval_result.total_score)
++    verdict = str(eval_result.verdict)
++    usefulness = int(eval_result.usefulness_score)
++    hallucination = bool(truth_result.hallucination_detected) if truth_result else False
++
++    if verdict in _PASS_VERDICTS and usefulness >= _USEFULNESS_HELP_THRESHOLD:
++        helped = True
++        notes.append(
++            f"Task passed ({verdict}) with usefulness {usefulness}/{_USEFULNESS_HELP_THRESHOLD}+."
++        )
++    elif verdict in _FAIL_VERDICTS or hallucination:
++        hurt = True
++        if verdict in _FAIL_VERDICTS:
++            notes.append(f"Task failed ({verdict}); skill may have contributed.")
++        if hallucination:
++            notes.append("Truth audit flagged hallucination after skill application.")
++    else:
++        irrelevant = True
++        notes.append(
++            "Skill applied but evaluation does not support clear benefit or harm (undetermined)."
++        )
++
++    return UsageOutcome(
++        selected=True,
++        applied=True,
++        helped=helped,
++        hurt=hurt,
++        irrelevant=irrelevant,
++        score_before=score_before,
++        score_after=score_after,
++        evaluator_notes=" ".join(notes),
++    )
++
++
++def aggregate_usage_for_skills(
++    sqlite: sqlite3.Connection,
++    skill_ids: list[str],
++) -> dict[str, dict[str, Any]]:
++    """Per-skill usage telemetry rollup for the Moves page."""
++    if not skill_ids:
++        return {}
++
++    placeholders = ",".join("?" for _ in skill_ids)
++    rows = sqlite.execute(
++        f"""
++        SELECT
++            skill_id,
++            COUNT(*) AS usage_count,
++            COALESCE(SUM(helped), 0) AS helped_count,
++            COALESCE(SUM(hurt), 0) AS hurt_count,
++            COALESCE(SUM(irrelevant), 0) AS irrelevant_count,
++            MAX(created_at) AS last_used_at
++        FROM skill_usage
++        WHERE skill_id IN ({placeholders})
++        GROUP BY skill_id
++        """,
++        skill_ids,
++    ).fetchall()
++
++    last_task_rows = sqlite.execute(
++        f"""
++        SELECT su.skill_id, su.task_id
++        FROM skill_usage su
++        INNER JOIN (
++            SELECT skill_id, MAX(created_at) AS max_created
++            FROM skill_usage
++            WHERE skill_id IN ({placeholders})
++            GROUP BY skill_id
++        ) latest
++          ON latest.skill_id = su.skill_id AND latest.max_created = su.created_at
++        """,
++        skill_ids,
++    ).fetchall()
++    last_task_by_skill = {str(row["skill_id"]): str(row["task_id"]) for row in last_task_rows}
++
++    result: dict[str, dict[str, Any]] = {}
++    for row in rows:
++        sid = str(row["skill_id"])
++        result[sid] = {
++            "usage_count": int(row["usage_count"]),
++            "helped_count": int(row["helped_count"]),
++            "hurt_count": int(row["hurt_count"]),
++            "irrelevant_count": int(row["irrelevant_count"]),
++            "last_used_at": row["last_used_at"],
++            "last_task_id": last_task_by_skill.get(sid),
++        }
++    return result
++
++
++def used_skill_ids_json(skills: list[SelectedSkill]) -> str:
++    return json.dumps([skill.id for skill in skills], separators=(",", ":"))
+diff --git a/backend/app/services/xp_service.py b/backend/app/services/xp_service.py
+index 58ebe0e..573ec05 100644
+--- a/backend/app/services/xp_service.py
++++ b/backend/app/services/xp_service.py
+@@ -260,6 +260,82 @@ def collect_evolution_metrics(
+     }
+ 
+ 
++def sync_agent_growth_state_from_ledger(
++    sqlite: sqlite3.Connection,
++    kuzu_conn: kuzu.Connection,
++    agent_id: str,
++) -> dict[str, Any]:
++    """Replay xp_ledger and project level/XP/evolution onto SQLite agents + Kuzu Agent.
++
++    Does not start or commit a transaction — callers own transaction boundaries.
++    Evolution stage uses :func:`compute_hallucination_rate` (truth-audited attempts
++    only) via :func:`collect_evolution_metrics`.
++    """
++    agent = sqlite.execute("SELECT * FROM agents WHERE id = ?", (agent_id,)).fetchone()
++    if agent is None:
++        raise ValueError(f"agent {agent_id} not found")
++
++    rows = sqlite.execute(
++        """
++        SELECT xp_delta FROM xp_ledger
++        WHERE agent_id = ?
++        ORDER BY created_at ASC, id ASC
++        """,
++        (agent_id,),
++    ).fetchall()
++    deltas = [int(row["xp_delta"]) for row in rows]
++    level, total_xp, current_level_xp = replay_agent_xp_from_ledger(deltas)
++
++    metrics = collect_evolution_metrics(
++        sqlite,
++        kuzu_conn,
++        agent_id,
++        str(agent["created_at"]),
++    )
++    evolution_stage = derive_evolution_stage(
++        total_xp=total_xp,
++        passed_tasks=int(metrics["passed_tasks"]),
++        badge_count=int(metrics["badge_count"]),
++        mastered_skills=int(metrics["mastered_skills"]),
++        hallucination_rate=float(metrics["hallucination_rate"]),
++        days_alive=int(metrics["days_alive"]),
++    )
++    now = datetime.now(timezone.utc).isoformat()
++
++    sqlite.execute(
++        """
++        UPDATE agents
++        SET level = ?, total_xp = ?, current_level_xp = ?,
++            evolution_stage = ?, updated_at = ?
++        WHERE id = ?
++        """,
++        (level, total_xp, current_level_xp, evolution_stage, now, agent_id),
++    )
++    kuzu_conn.execute(
++        """
++        MATCH (a:Agent {id: $agent_id})
++        SET a.level = $level,
++            a.total_xp = $total_xp,
++            a.current_level_xp = $current_xp,
++            a.evolution_stage = $evolution_stage
++        """,
++        {
++            "agent_id": agent_id,
++            "level": level,
++            "total_xp": total_xp,
++            "current_xp": current_level_xp,
++            "evolution_stage": evolution_stage,
++        },
++    )
++    return {
++        "level": level,
++        "total_xp": total_xp,
++        "current_level_xp": current_level_xp,
++        "evolution_stage": evolution_stage,
++        "ledger_events": len(deltas),
++    }
++
++
+ def recompute_agent_level_from_ledger(
+     sqlite: sqlite3.Connection,
+     kuzu_conn: kuzu.Connection,
+@@ -288,73 +364,21 @@ def recompute_agent_level_from_ledger(
+             "evolution_stage": str(agent["evolution_stage"]),
+         }
+ 
+-        rows = sqlite.execute(
+-            """
+-            SELECT xp_delta FROM xp_ledger
+-            WHERE agent_id = ?
+-            ORDER BY created_at ASC, id ASC
+-            """,
+-            (agent_id,),
+-        ).fetchall()
+-        deltas = [int(row["xp_delta"]) for row in rows]
+-        level, total_xp, current_level_xp = replay_agent_xp_from_ledger(deltas)
+-
+-        metrics = collect_evolution_metrics(
+-            sqlite,
+-            kuzu_conn,
+-            agent_id,
+-            str(agent["created_at"]),
+-        )
+-        evolution_stage = derive_evolution_stage(
+-            total_xp=total_xp,
+-            passed_tasks=int(metrics["passed_tasks"]),
+-            badge_count=int(metrics["badge_count"]),
+-            mastered_skills=int(metrics["mastered_skills"]),
+-            hallucination_rate=float(metrics["hallucination_rate"]),
+-            days_alive=int(metrics["days_alive"]),
+-        )
+-
++        growth = sync_agent_growth_state_from_ledger(sqlite, kuzu_conn, agent_id)
+         after = {
+-            "level": level,
+-            "total_xp": total_xp,
+-            "current_level_xp": current_level_xp,
+-            "evolution_stage": evolution_stage,
++            "level": growth["level"],
++            "total_xp": growth["total_xp"],
++            "current_level_xp": growth["current_level_xp"],
++            "evolution_stage": growth["evolution_stage"],
+         }
+-        now = datetime.now(timezone.utc).isoformat()
+-
+-        sqlite.execute(
+-            """
+-            UPDATE agents
+-            SET level = ?, total_xp = ?, current_level_xp = ?,
+-                evolution_stage = ?, updated_at = ?
+-            WHERE id = ?
+-            """,
+-            (level, total_xp, current_level_xp, evolution_stage, now, agent_id),
+-        )
+-        kuzu_conn.execute(
+-            """
+-            MATCH (a:Agent {id: $agent_id})
+-            SET a.level = $level,
+-                a.total_xp = $total_xp,
+-                a.current_level_xp = $current_xp,
+-                a.evolution_stage = $evolution_stage
+-            """,
+-            {
+-                "agent_id": agent_id,
+-                "level": level,
+-                "total_xp": total_xp,
+-                "current_xp": current_level_xp,
+-                "evolution_stage": evolution_stage,
+-            },
+-        )
+         sqlite.commit()
+         return {
+             "agent_id": agent_id,
+             "before": before,
+             "after": after,
+-            "ledger_events": len(deltas),
++            "ledger_events": growth["ledger_events"],
+             "changed": before != after,
+-            "evolution_stage": evolution_stage,
++            "evolution_stage": growth["evolution_stage"],
+         }
+     except Exception:
+         sqlite.rollback()
+diff --git a/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md b/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
+index 141a652..f400059 100644
+--- a/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
++++ b/backend/docs/SECTION_10_2_CONSUMER_AUDIT.md
+@@ -27,9 +27,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ 
+ ## Enforced consumer inventory
+ 
+-**Discovered (AST):** 31 files  
++**Discovered (AST):** 33 files  
+ **Must-include union:** 4 files  
+-**Enforced total:** 32 files  
++**Enforced total:** 34 files  
+ **Scan roots file count:** 72 `*.py` (excluding canonical DDL)
+ 
+ ### Must-include (previously omitted)
+@@ -57,6 +57,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ - `app/services/research_service.py`
+ - `app/services/search_service.py`
+ - `app/services/skill_lifecycle_service.py`
++- `app/services/skill_usage_service.py`
+ - `app/services/xp_service.py`
+ - `tests/schema_foundation_helpers.py`
+ - `tests/test_agent_loop_evaluator_contract.py`
+@@ -68,6 +69,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
+ - `tests/test_research_evaluator_structured_output.py`
+ - `tests/test_schema_completeness.py`
+ - `tests/test_skill_lifecycle_service.py`
++- `tests/test_skill_usage_telemetry.py`
+ - `tests/test_skills_tombstones_schema.py`
+ - `tests/test_sqlite_consumer_column_audit.py`
+ - `tests/test_tasks.py`
+@@ -188,11 +190,12 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
+ | Consumer file | Referenced columns |
+ |---------------|--------------------|
+ | `app/api/agent.py` | `*` / COUNT / existence only |
+-| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id` |
++| `app/services/agent_loop_service.py` | `agent_id`, `created_at`, `id`, `latency_ms`, `model_used`, `output`, `provider_id`, `status`, `task_id`, `used_skill_ids_json` |
+ | `app/services/xp_service.py` | `agent_id`, `id` |
+ | `tests/test_agent_loop_evaluator_contract.py` | `*` / COUNT / existence only |
+ | `tests/test_agent_summary.py` ★ | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
+ | `tests/test_tasks.py` | `*` / COUNT / existence only |
++| `tests/test_skill_usage_telemetry.py` | `used_skill_ids_json` |
+ | `tests/test_xp_service.py` | `agent_id`, `created_at`, `id`, `output`, `status`, `task_id` |
+ 
+ ### `evaluations`
+@@ -290,14 +293,15 @@ Core risk tables (`agents`, `tasks`, `skills`, `provider_configs`) are tagged **
+ ### `skill_usage`
+ 
+ - **Spec columns (12):** `id`, `skill_id`, `task_id`, `selected`, `applied`, `helped`, `hurt`, `irrelevant`, `score_before`, `score_after`, `evaluator_notes`, `created_at`
+-- **Consumer files:** 2
+-- **Extracted column-ref hits:** 20
++- **Consumer files:** 3
++- **Extracted column-ref hits:** 24
+ - **Mismatch count:** 0
+ - **Method:** AST string-literal walk + alias-aware column extraction (`sqlite_consumer_audit_helpers`)
+ 
+ | Consumer file | Referenced columns |
+ |---------------|--------------------|
+ | `app/db/kuzudb.py` ★ | `applied`, `created_at`, `evaluator_notes`, `helped`, `hurt`, `id`, `irrelevant`, `score_after`, `score_before`, `selected`, `skill_id`, `task_id` |
++| `app/services/skill_usage_service.py` | `created_at`, `helped`, `hurt`, `irrelevant`, `skill_id`, `task_id` |
+ | `tests/test_foundation.py` | `created_at`, `id`, `skill_id`, `task_id` |
+ 
+ ### `skill_tombstones`
+diff --git a/backend/tests/test_agent_summary.py b/backend/tests/test_agent_summary.py
+index 5f74d6d..fd6b0bc 100644
+--- a/backend/tests/test_agent_summary.py
++++ b/backend/tests/test_agent_summary.py
+@@ -302,6 +302,9 @@ def test_agent_summary_returns_profile_and_empty_neighborhood(client: TestClient
+ 
+     assert data["agent"]["id"] == origin["agent_id"]
+     assert data["agent"]["level"] == 1
++    assert data["agent"]["total_xp"] == 0
++    assert data["agent"]["current_level_xp"] == 0
++    assert data["agent"]["evolution_stage"] == "Hatchling"
+     assert data["agent"]["xp_to_next_level"] > 0
+     assert data["birth_certificate"] is not None
+     assert data["birth_certificate"]["name"]
+@@ -312,6 +315,36 @@ def test_agent_summary_returns_profile_and_empty_neighborhood(client: TestClient
+     assert data["neighborhood"]["nodes"][0]["label"] == "AvatarGenome"
+ 
+ 
++def test_agent_summary_growth_fields_after_scored_battle(client: TestClient) -> None:
++    from app.services.xp_service import compute_final_xp
++
++    complete_origin(client)
++    before = client.get("/api/agent/summary")
++    assert before.status_code == 200
++    assert before.json()["agent"]["total_xp"] == 0
++
++    submit = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert submit.status_code == 200, submit.text
++    expected_xp = compute_final_xp(83, "normal", 0)
++
++    after = client.get("/api/agent/summary")
++    assert after.status_code == 200, after.text
++    agent = after.json()["agent"]
++    assert agent["total_xp"] == expected_xp
++    assert agent["current_level_xp"] == expected_xp
++    assert agent["level"] >= 1
++    assert agent["evolution_stage"] == "Hatchling"
++    assert agent["xp_to_next_level"] > 0
++
++
+ def test_agent_summary_neighborhood_capped(client: TestClient) -> None:
+     origin = complete_origin(client)
+     agent_id = origin["agent_id"]
+diff --git a/backend/tests/test_skill_usage_telemetry.py b/backend/tests/test_skill_usage_telemetry.py
+new file mode 100644
+index 0000000..94fefb7
+--- /dev/null
++++ b/backend/tests/test_skill_usage_telemetry.py
+@@ -0,0 +1,358 @@
++"""Battle skill usage telemetry tests (D-052)."""
++
++from __future__ import annotations
++
++import json
++import sqlite3
++
++import pytest
++from fastapi.testclient import TestClient
++
++from app.config import AppConfig
++from app.main import create_app
++from app.schemas.validation_schemas import EvaluationResult
++from app.services.skill_usage_service import review_usage_outcome
++from tests.conftest import complete_origin
++
++
++def _create_active_skill(
++    client: TestClient,
++    *,
++    name: str = "Checklist Move",
++    procedure: str = "1. Read prompt\n2. Answer step by step",
++) -> str:
++    create = client.post(
++        "/api/moves",
++        json={
++            "name": name,
++            "purpose": "Structured checklist for battles.",
++            "domain": "general",
++            "procedure": procedure,
++        },
++    )
++    assert create.status_code == 201, create.text
++    skill_id = create.json()["id"]
++    promote = client.patch(f"/api/moves/{skill_id}", json={"status": "probation"})
++    assert promote.status_code == 200, promote.text
++    return skill_id
++
++
++def _agent_growth_row(sqlite: sqlite3.Connection, agent_id: str) -> sqlite3.Row:
++    return sqlite.execute(
++        """
++        SELECT level, total_xp, current_level_xp, evolution_stage
++        FROM agents WHERE id = ?
++        """,
++        (agent_id,),
++    ).fetchone()
++
++
++def test_review_usage_outcome_separates_selected_applied_and_helped() -> None:
++    eval_result = EvaluationResult(
++        completion_score=25,
++        instruction_following=18,
++        factuality_score=20,
++        usefulness_score=12,
++        conciseness_score=8,
++        verdict="excellent",
++    )
++    helped = review_usage_outcome(
++        selected=True,
++        applied=True,
++        evaluation_status="scored",
++        eval_result=eval_result,
++        truth_result=None,
++    )
++    assert helped.selected is True
++    assert helped.applied is True
++    assert helped.helped is True
++    assert helped.hurt is False
++    assert helped.irrelevant is False
++
++    selected_only = review_usage_outcome(
++        selected=True,
++        applied=False,
++        evaluation_status="scored",
++        eval_result=eval_result,
++        truth_result=None,
++    )
++    assert selected_only.applied is False
++    assert selected_only.helped is False
++    assert selected_only.hurt is False
++    assert selected_only.irrelevant is True
++
++
++def test_task_submit_with_selected_skill_writes_skill_usage_row(client: TestClient) -> None:
++    complete_origin(client)
++    skill_id = _create_active_skill(client)
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert response.status_code == 200, response.text
++    task_id = response.json()["task_id"]
++
++    sqlite = client.app.state.sqlite
++    usage_rows = sqlite.execute(
++        "SELECT * FROM skill_usage WHERE task_id = ?", (task_id,)
++    ).fetchall()
++    assert len(usage_rows) == 1
++    row = usage_rows[0]
++    assert row["skill_id"] == skill_id
++    assert int(row["selected"]) == 1
++    assert int(row["applied"]) == 1
++    assert int(row["helped"]) == 1
++    assert int(row["hurt"]) == 0
++    assert int(row["irrelevant"]) == 0
++    assert row["score_after"] is not None
++
++    attempt = sqlite.execute(
++        "SELECT used_skill_ids_json FROM task_attempts WHERE task_id = ?", (task_id,)
++    ).fetchone()
++    assert attempt is not None
++    assert json.loads(attempt["used_skill_ids_json"]) == [skill_id]
++
++    kuzu = client.app.state.kuzu
++    edge = kuzu.execute(
++        """
++        MATCH (t:Task {id: $task_id})-[:TASK_USED_SKILL]->(s:Skill {id: $skill_id})
++        RETURN count(*)
++        """,
++        {"task_id": task_id, "skill_id": skill_id},
++    )
++    assert edge.has_next()
++    assert int(edge.get_next()[0]) >= 1
++
++
++def test_task_submit_without_selected_skill_writes_no_usage_row(client: TestClient) -> None:
++    complete_origin(client)
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++    task_id = response.json()["task_id"]
++
++    sqlite = client.app.state.sqlite
++    count = sqlite.execute(
++        "SELECT COUNT(*) AS n FROM skill_usage WHERE task_id = ?", (task_id,)
++    ).fetchone()
++    assert int(count["n"]) == 0
++
++
++def test_skill_usage_telemetry_does_not_add_non_task_reward_xp(client: TestClient) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    skill_id = _create_active_skill(client)
++    sqlite = client.app.state.sqlite
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "Explain recursion briefly.",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert response.status_code == 200, response.text
++    task_id = response.json()["task_id"]
++
++    rows = sqlite.execute(
++        "SELECT event_type, xp_delta FROM xp_ledger WHERE task_id = ?", (task_id,)
++    ).fetchall()
++    assert len(rows) == 1
++    assert rows[0]["event_type"] == "task_reward"
++    assert int(rows[0]["xp_delta"]) > 0
++
++    agent_rows = sqlite.execute(
++        "SELECT COUNT(*) AS n FROM xp_ledger WHERE agent_id = ?", (agent_id,)
++    ).fetchone()
++    assert int(agent_rows["n"]) == 1
++
++
++def test_skill_usage_telemetry_does_not_change_evolution_stage(client: TestClient) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    skill_id = _create_active_skill(client)
++    sqlite = client.app.state.sqlite
++
++    before = _agent_growth_row(sqlite, agent_id)
++    assert before["evolution_stage"] == "Hatchling"
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is a hash map?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert response.status_code == 200, response.text
++
++    after = _agent_growth_row(sqlite, agent_id)
++    assert after["evolution_stage"] == "Hatchling"
++
++
++def mock_fail_evaluator_http(
++    url: str, headers: dict[str, str], body: bytes, timeout: float
++) -> tuple[int, str]:
++    payload = json.loads(body.decode())
++    messages = payload.get("messages", [])
++    system = messages[0]["content"] if messages and messages[0].get("role") == "system" else ""
++
++    if "/embeddings" in url:
++        return 200, json.dumps({"data": [{"embedding": [0.1] * 8}]})
++
++    if "Task Evaluator" in system:
++        return 200, json.dumps(
++            {
++                "choices": [
++                    {
++                        "message": {
++                            "content": json.dumps(
++                                {
++                                    "completion_score": 10,
++                                    "instruction_following": 8,
++                                    "factuality_score": 8,
++                                    "usefulness_score": 4,
++                                    "conciseness_score": 5,
++                                    "verdict": "fail",
++                                }
++                            )
++                        }
++                    }
++                ]
++            }
++        )
++
++    if "Truth Auditor" in system:
++        return 200, json.dumps(
++            {
++                "choices": [
++                    {
++                        "message": {
++                            "content": json.dumps(
++                                {
++                                    "hallucination_detected": False,
++                                    "fake_source_detected": False,
++                                    "uncertainty_handled_correctly": True,
++                                    "penalty_xp": 0,
++                                    "unsupported_claims": [],
++                                }
++                            )
++                        }
++                    }
++                ]
++            }
++        )
++
++    if "Unknown Extractor" in system:
++        return 200, json.dumps(
++            {"choices": [{"message": {"content": json.dumps({"unknowns": []})}}]}
++        )
++
++    if payload.get("response_format"):
++        return 200, json.dumps({"choices": [{"message": {"content": json.dumps({"status": "ok"})}}]})
++
++    content = messages[-1]["content"] if messages else ""
++    return 200, json.dumps({"choices": [{"message": {"content": f"Answer to: {content[:80]}"}}]})
++
++
++def test_failed_battle_marks_skill_usage_hurt_not_helped(app_config) -> None:
++    assert isinstance(app_config, AppConfig)
++    with TestClient(create_app(app_config, http_post=mock_fail_evaluator_http)) as client:
++        complete_origin(client)
++        skill_id = _create_active_skill(client)
++        response = client.post(
++            "/api/tasks",
++            json={
++                "prompt": "Bad answer task",
++                "task_type": "battle",
++                "difficulty": "normal",
++                "domain": "general",
++                "skill_ids": [skill_id],
++            },
++        )
++        assert response.status_code == 200, response.text
++        task_id = response.json()["task_id"]
++
++        row = client.app.state.sqlite.execute(
++            "SELECT * FROM skill_usage WHERE task_id = ?", (task_id,)
++        ).fetchone()
++        assert row is not None
++        assert int(row["applied"]) == 1
++        assert int(row["helped"]) == 0
++        assert int(row["hurt"]) == 1
++        assert int(row["irrelevant"]) == 0
++
++
++def test_moves_api_returns_usage_telemetry(client: TestClient) -> None:
++    complete_origin(client)
++    skill_id = _create_active_skill(client)
++
++    submit = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++            "skill_ids": [skill_id],
++        },
++    )
++    assert submit.status_code == 200, submit.text
++    task_id = submit.json()["task_id"]
++
++    moves = client.get("/api/moves")
++    assert moves.status_code == 200, moves.text
++    skill = next(s for s in moves.json()["skills"] if s["id"] == skill_id)
++    usage = skill["usage"]
++    assert usage["usage_count"] == 1
++    assert usage["helped_count"] == 1
++    assert usage["hurt_count"] == 0
++    assert usage["last_used_at"]
++    assert usage["last_task_id"] == task_id
++
++
++def test_moves_api_empty_usage_state(client: TestClient) -> None:
++    complete_origin(client)
++    skill_id = _create_active_skill(client, procedure="")
++    moves = client.get("/api/moves")
++    assert moves.status_code == 200, moves.text
++    skill = next(s for s in moves.json()["skills"] if s["id"] == skill_id)
++    assert skill["usage"]["usage_count"] == 0
++    assert skill["usage"]["helped_count"] == 0
++    assert skill["usage"]["last_used_at"] is None
++
++
++def test_existing_task_submit_tests_still_compatible(client: TestClient) -> None:
++    complete_origin(client)
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++    data = response.json()
++    assert data["status"] == "completed"
++    assert data["xp_delta"] is not None
+diff --git a/backend/tests/test_tasks.py b/backend/tests/test_tasks.py
+index 62ad904..640fc7b 100644
+--- a/backend/tests/test_tasks.py
++++ b/backend/tests/test_tasks.py
+@@ -20,6 +20,7 @@ from app.services.xp_service import (
+     compute_final_xp,
+     difficulty_multiplier,
+     replay_agent_xp_from_ledger,
++    sync_agent_growth_state_from_ledger,
+     xp_required_for_next_level,
+ )
+ from tests.conftest import complete_origin
+@@ -400,3 +401,182 @@ def test_task_submit_unscorable_preserves_output_and_withholds_xp(app_config) ->
+             "SELECT COUNT(*) AS n FROM xp_ledger WHERE task_id = ?", (data["task_id"],)
+         ).fetchone()
+         assert ledger["n"] == 0
++
++
++def _agent_growth_row(sqlite: sqlite3.Connection, agent_id: str) -> sqlite3.Row:
++    return sqlite.execute(
++        """
++        SELECT level, total_xp, current_level_xp, evolution_stage
++        FROM agents WHERE id = ?
++        """,
++        (agent_id,),
++    ).fetchone()
++
++
++def _kuzu_agent_growth(kuzu, agent_id: str) -> tuple[int, int, int, str]:
++    result = kuzu.execute(
++        """
++        MATCH (a:Agent {id: $id})
++        RETURN a.level, a.total_xp, a.current_level_xp, a.evolution_stage
++        """,
++        {"id": agent_id},
++    )
++    assert result.has_next()
++    level, total_xp, current_level_xp, evolution_stage = result.get_next()
++    return int(level), int(total_xp), int(current_level_xp), str(evolution_stage)
++
++
++def _avatar_snapshot(sqlite: sqlite3.Connection) -> tuple[list[tuple], list[tuple]]:
++    genomes = sqlite.execute(
++        "SELECT id, agent_id, genome_json, avatar_prompt, version FROM avatar_genomes ORDER BY id"
++    ).fetchall()
++    images = sqlite.execute(
++        "SELECT id, agent_id, genome_id, image_path FROM avatar_images ORDER BY id"
++    ).fetchall()
++    return [tuple(row) for row in genomes], [tuple(row) for row in images]
++
++
++def _evolution_event_count(kuzu) -> int:
++    result = kuzu.execute("MATCH (e:EvolutionEvent) RETURN COUNT(e) AS n")
++    assert result.has_next()
++    return int(result.get_next()[0])
++
++
++def test_task_submit_syncs_agent_growth_sqlite_and_kuzu(client: TestClient) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    sqlite = client.app.state.sqlite
++    kuzu = client.app.state.kuzu
++
++    before = _agent_growth_row(sqlite, agent_id)
++    assert int(before["total_xp"]) == 0
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "What is 2+2?",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++    data = response.json()
++    task_id = data["task_id"]
++    xp_delta = data["xp_delta"]
++    assert xp_delta == compute_final_xp(83, "normal", 0)
++
++    expected_level, expected_total, expected_current = replay_agent_xp_from_ledger([xp_delta])
++
++    row = _agent_growth_row(sqlite, agent_id)
++    assert int(row["level"]) == expected_level
++    assert int(row["total_xp"]) == expected_total
++    assert int(row["current_level_xp"]) == expected_current
++    assert row["evolution_stage"] == "Hatchling"
++
++    k_level, k_total, k_current, k_stage = _kuzu_agent_growth(kuzu, agent_id)
++    assert (k_level, k_total, k_current, k_stage) == (
++        expected_level,
++        expected_total,
++        expected_current,
++        "Hatchling",
++    )
++
++    ledger_rows = sqlite.execute(
++        "SELECT id, xp_delta FROM xp_ledger WHERE task_id = ?", (task_id,)
++    ).fetchall()
++    assert len(ledger_rows) == 1
++    assert int(ledger_rows[0]["xp_delta"]) == xp_delta
++
++
++def test_task_submit_growth_sync_no_avatar_or_evolution_side_effects(
++    client: TestClient,
++) -> None:
++    complete_origin(client)
++    sqlite = client.app.state.sqlite
++    kuzu = client.app.state.kuzu
++
++    genomes_before, images_before = _avatar_snapshot(sqlite)
++    evolution_before = _evolution_event_count(kuzu)
++    assert genomes_before
++    assert images_before
++
++    response = client.post(
++        "/api/tasks",
++        json={
++            "prompt": "Summarize AgentMon.",
++            "task_type": "battle",
++            "difficulty": "normal",
++            "domain": "general",
++        },
++    )
++    assert response.status_code == 200, response.text
++
++    genomes_after, images_after = _avatar_snapshot(sqlite)
++    assert genomes_after == genomes_before
++    assert images_after == images_before
++    assert _evolution_event_count(kuzu) == evolution_before
++
++
++def test_task_submit_unscorable_leaves_growth_state_unchanged(app_config) -> None:
++    from app.config import AppConfig
++    from app.main import create_app
++
++    assert isinstance(app_config, AppConfig)
++    with TestClient(create_app(app_config, http_post=mock_unscorable_evaluator_http)) as client:
++        origin = complete_origin(client)
++        agent_id = origin["agent_id"]
++        sqlite = client.app.state.sqlite
++        kuzu = client.app.state.kuzu
++
++        before_sqlite = _agent_growth_row(sqlite, agent_id)
++        before_kuzu = _kuzu_agent_growth(kuzu, agent_id)
++        genomes_before, images_before = _avatar_snapshot(sqlite)
++        evolution_before = _evolution_event_count(kuzu)
++
++        response = client.post(
++            "/api/tasks",
++            json={
++                "prompt": "What is 2+2?",
++                "task_type": "battle",
++                "difficulty": "normal",
++                "domain": "general",
++            },
++        )
++        assert response.status_code == 200, response.text
++        assert response.json()["xp_delta"] is None
++
++        after_sqlite = _agent_growth_row(sqlite, agent_id)
++        after_kuzu = _kuzu_agent_growth(kuzu, agent_id)
++        assert tuple(after_sqlite) == tuple(before_sqlite)
++        assert after_kuzu == before_kuzu
++        assert _avatar_snapshot(sqlite) == (genomes_before, images_before)
++        assert _evolution_event_count(kuzu) == evolution_before
++
++
++def test_sync_agent_growth_state_from_ledger_matches_ledger_replay(
++    client: TestClient,
++) -> None:
++    origin = complete_origin(client)
++    agent_id = origin["agent_id"]
++    sqlite = client.app.state.sqlite
++    kuzu = client.app.state.kuzu
++
++    sqlite.execute(
++        """
++        INSERT INTO xp_ledger (
++            id, agent_id, event_type, xp_delta, reason, created_at
++        ) VALUES ('xp-helper-1', ?, 'task_reward', 83, 'test', '2026-01-02T00:00:00Z')
++        """,
++        (agent_id,),
++    )
++    sqlite.commit()
++
++    growth = sync_agent_growth_state_from_ledger(sqlite, kuzu, agent_id)
++    expected_level, expected_total, expected_current = replay_agent_xp_from_ledger([83])
++
++    assert growth["level"] == expected_level
++    assert growth["total_xp"] == expected_total
++    assert growth["current_level_xp"] == expected_current
++    assert growth["evolution_stage"] == "Hatchling"
++    assert growth["ledger_events"] == 1
+diff --git a/frontend/src/app/battle-console/battle.css b/frontend/src/app/battle-console/battle.css
+index 7b25461..ce1a3b6 100644
+--- a/frontend/src/app/battle-console/battle.css
++++ b/frontend/src/app/battle-console/battle.css
+@@ -6,7 +6,222 @@
+   color: var(--muted);
+   max-width: 42rem;
+   line-height: 1.6;
++  margin-bottom: 1rem;
++}
++
++.battle-growth-panel {
++  background: var(--panel);
++  border: 1px solid var(--border);
++  border-radius: 0.75rem;
++  padding: 1rem;
++  margin-bottom: 1.5rem;
++  box-shadow: var(--shadow);
++}
++
++.battle-growth-panel--error {
++  border-color: color-mix(in srgb, #ef4444 35%, var(--border));
++}
++
++.battle-growth-loading,
++.battle-growth-error {
++  margin: 0;
++  color: var(--muted);
++  font-size: 0.9rem;
++}
++
++.battle-growth-error {
++  color: #fca5a5;
++}
++
++[data-theme="operator"] .battle-growth-error {
++  color: #b91c1c;
++}
++
++.battle-growth-head {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.75rem;
++  margin-bottom: 0.75rem;
++}
++
++.battle-growth-title {
++  margin: 0;
++  font-size: 1.05rem;
++}
++
++.battle-growth-stage {
++  font-size: 0.75rem;
++  font-weight: 700;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  padding: 0.2rem 0.55rem;
++  border-radius: 999px;
++  background: color-mix(in srgb, var(--accent) 20%, transparent);
++  color: var(--accent);
++}
++
++.battle-growth-stats {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 0.75rem;
++  margin: 0 0 0.75rem;
++}
++
++.battle-growth-stats div {
++  margin: 0;
++}
++
++.battle-growth-stats dt {
++  font-size: 0.75rem;
++  color: var(--muted);
++  margin-bottom: 0.15rem;
++}
++
++.battle-growth-stats dd {
++  margin: 0;
++  font-weight: 700;
++  font-variant-numeric: tabular-nums;
++}
++
++.battle-growth-xp-track {
++  height: 0.55rem;
++  border-radius: 999px;
++  background: color-mix(in srgb, var(--bg) 55%, transparent);
++  overflow: hidden;
++}
++
++.battle-growth-xp-fill {
++  height: 100%;
++  border-radius: inherit;
++  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #86efac));
++}
++
++.battle-growth-xp-caption {
++  margin: 0.45rem 0 0;
++  font-size: 0.85rem;
++  color: var(--muted);
++}
++
++.battle-moves-panel {
++  background: var(--panel);
++  border: 1px solid var(--border);
++  border-radius: 0.75rem;
++  padding: 1rem;
+   margin-bottom: 1.5rem;
++  box-shadow: var(--shadow);
++}
++
++.battle-moves-head {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.75rem;
++  margin-bottom: 0.35rem;
++}
++
++.battle-moves-title {
++  margin: 0;
++  font-size: 1.05rem;
++}
++
++.battle-moves-count {
++  font-size: 0.8rem;
++  color: var(--muted);
++  font-variant-numeric: tabular-nums;
++}
++
++.battle-moves-lead {
++  margin: 0 0 0.75rem;
++  font-size: 0.85rem;
++  color: var(--muted);
++  line-height: 1.5;
++}
++
++.battle-moves-state {
++  margin: 0;
++  font-size: 0.9rem;
++  color: var(--muted);
++}
++
++.battle-moves-error {
++  color: #fca5a5;
++}
++
++[data-theme="operator"] .battle-moves-error {
++  color: #b91c1c;
++}
++
++.battle-moves-list {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++}
++
++.battle-move-item {
++  margin: 0;
++}
++
++.battle-move-label {
++  display: flex;
++  gap: 0.65rem;
++  align-items: flex-start;
++  padding: 0.65rem 0.75rem;
++  border: 1px solid var(--border);
++  border-radius: 0.5rem;
++  background: color-mix(in srgb, var(--bg) 55%, transparent);
++  cursor: pointer;
++}
++
++.battle-move-label:has(input:disabled:not(:checked)) {
++  opacity: 0.55;
++  cursor: not-allowed;
++}
++
++.battle-move-label input {
++  margin-top: 0.2rem;
++  flex-shrink: 0;
++}
++
++.battle-move-body {
++  display: flex;
++  flex-direction: column;
++  gap: 0.25rem;
++  min-width: 0;
++}
++
++.battle-move-name {
++  font-weight: 700;
++}
++
++.battle-move-purpose {
++  font-size: 0.9rem;
++  color: var(--muted);
++  line-height: 1.45;
++}
++
++.battle-move-meta {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.35rem;
++  font-size: 0.75rem;
++}
++
++.battle-move-domain,
++.battle-move-status {
++  padding: 0.1rem 0.45rem;
++  border-radius: 999px;
++  background: color-mix(in srgb, var(--muted) 18%, transparent);
++  text-transform: lowercase;
++}
++
++.battle-move-usage {
++  font-size: 0.8rem;
++  color: var(--muted);
++  font-variant-numeric: tabular-nums;
+ }
+ 
+ .battle-prompt-panel {
+diff --git a/frontend/src/app/battle-console/page.tsx b/frontend/src/app/battle-console/page.tsx
+index 4113e90..41f6c52 100644
+--- a/frontend/src/app/battle-console/page.tsx
++++ b/frontend/src/app/battle-console/page.tsx
+@@ -3,12 +3,18 @@
+ import { useCallback, useEffect, useState } from "react";
+ 
+ import ResultCard from "@/components/ResultCard";
++import AgentGrowthPanel from "@/components/AgentGrowthPanel";
+ import TaskHistoryList from "@/components/TaskHistoryList";
+ import {
++  type AgentProfile,
++  type MoveSkill,
++  type MovesResponse,
+   type TaskHistoryItem,
+   type TaskListResponse,
+   type TaskSubmitResponse,
++  fetchAgentSummary,
+   fetchJson,
++  fetchMoves,
+ } from "@/lib/api";
+ 
+ import "./battle.css";
+@@ -25,6 +31,44 @@ export default function BattleConsolePage() {
+   const [historyError, setHistoryError] = useState<string | null>(null);
+   const [expandedId, setExpandedId] = useState<string | null>(null);
+ 
++  const [growth, setGrowth] = useState<AgentProfile | null>(null);
++  const [growthLoading, setGrowthLoading] = useState(true);
++  const [growthError, setGrowthError] = useState<string | null>(null);
++
++  const [moves, setMoves] = useState<MovesResponse | null>(null);
++  const [movesLoading, setMovesLoading] = useState(true);
++  const [movesError, setMovesError] = useState<string | null>(null);
++  const [selectedMoveIds, setSelectedMoveIds] = useState<string[]>([]);
++
++  const selectionCap = moves?.slot_capacity ?? 4;
++
++  const loadMoves = useCallback(async () => {
++    setMovesLoading(true);
++    setMovesError(null);
++    try {
++      setMoves(await fetchMoves());
++    } catch (err) {
++      setMovesError(err instanceof Error ? err.message : "Failed to load moves");
++      setMoves(null);
++    } finally {
++      setMovesLoading(false);
++    }
++  }, []);
++
++  const loadGrowth = useCallback(async () => {
++    setGrowthLoading(true);
++    setGrowthError(null);
++    try {
++      const summary = await fetchAgentSummary();
++      setGrowth(summary.agent);
++    } catch (err) {
++      setGrowthError(err instanceof Error ? err.message : "Failed to load agent growth");
++      setGrowth(null);
++    } finally {
++      setGrowthLoading(false);
++    }
++  }, []);
++
+   const loadHistory = useCallback(async () => {
+     setHistoryLoading(true);
+     setHistoryError(null);
+@@ -41,7 +85,21 @@ export default function BattleConsolePage() {
+ 
+   useEffect(() => {
+     void loadHistory();
+-  }, [loadHistory]);
++    void loadGrowth();
++    void loadMoves();
++  }, [loadHistory, loadGrowth, loadMoves]);
++
++  function toggleMoveSelection(skillId: string) {
++    setSelectedMoveIds((prev) => {
++      if (prev.includes(skillId)) {
++        return prev.filter((id) => id !== skillId);
++      }
++      if (prev.length >= selectionCap) {
++        return prev;
++      }
++      return [...prev, skillId];
++    });
++  }
+ 
+   async function handleSubmit(event: React.FormEvent) {
+     event.preventDefault();
+@@ -54,9 +112,14 @@ export default function BattleConsolePage() {
+     setEvaluationFailed(false);
+ 
+     try {
++      const payload: { prompt: string; skill_ids?: string[] } = { prompt: trimmed };
++      if (selectedMoveIds.length > 0) {
++        payload.skill_ids = selectedMoveIds;
++      }
++
+       const submit = await fetchJson<TaskSubmitResponse>("/api/tasks", {
+         method: "POST",
+-        body: JSON.stringify({ prompt: trimmed }),
++        body: JSON.stringify(payload),
+       });
+ 
+       const history = await fetchJson<TaskListResponse>("/api/tasks?limit=50&offset=0");
+@@ -78,6 +141,8 @@ export default function BattleConsolePage() {
+           "Task completed but details could not be loaded. Check task history below.",
+         );
+       }
++
++      await Promise.all([loadGrowth(), loadMoves()]);
+     } catch (err) {
+       setSubmitError(err instanceof Error ? err.message : "Task submission failed");
+     } finally {
+@@ -95,6 +160,54 @@ export default function BattleConsolePage() {
+         </p>
+       </header>
+ 
++      <AgentGrowthPanel agent={growth} loading={growthLoading} error={growthError} />
++
++      <section
++        className="battle-moves-panel"
++        aria-label="Move selection"
++        data-testid="battle-move-panel"
++      >
++        <div className="battle-moves-head">
++          <h2 className="battle-moves-title">Moves</h2>
++          <span className="battle-moves-count" data-testid="battle-move-selected-count">
++            {selectedMoveIds.length} / {selectionCap} selected
++          </span>
++        </div>
++        <p className="battle-moves-lead">
++          Select moves to equip for this battle. Usage stats are telemetry only—not mastery.
++        </p>
++        {movesLoading && (
++          <p className="battle-moves-state" role="status">
++            Loading available moves…
++          </p>
++        )}
++        {!movesLoading && movesError && (
++          <p className="battle-moves-state battle-moves-error" role="status">
++            {movesError}
++          </p>
++        )}
++        {!movesLoading && !movesError && (moves?.skills.length ?? 0) === 0 && (
++          <p className="battle-moves-state">No moves available to equip.</p>
++        )}
++        {!movesLoading && !movesError && (moves?.skills.length ?? 0) > 0 && (
++          <ul className="battle-moves-list">
++            {(moves?.skills ?? []).map((skill) => (
++              <BattleMoveOption
++                key={skill.id}
++                skill={skill}
++                checked={selectedMoveIds.includes(skill.id)}
++                disabled={
++                  submitting ||
++                  (!selectedMoveIds.includes(skill.id) &&
++                    selectedMoveIds.length >= selectionCap)
++                }
++                onToggle={() => toggleMoveSelection(skill.id)}
++              />
++            ))}
++          </ul>
++        )}
++      </section>
++
+       <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>
+         <label htmlFor="battle-prompt">Prompt</label>
+         <textarea
+@@ -147,3 +260,41 @@ export default function BattleConsolePage() {
+     </section>
+   );
+ }
++
++function BattleMoveOption({
++  skill,
++  checked,
++  disabled,
++  onToggle,
++}: {
++  skill: MoveSkill;
++  checked: boolean;
++  disabled: boolean;
++  onToggle: () => void;
++}) {
++  return (
++    <li className="battle-move-item">
++      <label className="battle-move-label">
++        <input
++          type="checkbox"
++          checked={checked}
++          disabled={disabled}
++          onChange={onToggle}
++          data-testid={`battle-move-${skill.id}`}
++        />
++        <span className="battle-move-body">
++          <span className="battle-move-name">{skill.name}</span>
++          <span className="battle-move-purpose">{skill.purpose}</span>
++          <span className="battle-move-meta">
++            <span className="battle-move-domain">{skill.domain}</span>
++            <span className="battle-move-status">{skill.status}</span>
++          </span>
++          <span className="battle-move-usage" data-testid={`battle-move-usage-${skill.id}`}>
++            Uses {skill.usage.usage_count} · Helped {skill.usage.helped_count} · Hurt{" "}
++            {skill.usage.hurt_count} · Irrelevant {skill.usage.irrelevant_count}
++          </span>
++        </span>
++      </label>
++    </li>
++  );
++}
+diff --git a/frontend/src/app/moves/moves.css b/frontend/src/app/moves/moves.css
+index 669f4a0..8e54191 100644
+--- a/frontend/src/app/moves/moves.css
++++ b/frontend/src/app/moves/moves.css
+@@ -132,7 +132,35 @@
+   font-size: 0.88rem;
+   line-height: 1.45;
+   color: var(--muted);
+-  flex: 1;
++}
++
++.move-usage {
++  display: flex;
++  flex-direction: column;
++  gap: 0.25rem;
++  font-size: 0.78rem;
++  color: var(--muted);
++}
++
++.move-usage-stat strong {
++  color: var(--text);
++}
++
++.move-usage-last {
++  font-size: 0.72rem;
++}
++
++.move-usage-empty {
++  font-style: italic;
++}
++
++.move-task-link {
++  color: var(--accent);
++  text-decoration: none;
++}
++
++.move-task-link:hover {
++  text-decoration: underline;
+ }
+ 
+ .move-meta {
+diff --git a/frontend/src/app/moves/page.tsx b/frontend/src/app/moves/page.tsx
+index 12a6978..5210bb9 100644
+--- a/frontend/src/app/moves/page.tsx
++++ b/frontend/src/app/moves/page.tsx
+@@ -110,6 +110,36 @@ function MoveCard({ skill, active }: { skill: MoveSkill; active: boolean }) {
+       </div>
+       <h2 className="move-name">{skill.name}</h2>
+       <p className="move-purpose">{skill.purpose}</p>
++      <div className="move-usage">
++        <span className="move-usage-stat">
++          Uses <strong>{skill.usage.usage_count}</strong>
++        </span>
++        <span className="move-usage-stat">
++          Helped <strong>{skill.usage.helped_count}</strong>
++        </span>
++        <span className="move-usage-stat">
++          Hurt <strong>{skill.usage.hurt_count}</strong>
++        </span>
++        <span className="move-usage-stat">
++          Irrelevant <strong>{skill.usage.irrelevant_count}</strong>
++        </span>
++        {skill.usage.last_used_at ? (
++          <span className="move-usage-last">
++            Last used {new Date(skill.usage.last_used_at).toLocaleString()}
++            {skill.usage.last_task_id ? (
++              <>
++                {" "}
++                ·{" "}
++                <a className="move-task-link" href={`/battle-console?task=${skill.usage.last_task_id}`}>
++                  task {skill.usage.last_task_id.slice(0, 8)}
++                </a>
++              </>
++            ) : null}
++          </span>
++        ) : (
++          <span className="move-usage-last move-usage-empty">No battle usage yet</span>
++        )}
++      </div>
+       <div className="move-meta">
+         <span className="move-domain-badge">{skill.domain}</span>
+         <span className="move-trust-badge">{skill.trust_level}</span>
+diff --git a/frontend/src/components/AgentGrowthPanel.tsx b/frontend/src/components/AgentGrowthPanel.tsx
+new file mode 100644
+index 0000000..204f9fc
+--- /dev/null
++++ b/frontend/src/components/AgentGrowthPanel.tsx
+@@ -0,0 +1,71 @@
++import type { AgentProfile } from "@/lib/api";
++
++type AgentGrowthPanelProps = {
++  agent: AgentProfile | null;
++  loading?: boolean;
++  error?: string | null;
++};
++
++export default function AgentGrowthPanel({
++  agent,
++  loading = false,
++  error = null,
++}: AgentGrowthPanelProps) {
++  if (loading) {
++    return (
++      <section className="battle-growth-panel" aria-label="Agent growth" aria-busy="true">
++        <p className="battle-growth-loading" role="status">
++          Loading growth state…
++        </p>
++      </section>
++    );
++  }
++
++  if (error) {
++    return (
++      <section className="battle-growth-panel battle-growth-panel--error" aria-label="Agent growth">
++        <p className="battle-growth-error" role="status">
++          {error}
++        </p>
++      </section>
++    );
++  }
++
++  if (!agent) {
++    return null;
++  }
++
++  const xpPct =
++    agent.xp_to_next_level > 0
++      ? Math.min(100, (agent.current_level_xp / agent.xp_to_next_level) * 100)
++      : 0;
++
++  return (
++    <section className="battle-growth-panel" aria-label="Agent growth">
++      <div className="battle-growth-head">
++        <h2 className="battle-growth-title">{agent.name}</h2>
++        <span className="battle-growth-stage">{agent.evolution_stage}</span>
++      </div>
++      <dl className="battle-growth-stats">
++        <div>
++          <dt>Level</dt>
++          <dd data-testid="agent-growth-level">{agent.level}</dd>
++        </div>
++        <div>
++          <dt>Total XP</dt>
++          <dd data-testid="agent-growth-total-xp">{agent.total_xp}</dd>
++        </div>
++        <div>
++          <dt>Level XP</dt>
++          <dd data-testid="agent-growth-current-xp">{agent.current_level_xp}</dd>
++        </div>
++      </dl>
++      <div className="battle-growth-xp-track" aria-label="XP progress to next level">
++        <div className="battle-growth-xp-fill" style={{ width: `${xpPct}%` }} />
++      </div>
++      <p className="battle-growth-xp-caption">
++        {agent.current_level_xp} / {agent.xp_to_next_level} XP to level {agent.level + 1}
++      </p>
++    </section>
++  );
++}
+diff --git a/frontend/src/lib/api.ts b/frontend/src/lib/api.ts
+index 1165368..20f95f9 100644
+--- a/frontend/src/lib/api.ts
++++ b/frontend/src/lib/api.ts
+@@ -223,6 +223,15 @@ export type KnowledgeDexResponse = {
+   total: number;
+ };
+ 
++export type MoveSkillUsage = {
++  usage_count: number;
++  helped_count: number;
++  hurt_count: number;
++  irrelevant_count: number;
++  last_used_at: string | null;
++  last_task_id: string | null;
++};
++
+ export type MoveSkill = {
+   id: string;
+   name: string;
+@@ -230,6 +239,7 @@ export type MoveSkill = {
+   domain: string;
+   status: string;
+   trust_level: string;
++  usage: MoveSkillUsage;
+ };
+ 
+ export type MovesResponse = {
+diff --git a/frontend/tests/battle-console.spec.ts b/frontend/tests/battle-console.spec.ts
+new file mode 100644
+index 0000000..f4374e8
+--- /dev/null
++++ b/frontend/tests/battle-console.spec.ts
+@@ -0,0 +1,363 @@
++import { expect, test } from "@playwright/test";
++
++const agentId = "agent-battle-1";
++
++function summaryBody(totalXp: number) {
++  return {
++    agent: {
++      id: agentId,
++      name: "TestMon",
++      species_name: "TestMon",
++      level: 1,
++      total_xp: totalXp,
++      current_level_xp: totalXp,
++      xp_to_next_level: 100,
++      evolution_stage: "Hatchling",
++      created_at: "2026-01-01T00:00:00Z",
++    },
++    birth_certificate: null,
++    genome: { personality: {}, avatar_locked: {} },
++    stats: { total_tasks: totalXp > 0 ? 1 : 0, total_skills: 0 },
++    neighborhood: { nodes: [], edges: [] },
++  };
++}
++
++const emptyTasks = { tasks: [], limit: 50, offset: 0, total: 0 };
++
++const completedTask = {
++  id: "task-1",
++  user_prompt: "What is 2+2?",
++  status: "completed",
++  started_at: "2026-01-01T00:00:00Z",
++  completed_at: "2026-01-01T00:01:00Z",
++  difficulty: "normal",
++  domain: "general",
++  attempt: { output: "4", model_used: "mock", latency_ms: 12 },
++  evaluation: {
++    completion_score: 25,
++    factuality_score: 20,
++    instruction_score: 18,
++    usefulness_score: 12,
++    conciseness_score: 8,
++    verdict: "excellent",
++  },
++  truth_audit: {
++    hallucination_detected: false,
++    fake_source_detected: false,
++    unsupported_claims_json: [],
++    penalty_xp: 0,
++  },
++  unknowns: [],
++  xp_delta: 83,
++};
++
++const mockMovesBefore = {
++  agent_level: 1,
++  slot_capacity: 4,
++  total: 1,
++  skills: [
++    {
++      id: "skill-1",
++      name: "Checklist Move",
++      purpose: "Run a checklist before answering.",
++      domain: "general",
++      status: "probation",
++      trust_level: "untrusted",
++      usage: {
++        usage_count: 0,
++        helped_count: 0,
++        hurt_count: 0,
++        irrelevant_count: 0,
++        last_used_at: null,
++        last_task_id: null,
++      },
++    },
++  ],
++};
++
++const mockMovesAfter = {
++  ...mockMovesBefore,
++  skills: [
++    {
++      ...mockMovesBefore.skills[0],
++      usage: {
++        usage_count: 1,
++        helped_count: 1,
++        hurt_count: 0,
++        irrelevant_count: 0,
++        last_used_at: "2026-01-02T00:00:00Z",
++        last_task_id: "task-1",
++      },
++    },
++  ],
++};
++
++test.describe("Battle Console growth panel", () => {
++  test("refreshes growth state after scored battle without recompute-level", async ({ page }) => {
++    const requestedUrls: string[] = [];
++    let summaryCalls = 0;
++    let battleCompleted = false;
++
++    await page.route("**/*", async (route) => {
++      const url = route.request().url();
++      requestedUrls.push(url);
++
++      if (url.includes("/api/agent/recompute-level")) {
++        await route.fulfill({ status: 500, body: "recompute should not be called" });
++        return;
++      }
++
++      if (url.includes("/api/moves")) {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify(mockMovesBefore),
++        });
++        return;
++      }
++
++      if (url.includes("/api/agent/summary")) {
++        summaryCalls += 1;
++        const totalXp = battleCompleted ? 83 : 0;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify(summaryBody(totalXp)),
++        });
++        return;
++      }
++
++      if (url.includes("/api/tasks") && route.request().method() === "GET") {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify(
++            battleCompleted
++              ? { tasks: [completedTask], limit: 50, offset: 0, total: 1 }
++              : emptyTasks,
++          ),
++        });
++        return;
++      }
++
++      if (url.includes("/api/tasks") && route.request().method() === "POST") {
++        battleCompleted = true;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 83,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "4",
++          }),
++        });
++        return;
++      }
++
++      await route.continue();
++    });
++
++    await page.goto("/battle-console");
++    await expect(page.getByTestId("agent-growth-total-xp")).toHaveText("0");
++
++    await page.locator("#battle-prompt").fill("What is 2+2?");
++    await page.getByRole("button", { name: "Submit" }).click();
++
++    await expect(page.getByTestId("agent-growth-total-xp")).toHaveText("83");
++    await expect(page.locator(".battle-growth-stage")).toHaveText("Hatchling");
++    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
++
++    expect(requestedUrls.some((u) => u.includes("/api/agent/recompute-level"))).toBe(false);
++    expect(summaryCalls).toBeGreaterThanOrEqual(2);
++  });
++});
++
++test.describe("Battle Console move selection", () => {
++  test("renders available moves from API", async ({ page }) => {
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesBefore),
++      }),
++    );
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(emptyTasks),
++      }),
++    );
++
++    await page.goto("/battle-console");
++    await expect(page.getByTestId("battle-move-panel")).toBeVisible();
++    await expect(page.getByText("Checklist Move")).toBeVisible();
++    await expect(page.getByText("Run a checklist before answering.")).toBeVisible();
++    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("0 / 4 selected");
++    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 0");
++  });
++
++  test("submits without skill_ids when no moves selected", async ({ page }) => {
++    let postBody: Record<string, unknown> | null = null;
++
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesBefore),
++      }),
++    );
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", async (route) => {
++      if (route.request().method() === "POST") {
++        postBody = route.request().postDataJSON() as Record<string, unknown>;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 10,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "ok",
++          }),
++        });
++        return;
++      }
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
++      });
++    });
++
++    await page.goto("/battle-console");
++    await page.locator("#battle-prompt").fill("Plain battle");
++    await page.getByRole("button", { name: "Submit" }).click();
++    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
++
++    expect(postBody).not.toBeNull();
++    expect(postBody).not.toHaveProperty("skill_ids");
++  });
++
++  test("submits selected move IDs as skill_ids", async ({ page }) => {
++    let postBody: Record<string, unknown> | null = null;
++
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesBefore),
++      }),
++    );
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", async (route) => {
++      if (route.request().method() === "POST") {
++        postBody = route.request().postDataJSON() as Record<string, unknown>;
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 10,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "ok",
++          }),
++        });
++        return;
++      }
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
++      });
++    });
++
++    await page.goto("/battle-console");
++    await page.getByTestId("battle-move-skill-1").check();
++    await expect(page.getByTestId("battle-move-selected-count")).toHaveText("1 / 4 selected");
++    await page.locator("#battle-prompt").fill("Battle with move");
++    await page.getByRole("button", { name: "Submit" }).click();
++    await expect(page.getByRole("heading", { name: "Latest result" })).toBeVisible();
++
++    expect(postBody).toMatchObject({ skill_ids: ["skill-1"] });
++  });
++
++  test("refetches moves usage telemetry after battle with selected move", async ({ page }) => {
++    let movesCalls = 0;
++
++    await page.route("**/api/moves", async (route) => {
++      movesCalls += 1;
++      const body = movesCalls === 1 ? mockMovesBefore : mockMovesAfter;
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(body),
++      });
++    });
++    await page.route("**/api/agent/summary", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(summaryBody(0)),
++      }),
++    );
++    await page.route("**/api/tasks*", async (route) => {
++      if (route.request().method() === "POST") {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: JSON.stringify({
++            task_id: "task-1",
++            status: "completed",
++            xp_delta: 10,
++            attempt_status: "completed",
++            evaluation_status: "scored",
++            output: "ok",
++          }),
++        });
++        return;
++      }
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({ tasks: [completedTask], limit: 50, offset: 0, total: 1 }),
++      });
++    });
++
++    await page.goto("/battle-console");
++    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 0");
++
++    await page.getByTestId("battle-move-skill-1").check();
++    await page.locator("#battle-prompt").fill("Battle with move");
++    await page.getByRole("button", { name: "Submit" }).click();
++
++    await expect(page.getByTestId("battle-move-usage-skill-1")).toContainText("Uses 1");
++    expect(movesCalls).toBeGreaterThanOrEqual(2);
++  });
++});
+diff --git a/frontend/tests/moves.spec.ts b/frontend/tests/moves.spec.ts
+new file mode 100644
+index 0000000..5d71a75
+--- /dev/null
++++ b/frontend/tests/moves.spec.ts
+@@ -0,0 +1,82 @@
++import { expect, test } from "@playwright/test";
++
++const mockMovesWithUsage = {
++  agent_level: 1,
++  slot_capacity: 4,
++  total: 1,
++  skills: [
++    {
++      id: "skill-1",
++      name: "Checklist Move",
++      purpose: "Run a checklist before answering.",
++      domain: "general",
++      status: "probation",
++      trust_level: "untrusted",
++      usage: {
++        usage_count: 2,
++        helped_count: 1,
++        hurt_count: 0,
++        irrelevant_count: 1,
++        last_used_at: "2026-01-02T00:00:00Z",
++        last_task_id: "task-abc-123",
++      },
++    },
++  ],
++};
++
++const mockMovesEmptyUsage = {
++  agent_level: 1,
++  slot_capacity: 4,
++  total: 1,
++  skills: [
++    {
++      id: "skill-2",
++      name: "Unused Move",
++      purpose: "Not used in battle yet.",
++      domain: "general",
++      status: "probation",
++      trust_level: "untrusted",
++      usage: {
++        usage_count: 0,
++        helped_count: 0,
++        hurt_count: 0,
++        irrelevant_count: 0,
++        last_used_at: null,
++        last_task_id: null,
++      },
++    },
++  ],
++};
++
++test.describe("Moves page usage telemetry", () => {
++  test("displays usage counts from API", async ({ page }) => {
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesWithUsage),
++      }),
++    );
++
++    await page.goto("/moves");
++    await expect(page.getByText("Checklist Move")).toBeVisible();
++    await expect(page.getByText("Uses")).toBeVisible();
++    await expect(page.locator("strong", { hasText: "2" })).toBeVisible();
++    await expect(page.getByText("Helped")).toBeVisible();
++    await expect(page.getByRole("link", { name: /task task-abc/ })).toBeVisible();
++  });
++
++  test("renders empty usage state cleanly", async ({ page }) => {
++    await page.route("**/api/moves", (route) =>
++      route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify(mockMovesEmptyUsage),
++      }),
++    );
++
++    await page.goto("/moves");
++    await expect(page.getByText("Unused Move")).toBeVisible();
++    await expect(page.getByText("No battle usage yet")).toBeVisible();
++  });
++});

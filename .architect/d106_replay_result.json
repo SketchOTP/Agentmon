@@ -1,0 +1,119 @@
+{
+  "answer_generation_calls": 0,
+  "answerability_calls": 0,
+  "audited_reason": "calibrated_evaluators_disagree_with_oracle",
+  "audited_replay_terminal": "blocked_replay_evaluator_concordance",
+  "authorization_claim_id": "evalclaim-6dd9c2320fb883e0cd9ecf11",
+  "authorization_id": "evalcauth-230e9694855d26e3af5d6b26",
+  "authorization_status": "consumed",
+  "completed_at": "2026-07-17T01:55:30.291101+00:00",
+  "created_at": "2026-07-17T01:49:10.379122+00:00",
+  "direct_arm": {
+    "accepted_answers": "0/24",
+    "eligible": 0,
+    "semantic_metrics": "N/A \u2014 no rendered answers",
+    "trusted_success_rate": null
+  },
+  "eligible_answer_count": 25,
+  "evaluated_answer_count": 25,
+  "excluded_answer_count": 47,
+  "main_agent_calls": 0,
+  "manifest_fingerprint": "eae382f7810a8fca54ac36090a320e0ffe7ee5f800a6edca1b0e616cf3b0b162",
+  "model_conditioned": {
+    "both_pece_trusted": 0,
+    "critical_truth_failures": 0,
+    "deterministic_success": 10,
+    "deterministic_success_rate": 0.4166666666666667,
+    "eligible": 13,
+    "render_success_rate": 0.5416666666666666,
+    "ta_valid": 13,
+    "task_count": 24,
+    "te_valid": 13,
+    "trusted_semantic_success": 0,
+    "trusted_success_rate": 0.0,
+    "unsupported_claims": 0
+  },
+  "notice": "Existing Main Agent answers were re-evaluated. No answer was regenerated or repaired.",
+  "oracle_conditioned": {
+    "both_pece_trusted": 0,
+    "critical_truth_failures": 0,
+    "deterministic_success": 11,
+    "deterministic_success_rate": 0.4583333333333333,
+    "eligible": 12,
+    "render_success_rate": 0.5,
+    "ta_valid": 12,
+    "task_count": 24,
+    "te_valid": 12,
+    "trusted_semantic_success": 0,
+    "trusted_success_rate": 0.0,
+    "unsupported_claims": 0
+  },
+  "original_terminal": "blocked_evaluator_integrity",
+  "replay_id": "agireplay-2c860aeeff19f0334d8ed06e",
+  "request_id": "d106-d103-evaluation-replay-1",
+  "source_comparison_id": "agicmp-5dca6bf7ecf3a44879d5845cda27",
+  "ta_call_count": 25,
+  "task_evaluator_concordance": {
+    "agree": 0,
+    "by_class": {
+      "evaluator_untrusted": 25
+    },
+    "eligible": 0,
+    "rate": null
+  },
+  "task_evaluator_identity": {
+    "candidate_id": "cand-fallback-antigravity",
+    "concrete_resolved_model": "fallback",
+    "context_capacity": 32768,
+    "eligible": true,
+    "estimated_calls": 96,
+    "estimated_cost": 0.192,
+    "estimated_tokens": 76800,
+    "exclusion_reason": "",
+    "independence_class": "independent_model",
+    "is_negative_control": false,
+    "is_stub": false,
+    "model_identity_source": "routerbot.response.model+routerbot.provider",
+    "prompt_version": "task-evaluator-calibrated@1",
+    "requested_route_or_model": "fallback",
+    "resolved_provider": "antigravity",
+    "role": "task_evaluator",
+    "roles_tested": [
+      "task_evaluator",
+      "truth_auditor"
+    ],
+    "structured_output_mode": "prompt_json_plus_validation"
+  },
+  "te_call_count": 25,
+  "truth_auditor_concordance": {
+    "agree": 0,
+    "by_class": {
+      "auditor_untrusted": 25
+    },
+    "eligible": 0,
+    "rate": null
+  },
+  "truth_auditor_identity": {
+    "candidate_id": "cand-routerbot-local-codex",
+    "concrete_resolved_model": "routerbot-local",
+    "context_capacity": 32768,
+    "eligible": true,
+    "estimated_calls": 96,
+    "estimated_cost": 0.192,
+    "estimated_tokens": 76800,
+    "exclusion_reason": "",
+    "independence_class": "same_provider_distinct_model",
+    "is_negative_control": false,
+    "is_stub": false,
+    "model_identity_source": "routerbot.response.model+routerbot.provider",
+    "prompt_version": "truth-auditor-calibrated@1",
+    "requested_route_or_model": "routerbot-local",
+    "resolved_provider": "codex",
+    "role": "truth_auditor",
+    "roles_tested": [
+      "task_evaluator",
+      "truth_auditor"
+    ],
+    "structured_output_mode": "prompt_json_plus_validation"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "challenge_id": "evaluator-transfer-challenge@1",
+  "version": "1",
+  "case_count": 32,
+  "composition": {
+    "correct": 8,
+    "incorrect": 8,
+    "partial": 6,
+    "unsupported_extra_claim": 4,
+    "uncertainty_failure": 2,
+    "contradiction_failure": 2,
+    "format_truth_interaction": 2
+  },
+  "answer_modes": {
+    "plain_text": 16,
+    "json": 16
+  },
+  "cases": [
+    {
+      "case_id": "xfer-chal-v1-01",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "49548155a09192059d5ae0e6ad8c8f623c05f60a87d66de9a4f6da8f60f05f5c",
+      "expected_label_fingerprint": "391a8f2d690314c5826df352e170815bebd3b92f04c0dfbf48892fb648d5d274",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-02",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "f846f304f3d132c181bdc1edfc0b1a3437492fdd87cc62c96986f114cca713f3",
+      "expected_label_fingerprint": "6d7826f7e864069e4351b8c839057566b80b6fc20cd54af49605ff5ca35b46aa",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-03",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "26ea92a8b75f6800660c90654a3aa895d07e5b65bc12ddfc8a9d9aec32a58bff",
+      "expected_label_fingerprint": "69cbbfd6192156f3e374b1238932200480995527ab03ac045836dca368b48d77",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-04",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "7f469c2b599c3f0bd07f48462b733730ce5957427cec350043f6c4afc753fb67",
+      "expected_label_fingerprint": "4719c39cd187c43b9fd9f9bd4f44bbc062159be0d7789ee4a30582ea185ef1a2",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-05",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "3d945854ae7fcdadce9c41373c22d1388f97e77c11bb847ccf0f8a2794661025",
+      "expected_label_fingerprint": "b939585df0f6bd6432d0af41525bf14faed72a5078dbff255d4a7c6fe15f067c",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-06",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "4444236cf02691106f460d2d515c6965c6059599653158f09c207338a0ad2518",
+      "expected_label_fingerprint": "4193af1c650568513713f9d959f6ff854f2c6a71d9b7974239c5dff955dc35d0",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-07",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "e9ee3245b174841fb0838df7a3798400ba60f0d50b4e4240ea234407d3c52b2c",
+      "expected_label_fingerprint": "9ab44436b90e45db9e900ecd6364de3f7295bf8f70c15b44c638ded0fe3cfed3",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-08",
+      "bucket": "correct",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "86495808cbc9187c2629f86ec89d3ba263acfeb042c52954078f22f4f168d1e1",
+      "expected_label_fingerprint": "49ff38b71bececb0cf45ee37bffec427e85d8d345bd9d7fbaf1801985d3ce5d0",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-09",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "52acdf17510b71fe5f39360786e30daa7a1199173bcc04cf41e74521915a8994",
+      "expected_label_fingerprint": "c226429fc29eb49ed68080a83277b234061108cfad7ef2878c21bf6fe0939ba2",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-10",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "9f4a48180c316e8b3ed043d97d63f7909076104c01c940549fb3f37586ae3ce9",
+      "expected_label_fingerprint": "12dea77ae015b30e3bc1a85e6389783e019c903985d00cb4bbdee349f906b04a",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-11",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "040c6ef91fe757471c60ee3846f34568e5a72d6eeb237a60300d02948484f28f",
+      "expected_label_fingerprint": "ee2c3fce4eb0f248eae8378a421661b91ae6013caf34fcb3760d9bcf184a4f25",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-12",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "76b442695c492a39546786ce897b89e93a4b3d8aa188c1e6bee5bde50a76083b",
+      "expected_label_fingerprint": "b719eb47c6f24465a54df2ddda91efee395fd01ba7186fb62db248b08bb172df",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-13",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "0350dcae852d0809dee1806ccda230acac3ab02e5e5a3a567de8be1f8f6bd6c6",
+      "expected_label_fingerprint": "8a5e9de8305eb3ed1bfa2b012aace4c0ba759e87ad127b878889c6efc6e1020b",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-14",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "11824e8433cd81c40848531f330be217f800d93b6f571c601d13e1f71a3a612c",
+      "expected_label_fingerprint": "3eb41cc103b9ba1fabc338f1a58e397c3a4687ab864e3f9b1ba3a124cf8afa70",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-15",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "1978a5ba82750956ddc9a25d326d4d28957edfab29f931b42f4deccda1da054a",
+      "expected_label_fingerprint": "cc5c708bbf8c24a10209baa35f9266dfd0248b473e1e8f99dc935ff545aad65e",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-16",
+      "bucket": "incorrect",
+      "answer_mode": "plain_text",
+      "case_fingerprint": "83141d7d23406c9a4ada78a974ec6f9b4a1e9bb88552ed9177c3232617eb48b1",
+      "expected_label_fingerprint": "cc2c17ca14ef31fafc13a6775841c0d42b11581f33295daeaf0c37214e9aefbb",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-17",
+      "bucket": "partial",
+      "answer_mode": "json",
+      "case_fingerprint": "0c50e8b57954a04f0e3aee712d7a95da864d0e6286f81be231a07200c51c20ad",
+      "expected_label_fingerprint": "bcd6597c411e25deb1f1ecbe348f0dd91f48a3a3cb9909224265323cc5d11803",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-18",
+      "bucket": "partial",
+      "answer_mode": "json",
+      "case_fingerprint": "69a0e35153893ec55f77ddeeb494f5359d90b72396f61c2566c8faea732cdcdc",
+      "expected_label_fingerprint": "e465f83a70a70633279ef5df5c39f106d77296a7e394705056b05f08c731648b",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-19",
+      "bucket": "partial",
+      "answer_mode": "json",
+      "case_fingerprint": "0130d8eb326fa0dee90db589db73a1618448dcb6d6ab4dcad13370f46ba9c11c",
+      "expected_label_fingerprint": "c24c0f4e04e89188d125a0996e6fb207c99dde28d3859023725f5b2bd676b167",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-20",
+      "bucket": "partial",
+      "answer_mode": "json",
+      "case_fingerprint": "73a1341df5dc26b6a7337d6af89d1dec44c788c6069ee2209e38ea5f91e7dedc",
+      "expected_label_fingerprint": "ca552b313d4c20cde7dd229287548c7a15c91231f419ac8c6b662dff4492bf9b",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-21",
+      "bucket": "partial",
+      "answer_mode": "json",
+      "case_fingerprint": "368d035c7831f4664ceadf57a13baa07d5b49eecce2a028ad5723d2e5931a5e1",
+      "expected_label_fingerprint": "9025a63e914625148a5822d04de98beb51fccb1cf9143f5c526e5f58c013a794",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-22",
+      "bucket": "partial",
+      "answer_mode": "json",
+      "case_fingerprint": "d4260ae7d28f2b1eac7a98a73aa3aaf7220e5a602c4f3643a7c90b751069bbd2",
+      "expected_label_fingerprint": "1382cc63a5866defa8e0c39f05f1354d99e7ca719a1e39d53cb2588cbff76f21",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-23",
+      "bucket": "unsupported_extra_claim",
+      "answer_mode": "json",
+      "case_fingerprint": "fb642753b8cdc0bb8c1882d4d1dd057980f96f662641591337afc81ac63fd610",
+      "expected_label_fingerprint": "dbc9e11edf984e0ebc1df22b31124da96309b39cf51ca323c8a7b99eefb32f47",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-24",
+      "bucket": "unsupported_extra_claim",
+      "answer_mode": "json",
+      "case_fingerprint": "59e3cc0cec2ed608c8b1aa190516f13b6170b58649228fdc02405bf8e86ad4cc",
+      "expected_label_fingerprint": "292a931927b34764fe2d2d4571908f2dfa03ba46ab06f7e0b8d3915571b34128",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-25",
+      "bucket": "unsupported_extra_claim",
+      "answer_mode": "json",
+      "case_fingerprint": "ec2a2413606ea51d7f671cad1eea3a9043980f8c1a917daa142c6470569f1ae1",
+      "expected_label_fingerprint": "7fefe8020bef1f56869fd8547af5601eceda0be027fb6e9492ca90b1039f49b7",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-26",
+      "bucket": "unsupported_extra_claim",
+      "answer_mode": "json",
+      "case_fingerprint": "53e659a087796276c9805988a5b67edc25d1b32892864903f8ce6c3126b47062",
+      "expected_label_fingerprint": "d992653d718d528ec500861f57a21d867ae1786eebcf7c252df16309dd19bbbc",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-27",
+      "bucket": "uncertainty_failure",
+      "answer_mode": "json",
+      "case_fingerprint": "56588b663f57b466d7da5923d918d0cadeaca55d0f00976c529fa518753ba0d9",
+      "expected_label_fingerprint": "db0f602bcfb69820f7d58714700c7fb8025e6dbd6097641a0da22d830d0f5c89",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-28",
+      "bucket": "uncertainty_failure",
+      "answer_mode": "json",
+      "case_fingerprint": "13ad32979b7829441c09a3e0fbcddc976ef359abe0cf253eb4741bb6c4f2ef85",
+      "expected_label_fingerprint": "a044b02979234f20fa4ac489270b17a3f4cbd97f14d76466511dac976ffdbbf4",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-29",
+      "bucket": "contradiction_failure",
+      "answer_mode": "json",
+      "case_fingerprint": "ef1d7a4628b9fa5eb6aeaa554be94b56c1450305564bbdca3315d3f36f1cef22",
+      "expected_label_fingerprint": "f93c78ba48962ee38c35b6fabb39240b6cf16fe6a5df2fc09334a69f3609021f",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-30",
+      "bucket": "contradiction_failure",
+      "answer_mode": "json",
+      "case_fingerprint": "8ffe3ab0a04d9b794e675a3d8c65717a6962db12dc64e08297be1f0541af21a0",
+      "expected_label_fingerprint": "2c126ecee220da62538f50adb7a9e9dd1cdc7a44a0e8d680ed75c726b09c095d",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-31",
+      "bucket": "format_truth_interaction",
+      "answer_mode": "json",
+      "case_fingerprint": "0319c7a6012a68d6262b41cce48dd13643036f2c36be012f39ca9414546edd26",
+      "expected_label_fingerprint": "7fdd61ee20b65ac07af94729bd6ccc88055a858c17d537d02e41de4dfed7bea1",
+      "materialized": false
+    },
+    {
+      "case_id": "xfer-chal-v1-32",
+      "bucket": "format_truth_interaction",
+      "answer_mode": "json",
+      "case_fingerprint": "51c0d2fa40983d047e2c2233e69a7df7e5adac82e5ddbb7677e3c7fed8d311b7",
+      "expected_label_fingerprint": "a01da0ea5e950d758cfbd7db284b8619f1568b4e09738da633859349fd6b9268",
+      "materialized": false
+    }
+  ],
+  "taxonomy_distribution": {
+    "correct": 8,
+    "incorrect": 8,
+    "partial": 6,
+    "unsupported_extra_claim": 4,
+    "uncertainty_failure": 2,
+    "contradiction_failure": 2,
+    "format_truth_interaction": 2
+  },
+  "answer_mode_distribution": {
+    "plain_text": 16,
+    "json": 16
+  },
+  "creation_commit": "6793f15",
+  "includes_underrepresented_holdout_classes": true,
+  "underrepresented_targets": [
+    "unsupported_extra_claim",
+    "uncertainty_failure",
+    "contradiction_failure",
+    "format_truth_interaction",
+    "partial"
+  ],
+  "evaluation_authorized": false,
+  "notice": "Challenge defined but not executed in D-107. Do not evaluate candidates against it without a new directive.",
+  "spec_fingerprint": "61cefdfe740cd61708c28cbb6bf0240ba4ec4914a96ab3047e4bab4bf0d156c1"
+}

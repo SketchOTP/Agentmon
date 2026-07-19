@@ -1,0 +1,6 @@
+{
+  "backup_path": "/home/sketch/Projects/Agentmon/savepoints/d106-before-d103-evaluation-replay.sqlite",
+  "sha256": "b64a6701dc0651131243d81a25a5c242823db4bc22d8a6afb83e11e9ae17f105",
+  "source_path": "backend/data/agentmon.sqlite",
+  "timestamp": "2026-07-17T01:49:10.363926+00:00"
+}

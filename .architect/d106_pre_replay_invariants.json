@@ -1,0 +1,22 @@
+{
+  "agent_level": 7,
+  "agent_total_xp": 3623,
+  "agicmp_comparison_count": 2,
+  "authorization_claim_count": 0,
+  "default_main_agent_model": "local-model",
+  "default_main_agent_provider": "local_lmstudio_chat",
+  "default_task_evaluator": null,
+  "default_truth_auditor": null,
+  "evaluation_replay_count": 0,
+  "evaluator_calibration_run_count": 5,
+  "evaluator_candidate_run_count": 2,
+  "evolution_stage": "Trained",
+  "failure_lesson_count": 5,
+  "global_config_fingerprint": "5e5f548d63b6136c48b29fb1848943f45fbcbf4f7e200a555bc38b8e6e465d20",
+  "golden_eval_run_count": 1,
+  "schema_version": "d106.replay_invariants.v1",
+  "skill_count": 1,
+  "timestamp": "2026-07-17T01:49:10.364687+00:00",
+  "unknown_count": 1,
+  "xp_ledger_count": 38
+}

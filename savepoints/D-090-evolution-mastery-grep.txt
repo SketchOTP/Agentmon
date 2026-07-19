@@ -1,0 +1,17 @@
+backend/app/services/evolution_readiness_service.py:34:    count_mastered_skills,
+backend/app/services/evolution_readiness_service.py:295:        mastered_moves=count_mastered_skills(sqlite),
+backend/app/services/evolution_signal_integration_audit_service.py:32:    "skill_mastery",
+backend/app/services/evolution_signal_integration_audit_service.py:43:    "skill_mastery": "required_gate",
+backend/app/services/evolution_signal_integration_audit_service.py:50:        {"task_performance", "hallucination_truth_audit", "xp_level", "skill_mastery"}
+backend/app/services/evolution_signal_integration_audit_service.py:62:            "skill_mastery",
+backend/app/services/evolution_signal_integration_audit_service.py:909:def audit_skill_mastery(
+backend/app/services/evolution_signal_integration_audit_service.py:913:    intended = _INTENDED_ROLES["skill_mastery"]
+backend/app/services/evolution_signal_integration_audit_service.py:953:        signal="skill_mastery",
+backend/app/services/evolution_signal_integration_audit_service.py:1345:        "skill_mastery": _collect_mastery_source(sqlite, evidence),
+backend/app/services/evolution_signal_integration_audit_service.py:1360:        audit_skill_mastery(readiness_before, sources["skill_mastery"]),
+backend/tests/test_evolution_signal_integration_audit.py:17:    audit_skill_mastery,
+backend/tests/test_evolution_signal_integration_audit.py:319:def test_mastery_evidence_connected_is_integrated(client: TestClient) -> None:
+backend/tests/test_evolution_signal_integration_audit.py:336:    mastery = _signal(_audit(client), "skill_mastery")
+backend/tests/test_evolution_signal_integration_audit.py:342:def test_raw_mastery_count_without_provenance_not_fully_integrated() -> None:
+backend/tests/test_evolution_signal_integration_audit.py:360:    item = audit_skill_mastery(readiness, source)
+backend/tests/test_evolution_signal_integration_audit.py:633:        "skill_mastery",

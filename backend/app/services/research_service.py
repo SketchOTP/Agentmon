@@ -24,9 +24,11 @@ from app.schemas.validation_schemas import (
     ResearchEvaluationResult,
     ResearchResult,
     SourceDraft,
+    contains_prompt_injection,
 )
 from app.services.provider_service import ProviderService, StructuredOutputError
 from app.services.xp_service import apply_xp_to_agent
+from app.audit.logger import AuditLogger
 
 RESEARCH_XP_REWARD = 15
 
@@ -161,6 +163,29 @@ class ResearchService:
 
         try:
             research_result = self._run_research_agent(provider, row["description"])
+            # External/provider content is data — scan before any Brain write.
+            scan_blobs = [
+                research_result.explanation,
+                research_result.summary,
+                *[c.claim_text for c in research_result.claims],
+                *[f"{s.title}\n{s.excerpt}" for s in research_result.sources],
+            ]
+            if any(contains_prompt_injection(blob) for blob in scan_blobs if blob):
+                AuditLogger(self._sqlite).log(
+                    actor="system",
+                    action="prompt_injection_blocked",
+                    resource=unknown_id,
+                    details={"path": "research_resolve", "mutation": False},
+                    outcome="blocked",
+                )
+                self._revert_unknown_status(
+                    unknown_id, "queued", "prompt injection pattern in research content"
+                )
+                return ResearchResolveResponse(
+                    unknown_id=unknown_id,
+                    status="queued",
+                    message="prompt injection pattern rejected in research content; no state mutation",
+                )
             eval_result = self._run_research_evaluator(
                 provider, row["description"], research_result
             )

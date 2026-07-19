@@ -1,0 +1,20 @@
+{
+  "schema_version": "d104.pre_calibration_invariants.v1",
+  "timestamp": "2026-07-16T19:04:02.030563+00:00",
+  "default_main_agent_provider": "local_lmstudio_chat",
+  "default_main_agent_model": "local-model",
+  "default_task_evaluator": null,
+  "default_truth_auditor": null,
+  "agent_level": 7,
+  "agent_total_xp": 3623,
+  "evolution_stage": "Trained",
+  "skill_count": 1,
+  "unknown_count": 1,
+  "failure_lesson_count": 5,
+  "golden_eval_run_count": 1,
+  "agicmp_comparison_count": 2,
+  "ordinary_battle_count": 57,
+  "badge_count": 0,
+  "evolution_event_count": 0,
+  "evaluator_calibration_run_count": 5
+}

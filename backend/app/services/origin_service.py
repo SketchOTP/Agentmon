@@ -221,8 +221,23 @@ ORIGIN_STEPS: tuple[OriginStepDefinition, ...] = (
     ),
 )
 
+# Fast Birth — condensed ~10-step path (D-118W2-E)
+FAST_BIRTH_STEP_IDS: tuple[str, ...] = (
+    "primary_purpose",
+    "direct_gentle",
+    "serious_playful",
+    "concise_detailed",
+    "cautious_bold",
+    "logical_creative",
+    "independent_asks_first",
+    "relationship_mode",
+    "starter_move_preference",
+    "starting_type",
+)
+
 _STEP_BY_ID: dict[str, OriginStepDefinition] = {s.step_id: s for s in ORIGIN_STEPS}
 _STEP_ORDER: list[str] = [s.step_id for s in ORIGIN_STEPS]
+_FAST_STEP_ORDER: list[str] = [sid for sid in FAST_BIRTH_STEP_IDS if sid in _STEP_BY_ID]
 
 _SPECTRUM_SCORES = {"low": 0.15, "balanced": 0.5, "high": 0.85}
 
@@ -271,37 +286,48 @@ class OriginService:
         self._data_dir = data_dir
         self._birth_certs = BirthCertificateService(sqlite)
 
-    def start(self) -> OriginStartResponse:
+    def start(self, mode: str = "standard") -> OriginStartResponse:
+        if mode not in {"standard", "fast_birth"}:
+            raise OriginStepError(f"unsupported origin mode: {mode}")
         session_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc).isoformat()
+        seed = {"_origin_mode": mode}
         self._sqlite.execute(
             """
             INSERT INTO origin_sessions (id, status, step_index, selections_json, result_json, created_at, updated_at)
-            VALUES (?, 'in_progress', 0, '{}', NULL, ?, ?)
+            VALUES (?, 'in_progress', 0, ?, NULL, ?, ?)
             """,
-            (session_id, now, now),
+            (session_id, json.dumps(seed, sort_keys=True), now, now),
         )
         self._sqlite.commit()
         return self._session_response(session_id)
+
+    def _step_order_for(self, selections: dict[str, str]) -> list[str]:
+        if selections.get("_origin_mode") == "fast_birth":
+            return list(_FAST_STEP_ORDER)
+        return list(_STEP_ORDER)
 
     def submit_step(self, step_id: str, session_id: str, value: str) -> OriginStepResponse:
         row = self._get_session_row(session_id)
         if row["status"] == "completed":
             raise OriginStepError("origin sequence already completed")
 
-        expected_step_id = _STEP_ORDER[row["step_index"]]
+        selections = json.loads(row["selections_json"])
+        step_order = self._step_order_for(selections)
+        expected_step_id = step_order[row["step_index"]]
         if step_id != expected_step_id:
             raise OriginStepError(f"expected step '{expected_step_id}', got '{step_id}'")
 
         step = _STEP_BY_ID[step_id]
         self._validate_step_value(step, value)
 
-        selections = json.loads(row["selections_json"])
         selections[step.field] = value
         next_index = row["step_index"] + 1
         now = datetime.now(timezone.utc).isoformat()
 
-        if next_index >= len(_STEP_ORDER):
+        if next_index >= len(step_order):
+            if selections.get("_origin_mode") == "fast_birth":
+                selections = self._apply_fast_birth_defaults(selections)
             result = self._complete_origin(session_id, selections)
             result_json = json.dumps(result.model_dump(), separators=(",", ":"), sort_keys=True)
             self._sqlite.execute(
@@ -347,18 +373,44 @@ class OriginService:
     def _session_response(self, session_id: str) -> OriginStartResponse:
         row = self._get_session_row(session_id)
         selections = json.loads(row["selections_json"])
+        step_order = self._step_order_for(selections)
         step_index = row["step_index"]
         current_step = None
-        if row["status"] == "in_progress" and step_index < len(_STEP_ORDER):
-            current_step = self._step_payload(_STEP_BY_ID[_STEP_ORDER[step_index]])
+        if row["status"] == "in_progress" and step_index < len(step_order):
+            current_step = self._step_payload(_STEP_BY_ID[step_order[step_index]])
+        public_selections = {k: v for k, v in selections.items() if not k.startswith("_")}
         return OriginStartResponse(
             session_id=session_id,
             status=row["status"],
             current_step=current_step,
             completed_steps=step_index,
-            total_steps=len(_STEP_ORDER),
-            selections=selections,
+            total_steps=len(step_order),
+            selections=public_selections,
         )
+
+    @staticmethod
+    def _apply_fast_birth_defaults(selections: dict[str, str]) -> dict[str, str]:
+        """Fill Standard Origin fields omitted by Fast Birth with balanced defaults."""
+        defaults = {
+            "name": "AgentMon",
+            "creature_base": "biped",
+            "body_shape": "compact_round",
+            "hands": "mitt_paws",
+            "feet": "rounded_paws",
+            "eyes": "large_expressive",
+            "mouth": "small_smile",
+            "color_palette": "electric_blue",
+            "signature_mark": "chest_gem",
+            "style_lock": "cartoony_mascot",
+            "visual_vibe": "neon_comic",
+            "skeptical_encouraging": "balanced",
+            "fast_thorough": "balanced",
+            "uncertainty_policy": "admit_unknown",
+            "bad_idea_response": "push_back_gently",
+        }
+        merged = dict(defaults)
+        merged.update(selections)
+        return merged
 
     @staticmethod
     def _step_payload(step: OriginStepDefinition) -> OriginStepPayload:

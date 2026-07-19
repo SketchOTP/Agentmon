@@ -1,0 +1,64 @@
+{
+  "domain_counts": {
+    "formatting": 2,
+    "simple_factual": 2
+  },
+  "probe_prefixes": [
+    "98f864c1",
+    "2542d8b1",
+    "24c9881c",
+    "44756675"
+  ],
+  "probes": [
+    {
+      "battle_id": "98f864c1-a6c1-4073-9292-e08c7675a21b",
+      "domain": "formatting",
+      "model_used": "local-model",
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "output_length": 322,
+      "prompt_fingerprint": "ad2e29bb74ee65ae85aeb0ce706c3cad",
+      "provider_id": "default_chat",
+      "task_type": "battle"
+    },
+    {
+      "battle_id": "2542d8b1-20f6-40ef-986a-8f89973a5a52",
+      "domain": "formatting",
+      "model_used": "local-model",
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "output_length": 322,
+      "prompt_fingerprint": "97a3d26ff79857fc4b3496fe7bb80b2f",
+      "provider_id": "default_chat",
+      "task_type": "battle"
+    },
+    {
+      "battle_id": "24c9881c-b03d-4309-ba7e-886eadbbcd4d",
+      "domain": "simple_factual",
+      "model_used": "local-model",
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "output_length": 322,
+      "prompt_fingerprint": "1e2862cafa272e61dfacc8ab0bb20ff3",
+      "provider_id": "default_chat",
+      "task_type": "battle"
+    },
+    {
+      "battle_id": "44756675-5db4-4f98-a903-0c4c29f4b758",
+      "domain": "simple_factual",
+      "model_used": "local-model",
+      "output_fingerprint": "93707a7c0f49e25a2d8deca121c3d412",
+      "output_length": 322,
+      "prompt_fingerprint": "cd42d0e8167360e20cc4b54c7ca523cf",
+      "provider_id": "default_chat",
+      "task_type": "battle"
+    }
+  ],
+  "resolved_battle_ids": {
+    "24c9881c": "24c9881c-b03d-4309-ba7e-886eadbbcd4d",
+    "2542d8b1": "2542d8b1-20f6-40ef-986a-8f89973a5a52",
+    "44756675": "44756675-5db4-4f98-a903-0c4c29f4b758",
+    "98f864c1": "98f864c1-a6c1-4073-9292-e08c7675a21b"
+  },
+  "schema_version": "d096.probe_baseline.v1",
+  "unique_output_fingerprints": [
+    "93707a7c0f49e25a2d8deca121c3d412"
+  ]
+}

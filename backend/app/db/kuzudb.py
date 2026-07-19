@@ -448,6 +448,24 @@ CREATE REL TABLE IF NOT EXISTS SKILL_HAS_TOMBSTONE(
 );
 """
 
+SKILL_DUPLICATES_SKILL_DDL = """
+CREATE REL TABLE IF NOT EXISTS SKILL_DUPLICATES_SKILL(
+    FROM Skill TO Skill,
+    linked_at STRING,
+    proposal_id STRING,
+    link_source STRING
+);
+"""
+
+UNKNOWN_DUPLICATES_UNKNOWN_DDL = """
+CREATE REL TABLE IF NOT EXISTS UNKNOWN_DUPLICATES_UNKNOWN(
+    FROM Unknown TO Unknown,
+    linked_at STRING,
+    proposal_id STRING,
+    link_source STRING
+);
+"""
+
 TRUTH_AUDIT_FLAGGED_CLAIM_DDL = """
 CREATE REL TABLE IF NOT EXISTS TRUTH_AUDIT_FLAGGED_CLAIM(
     FROM TruthAudit TO KnowledgeClaim,
@@ -480,6 +498,20 @@ AVATAR_GENOME_DERIVED_FROM_DDL = """
 CREATE REL TABLE IF NOT EXISTS AVATAR_GENOME_DERIVED_FROM(
     FROM AvatarGenome TO Agent,
     derived_at STRING
+);
+"""
+
+EVOLUTION_MUTATED_AVATAR_GENOME_DDL = """
+CREATE REL TABLE IF NOT EXISTS EVOLUTION_MUTATED_AVATAR_GENOME(
+    FROM EvolutionEvent TO AvatarGenome,
+    mutated_at STRING
+);
+"""
+
+AVATAR_GENOME_EVOLVED_FROM_DDL = """
+CREATE REL TABLE IF NOT EXISTS AVATAR_GENOME_EVOLVED_FROM(
+    FROM AvatarGenome TO AvatarGenome,
+    evolved_at STRING
 );
 """
 
@@ -664,6 +696,10 @@ KUZU_EXTRA_REL_DDL: tuple[str, ...] = (
     AGENT_HAS_AVATAR_DDL,
     AGENT_EARNED_BADGE_DDL,
     KNOWLEDGE_SUPPORTED_BY_SOURCE_DDL,
+    EVOLUTION_MUTATED_AVATAR_GENOME_DDL,
+    AVATAR_GENOME_EVOLVED_FROM_DDL,
+    SKILL_DUPLICATES_SKILL_DDL,
+    UNKNOWN_DUPLICATES_UNKNOWN_DDL,
 )
 
 CORE_REL_DDL: tuple[str, ...] = (
@@ -802,6 +838,79 @@ def sync_task_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqli
             """,
             params,
         )
+
+
+def sync_xp_event_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqlite3.Row) -> None:
+    """Upsert XPEvent node and edges from a SQLite xp_ledger row."""
+    xp_id = str(_field(row, "id"))
+    agent_id = str(_field(row, "agent_id"))
+    task_id = _field(row, "task_id")
+    skill_id = _field(row, "related_skill_id")
+    created_at = str(_field(row, "created_at", _utc_now()))
+    params = {
+        "id": xp_id,
+        "agent_id": agent_id,
+        "delta": int(_field(row, "xp_delta", 0)),
+        "event_type": str(_field(row, "event_type", "")),
+        "ts": created_at,
+    }
+    if _kuzu_node_exists(connection, "XPEvent", xp_id):
+        connection.execute(
+            """
+            MATCH (x:XPEvent {id: $id})
+            SET x.agent_id = $agent_id,
+                x.xp_delta = $delta,
+                x.event_type = $event_type,
+                x.created_at = $ts
+            """,
+            params,
+        )
+    else:
+        connection.execute(
+            """
+            CREATE (x:XPEvent {
+                id: $id, agent_id: $agent_id, xp_delta: $delta,
+                event_type: $event_type, created_at: $ts
+            })
+            """,
+            params,
+        )
+    if task_id:
+        existing = connection.execute(
+            """
+            MATCH (t:Task {id: $task_id})-[r:TASK_EARNED_XP]->(x:XPEvent {id: $xp_id})
+            RETURN r.recorded_at
+            """,
+            {"task_id": str(task_id), "xp_id": xp_id},
+        )
+        if not existing.has_next():
+            connection.execute(
+                """
+                MATCH (t:Task {id: $task_id}), (x:XPEvent {id: $xp_id})
+                CREATE (t)-[:TASK_EARNED_XP {recorded_at: $ts}]->(x)
+                """,
+                {"task_id": str(task_id), "xp_id": xp_id, "ts": created_at},
+            )
+    if skill_id:
+        try:
+            existing = connection.execute(
+                """
+                MATCH (s:Skill {id: $skill_id})-[r:SKILL_EARNED_XP]->(x:XPEvent {id: $xp_id})
+                RETURN r.recorded_at
+                """,
+                {"skill_id": str(skill_id), "xp_id": xp_id},
+            )
+            if not existing.has_next():
+                connection.execute(
+                    """
+                    MATCH (s:Skill {id: $skill_id}), (x:XPEvent {id: $xp_id})
+                    CREATE (s)-[:SKILL_EARNED_XP {recorded_at: $ts}]->(x)
+                    """,
+                    {"skill_id": str(skill_id), "xp_id": xp_id, "ts": created_at},
+                )
+        except RuntimeError:
+            # ponytail: SKILL_EARNED_XP rel may be absent on older Kuzu DBs; XPEvent still recorded
+            pass
 
 
 def sync_skill_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqlite3.Row) -> None:
@@ -995,6 +1104,148 @@ def sync_skill_has_tombstone_to_kuzu(
         """,
         {"skill_id": skill_id, "tombstone_id": tombstone_id, "linked_at": linked_at},
     )
+
+
+def sync_unknown_to_kuzu(connection: kuzu.Connection, row: Mapping[str, Any] | sqlite3.Row) -> None:
+    """Upsert Unknown node from a SQLite unknowns row — projection only."""
+    unknown_id = str(_field(row, "id"))
+    params = {
+        "id": unknown_id,
+        "task_id": str(_field(row, "task_id", "")),
+        "description": str(_field(row, "description", "")),
+        "unknown_type": str(_field(row, "unknown_type", "")),
+        "status": str(_field(row, "status", "")),
+        "created_at": str(_field(row, "created_at", _utc_now())),
+    }
+    if _kuzu_node_exists(connection, "Unknown", unknown_id):
+        connection.execute(
+            """
+            MATCH (u:Unknown {id: $id})
+            SET u.task_id = $task_id,
+                u.description = $description,
+                u.unknown_type = $unknown_type,
+                u.status = $status,
+                u.created_at = $created_at
+            """,
+            params,
+        )
+    else:
+        connection.execute(
+            """
+            CREATE (u:Unknown {
+                id: $id,
+                task_id: $task_id,
+                description: $description,
+                unknown_type: $unknown_type,
+                status: $status,
+                created_at: $created_at
+            })
+            """,
+            params,
+        )
+
+
+def _ordered_pair(left_id: str, right_id: str) -> tuple[str, str]:
+    return (left_id, right_id) if left_id <= right_id else (right_id, left_id)
+
+
+def _kuzu_rel_exists(
+    connection: kuzu.Connection,
+    *,
+    rel_type: str,
+    from_label: str,
+    from_id: str,
+    to_label: str,
+    to_id: str,
+) -> bool:
+    result = connection.execute(
+        f"""
+        MATCH (a:{from_label} {{id: $from_id}})-[r:{rel_type}]->(b:{to_label} {{id: $to_id}})
+        RETURN r
+        """,
+        {"from_id": from_id, "to_id": to_id},
+    )
+    return result.has_next()
+
+
+def sync_skill_duplicates_skill_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    skill_id_a: str,
+    skill_id_b: str,
+    linked_at: str,
+    proposal_id: str,
+    link_source: str = "graph_deduper_governance",
+) -> bool:
+    """Ensure canonical SKILL_DUPLICATES_SKILL edge exists. Returns True if newly created."""
+    from_id, to_id = _ordered_pair(skill_id_a, skill_id_b)
+    if _kuzu_rel_exists(
+        connection,
+        rel_type="SKILL_DUPLICATES_SKILL",
+        from_label="Skill",
+        from_id=from_id,
+        to_label="Skill",
+        to_id=to_id,
+    ):
+        return False
+    connection.execute(
+        """
+        MATCH (a:Skill {id: $from_id}), (b:Skill {id: $to_id})
+        CREATE (a)-[:SKILL_DUPLICATES_SKILL {
+            linked_at: $linked_at,
+            proposal_id: $proposal_id,
+            link_source: $link_source
+        }]->(b)
+        """,
+        {
+            "from_id": from_id,
+            "to_id": to_id,
+            "linked_at": linked_at,
+            "proposal_id": proposal_id,
+            "link_source": link_source,
+        },
+    )
+    return True
+
+
+def sync_unknown_duplicates_unknown_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    unknown_id_a: str,
+    unknown_id_b: str,
+    linked_at: str,
+    proposal_id: str,
+    link_source: str = "graph_deduper_governance",
+) -> bool:
+    """Ensure canonical UNKNOWN_DUPLICATES_UNKNOWN edge exists. Returns True if newly created."""
+    from_id, to_id = _ordered_pair(unknown_id_a, unknown_id_b)
+    if _kuzu_rel_exists(
+        connection,
+        rel_type="UNKNOWN_DUPLICATES_UNKNOWN",
+        from_label="Unknown",
+        from_id=from_id,
+        to_label="Unknown",
+        to_id=to_id,
+    ):
+        return False
+    connection.execute(
+        """
+        MATCH (a:Unknown {id: $from_id}), (b:Unknown {id: $to_id})
+        CREATE (a)-[:UNKNOWN_DUPLICATES_UNKNOWN {
+            linked_at: $linked_at,
+            proposal_id: $proposal_id,
+            link_source: $link_source
+        }]->(b)
+        """,
+        {
+            "from_id": from_id,
+            "to_id": to_id,
+            "linked_at": linked_at,
+            "proposal_id": proposal_id,
+            "link_source": link_source,
+        },
+    )
+    return True
 
 
 def create_skill(
@@ -1414,6 +1665,87 @@ def sync_avatar_genome_derived_from_to_kuzu(
         CREATE (g)-[:AVATAR_GENOME_DERIVED_FROM {derived_at: $derived_at}]->(a)
         """,
         {"genome_id": avatar_genome_id, "agent_id": agent_id, "derived_at": derived_at},
+    )
+
+
+def sync_avatar_genome_node_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    avatar_genome_id: str,
+    agent_id: str,
+    base_species: str,
+    primary_color: str,
+    signature_mark: str,
+    style_lock: str,
+    avatar_prompt: str,
+    created_at: str,
+) -> None:
+    """Insert AvatarGenome node fields used by graph inspection."""
+    connection.execute(
+        """
+        CREATE (g:AvatarGenome {
+            id: $id,
+            agent_id: $agent_id,
+            base_species: $base_species,
+            primary_color: $primary_color,
+            signature_mark: $signature_mark,
+            style_lock: $style_lock,
+            avatar_prompt: $prompt,
+            created_at: $created_at
+        })
+        """,
+        {
+            "id": avatar_genome_id,
+            "agent_id": agent_id,
+            "base_species": base_species,
+            "primary_color": primary_color,
+            "signature_mark": signature_mark,
+            "style_lock": style_lock,
+            "prompt": avatar_prompt,
+            "created_at": created_at,
+        },
+    )
+
+
+def sync_evolution_mutated_avatar_genome_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    evolution_event_id: str,
+    avatar_genome_id: str,
+    mutated_at: str,
+) -> None:
+    """Link EvolutionEvent to mutated AvatarGenome."""
+    connection.execute(
+        """
+        MATCH (e:EvolutionEvent {id: $event_id}), (g:AvatarGenome {id: $genome_id})
+        CREATE (e)-[:EVOLUTION_MUTATED_AVATAR_GENOME {mutated_at: $mutated_at}]->(g)
+        """,
+        {
+            "event_id": evolution_event_id,
+            "genome_id": avatar_genome_id,
+            "mutated_at": mutated_at,
+        },
+    )
+
+
+def sync_avatar_genome_evolved_from_to_kuzu(
+    connection: kuzu.Connection,
+    *,
+    new_genome_id: str,
+    prior_genome_id: str,
+    evolved_at: str,
+) -> None:
+    """Link new AvatarGenome lineage to prior AvatarGenome."""
+    connection.execute(
+        """
+        MATCH (new:AvatarGenome {id: $new_id}), (prior:AvatarGenome {id: $prior_id})
+        CREATE (new)-[:AVATAR_GENOME_EVOLVED_FROM {evolved_at: $evolved_at}]->(prior)
+        """,
+        {
+            "new_id": new_genome_id,
+            "prior_id": prior_genome_id,
+            "evolved_at": evolved_at,
+        },
     )
 
 

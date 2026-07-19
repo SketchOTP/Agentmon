@@ -1,0 +1,96 @@
+/* Shared operator / governance page chrome (Task 8) */
+
+.operator-page h1 {
+  margin-top: 0;
+}
+
+.operator-page .pixel-panel {
+  margin-bottom: 1rem;
+}
+
+.operator-page .page-lead,
+.operator-page .muted {
+  max-width: 44rem;
+  line-height: 1.6;
+}
+
+.page-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.action-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.action-row li {
+  margin: 0;
+}
+
+.operator-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0;
+}
+
+.operator-dl div {
+  min-width: 0;
+}
+
+.operator-dl dt {
+  margin: 0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.operator-dl dd {
+  margin: 0.15rem 0 0;
+  word-break: break-word;
+}
+
+.operator-table-wrap {
+  overflow-x: auto;
+}
+
+.operator-input {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.operator-input input {
+  border: 3px solid var(--px-border);
+  border-radius: 0;
+  padding: 0.45rem 0.55rem;
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+  min-width: min(100%, 24rem);
+}
+
+.operator-backup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.operator-backup-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0.55rem;
+  border: 2px solid var(--px-border);
+  background: color-mix(in srgb, var(--bg) 40%, var(--panel));
+}

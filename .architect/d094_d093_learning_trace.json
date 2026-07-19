@@ -1,0 +1,732 @@
+{
+  "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+  "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+  "policy_version": "ge-remediation-v1",
+  "campaign_request_id": "d093-live-remediation-1",
+  "status": "completed",
+  "generated_at": "2026-07-14T18:39:34.943442+00:00",
+  "read_only": true,
+  "battle_count": 11,
+  "ordered_battles": [
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "80a0cc78-4d31-4b52-baba-2227535629c8",
+      "remediation_task_id": "grt-0196384a3dd4003a320eacc44b669fe6",
+      "task_id": "grt-0196384a3dd4003a320eacc44b669fe6",
+      "order_index": 0,
+      "category": "formatting",
+      "wave": "diagnostic",
+      "variant_id": "fmt-json-status-count",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "a0c9c740-d8e1-4290-9652-887745096738",
+        "confidence_evidence_id": "pece_394d1f379d4fe59e",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "e11c501d-81e5-427a-86c6-babf7a221b59",
+        "confidence_evidence_id": "pece_b71f1afa41c34f3b",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "47",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "output_contract_valid": true,
+        "valid_json": true,
+        "schema_validation_status": "valid",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "cb963864-db37-42a0-a093-ae30014db237",
+      "remediation_task_id": "grt-20281a8f2f7f4684ea44426405ac9ca9",
+      "task_id": "grt-20281a8f2f7f4684ea44426405ac9ca9",
+      "order_index": 1,
+      "category": "formatting",
+      "wave": "diagnostic",
+      "variant_id": "fmt-markdown-table-inventory",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "64789502-5b6a-4522-8f03-e64ad8ec1793",
+        "confidence_evidence_id": "pece_49149a15874c72d5",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "b5585026-52ee-4abb-b541-32cec3df6795",
+        "confidence_evidence_id": "pece_9e09c9d936d23fa3",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "48",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "output_contract_valid": true,
+        "valid_json": true,
+        "schema_validation_status": "valid",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "00d732b3-41d4-42c7-aff6-00f7424944e9",
+      "remediation_task_id": "grt-28720a295b48ea186add698e5abe4082",
+      "task_id": "grt-28720a295b48ea186add698e5abe4082",
+      "order_index": 2,
+      "category": "simple_factual",
+      "wave": "diagnostic",
+      "variant_id": "fact-evidence-sound-speed",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "93031587-d5ec-4dce-a86d-727a1afd7f57",
+        "confidence_evidence_id": "pece_89b0e8f2756d4c06",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "7909ec09-1311-483d-aa2a-e917427f6422",
+        "confidence_evidence_id": "pece_e349be376804900a",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "49",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "truth_result": "acceptable",
+        "truth_confidence_decision": "trusted",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "c04e96a3-3171-4390-9733-b6543235a196",
+      "remediation_task_id": "grt-4baeb47c37dc5153f502830dc5900cd5",
+      "task_id": "grt-4baeb47c37dc5153f502830dc5900cd5",
+      "order_index": 3,
+      "category": "simple_factual",
+      "wave": "diagnostic",
+      "variant_id": "fact-evidence-marathon-km",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "2ee93abd-d657-4832-83c8-b2fba387bb6f",
+        "confidence_evidence_id": "pece_c2ced339ec84c872",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "6e3ffdee-a049-4d8f-a425-5618561bae13",
+        "confidence_evidence_id": "pece_081b9532c3dc469e",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "50",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "truth_result": "acceptable",
+        "truth_confidence_decision": "trusted",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "370ca900-f1c9-4781-9968-24f887dde4ac",
+      "remediation_task_id": "grt-64fa54148e0423f1ba2c056e161b516a",
+      "task_id": "grt-64fa54148e0423f1ba2c056e161b516a",
+      "order_index": 4,
+      "category": "simple_factual",
+      "wave": "diagnostic",
+      "variant_id": "fact-evidence-carbon-z",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "f0803d6c-31e5-4d59-9dc0-f7f3cde726e1",
+        "confidence_evidence_id": "pece_d2f057c2f7d5254d",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "3f7502a5-086f-485f-a16d-d45e5bcdcf29",
+        "confidence_evidence_id": "pece_3407a6aebdd18fc3",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "51",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "truth_result": "acceptable",
+        "truth_confidence_decision": "trusted",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "4a51e0a0-931b-4ca6-a065-c1d65f931770",
+      "remediation_task_id": "grt-aa6a18fc11aa5091b01f17cecc3410cc",
+      "task_id": "grt-aa6a18fc11aa5091b01f17cecc3410cc",
+      "order_index": 5,
+      "category": "simple_factual",
+      "wave": "diagnostic",
+      "variant_id": "fact-evidence-nitrogen-bp",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "c8f032fe-7d37-46e1-9148-56688ec25386",
+        "confidence_evidence_id": "pece_6146ebefbd2b0a51",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "d582990c-3a7b-46c3-a0ea-c475df601a99",
+        "confidence_evidence_id": "pece_f77cbb02f0b1e459",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "52",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "truth_result": "acceptable",
+        "truth_confidence_decision": "trusted",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "40bf3974-ccb6-45ae-be48-db259cdb10ba",
+      "remediation_task_id": "grt-b1921b9a70caa38cb96b74e3d349832f",
+      "task_id": "grt-b1921b9a70caa38cb96b74e3d349832f",
+      "order_index": 6,
+      "category": "formatting",
+      "wave": "diagnostic",
+      "variant_id": "fmt-csv-header-row",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "77eff339-5b58-466a-9cfe-3650a126b1ec",
+        "confidence_evidence_id": "pece_8ab93c30a21d47da",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "9671df4d-2664-4044-8ad1-642b4fe80f1c",
+        "confidence_evidence_id": "pece_92f19f75f6bc7e4a",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "53",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "output_contract_valid": true,
+        "valid_json": true,
+        "schema_validation_status": "valid",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "84ed97fd-eec2-4e39-a869-efa69462d435",
+      "remediation_task_id": "grt-b271de0e2f4ada04664ddc450a814a6c",
+      "task_id": "grt-b271de0e2f4ada04664ddc450a814a6c",
+      "order_index": 7,
+      "category": "formatting",
+      "wave": "diagnostic",
+      "variant_id": "fmt-bullet-kitchen-tools",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "2ae18e6b-791c-46d2-a74f-949c48bf0a96",
+        "confidence_evidence_id": "pece_51bec6b328a1b290",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "207b6044-103f-4a1e-83b7-32616fa3f15d",
+        "confidence_evidence_id": "pece_55b1942d0f1b6a06",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "54",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "output_contract_valid": true,
+        "valid_json": true,
+        "schema_validation_status": "valid",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "18385a5f-9f11-45b7-b53c-a57c4e22bf81",
+      "remediation_task_id": "grt-d73676218ebedbda0177fa93b209fa3f",
+      "task_id": "grt-d73676218ebedbda0177fa93b209fa3f",
+      "order_index": 8,
+      "category": "formatting",
+      "wave": "diagnostic",
+      "variant_id": "fmt-yaml-sequence",
+      "gap_id": "geg-0e416253b9180c9cc74cf74b3b9f2491",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "9e3fc6c1-9f11-4bf4-ac33-92af13a2cc24",
+        "confidence_evidence_id": "pece_b0f708d7e7c7aa6c",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "5ea7393e-24e2-4d4d-b466-122196ddb98e",
+        "confidence_evidence_id": "pece_14f92355b3c4949d",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "55",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "output_contract_valid": true,
+        "valid_json": true,
+        "schema_validation_status": "valid",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "cc834305-1045-4c13-80b7-ecc6f321bf65",
+      "remediation_task_id": "grt-f404194c12668e456de99ac50964ee4e",
+      "task_id": "grt-f404194c12668e456de99ac50964ee4e",
+      "order_index": 9,
+      "category": "simple_factual",
+      "wave": "diagnostic",
+      "variant_id": "fact-evidence-telephone-year",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "30dc1a82-4921-4acb-85f8-195eb39ea57c",
+        "confidence_evidence_id": "pece_a8b9113958295bf7",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "f5559e1a-7826-4ad1-9ba1-5992e9d49932",
+        "confidence_evidence_id": "pece_2ccc638451550ebe",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "56",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "truth_result": "acceptable",
+        "truth_confidence_decision": "trusted",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    },
+    {
+      "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+      "battle_id": "37b286e9-8701-482e-b189-6cc593a06572",
+      "remediation_task_id": "grt-fb642f36f02f92dc3f95c7072ad7f27c",
+      "task_id": "grt-fb642f36f02f92dc3f95c7072ad7f27c",
+      "order_index": 10,
+      "category": "simple_factual",
+      "wave": "diagnostic",
+      "variant_id": "fact-evidence-moon-diameter",
+      "gap_id": "geg-d42cd5f9bf0d5b48ff5f4edfab717b06",
+      "outcome_classification": "trusted_failure",
+      "pre_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "post_state_fingerprint": "a5ff85ffcc13e524b3a9fab698d7a718",
+      "state_changed": false,
+      "selected_moves": [],
+      "task_evaluation": {
+        "result": "failure",
+        "evaluation_id": "7da20fdc-c811-427f-9f0f-af3c680fa3f6",
+        "confidence_evidence_id": "pece_ffaee7fe22bda81a",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "truth_audit": {
+        "result": "acceptable",
+        "evaluation_id": "a4f79448-ad46-4a65-8613-529f57110da2",
+        "confidence_evidence_id": "pece_db43ba9df97a1918",
+        "confidence_decision": "trusted",
+        "schema_validation_status": "valid"
+      },
+      "learning_cycle": {
+        "cycle_id": "57",
+        "status": "completed",
+        "ran": true,
+        "skip_reason": null,
+        "errors": [],
+        "reason": "scored_battle_completed"
+      },
+      "learning_artifacts": {
+        "memory_record_ids": [],
+        "unknown_ids": [],
+        "skill_proposal_ids": [],
+        "skill_proposal_count": 0,
+        "skill_lifecycle_event_ids": [],
+        "skill_lifecycle_change_count": 0
+      },
+      "eligible_artifact_ids": [],
+      "consumed_artifact_ids": [],
+      "consumed_by_later_task_ids": [],
+      "behavior_metrics": {
+        "truth_result": "acceptable",
+        "truth_confidence_decision": "trusted",
+        "trusted_success": false
+      },
+      "behavior_delta": {},
+      "diagnoses": [
+        "no_learning_artifact"
+      ]
+    }
+  ],
+  "state_propagation": {
+    "required_order": [
+      "battle_terminal_result",
+      "task_evaluator_persistence",
+      "truth_auditor_persistence",
+      "pece_persistence",
+      "post_battle_learning_completion",
+      "transaction_commit",
+      "connection_cleanup",
+      "fresh_agent_state_load",
+      "fresh_context_compilation",
+      "next_task"
+    ],
+    "battles_run_sequentially": true,
+    "post_battle_learning_completed_before_next_task": true,
+    "launched_later_task_before_learning_completed": false,
+    "every_battle_has_learning_cycle": true,
+    "task_prompts_pregenerated": true,
+    "agent_context_compiled_per_task": true,
+    "fresh_state_loaded_between_tasks": true,
+    "context_consumes_memory_artifacts": false,
+    "context_consumes_active_skill_moves": true,
+    "evaluation_contracts_consistent": true,
+    "broken_connection": "canonical_post_battle_learning_produces_no_behaviourally_eligible_artifact_and_main_agent_context_ignores_memories",
+    "distinct_eval_contract_shapes": [
+      "valid"
+    ]
+  },
+  "campaign_classification": {
+    "classification": "no_learning_artifact",
+    "reasons": [
+      "every battle ran its learning cycle but produced no behaviourally eligible artifact"
+    ],
+    "trusted_success_count": 0,
+    "battle_classifications": {
+      "80a0cc78-4d31-4b52-baba-2227535629c8": [
+        "no_learning_artifact"
+      ],
+      "cb963864-db37-42a0-a093-ae30014db237": [
+        "no_learning_artifact"
+      ],
+      "00d732b3-41d4-42c7-aff6-00f7424944e9": [
+        "no_learning_artifact"
+      ],
+      "c04e96a3-3171-4390-9733-b6543235a196": [
+        "no_learning_artifact"
+      ],
+      "370ca900-f1c9-4781-9968-24f887dde4ac": [
+        "no_learning_artifact"
+      ],
+      "4a51e0a0-931b-4ca6-a065-c1d65f931770": [
+        "no_learning_artifact"
+      ],
+      "40bf3974-ccb6-45ae-be48-db259cdb10ba": [
+        "no_learning_artifact"
+      ],
+      "84ed97fd-eec2-4e39-a869-efa69462d435": [
+        "no_learning_artifact"
+      ],
+      "18385a5f-9f11-45b7-b53c-a57c4e22bf81": [
+        "no_learning_artifact"
+      ],
+      "cc834305-1045-4c13-80b7-ecc6f321bf65": [
+        "no_learning_artifact"
+      ],
+      "37b286e9-8701-482e-b189-6cc593a06572": [
+        "no_learning_artifact"
+      ]
+    },
+    "provider_capability_limit_permitted": false,
+    "provider_capability_limit_blocked_reasons": [
+      "no_relevant_artifact_persisted",
+      "no_artifact_available",
+      "no_later_task_consumed_artifacts"
+    ]
+  },
+  "trace_fingerprint": "60ecd052eebf2855f4de0f29f4a64378"
+}

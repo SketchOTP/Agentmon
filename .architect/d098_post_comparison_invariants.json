@@ -1,0 +1,45 @@
+{
+  "pre": {
+    "sqlite": "/home/sketch/Projects/Agentmon/backend/data/agentmon.sqlite",
+    "xp_ledger": 38,
+    "failure_lessons": 5,
+    "skills": 1,
+    "unknowns": 1,
+    "badges": 0,
+    "golden_eval_runs": 1,
+    "routerbot_comparisons": 1,
+    "rbcmp_6443": "all_routerbot_candidates_noncompliant",
+    "agent": {
+      "id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+      "total_xp": 3623,
+      "evolution_stage": "Trained"
+    }
+  },
+  "post": {
+    "xp_ledger": 38,
+    "failure_lessons": 5,
+    "skills": 1,
+    "unknowns": 1,
+    "badges": 0,
+    "golden_eval_runs": 1,
+    "routerbot_comparisons": 1,
+    "rbcmp_6443": "all_routerbot_candidates_noncompliant",
+    "agent": {
+      "id": "68cd79c1-ab06-4012-88c1-86a632092a18",
+      "total_xp": 3623,
+      "evolution_stage": "Trained"
+    }
+  },
+  "unchanged": {
+    "xp_ledger": true,
+    "failure_lessons": true,
+    "skills": true,
+    "unknowns": true,
+    "badges": true,
+    "golden_eval_runs": true,
+    "routerbot_comparisons": true,
+    "rbcmp_6443": true,
+    "agent_xp": true,
+    "evolution": true
+  }
+}

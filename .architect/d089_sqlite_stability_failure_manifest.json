@@ -1,0 +1,26 @@
+{
+  "directive": "D-089",
+  "captured_at": "2026-07-13",
+  "root_cause": "Concurrent asyncio.to_thread eval/truth/unknown pipeline shared one sqlite3 connection via ProviderService, causing sqlite3.InterfaceError under full-suite load.",
+  "repair": "Serialize evaluator pipeline threads in agent_loop_service.submit_task; autouse reset of post_battle _cycle_depth in conftest.",
+  "failures": [
+    {
+      "test": "backend/tests/test_post_battle_learning.py::test_unscorable_battle_skips_learning_cycle",
+      "failure_type": "state mismatch",
+      "database_path": "per-test tmp_path via AppConfig.data_dir",
+      "kuzu_path": "per-test tmp_path via AppConfig.data_dir/kuzu_brain",
+      "preceding_test_group": "full backend/tests suite (~782 prior passing tests)",
+      "observed_state": {
+        "exception": "sqlite3.InterfaceError: bad parameter or other API misuse",
+        "stack": "provider_service.list_capability_tests during concurrent _run_evaluator thread"
+      },
+      "expected_state": {
+        "evaluation_status": "unscorable",
+        "post_battle_cycle_ran": false,
+        "skipped_reason": "evaluation_unscorable"
+      },
+      "reproduces_individually": false,
+      "reproduces_in_sequence": true
+    }
+  ]
+}

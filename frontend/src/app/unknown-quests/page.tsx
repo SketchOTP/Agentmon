@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import EmptyState from "@/components/EmptyState";
+import ErrorState from "@/components/ErrorState";
+import LoadingState from "@/components/LoadingState";
+import { PixelPanel } from "@/components/pixel";
 import {
   type ResearchResolveResponse,
   type UnknownQuestItem,
@@ -84,20 +88,22 @@ export default function UnknownQuestsPage() {
         </p>
       </header>
 
-      {error && <p className="quests-error">{error}</p>}
+      {error && <ErrorState message={error} onRetry={() => void loadQuests()} />}
       {resolveMessage && <p className="quests-resolve-msg">{resolveMessage}</p>}
 
       <div className="quests-layout">
-        <aside className="quest-queue-panel">
+        <PixelPanel title="Quest Board" testId="quest-queue-panel" className="quest-queue-panel">
           <div className="quest-queue-head">
-            <h2>Quest Board</h2>
             <span className="quest-count">{quests.length} queued</span>
           </div>
 
-          {loading && <p className="quests-loading">Loading quests…</p>}
+          {loading && <LoadingState message="Loading quests…" />}
 
           {!loading && quests.length === 0 && (
-            <p className="quests-empty">No unknown quests yet. Submit a battle to extract unknowns.</p>
+            <EmptyState
+              title="Quest board is clear"
+              message="No unknown quests yet. Submit a battle to extract unknowns from task outcomes."
+            />
           )}
 
           <ul className="quest-list">
@@ -120,11 +126,14 @@ export default function UnknownQuestsPage() {
               </li>
             ))}
           </ul>
-        </aside>
+        </PixelPanel>
 
-        <main className="quest-detail-panel">
+        <PixelPanel title="Quest details" testId="quest-detail-panel" className="quest-detail-panel">
           {!selected && !loading && (
-            <p className="quests-empty">Select a quest to inspect research details.</p>
+            <EmptyState
+              title="Pick a quest"
+              message="Select a quest from the board to inspect research details and resolve it."
+            />
           )}
 
           {selected && (
@@ -196,13 +205,14 @@ export default function UnknownQuestsPage() {
                   )}
                 </div>
               ) : (
-                <p className="quests-empty-detail">
-                  No research committed yet. Resolve this quest to populate claims and sources.
-                </p>
+                <EmptyState
+                  title="Research not started"
+                  message="No research committed yet. Resolve this quest to populate claims and sources."
+                />
               )}
             </>
           )}
-        </main>
+        </PixelPanel>
       </div>
     </section>
   );

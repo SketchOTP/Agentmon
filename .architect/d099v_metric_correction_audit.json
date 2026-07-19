@@ -1,0 +1,34 @@
+{
+  "classification": "calculation_bug_fixed_then_recomputed",
+  "code_version_after_correction": "c8d73b2",
+  "code_version_before_correction": "pre-c8d73b2 aggregation (structural_success omitted adapted accepted)",
+  "comparison_id": "tacmp-805bc2d52ab72b3cbd1fa191aa55",
+  "completed_at": "2026-07-15T22:19:03.381132+00:00",
+  "corrected_values": {
+    "adapted_accepted_count": 12,
+    "adapted_structural_success_count": 12,
+    "adapted_structural_success_rate": 1.0,
+    "decision": "transport_improved_semantics_failed",
+    "recomputed_decision": "transport_improved_semantics_failed",
+    "selection_reason": "trusted_success_ratio"
+  },
+  "correction_id": "tacorr-691761696c1e578d7811b217",
+  "correction_provenance_exists": true,
+  "generated_at": "2026-07-15T23:48:24.249671+00:00",
+  "only_aggregates_changed": true,
+  "original_stored_values": {
+    "adapted_accepted_count": 12,
+    "adapted_structural_success_count": 0,
+    "adapted_structural_success_rate": 0.0,
+    "decision": "adapter_no_improvement",
+    "selection_reason": "structural_gain_insufficient"
+  },
+  "raw_responses_changed": false,
+  "result_records_changed": false,
+  "source_records_used": [
+    "transport_adaptation_comparison_results",
+    "transport_adaptation_comparison_tasks",
+    "main_agent_transport_adaptations"
+  ],
+  "stored_metrics_match_recomputed": true
+}

@@ -1,0 +1,28 @@
+{
+  "campaign_id": "grc-99538d19d18fb9ea53cd4482cbde6d0d",
+  "source_run_id": "ger-2382975d7abb07b51195ebd1a9afd05d",
+  "terminal_status": "blocked_no_measurable_learning",
+  "root_cause": "no_learning_artifact",
+  "reasons": [
+    "every battle ran its learning cycle but produced no behaviourally eligible artifact"
+  ],
+  "provider_capability_limit_permitted": false,
+  "provider_capability_limit_blocked_reasons": [
+    "no_relevant_artifact_persisted",
+    "no_artifact_available",
+    "no_later_task_consumed_artifacts"
+  ],
+  "state_propagation_correct": true,
+  "broken_connection": "canonical_post_battle_learning_produces_no_behaviourally_eligible_artifact_and_main_agent_context_ignores_memories",
+  "context_consumes_memory_artifacts": false,
+  "evidence": {
+    "battles": 11,
+    "all_battle_diagnoses": [
+      "no_learning_artifact"
+    ],
+    "trace_artifact": ".architect/d094_d093_learning_trace.json"
+  },
+  "in_scope_repair_available": false,
+  "in_scope_repair_note": "State propagation is already correct. The only fix (generate failure-derived consumable artifacts and/or inject agent memories into main-agent context) requires redesigning the canonical learning/context pipeline, which D-094E and Forbidden scope prohibit (no direct memory injection, no direct skill creation, no pipeline redesign).",
+  "trace_fingerprint": "60ecd052eebf2855f4de0f29f4a64378"
+}
