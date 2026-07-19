@@ -22,8 +22,14 @@ def _origin_service(request: Request) -> OriginService:
 
 
 @router.post("/start", response_model=OriginStartResponse)
-def origin_start(service: OriginService = Depends(_origin_service)) -> OriginStartResponse:
-    return service.start()
+def origin_start(
+    mode: str = "standard",
+    service: OriginService = Depends(_origin_service),
+) -> OriginStartResponse:
+    try:
+        return service.start(mode=mode)
+    except OriginStepError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/step/{step_id}", response_model=OriginStepResponse)

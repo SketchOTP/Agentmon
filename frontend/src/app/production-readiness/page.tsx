@@ -31,7 +31,7 @@ export default function ProductionReadinessPage() {
   }, []);
 
   if (error) return <ErrorState message={error} />;
-  if (!data) return <LoadingState label="Loading production readiness…" />;
+  if (!data) return <LoadingState message="Loading production readiness…" />;
 
   const blockers = data.open_blockers ?? {};
 

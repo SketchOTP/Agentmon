@@ -14,6 +14,13 @@ export const DEDICATED_ROUTE_HREFS = new Set([
   "/brain-map",
   "/backup-restore",
   "/production-readiness",
+  "/evolution-lab",
+  "/avatar-studio",
+  "/settings",
+  "/permissions",
+  "/golden-eval-suite",
+  "/codebase-graph",
+  "/onboarding",
 ]);
 
 export const DASHBOARD_ROUTES: DashboardRoute[] = [

@@ -73,7 +73,7 @@ export default function BackupRestorePage() {
     return <ErrorState message={error} />;
   }
   if (!readiness) {
-    return <LoadingState label="Loading backup controls…" />;
+    return <LoadingState message="Loading backup controls…" />;
   }
 
   return (

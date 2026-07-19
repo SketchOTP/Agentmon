@@ -4083,3 +4083,96 @@ export function restoreBackup(
     body: JSON.stringify({ backup_id: backupId, target_data_dir: targetDataDir }),
   });
 }
+
+export type PermissionStateItem = {
+  actor: string;
+  scope: string;
+  granted: boolean;
+  source: "default" | "override";
+};
+
+export type PermissionAuditEntry = {
+  audit_id: string;
+  actor: string;
+  scope: string;
+  action: string;
+  granted: boolean;
+  reason: string;
+  changed_by: string;
+  created_at: string;
+};
+
+export type PermissionsStateResponse = {
+  actors: string[];
+  scopes: string[];
+  effective: PermissionStateItem[];
+  audit: PermissionAuditEntry[];
+};
+
+export type PermissionChangeRequest = {
+  actor: string;
+  scope: string;
+  granted: boolean;
+  reason?: string;
+  changed_by?: string;
+};
+
+export function fetchPermissionsState(): Promise<PermissionsStateResponse> {
+  return fetchJson<PermissionsStateResponse>("/api/permissions/state");
+}
+
+export function postPermissionChange(
+  body: PermissionChangeRequest,
+): Promise<PermissionsStateResponse> {
+  return fetchJson<PermissionsStateResponse>("/api/permissions/state", {
+    method: "POST",
+    body: JSON.stringify({ changed_by: "operator", reason: "", ...body }),
+  });
+}
+
+export type OriginStepPayload = {
+  step_id: string;
+  field: string;
+  question: string;
+  step_type: "spectrum" | "choice" | "text";
+  options: string[];
+};
+
+export type OriginCompletionResult = {
+  agent_id: string;
+  birth_certificate_id: string;
+  personality_genome_id: string;
+  avatar_genome_id: string;
+  avatar_prompt: string;
+  name: string;
+};
+
+export type OriginSessionResponse = {
+  session_id: string;
+  status: "in_progress" | "completed";
+  current_step: OriginStepPayload | null;
+  completed_steps: number;
+  total_steps: number;
+  selections: Record<string, string>;
+  result?: OriginCompletionResult | null;
+};
+
+export function startOriginSession(): Promise<OriginSessionResponse> {
+  return fetchJson<OriginSessionResponse>("/api/origin/start", { method: "POST" });
+}
+
+export function fetchOriginStatus(sessionId: string): Promise<OriginSessionResponse> {
+  const query = new URLSearchParams({ session_id: sessionId });
+  return fetchJson<OriginSessionResponse>(`/api/origin/status?${query.toString()}`);
+}
+
+export function submitOriginStep(
+  stepId: string,
+  sessionId: string,
+  value: string,
+): Promise<OriginSessionResponse> {
+  return fetchJson<OriginSessionResponse>(`/api/origin/step/${encodeURIComponent(stepId)}`, {
+    method: "POST",
+    body: JSON.stringify({ session_id: sessionId, value }),
+  });
+}
