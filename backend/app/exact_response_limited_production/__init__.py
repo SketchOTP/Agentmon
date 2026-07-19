@@ -28,6 +28,9 @@ from app.exact_response_limited_production.models import (
     PRODUCTION_AUTHORITY_STATUS,
     PROFILE_ID,
     RESPONSE_NOTICE,
+    SAMPLE_NATURAL_PRODUCTION,
+    SAMPLE_NOTICE,
+    SAMPLE_STUB_ACTIVATION_PROBE,
     raw_fingerprint,
     stable_digest,
 )
@@ -40,6 +43,10 @@ from app.exact_response_limited_production.quarantine import (
     audit_consumer_skip,
     consumer_decision,
     list_prohibited_consumers,
+)
+from app.exact_response_limited_production.sample import (
+    build_sample_ledger_row,
+    classify_sample,
 )
 
 __all__ = [
@@ -56,13 +63,18 @@ __all__ = [
     "PRODUCTION_AUTHORITY_STATUS",
     "PROFILE_ID",
     "RESPONSE_NOTICE",
+    "SAMPLE_NATURAL_PRODUCTION",
+    "SAMPLE_NOTICE",
+    "SAMPLE_STUB_ACTIVATION_PROBE",
     "apply_truth_boundary",
     "audit_consumer_skip",
     "bound_architecture_versions",
     "build_activation_probe_cohort",
     "build_permanent_authority_candidate",
+    "build_sample_ledger_row",
     "classify_legacy_comparison",
     "classify_production_disagreement",
+    "classify_sample",
     "compute_deployment_metrics",
     "consumer_decision",
     "decide_terminal",

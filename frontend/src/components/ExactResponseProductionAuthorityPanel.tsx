@@ -26,6 +26,9 @@ const PRODUCT_NOTICE =
 const RESPONSE_NOTICE =
   "This completion decision is authoritative only within the bounded exact-response deployment. It does not affect XP, skills, badges, Golden Eval, or evolution.";
 
+const SAMPLE_NOTICE =
+  "Stubbed activation probes prove deployment mechanics but do not count toward permanent-authority evidence.";
+
 function formatInvariantPhase(rows: ExactResponseProductionAuthorityInvariantDetail[]): string {
   if (!rows.length) return "—";
   return rows
@@ -36,8 +39,10 @@ function formatInvariantPhase(rows: ExactResponseProductionAuthorityInvariantDet
     .join("; ");
 }
 
-function tasksCompleted(metrics: Record<string, unknown> | undefined): string {
-  const done = Number(metrics?.total_attempts ?? 0);
+function naturalSampleProgress(metrics: Record<string, unknown> | undefined): string {
+  const done = Number(
+    metrics?.natural_production_task_count ?? metrics?.total_attempts ?? 0,
+  );
   const max = Number(metrics?.maximum_tasks ?? 100);
   return `${done} / ${max || 100}`;
 }
@@ -158,6 +163,9 @@ export default function ExactResponseProductionAuthorityPanel() {
       <p className="muted" data-testid="erpd-response-notice">
         {responseNotice ?? RESPONSE_NOTICE}
       </p>
+      <p className="muted" data-testid="erpd-sample-notice">
+        {SAMPLE_NOTICE}
+      </p>
 
       {loading ? <p className="muted">Loading authority deployment…</p> : null}
       {error ? (
@@ -188,10 +196,34 @@ export default function ExactResponseProductionAuthorityPanel() {
             Task limit: {deployment.maximum_tasks ?? 100} | duration days:{" "}
             {deployment.maximum_duration_days ?? 14}
           </div>
-          <div data-testid="erpd-tasks-completed">Tasks completed: {tasksCompleted(metrics)}</div>
+          <div data-testid="erpd-natural-sample">
+            Natural production sample: {naturalSampleProgress(metrics)}
+          </div>
+          <div data-testid="erpd-tasks-remaining">
+            Remaining task allowance: {String(metrics.tasks_remaining ?? "—")}
+          </div>
+          <div data-testid="erpd-stub-probes">
+            Stub activation probes (excluded):{" "}
+            {String(metrics.stub_activation_probe_count ?? 0)}
+          </div>
+          <div data-testid="erpd-ineligible-probes">
+            Ineligible probes (excluded): {String(metrics.ineligible_task_count ?? ineligibleCount)}
+          </div>
+          <div data-testid="erpd-activation-probes">
+            Activation probes (excluded): {String(metrics.activation_probe_count ?? 0)}
+          </div>
+          <div data-testid="erpd-test-fixture">
+            Test/fixture attempts (excluded): {String(metrics.test_fixture_attempt_count ?? 0)}
+          </div>
+          <div data-testid="erpd-authorization">
+            Authorization: {deployment.authorization_id ?? "—"}
+          </div>
           <div data-testid="erpd-time-remaining">Expires: {deployment.expires_at ?? "—"}</div>
           <div data-testid="erpd-kill-switch">Kill switch: {deployment.kill_switch_status ?? "—"}</div>
-          <div data-testid="erpd-eligible">Eligible completions: {eligibleCount}</div>
+          <div data-testid="erpd-eligible">
+            Eligible completions: {eligibleCount} | threshold-counted:{" "}
+            {String(metrics.natural_production_task_count ?? 0)}
+          </div>
           <div data-testid="erpd-ineligible">Ineligible/skipped: {ineligibleCount}</div>
           <div data-testid="erpd-auth-pass">
             Verified pass: {String(metrics.verified_pass_count ?? 0)}
@@ -216,7 +248,9 @@ export default function ExactResponseProductionAuthorityPanel() {
             Product invariants: {formatInvariantPhase(invariants)} | violation count:{" "}
             {String(metrics.product_state_invariant_violation_count ?? 0)}
           </div>
-          <div data-testid="erpd-terminal">Terminal decision: {deployment.terminal_decision ?? "—"}</div>
+          <div data-testid="erpd-terminal">
+            Terminal decision: {deployment.terminal_decision || "—"}
+          </div>
           <div data-testid="erpd-production-authority">
             Production authority: {candidate?.authority_status ?? deployment.authority_status ?? "—"} |
             candidate: {candidate?.candidate_status ?? "—"} | attempts loaded: {attempts.length}

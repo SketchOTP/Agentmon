@@ -62,7 +62,9 @@ from app.exact_response_limited_production.models import (
     TERMINAL_KILLED,
     TERMINAL_PIPELINE_BLOCKED,
     AUTHORITY_SOURCE,
+    CONSUMER_WITHHELD,
     DOWNSTREAM_WITHHELD,
+    SAMPLE_NOTICE,
     STATUS_ROLLED_BACK,
     map_authority_to_completion,
     map_completion_to_official,
@@ -75,6 +77,7 @@ from app.exact_response_limited_production.policy import (
     decide_terminal,
 )
 from app.exact_response_limited_production.quarantine import audit_consumer_skip, list_prohibited_consumers
+from app.exact_response_limited_production.sample import build_sample_ledger_row, classify_sample
 from app.exact_response_authority_trial.evaluator import evaluate_exact_authority
 from app.exact_response_authority_trial.models import TERMINAL_VALIDATED as D115_TERMINAL_VALIDATED
 from app.exact_response_authority_trial.provenance import verify_response_provenance
@@ -126,6 +129,7 @@ _DEPLOYMENT_TABLES = frozenset(
         "exact_response_production_consumer_audit",
         "exact_response_production_kill_switch_audit",
         "exact_response_permanent_authority_candidates",
+        "exact_response_production_sample_ledger",
     }
 )
 
@@ -182,6 +186,190 @@ class ExactResponseLimitedProductionService:
     def ensure_tables(self) -> None:
         self._sqlite.executescript(EXACT_RESPONSE_LIMITED_PRODUCTION_DDL)
         self._sqlite.commit()
+
+    def _persist_sample_ledger_row(self, row: dict[str, Any]) -> None:
+        deployment_id = str(row.get("deployment_id") or "")
+        attempt_id = str(row.get("attempt_id") or "")
+        # Preserve first-write ledger IDs across backfill/replay (D-117C1-D).
+        existing = self._sqlite.execute(
+            """
+            SELECT sample_id FROM exact_response_production_sample_ledger
+            WHERE deployment_id = ? AND attempt_id = ?
+            LIMIT 1
+            """,
+            (deployment_id, attempt_id),
+        ).fetchone()
+        if existing is not None:
+            return
+        self._sqlite.execute(
+            """
+            INSERT OR IGNORE INTO exact_response_production_sample_ledger (
+                sample_id, deployment_id, task_id, attempt_id, sample_classification,
+                eligibility_decision, profile, task_fingerprint, contract_fingerprint,
+                provider_trace_id, stub_mode, test_mode, fixture_mode,
+                duplicate_sample_warning, completion_decision, legacy_verdict,
+                truth_status, provenance_decision, consequence_hold_status,
+                included_in_threshold, exclusion_reasons_json, fingerprint,
+                record_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                str(row.get("sample_id") or ""),
+                deployment_id,
+                str(row.get("task_id") or ""),
+                attempt_id,
+                str(row.get("sample_classification") or ""),
+                str(row.get("eligibility_decision") or ""),
+                str(row.get("profile") or PROFILE_ID),
+                str(row.get("task_fingerprint") or ""),
+                str(row.get("contract_fingerprint") or ""),
+                str(row.get("provider_trace_id") or ""),
+                1 if row.get("stub_mode") else 0,
+                1 if row.get("test_mode") else 0,
+                1 if row.get("fixture_mode") else 0,
+                1 if row.get("duplicate_sample_warning") else 0,
+                str(row.get("completion_decision") or ""),
+                str(row.get("legacy_verdict") or ""),
+                str(row.get("truth_status") or ""),
+                str(row.get("provenance_decision") or ""),
+                str(row.get("consequence_hold_status") or ""),
+                1 if row.get("included_in_threshold") else 0,
+                json.dumps(list(row.get("exclusion_reasons") or [])),
+                str(row.get("fingerprint") or ""),
+                json.dumps(row),
+                str(row.get("created_at") or _utc_now()),
+            ),
+        )
+
+    def _annotate_sample_classification(
+        self,
+        record: dict[str, Any],
+        *,
+        activation_probe: bool,
+        stub_mode: bool,
+        test_mode: bool = False,
+        fixture_mode: bool = False,
+        provider_trace_missing: bool = False,
+    ) -> dict[str, Any]:
+        eligible = bool(record.get("eligible") or record.get("eligibility_ok"))
+        classification, included, reasons = classify_sample(
+            eligible=eligible,
+            activation_probe=activation_probe,
+            stub_mode=stub_mode,
+            test_mode=test_mode,
+            fixture_mode=fixture_mode,
+            provider_trace_missing=provider_trace_missing,
+        )
+        record["sample_classification"] = classification
+        record["included_in_threshold"] = included
+        record["exclusion_reasons"] = reasons
+        record["activation_probe"] = activation_probe
+        record["stub_mode"] = stub_mode
+        record["test_mode"] = test_mode
+        record["fixture_mode"] = fixture_mode
+        return record
+
+    def _load_attempt_records(self, deployment_id: str) -> list[dict[str, Any]]:
+        rows = self._sqlite.execute(
+            """
+            SELECT record_json, status, completion_decision, provenance_decision,
+                   legacy_comparison, disagreement_classification, task_id, attempt_id
+            FROM exact_response_production_deployment_tasks
+            WHERE deployment_id = ?
+            ORDER BY created_at ASC
+            """,
+            (deployment_id,),
+        ).fetchall()
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            rec = _parse_json(row["record_json"]) or {}
+            if not isinstance(rec, dict):
+                rec = {}
+            rec.setdefault("attempt_id", row["attempt_id"])
+            rec.setdefault("task_id", row["task_id"])
+            rec.setdefault("status", row["status"])
+            rec.setdefault("completion_decision", row["completion_decision"])
+            rec.setdefault("provenance_decision", row["provenance_decision"])
+            rec.setdefault("legacy_comparison", row["legacy_comparison"])
+            rec.setdefault("disagreement_classification", row["disagreement_classification"])
+            out.append(rec)
+        return out
+
+    def refresh_deployment_metrics(self, deployment_id: str) -> dict[str, Any]:
+        """Recompute metrics from persisted attempt records (natural_production thresholds)."""
+        records = self._load_attempt_records(deployment_id)
+        metrics = compute_deployment_metrics(records)
+        self._sqlite.execute(
+            """
+            UPDATE exact_response_production_deployments
+            SET metrics_json = ?, fingerprint = ?
+            WHERE deployment_id = ?
+            """,
+            (
+                json.dumps(metrics),
+                stable_digest({"deployment_id": deployment_id, "metrics_fp": stable_digest(metrics)}),
+                deployment_id,
+            ),
+        )
+        self._sqlite.commit()
+        return metrics
+
+    def backfill_sample_classifications(self, deployment_id: str) -> dict[str, Any]:
+        """Classify existing activation probes and rebuild sample ledger/metrics."""
+        now = _utc_now()
+        records = self._load_attempt_records(deployment_id)
+        classified = 0
+        for rec in records:
+            attempt_id = str(rec.get("attempt_id") or "")
+            activation = bool(rec.get("activation_probe")) or attempt_id.startswith("erpd-attempt-")
+            stub = bool(rec.get("stub_mode"))
+            if activation and "stub_mode" not in rec:
+                stub = True
+            self._annotate_sample_classification(
+                rec,
+                activation_probe=activation,
+                stub_mode=stub,
+                test_mode=bool(rec.get("test_mode")),
+                fixture_mode=bool(rec.get("fixture_mode")),
+            )
+            safe = _sanitize_attempt_record(rec)
+            self._sqlite.execute(
+                """
+                UPDATE exact_response_production_deployment_tasks
+                SET record_json = ?
+                WHERE attempt_id = ? AND deployment_id = ?
+                """,
+                (json.dumps(safe), attempt_id, deployment_id),
+            )
+            ledger = build_sample_ledger_row(
+                deployment_id=deployment_id,
+                task_id=str(rec.get("task_id") or ""),
+                attempt_id=attempt_id,
+                sample_classification=str(rec.get("sample_classification") or ""),
+                eligibility_decision=str(
+                    rec.get("assignment_decision")
+                    or ("eligible_exact_response_contract" if rec.get("eligible") else "ineligible")
+                ),
+                task_fingerprint=str(rec.get("task_fingerprint") or ""),
+                contract_fingerprint=str(rec.get("contract_fingerprint") or ""),
+                provider_trace_id=str(rec.get("provider_request_id") or ""),
+                stub_mode=bool(rec.get("stub_mode")),
+                test_mode=bool(rec.get("test_mode")),
+                fixture_mode=bool(rec.get("fixture_mode")),
+                duplicate_sample_warning=bool(rec.get("duplicate_sample_warning")),
+                completion_decision=str(rec.get("completion_decision") or ""),
+                legacy_verdict=str((rec.get("comparison") or {}).get("legacy_verdict") or ""),
+                truth_status=str((rec.get("truth_boundary") or {}).get("combined_outcome") or ""),
+                provenance_decision=str(rec.get("provenance_decision") or ""),
+                consequence_hold_status=CONSUMER_WITHHELD if rec.get("eligible") else "",
+                included_in_threshold=bool(rec.get("included_in_threshold")),
+                exclusion_reasons=list(rec.get("exclusion_reasons") or []),
+                created_at=now,
+            )
+            self._persist_sample_ledger_row(ledger)
+            classified += 1
+        metrics = self.refresh_deployment_metrics(deployment_id)
+        return {"deployment_id": deployment_id, "classified": classified, "metrics": metrics}
 
     def capture_product_invariants(self) -> dict[str, Any]:
         invariants: dict[str, Any] = {}
@@ -875,9 +1063,15 @@ class ExactResponseLimitedProductionService:
                 "learning_withheld": False,
                 "response_preview": raw_response[:_PREVIEW_MAX],
                 "legacy_authority": True,
+                "activation_probe": True,
+                "stub_mode": True,
             }
+            self._annotate_sample_classification(
+                record, activation_probe=True, stub_mode=True
+            )
             return record, None, main_agent_calls, legacy_te_calls, truth_calls, consumer_audits
 
+        stub_mode = False
         if ordinary_submit_fn is not None:
             submit_out = ordinary_submit_fn(
                 {
@@ -893,15 +1087,19 @@ class ExactResponseLimitedProductionService:
             provider_raw_fp = str(
                 submit_out.get("raw_fingerprint") or raw_fingerprint(raw_response)
             )
+            stub_mode = bool(submit_out.get("stub_mode"))
         elif main_agent_fn is not None:
             agent_out = main_agent_fn(prompt, cohort_task)
             raw_response = str(agent_out.get("content") or "")
             provider_request_id = str(agent_out.get("request_id") or "")
             provider_raw_fp = str(agent_out.get("raw_fingerprint") or raw_fingerprint(raw_response))
+            # Activation proof injects a callable; treat as stub unless explicitly marked live.
+            stub_mode = bool(agent_out.get("stub_mode", True))
         else:
             raw_response = _synthesize_stub_response(authority_contract, str(expected_raw or ""))
             provider_request_id = f"stub-{attempt_id}"
             provider_raw_fp = raw_fingerprint(raw_response)
+            stub_mode = True
 
         main_agent_calls += 1
 
@@ -1035,7 +1233,17 @@ class ExactResponseLimitedProductionService:
             "truth_boundary": truth_boundary,
             "response_notice": RESPONSE_NOTICE,
             "completion_record_id": COMPLETION_RECORD_ID,
+            "provider_request_id": provider_request_id,
+            "activation_probe": True,
+            "stub_mode": stub_mode,
+            "assignment_decision": ELIGIBLE_EXACT_RESPONSE_CONTRACT,
         }
+        self._annotate_sample_classification(
+            record,
+            activation_probe=True,
+            stub_mode=stub_mode,
+            provider_trace_missing=not bool(provider_request_id),
+        )
 
         if disagreement.get("high_severity") and disagreement.get("unresolved"):
             rollback_reason = rollback_reason or "disagreement"
@@ -1130,7 +1338,7 @@ class ExactResponseLimitedProductionService:
         replay_total = 0
         cohort_by_attempt = {str(a.get("attempt_id") or ""): a for a in cohort.get("attempts") or []}
         for rec in attempt_records:
-            if not rec.get("completed"):
+            if not rec.get("completed") or not rec.get("eligible"):
                 continue
             cohort_task = cohort_by_attempt.get(str(rec.get("attempt_id") or ""), {})
             replay = evaluate_exact_authority(
@@ -1144,10 +1352,16 @@ class ExactResponseLimitedProductionService:
                 replay_matches += 1
 
         for rec in attempt_records:
-            elig = bool(rec.get("eligibility_ok"))
+            elig = bool(rec.get("eligibility_ok") if "eligibility_ok" in rec else rec.get("eligible"))
             rec.setdefault("eligible", elig)
             rec["xp_withheld"] = elig
             rec["learning_withheld"] = elig
+            if not rec.get("sample_classification"):
+                self._annotate_sample_classification(
+                    rec,
+                    activation_probe=True,
+                    stub_mode=bool(rec.get("stub_mode", True)),
+                )
 
         metrics = compute_deployment_metrics(attempt_records)
         metrics["deterministic_replay_concordance"] = (
@@ -1274,6 +1488,28 @@ class ExactResponseLimitedProductionService:
                     now,
                 ),
             )
+            ledger = build_sample_ledger_row(
+                deployment_id=deployment_id,
+                task_id=str(rec.get("task_id") or ""),
+                attempt_id=str(rec.get("attempt_id") or ""),
+                sample_classification=str(rec.get("sample_classification") or ""),
+                eligibility_decision=str(
+                    rec.get("assignment_decision")
+                    or ("eligible_exact_response_contract" if rec.get("eligible") else "ineligible")
+                ),
+                contract_fingerprint=str(rec.get("contract_fingerprint") or ""),
+                provider_trace_id=str(rec.get("provider_request_id") or ""),
+                stub_mode=bool(rec.get("stub_mode")),
+                test_mode=bool(rec.get("test_mode")),
+                fixture_mode=bool(rec.get("fixture_mode")),
+                completion_decision=str(rec.get("completion_decision") or ""),
+                provenance_decision=str(rec.get("provenance_decision") or ""),
+                consequence_hold_status=CONSUMER_WITHHELD if rec.get("eligible") else "",
+                included_in_threshold=bool(rec.get("included_in_threshold")),
+                exclusion_reasons=list(rec.get("exclusion_reasons") or []),
+                created_at=now,
+            )
+            self._persist_sample_ledger_row(ledger)
             completion_id = "erpc-" + stable_digest(
                 {"deployment_id": deployment_id, "attempt_id": rec.get("attempt_id")}
             )[:24]
@@ -1391,6 +1627,7 @@ class ExactResponseLimitedProductionService:
             "notice": NOTICE,
             "product_notice": PRODUCT_NOTICE,
             "response_notice": RESPONSE_NOTICE,
+            "sample_notice": SAMPLE_NOTICE,
             "consumer_audits": consumer_audits,
             "completed_at": completed_at,
             "activation_proof": True,
@@ -1407,10 +1644,19 @@ class ExactResponseLimitedProductionService:
         deployment_id: str | None = None,
         legacy_te_fn: Callable[..., dict[str, Any]] | None = None,
         truth_fn: Callable[..., dict[str, Any]] | None = None,
+        stub_mode: bool = False,
+        test_mode: bool = False,
+        fixture_mode: bool = False,
+        provider_request_id: str | None = None,
+        requested_provider: str = "",
+        requested_model: str = "",
+        resolved_provider: str = "",
+        resolved_model: str = "",
     ) -> dict[str, Any] | None:
         """Hook for agent_loop: authority path when active deployment + eligible task.
 
         NEVER rewrites raw_response — evaluates the provided raw string as-is.
+        Persists deployment task + sample ledger row for natural-production counting.
         """
         deployment = self.get_deployment(deployment_id) if deployment_id else self.get_active_deployment()
         if deployment is None or str(deployment.get("status")) not in {STATUS_ACTIVE, STATUS_PAUSED}:
@@ -1421,9 +1667,77 @@ class ExactResponseLimitedProductionService:
         if marker and marker != active_id:
             return None
 
+        meta = dict(task_authoritative.get("task_metadata") or {})
+        activation_probe = bool(meta.get("activation_probe"))
         eligibility = preflight_task_eligibility(task_authoritative)
+        now = _utc_now()
+        trace_id = str(provider_request_id or task_attempt_id or "")
+
         if eligibility.get("decision") != ELIGIBLE_EXACT_RESPONSE_CONTRACT:
-            return {"skipped": True, "reason": eligibility.get("decision"), "deployment_id": active_id}
+            record = {
+                "attempt_id": task_attempt_id,
+                "task_id": task_id,
+                "task_attempt_id": task_attempt_id,
+                "authority_deployment_id": active_id,
+                "status": "completed_legacy",
+                "completed": True,
+                "eligible": False,
+                "eligibility_ok": False,
+                "assignment_decision": str(eligibility.get("decision") or ""),
+                "main_agent_invoked": True,
+                "provider_request_id": trace_id,
+            }
+            self._annotate_sample_classification(
+                record,
+                activation_probe=activation_probe,
+                stub_mode=stub_mode,
+                test_mode=test_mode,
+                fixture_mode=fixture_mode,
+                provider_trace_missing=not bool(trace_id),
+            )
+            self._sqlite.execute(
+                """
+                INSERT OR IGNORE INTO exact_response_production_deployment_tasks (
+                    attempt_id, deployment_id, task_id, task_attempt_id, status,
+                    authority_outcome, completion_decision, combined_outcome,
+                    provenance_decision, legacy_comparison, disagreement_classification,
+                    raw_response_fingerprint, contract_fingerprint, record_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, '', '', '', '', '', '', '', '', ?, ?)
+                """,
+                (
+                    task_attempt_id,
+                    active_id,
+                    task_id,
+                    task_attempt_id,
+                    "completed_legacy",
+                    json.dumps(_sanitize_attempt_record(record)),
+                    now,
+                ),
+            )
+            ledger = build_sample_ledger_row(
+                deployment_id=active_id,
+                task_id=task_id,
+                attempt_id=task_attempt_id,
+                sample_classification=str(record.get("sample_classification") or ""),
+                eligibility_decision=str(eligibility.get("decision") or ""),
+                provider_trace_id=trace_id,
+                stub_mode=stub_mode,
+                test_mode=test_mode,
+                fixture_mode=fixture_mode,
+                included_in_threshold=False,
+                exclusion_reasons=list(record.get("exclusion_reasons") or []),
+                created_at=now,
+            )
+            self._persist_sample_ledger_row(ledger)
+            metrics = self.refresh_deployment_metrics(active_id)
+            return {
+                "skipped": True,
+                "reason": eligibility.get("decision"),
+                "deployment_id": active_id,
+                "sample_classification": record.get("sample_classification"),
+                "included_in_threshold": False,
+                "metrics": metrics,
+            }
 
         authority_contract = dict(eligibility.get("contract") or {})
         prompt = str(task_authoritative.get("task_prompt") or task_authoritative.get("user_request") or "")
@@ -1452,7 +1766,7 @@ class ExactResponseLimitedProductionService:
         provenance = verify_response_provenance(
             attempt={"attempt_id": task_attempt_id, "task_id": task_id},
             raw_response=raw_response,
-            provider_request_id=task_attempt_id,
+            provider_request_id=trace_id,
             provider_raw_fingerprint=raw_fp,
             verifier_input_fingerprint=raw_fp,
             legacy_input_fingerprint=raw_fp,
@@ -1474,6 +1788,129 @@ class ExactResponseLimitedProductionService:
         completion_decision = map_authority_to_completion(
             str(truth_boundary.get("combined_outcome") or authority_outcome)
         )
+        task_fp = stable_digest(
+            {
+                "task_id": task_id,
+                "prompt": prompt,
+                "contract_fp": authority_contract.get("fingerprint"),
+            }
+        )
+        record: dict[str, Any] = {
+            "attempt_id": task_attempt_id,
+            "task_id": task_id,
+            "task_attempt_id": task_attempt_id,
+            "authority_deployment_id": active_id,
+            "status": "completed",
+            "completed": True,
+            "eligible": True,
+            "eligibility_ok": True,
+            "assignment_decision": ELIGIBLE_EXACT_RESPONSE_CONTRACT,
+            "authority_outcome": authority_outcome,
+            "completion_decision": completion_decision,
+            "combined_outcome": truth_boundary.get("combined_outcome"),
+            "provenance_decision": provenance.get("decision"),
+            "legacy_comparison": disagreement.get("classification"),
+            "disagreement_classification": disagreement.get("disagreement_classification"),
+            "disagreement_unresolved": bool(disagreement.get("unresolved")),
+            "raw_response_fingerprint": raw_fp,
+            "contract_fingerprint": str(authority_contract.get("fingerprint") or ""),
+            "task_fingerprint": task_fp,
+            "result_fingerprint": str(eval_result.get("result_fingerprint") or ""),
+            "main_agent_invoked": True,
+            "legacy_te_invoked": True,
+            "truth_invoked": True,
+            "xp_withheld": True,
+            "learning_withheld": True,
+            "provider_request_id": trace_id,
+            "requested_provider": requested_provider,
+            "requested_model": requested_model,
+            "resolved_provider": resolved_provider,
+            "resolved_model": resolved_model,
+            "comparison": disagreement,
+            "truth_boundary": truth_boundary,
+            "response_notice": RESPONSE_NOTICE,
+            "completion_record_id": COMPLETION_RECORD_ID,
+        }
+        self._annotate_sample_classification(
+            record,
+            activation_probe=activation_probe,
+            stub_mode=stub_mode,
+            test_mode=test_mode,
+            fixture_mode=fixture_mode,
+            provider_trace_missing=not bool(trace_id),
+        )
+
+        self._sqlite.execute(
+            """
+            INSERT OR IGNORE INTO exact_response_production_deployment_tasks (
+                attempt_id, deployment_id, task_id, task_attempt_id, status,
+                authority_outcome, completion_decision, combined_outcome,
+                provenance_decision, legacy_comparison, disagreement_classification,
+                raw_response_fingerprint, contract_fingerprint, record_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                task_attempt_id,
+                active_id,
+                task_id,
+                task_attempt_id,
+                "completed",
+                authority_outcome,
+                completion_decision,
+                str(truth_boundary.get("combined_outcome") or ""),
+                str(provenance.get("decision") or ""),
+                str(disagreement.get("classification") or ""),
+                str(disagreement.get("disagreement_classification") or ""),
+                raw_fp,
+                str(authority_contract.get("fingerprint") or ""),
+                json.dumps(_sanitize_attempt_record(record)),
+                now,
+            ),
+        )
+        ledger = build_sample_ledger_row(
+            deployment_id=active_id,
+            task_id=task_id,
+            attempt_id=task_attempt_id,
+            sample_classification=str(record.get("sample_classification") or ""),
+            eligibility_decision=ELIGIBLE_EXACT_RESPONSE_CONTRACT,
+            task_fingerprint=task_fp,
+            contract_fingerprint=str(authority_contract.get("fingerprint") or ""),
+            provider_trace_id=trace_id,
+            stub_mode=stub_mode,
+            test_mode=test_mode,
+            fixture_mode=fixture_mode,
+            completion_decision=completion_decision,
+            legacy_verdict=str(legacy_result.get("verdict") or ""),
+            truth_status=str(truth_boundary.get("combined_outcome") or ""),
+            provenance_decision=str(provenance.get("decision") or ""),
+            consequence_hold_status=CONSUMER_WITHHELD,
+            included_in_threshold=bool(record.get("included_in_threshold")),
+            exclusion_reasons=list(record.get("exclusion_reasons") or []),
+            created_at=now,
+        )
+        self._persist_sample_ledger_row(ledger)
+        assignment_id = "erpdasg-" + stable_digest(
+            {"deployment_id": active_id, "attempt_id": task_attempt_id, "task_id": task_id}
+        )[:24]
+        self._sqlite.execute(
+            """
+            INSERT OR IGNORE INTO exact_response_production_assignments (
+                assignment_id, deployment_id, task_id, attempt_id, profile,
+                assignment_decision, contract_fingerprint, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                assignment_id,
+                active_id,
+                task_id,
+                task_attempt_id,
+                PROFILE_ID,
+                ELIGIBLE_EXACT_RESPONSE_CONTRACT,
+                str(authority_contract.get("fingerprint") or ""),
+                now,
+            ),
+        )
+        metrics = self.refresh_deployment_metrics(active_id)
 
         return {
             "deployment_id": active_id,
@@ -1490,7 +1927,11 @@ class ExactResponseLimitedProductionService:
             "raw_response_unchanged": True,
             "completion_record_id": COMPLETION_RECORD_ID,
             "response_notice": RESPONSE_NOTICE,
+            "sample_notice": SAMPLE_NOTICE,
+            "sample_classification": record.get("sample_classification"),
+            "included_in_threshold": bool(record.get("included_in_threshold")),
             "downstream_quarantine": True,
+            "metrics": metrics,
         }
 
 

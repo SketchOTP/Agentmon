@@ -51,6 +51,36 @@ RESPONSE_NOTICE = (
     "limited production deployment. It does not affect XP, skills, badges, Golden Eval, "
     "or evolution."
 )
+SAMPLE_NOTICE = (
+    "Stubbed activation probes prove deployment mechanics but do not count toward "
+    "permanent-authority evidence."
+)
+
+# Sample classifications (D-117C-B)
+SAMPLE_NATURAL_PRODUCTION = "natural_production"
+SAMPLE_CONTROLLED_LIVE_PROBE = "controlled_live_probe"
+SAMPLE_STUB_ACTIVATION_PROBE = "stub_activation_probe"
+SAMPLE_AUTOMATED_TEST = "automated_test"
+SAMPLE_FIXTURE = "fixture"
+SAMPLE_IDEMPOTENT_REPLAY = "idempotent_replay"
+SAMPLE_ADMINISTRATIVE = "administrative"
+SAMPLE_INELIGIBLE_TASK = "ineligible_task"
+SAMPLE_INVALID_ATTEMPT = "invalid_attempt"
+
+SAMPLE_CLASSIFICATIONS = frozenset(
+    {
+        SAMPLE_NATURAL_PRODUCTION,
+        SAMPLE_CONTROLLED_LIVE_PROBE,
+        SAMPLE_STUB_ACTIVATION_PROBE,
+        SAMPLE_AUTOMATED_TEST,
+        SAMPLE_FIXTURE,
+        SAMPLE_IDEMPOTENT_REPLAY,
+        SAMPLE_ADMINISTRATIVE,
+        SAMPLE_INELIGIBLE_TASK,
+        SAMPLE_INVALID_ATTEMPT,
+    }
+)
+THRESHOLD_COUNTABLE_SAMPLES = frozenset({SAMPLE_NATURAL_PRODUCTION})
 
 # Deployment statuses
 STATUS_CREATED = "created"

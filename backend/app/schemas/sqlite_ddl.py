@@ -3146,10 +3146,38 @@ CREATE TABLE IF NOT EXISTS exact_response_production_assignments (
     assignment_policy_version TEXT NOT NULL DEFAULT '1',
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS exact_response_production_sample_ledger (
+    sample_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    sample_classification TEXT NOT NULL DEFAULT '',
+    eligibility_decision TEXT NOT NULL DEFAULT '',
+    profile TEXT NOT NULL DEFAULT '',
+    task_fingerprint TEXT NOT NULL DEFAULT '',
+    contract_fingerprint TEXT NOT NULL DEFAULT '',
+    provider_trace_id TEXT NOT NULL DEFAULT '',
+    stub_mode INTEGER NOT NULL DEFAULT 0,
+    test_mode INTEGER NOT NULL DEFAULT 0,
+    fixture_mode INTEGER NOT NULL DEFAULT 0,
+    duplicate_sample_warning INTEGER NOT NULL DEFAULT 0,
+    completion_decision TEXT NOT NULL DEFAULT '',
+    legacy_verdict TEXT NOT NULL DEFAULT '',
+    truth_status TEXT NOT NULL DEFAULT '',
+    provenance_decision TEXT NOT NULL DEFAULT '',
+    consequence_hold_status TEXT NOT NULL DEFAULT '',
+    included_in_threshold INTEGER NOT NULL DEFAULT 0,
+    exclusion_reasons_json TEXT NOT NULL DEFAULT '[]',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_erpd_created ON exact_response_production_deployments(created_at);
 CREATE INDEX IF NOT EXISTS idx_erpd_task_dep ON exact_response_production_deployment_tasks(deployment_id);
 CREATE INDEX IF NOT EXISTS idx_erpd_auth_status ON exact_response_production_authorizations(status);
 CREATE INDEX IF NOT EXISTS idx_erpd_cand_dep ON exact_response_permanent_authority_candidates(deployment_id);
+CREATE INDEX IF NOT EXISTS idx_erpd_sample_dep ON exact_response_production_sample_ledger(deployment_id);
+CREATE INDEX IF NOT EXISTS idx_erpd_sample_class ON exact_response_production_sample_ledger(sample_classification);
 """
 
 # ponytail: D-117 DDL appended after D-116 canary DDL; upgrade path is migration if columns drift.

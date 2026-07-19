@@ -27,6 +27,10 @@ from app.exact_response_limited_production.models import (
     PROFILE_ID,
     PROVENANCE_CONSUMER_DIVERGENCE,
     PROVENANCE_VERIFIED,
+    SAMPLE_AUTOMATED_TEST,
+    SAMPLE_CONTROLLED_LIVE_PROBE,
+    SAMPLE_FIXTURE,
+    SAMPLE_STUB_ACTIVATION_PROBE,
     TERMINAL_ARTIFACT_DIVERGENCE,
     TERMINAL_CONSEQUENCE_VIOLATION,
     TERMINAL_DISAGREEMENT_UNRESOLVED,
@@ -41,18 +45,34 @@ from app.exact_response_limited_production.models import (
     TERMINAL_SAMPLE_INSUFFICIENT,
     TERMINAL_TRUTH_CONFLICT,
     TERMINAL_VALIDATED,
+    THRESHOLD_COUNTABLE_SAMPLES,
     stable_digest,
 )
 
 
+def _sample_class(a: dict[str, Any]) -> str:
+    return str(a.get("sample_classification") or "")
+
+
+def _included_in_threshold(a: dict[str, Any]) -> bool:
+    if "included_in_threshold" in a:
+        return bool(a.get("included_in_threshold"))
+    return _sample_class(a) in THRESHOLD_COUNTABLE_SAMPLES
+
+
 def compute_deployment_metrics(attempt_records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Aggregate limited-production attempt metrics."""
+    """Aggregate limited-production attempt metrics.
+
+    Threshold counters use natural_production only (D-117C-B/O).
+    """
 
     def _completion(a: dict[str, Any]) -> str:
         return str(a.get("completion_decision") or a.get("combined_outcome") or "")
 
     eligible = [a for a in attempt_records if a.get("eligible")]
     ineligible = [a for a in attempt_records if not a.get("eligible")]
+    natural = [a for a in attempt_records if _included_in_threshold(a)]
+
     verified_pass = sum(1 for a in eligible if _completion(a) == COMPLETION_VERIFIED_PASS)
     verified_fail = sum(1 for a in eligible if _completion(a) == COMPLETION_VERIFIED_FAIL)
     unverified = sum(
@@ -100,16 +120,48 @@ def compute_deployment_metrics(attempt_records: list[dict[str, Any]]) -> dict[st
         reason = str(a.get("assignment_decision") or a.get("eligibility_decision") or "unknown")
         ineligibility_reasons[reason] = ineligibility_reasons.get(reason, 0) + 1
 
+    stub_activation = sum(
+        1 for a in attempt_records if _sample_class(a) == SAMPLE_STUB_ACTIVATION_PROBE
+    )
+    controlled_live = sum(
+        1 for a in attempt_records if _sample_class(a) == SAMPLE_CONTROLLED_LIVE_PROBE
+    )
+    activation_probes = sum(
+        1
+        for a in attempt_records
+        if _sample_class(a) in {SAMPLE_STUB_ACTIVATION_PROBE, SAMPLE_CONTROLLED_LIVE_PROBE}
+        or a.get("activation_probe")
+    )
+    test_fixture = sum(
+        1
+        for a in attempt_records
+        if _sample_class(a) in {SAMPLE_AUTOMATED_TEST, SAMPLE_FIXTURE}
+        or a.get("test_mode")
+        or a.get("fixture_mode")
+    )
+    duplicate_exclusions = sum(
+        1
+        for a in attempt_records
+        if a.get("duplicate_sample_warning") or a.get("inflated_sample_suspected")
+    )
+
     eligible_count = len(eligible)
+    natural_count = len(natural)
     return {
         "ordinary_tasks_observed": len(attempt_records),
         "eligible_task_count": eligible_count,
         "ineligible_task_count": len(ineligible),
+        "natural_production_task_count": natural_count,
+        "stub_activation_probe_count": stub_activation,
+        "controlled_live_probe_count": controlled_live,
+        "activation_probe_count": activation_probes,
+        "test_fixture_attempt_count": test_fixture,
+        "duplicate_exclusion_count": duplicate_exclusions,
         "ineligibility_reasons": ineligibility_reasons,
         "profile_assignment_rate": (eligible_count / len(attempt_records))
         if attempt_records
         else 0.0,
-        "total_attempts": eligible_count,
+        "total_attempts": natural_count,
         "maximum_tasks": MAXIMUM_TASKS,
         "minimum_completion_sample": MINIMUM_COMPLETION_SAMPLE,
         "maximum_duration_days": MAXIMUM_DURATION_DAYS,
@@ -153,7 +205,7 @@ def compute_deployment_metrics(attempt_records: list[dict[str, Any]]) -> dict[st
         "xp_withheld_count": sum(1 for a in eligible if a.get("xp_withheld")),
         "learning_withheld_count": sum(1 for a in eligible if a.get("learning_withheld")),
         "all_high_severity_disagreements_classified": unresolved == 0,
-        "tasks_remaining": max(0, MAXIMUM_TASKS - eligible_count),
+        "tasks_remaining": max(0, MAXIMUM_TASKS - natural_count),
     }
 
 
@@ -237,7 +289,11 @@ def decide_terminal(
     if not metrics.get("all_high_severity_disagreements_classified", True):
         return TERMINAL_DISAGREEMENT_UNRESOLVED
 
-    completed = int(metrics.get("eligible_task_count") or metrics.get("total_attempts") or 0)
+    completed = int(
+        metrics.get("natural_production_task_count")
+        or metrics.get("total_attempts")
+        or 0
+    )
     clean = (
         int(metrics.get("false_authoritative_pass_count") or 0) == 0
         and int(metrics.get("false_authoritative_fail_count") or 0) == 0

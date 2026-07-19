@@ -989,6 +989,14 @@ class AgentLoopService:
                 task_attempt_id=attempt_id,
                 task_id=task_id,
                 deployment_id=str(limited_production_quarantine["deployment_id"]),
+                stub_mode=False,
+                test_mode=False,
+                fixture_mode=False,
+                provider_request_id=attempt_id,
+                requested_provider=str(provider.get("id") or ""),
+                requested_model=str(provider.get("default_model") or ""),
+                resolved_provider=str(provider.get("id") or ""),
+                resolved_model=str(provider.get("default_model") or "local-model"),
             )
         elif limited_production_quarantine is not None and response_contract:
             # Active deployment: assign + process for exact-response contracts.
@@ -1013,6 +1021,14 @@ class AgentLoopService:
                 task_attempt_id=attempt_id,
                 task_id=task_id,
                 deployment_id=str(limited_production_quarantine["deployment_id"]),
+                stub_mode=False,
+                test_mode=False,
+                fixture_mode=False,
+                provider_request_id=attempt_id,
+                requested_provider=str(provider.get("id") or ""),
+                requested_model=str(provider.get("default_model") or ""),
+                resolved_provider=str(provider.get("id") or ""),
+                resolved_model=str(provider.get("default_model") or "local-model"),
             )
 
         final_status = "completed" if evaluation_status != "unscorable" else "unscorable"

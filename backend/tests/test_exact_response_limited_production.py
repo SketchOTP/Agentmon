@@ -319,9 +319,35 @@ def test_activate_and_activation_proof(tmp_path: Path) -> None:
     metrics = result["metrics"]
     assert int(metrics.get("eligible_task_count") or 0) == 4
     assert int(metrics.get("ineligible_task_count") or 0) == 2
+    assert int(metrics["natural_production_task_count"]) == 0
+    assert int(metrics.get("activation_probe_count") or 0) == 6
+    assert int(metrics.get("tasks_remaining") or 0) == 100
     assert int(metrics.get("false_authoritative_pass_count") or 0) == 0
     assert int(metrics.get("false_authoritative_fail_count") or 0) == 0
     assert float(metrics.get("provenance_integrity_rate") or 0) == 1.0
+    assert float(metrics.get("deterministic_replay_concordance") or 0) == 1.0
+
+    ledger_n = conn.execute(
+        "SELECT COUNT(*) FROM exact_response_production_sample_ledger WHERE deployment_id = ?",
+        (created["deployment_id"],),
+    ).fetchone()[0]
+    assert int(ledger_n) == 6
+    stub_n = conn.execute(
+        """
+        SELECT COUNT(*) FROM exact_response_production_sample_ledger
+        WHERE deployment_id = ? AND sample_classification = 'stub_activation_probe'
+        """,
+        (created["deployment_id"],),
+    ).fetchone()[0]
+    assert int(stub_n) == 4
+    threshold_n = conn.execute(
+        """
+        SELECT COUNT(*) FROM exact_response_production_sample_ledger
+        WHERE deployment_id = ? AND included_in_threshold = 1
+        """,
+        (created["deployment_id"],),
+    ).fetchone()[0]
+    assert int(threshold_n) == 0
 
     row = service.get_deployment(str(created["deployment_id"]))
     assert row is not None
@@ -334,6 +360,68 @@ def test_activate_and_activation_proof(tmp_path: Path) -> None:
         (created["authorization_id"],),
     ).fetchone()
     assert str(auth["status"]) == "claimed"
+
+
+def test_sample_classification_natural_vs_stub() -> None:
+    from app.exact_response_limited_production.sample import classify_sample
+
+    cls, included, reasons = classify_sample(
+        eligible=True, activation_probe=True, stub_mode=True
+    )
+    assert cls == "stub_activation_probe"
+    assert included is False
+    assert "stub_activation_probe" in reasons
+
+    cls, included, _ = classify_sample(
+        eligible=True,
+        activation_probe=False,
+        stub_mode=False,
+        provider_trace_missing=False,
+    )
+    assert cls == "natural_production"
+    assert included is True
+
+    cls, included, _ = classify_sample(eligible=False, activation_probe=True, stub_mode=True)
+    assert cls == "ineligible_task"
+    assert included is False
+
+
+def test_ordinary_natural_production_counts_toward_threshold(tmp_path: Path) -> None:
+    conn = _bootstrap_db(tmp_path)
+    service = ExactResponseLimitedProductionService(conn)
+    created = service.create_and_activate_deployment(request_id="d117c-natural-1")
+    dep_id = str(created["deployment_id"])
+    service.run_activation_proof(deployment_id=dep_id, main_agent_fn=_stub_main_agent)
+
+    out = service.process_ordinary_attempt(
+        task_authoritative={
+            "task_id": "natural-task-1",
+            "task_prompt": "Return exactly TOKEN-N1",
+            "verification_profile": "exact_response_contract",
+            "task_metadata": {"authority_deployment_id": dep_id},
+            "response_contract": {
+                "expected_output_mode": "plain_text",
+                "required_exact_value": "TOKEN-N1",
+                "allow_extra_prose": False,
+            },
+            "semantic_requirements": [],
+        },
+        raw_response="TOKEN-N1",
+        task_attempt_id="natural-attempt-1",
+        task_id="natural-task-1",
+        deployment_id=dep_id,
+        stub_mode=False,
+        provider_request_id="prov-natural-1",
+        resolved_provider="live",
+        resolved_model="live-model",
+    )
+    assert out is not None
+    assert out.get("sample_classification") == "natural_production"
+    assert out.get("included_in_threshold") is True
+    metrics = out.get("metrics") or {}
+    assert int(metrics.get("natural_production_task_count") or 0) == 1
+    assert int(metrics.get("tasks_remaining") or 0) == 99
+    assert int(metrics.get("activation_probe_count") or 0) == 6
 
 
 def test_disable_and_rollback_one_way(tmp_path: Path) -> None:
@@ -353,4 +441,447 @@ def test_disable_and_rollback_one_way(tmp_path: Path) -> None:
 
 
 def test_permanent_authority_remains_unauthorized(tmp_path: Path) -> None:
+    assert PRODUCTION_AUTHORITY_STATUS == "not_authorized_for_unbounded_operation"
+
+
+def test_sample_classification_matrix_deterministic() -> None:
+    from app.exact_response_limited_production.sample import classify_sample
+
+    cases = [
+        ({"eligible": True}, "natural_production", True),
+        (
+            {"eligible": True, "controlled_live_probe": True},
+            "controlled_live_probe",
+            False,
+        ),
+        (
+            {"eligible": True, "activation_probe": True, "stub_mode": True},
+            "stub_activation_probe",
+            False,
+        ),
+        ({"eligible": True, "test_mode": True}, "automated_test", False),
+        ({"eligible": True, "fixture_mode": True}, "fixture", False),
+        ({"eligible": True, "idempotent_replay": True}, "idempotent_replay", False),
+        ({"eligible": True, "administrative": True}, "administrative", False),
+        ({"eligible": False}, "ineligible_task", False),
+        (
+            {"eligible": True, "provider_trace_missing": True},
+            "invalid_attempt",
+            False,
+        ),
+        (
+            {"eligible": True, "inflated_sample_suspected": True},
+            "invalid_attempt",
+            False,
+        ),
+    ]
+    for kwargs, expected_cls, expected_included in cases:
+        cls, included, _reasons = classify_sample(**kwargs)
+        assert cls == expected_cls, kwargs
+        assert included is expected_included, kwargs
+        # deterministic: second call identical
+        cls2, included2, _ = classify_sample(**kwargs)
+        assert (cls2, included2) == (cls, included)
+
+
+def test_sample_ledger_id_stable_across_created_at() -> None:
+    from app.exact_response_limited_production.sample import build_sample_ledger_row
+
+    a = build_sample_ledger_row(
+        deployment_id="dep-1",
+        task_id="t1",
+        attempt_id="att-1",
+        sample_classification="natural_production",
+        eligibility_decision="eligible_exact_response_contract",
+        included_in_threshold=True,
+        created_at="2026-07-18T00:00:00+00:00",
+    )
+    b = build_sample_ledger_row(
+        deployment_id="dep-1",
+        task_id="t1",
+        attempt_id="att-1",
+        sample_classification="natural_production",
+        eligibility_decision="eligible_exact_response_contract",
+        included_in_threshold=True,
+        created_at="2099-01-01T00:00:00+00:00",
+    )
+    assert a["sample_id"] == b["sample_id"]
+    assert a["fingerprint"] == b["fingerprint"]
+
+
+def test_backfill_idempotent_no_duplicate_ledger(tmp_path: Path) -> None:
+    conn = _bootstrap_db(tmp_path)
+    service = ExactResponseLimitedProductionService(conn)
+    created = service.create_and_activate_deployment(request_id="d117c1-backfill-1")
+    dep_id = str(created["deployment_id"])
+    service.run_activation_proof(deployment_id=dep_id, main_agent_fn=_stub_main_agent)
+
+    first_ids = [
+        str(r["sample_id"])
+        for r in conn.execute(
+            """
+            SELECT sample_id FROM exact_response_production_sample_ledger
+            WHERE deployment_id = ? ORDER BY attempt_id
+            """,
+            (dep_id,),
+        ).fetchall()
+    ]
+    assert len(first_ids) == 6
+
+    metrics_before = json.loads(
+        conn.execute(
+            "SELECT metrics_json FROM exact_response_production_deployments WHERE deployment_id = ?",
+            (dep_id,),
+        ).fetchone()[0]
+    )
+    auth_before = str(
+        conn.execute(
+            "SELECT status FROM exact_response_production_authorizations WHERE authorization_id = ?",
+            (created["authorization_id"],),
+        ).fetchone()[0]
+    )
+    expires_before = str(
+        conn.execute(
+            "SELECT expires_at FROM exact_response_production_deployments WHERE deployment_id = ?",
+            (dep_id,),
+        ).fetchone()[0]
+    )
+
+    out1 = service.backfill_sample_classifications(dep_id)
+    out2 = service.backfill_sample_classifications(dep_id)
+    assert int(out1["metrics"]["natural_production_task_count"]) == 0
+    assert int(out2["metrics"]["natural_production_task_count"]) == 0
+    assert int(out2["metrics"]["tasks_remaining"]) == 100
+
+    second_ids = [
+        str(r["sample_id"])
+        for r in conn.execute(
+            """
+            SELECT sample_id FROM exact_response_production_sample_ledger
+            WHERE deployment_id = ? ORDER BY attempt_id
+            """,
+            (dep_id,),
+        ).fetchall()
+    ]
+    assert second_ids == first_ids
+    assert len(second_ids) == 6
+
+    stub_n = conn.execute(
+        """
+        SELECT COUNT(*) FROM exact_response_production_sample_ledger
+        WHERE deployment_id = ? AND sample_classification = 'stub_activation_probe'
+        """,
+        (dep_id,),
+    ).fetchone()[0]
+    inelig_n = conn.execute(
+        """
+        SELECT COUNT(*) FROM exact_response_production_sample_ledger
+        WHERE deployment_id = ? AND sample_classification = 'ineligible_task'
+        """,
+        (dep_id,),
+    ).fetchone()[0]
+    assert int(stub_n) == 4
+    assert int(inelig_n) == 2
+
+    row = service.get_deployment(dep_id)
+    assert row is not None
+    assert row["status"] == STATUS_ACTIVE
+    auth_after = str(
+        conn.execute(
+            "SELECT status FROM exact_response_production_authorizations WHERE authorization_id = ?",
+            (created["authorization_id"],),
+        ).fetchone()[0]
+    )
+    assert auth_after == auth_before == "claimed"
+    expires_after = str(
+        conn.execute(
+            "SELECT expires_at FROM exact_response_production_deployments WHERE deployment_id = ?",
+            (dep_id,),
+        ).fetchone()[0]
+    )
+    assert expires_after == expires_before
+    assert int(metrics_before["tasks_remaining"]) == 100
+
+
+def _clean_metrics(natural_count: int) -> dict[str, Any]:
+    from app.exact_response_limited_production.models import PROVENANCE_VERIFIED
+    from app.exact_response_limited_production.policy import compute_deployment_metrics
+
+    records = [
+        {
+            "eligible": True,
+            "sample_classification": "natural_production",
+            "included_in_threshold": True,
+            "completion_decision": "verified_pass",
+            "provenance_decision": PROVENANCE_VERIFIED,
+            "legacy_comparison": "authority_pass_legacy_pass",
+            "main_agent_invoked": True,
+            "legacy_te_invoked": True,
+            "truth_invoked": True,
+            "xp_withheld": True,
+            "learning_withheld": True,
+        }
+        for _ in range(natural_count)
+    ]
+    # pad with excluded stubs that must not affect thresholds
+    records.extend(
+        [
+            {
+                "eligible": False,
+                "sample_classification": "stub_activation_probe",
+                "included_in_threshold": False,
+                "activation_probe": True,
+                "completion_decision": "verified_pass",
+                "provenance_decision": PROVENANCE_VERIFIED,
+                "legacy_comparison": "authority_pass_legacy_pass",
+            }
+            for _ in range(40)
+        ]
+    )
+    return compute_deployment_metrics(records)
+
+
+def test_threshold_boundaries_natural_only() -> None:
+    from app.exact_response_limited_production.models import (
+        TERMINAL_INCONCLUSIVE,
+        TERMINAL_SAMPLE_INSUFFICIENT,
+        TERMINAL_VALIDATED,
+    )
+    from app.exact_response_limited_production.policy import decide_terminal
+
+    m59 = _clean_metrics(59)
+    assert int(m59["natural_production_task_count"]) == 59
+    assert int(m59["tasks_remaining"]) == 41
+    assert decide_terminal(m59, expired=True) == TERMINAL_SAMPLE_INSUFFICIENT
+    assert decide_terminal(m59, expired=False) == TERMINAL_INCONCLUSIVE
+
+    m60 = _clean_metrics(60)
+    assert decide_terminal(m60, expired=True) == TERMINAL_VALIDATED
+    assert decide_terminal(m60, expired=False) == TERMINAL_INCONCLUSIVE
+
+    m99 = _clean_metrics(99)
+    assert int(m99["tasks_remaining"]) == 1
+    assert decide_terminal(m99, expired=False) == TERMINAL_INCONCLUSIVE
+
+    m100 = _clean_metrics(100)
+    assert int(m100["tasks_remaining"]) == 0
+    assert decide_terminal(m100, expired=False) == TERMINAL_VALIDATED
+
+    # 100 total ledger-like rows but fewer than 60 natural → not validated
+    from app.exact_response_limited_production.models import PROVENANCE_VERIFIED
+    from app.exact_response_limited_production.policy import compute_deployment_metrics
+
+    mixed = [
+        {
+            "eligible": True,
+            "sample_classification": "natural_production",
+            "included_in_threshold": True,
+            "completion_decision": "verified_pass",
+            "provenance_decision": PROVENANCE_VERIFIED,
+            "legacy_comparison": "authority_pass_legacy_pass",
+        }
+        for _ in range(10)
+    ]
+    mixed.extend(
+        [
+            {
+                "eligible": False,
+                "sample_classification": "stub_activation_probe",
+                "included_in_threshold": False,
+                "activation_probe": True,
+                "completion_decision": "verified_pass",
+                "provenance_decision": PROVENANCE_VERIFIED,
+                "legacy_comparison": "authority_pass_legacy_pass",
+            }
+            for _ in range(90)
+        ]
+    )
+    m_mixed = compute_deployment_metrics(mixed)
+    assert int(m_mixed["ordinary_tasks_observed"]) == 100
+    assert int(m_mixed["natural_production_task_count"]) == 10
+    assert decide_terminal(m_mixed, expired=True) == TERMINAL_SAMPLE_INSUFFICIENT
+    assert decide_terminal(m_mixed, expired=False) == TERMINAL_INCONCLUSIVE
+
+
+def test_excluded_classifications_do_not_count() -> None:
+    from app.exact_response_limited_production.policy import compute_deployment_metrics
+    from app.exact_response_limited_production.sample import classify_sample
+
+    excluded_flags = [
+        {"eligible": True, "activation_probe": True, "stub_mode": True},
+        {"eligible": True, "controlled_live_probe": True},
+        {"eligible": True, "test_mode": True},
+        {"eligible": True, "fixture_mode": True},
+        {"eligible": True, "idempotent_replay": True},
+        {"eligible": True, "administrative": True},
+        {"eligible": False},
+        {"eligible": True, "provider_trace_missing": True},
+    ]
+    records = []
+    for flags in excluded_flags:
+        cls, included, _ = classify_sample(**flags)
+        from app.exact_response_limited_production.models import PROVENANCE_VERIFIED
+
+        records.append(
+            {
+                "eligible": bool(flags.get("eligible", True)),
+                "sample_classification": cls,
+                "included_in_threshold": included,
+                "completion_decision": "verified_pass",
+                "provenance_decision": PROVENANCE_VERIFIED,
+                "legacy_comparison": "authority_pass_legacy_pass",
+            }
+        )
+    metrics = compute_deployment_metrics(records)
+    assert int(metrics["natural_production_task_count"]) == 0
+    assert int(metrics["tasks_remaining"]) == 100
+    assert int(metrics["total_attempts"]) == 0
+
+
+def test_ordinary_pipeline_persists_ledger_fields(tmp_path: Path) -> None:
+    conn = _bootstrap_db(tmp_path)
+    service = ExactResponseLimitedProductionService(conn)
+    created = service.create_and_activate_deployment(request_id="d117c1-persist-1")
+    dep_id = str(created["deployment_id"])
+    service.run_activation_proof(deployment_id=dep_id, main_agent_fn=_stub_main_agent)
+
+    out = service.process_ordinary_attempt(
+        task_authoritative={
+            "task_id": "persist-task-1",
+            "task_prompt": "Return exactly TOKEN-P1",
+            "verification_profile": "exact_response_contract",
+            "task_metadata": {"authority_deployment_id": dep_id},
+            "response_contract": {
+                "expected_output_mode": "plain_text",
+                "required_exact_value": "TOKEN-P1",
+                "allow_extra_prose": False,
+            },
+            "semantic_requirements": [],
+        },
+        raw_response="TOKEN-P1",
+        task_attempt_id="persist-attempt-1",
+        task_id="persist-task-1",
+        deployment_id=dep_id,
+        stub_mode=False,
+        provider_request_id="prov-persist-1",
+        resolved_provider="live",
+        resolved_model="live-model",
+    )
+    assert out is not None
+    ledger = conn.execute(
+        """
+        SELECT * FROM exact_response_production_sample_ledger
+        WHERE deployment_id = ? AND attempt_id = ?
+        """,
+        (dep_id, "persist-attempt-1"),
+    ).fetchone()
+    assert ledger is not None
+    assert str(ledger["sample_classification"]) == "natural_production"
+    assert str(ledger["deployment_id"]) == dep_id
+    assert str(ledger["attempt_id"]) == "persist-attempt-1"
+    assert str(ledger["provider_trace_id"]) == "prov-persist-1"
+    assert str(ledger["contract_fingerprint"])
+    assert str(ledger["completion_decision"])
+    assert str(ledger["legacy_verdict"]) or ledger["legacy_verdict"] == ""
+    assert str(ledger["truth_status"]) or ledger["truth_status"] == ""
+    assert str(ledger["consequence_hold_status"])
+    assert int(ledger["included_in_threshold"]) == 1
+
+    # ineligible ordinary path retains classification + threshold exclusion
+    inelig = service.process_ordinary_attempt(
+        task_authoritative={
+            "task_id": "persist-open-1",
+            "task_prompt": "Write a paragraph about cats",
+            "verification_profile": "open_ended",
+            "task_metadata": {},
+            "response_contract": {},
+            "semantic_requirements": [{"type": "open_ended"}],
+        },
+        raw_response="cats are nice",
+        task_attempt_id="persist-open-1",
+        task_id="persist-open-1",
+        deployment_id=dep_id,
+        stub_mode=False,
+        provider_request_id="prov-open-1",
+        resolved_provider="live",
+        resolved_model="live-model",
+    )
+    assert inelig is not None
+    assert inelig.get("sample_classification") == "ineligible_task"
+    assert inelig.get("included_in_threshold") is False
+    inelig_ledger = conn.execute(
+        """
+        SELECT included_in_threshold, sample_classification
+        FROM exact_response_production_sample_ledger
+        WHERE attempt_id = ?
+        """,
+        ("persist-open-1",),
+    ).fetchone()
+    assert inelig_ledger is not None
+    assert int(inelig_ledger["included_in_threshold"]) == 0
+    assert str(inelig_ledger["sample_classification"]) == "ineligible_task"
+
+
+def test_ensure_tables_does_not_reset_active_deployment(tmp_path: Path) -> None:
+    conn = _bootstrap_db(tmp_path)
+    service = ExactResponseLimitedProductionService(conn)
+    created = service.create_and_activate_deployment(request_id="d117c1-safety-1")
+    dep_id = str(created["deployment_id"])
+    auth_id = str(created["authorization_id"])
+    service.run_activation_proof(deployment_id=dep_id, main_agent_fn=_stub_main_agent)
+    before = service.get_deployment(dep_id)
+    assert before is not None
+    expires = str(before["expires_at"])
+    kill = str(before["kill_switch_status"])
+    metrics_before = before.get("metrics") or {}
+    if isinstance(metrics_before, str):
+        metrics_before = json.loads(metrics_before)
+    dep_count_before = int(
+        conn.execute("SELECT COUNT(*) FROM exact_response_production_deployments").fetchone()[0]
+    )
+    auth_count_before = int(
+        conn.execute("SELECT COUNT(*) FROM exact_response_production_authorizations").fetchone()[0]
+    )
+    ledger_before = int(
+        conn.execute(
+            "SELECT COUNT(*) FROM exact_response_production_sample_ledger WHERE deployment_id = ?",
+            (dep_id,),
+        ).fetchone()[0]
+    )
+
+    # reload service / replay DDL
+    service2 = ExactResponseLimitedProductionService(conn)
+    service2.ensure_tables()
+    after = service2.get_deployment(dep_id)
+    assert after is not None
+    assert after["status"] == STATUS_ACTIVE
+    assert str(after["authorization_id"]) == auth_id
+    assert str(after["expires_at"]) == expires
+    assert str(after["kill_switch_status"]) == kill
+    assert str(after.get("terminal_decision") or "") == ""
+    metrics_after = after.get("metrics") or {}
+    if isinstance(metrics_after, str):
+        metrics_after = json.loads(metrics_after)
+    assert int(metrics_after["natural_production_task_count"]) == int(
+        metrics_before["natural_production_task_count"]
+    )
+    assert int(metrics_after["tasks_remaining"]) == int(metrics_before["tasks_remaining"])
+    assert int(conn.execute("SELECT COUNT(*) FROM exact_response_production_deployments").fetchone()[0]) == dep_count_before
+    assert int(conn.execute("SELECT COUNT(*) FROM exact_response_production_authorizations").fetchone()[0]) == auth_count_before
+    assert (
+        int(
+            conn.execute(
+                "SELECT COUNT(*) FROM exact_response_production_sample_ledger WHERE deployment_id = ?",
+                (dep_id,),
+            ).fetchone()[0]
+        )
+        == ledger_before
+    )
+    auth_status = str(
+        conn.execute(
+            "SELECT status FROM exact_response_production_authorizations WHERE authorization_id = ?",
+            (auth_id,),
+        ).fetchone()[0]
+    )
+    assert auth_status == "claimed"
     assert PRODUCTION_AUTHORITY_STATUS == "not_authorized_for_unbounded_operation"

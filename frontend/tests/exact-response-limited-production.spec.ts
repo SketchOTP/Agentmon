@@ -9,6 +9,9 @@ const PRODUCT_NOTICE =
 const RESPONSE_NOTICE =
   "This completion decision is authoritative only within the bounded exact-response limited production deployment. It does not affect XP, skills, badges, Golden Eval, or evolution.";
 
+const SAMPLE_NOTICE =
+  "Stubbed activation probes prove deployment mechanics but do not count toward permanent-authority evidence.";
+
 const DEPLOYMENT_STUB = {
   notice: NOTICE,
   product_notice: PRODUCT_NOTICE,
@@ -34,10 +37,16 @@ const DEPLOYMENT_STUB = {
       expires_at: "2026-08-02T12:00:00Z",
       terminal_decision: "",
       metrics: {
-        total_attempts: 4,
+        total_attempts: 0,
         maximum_tasks: 100,
         eligible_task_count: 4,
         ineligible_task_count: 2,
+        natural_production_task_count: 0,
+        stub_activation_probe_count: 4,
+        ineligible_task_count: 2,
+        activation_probe_count: 6,
+        test_fixture_attempt_count: 0,
+        tasks_remaining: 100,
         verified_pass_count: 2,
         verified_fail_count: 2,
         false_authoritative_pass_count: 0,
@@ -185,6 +194,14 @@ test.describe("D-117 Exact Response Production Authority", () => {
     await expect(page.getByTestId("erpd-task-limit")).toContainText("100");
     await expect(page.getByTestId("erpd-task-limit")).toContainText("14");
     await expect(page.getByTestId("erpd-kill-switch")).toContainText("armed");
+    await expect(page.getByTestId("erpd-sample-notice")).toContainText(SAMPLE_NOTICE);
+    await expect(page.getByTestId("erpd-natural-sample")).toContainText("0 / 100");
+    await expect(page.getByTestId("erpd-stub-probes")).toContainText("4");
+    await expect(page.getByTestId("erpd-ineligible-probes")).toContainText("2");
+    await expect(page.getByTestId("erpd-activation-probes")).toContainText("6");
+    await expect(page.getByTestId("erpd-status")).toContainText("active");
+    await expect(page.getByTestId("erpd-time-remaining")).toContainText("2026-08-02");
+    await expect(page.getByTestId("erpd-terminal")).toContainText("—");
     await expect(page.getByTestId("erpd-production-authority")).toContainText(
       "not_authorized_for_unbounded_operation",
     );
@@ -192,6 +209,8 @@ test.describe("D-117 Exact Response Production Authority", () => {
     await expect(page.getByText("make unbounded")).toHaveCount(0);
     await expect(page.getByText("enable XP")).toHaveCount(0);
     await expect(page.getByText("evolve now")).toHaveCount(0);
+    await expect(page.getByText("count activation probes")).toHaveCount(0);
+    await expect(page.getByText("make permanent")).toHaveCount(0);
   });
 
   test("disable control is one-way", async ({ page }) => {
