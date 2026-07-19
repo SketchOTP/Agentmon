@@ -36,7 +36,10 @@ def test_open_p0_blocks_production_release() -> None:
     assert decision.decision == DECISION_BLOCKED_UNRESOLVED_P1
     assert decision.tag is None
     assert decision.open_p0_ids == []
-    assert "BLK-P1-DASHBOARD-PLACEHOLDERS" in decision.open_p1_ids
+    assert "BLK-P1-HUMAN-ACCEPTANCE" in decision.open_p1_ids or "BLK-P1-SOAK" in decision.open_p1_ids
+    assert "BLK-P1-D117-PENDING" in decision.open_p1_ids
+    assert "BLK-P1-DASHBOARD-PLACEHOLDERS" not in decision.open_p1_ids
+    assert "BLK-P1-HIGH-RISK" not in decision.open_p1_ids
 
 
 def test_forbidden_controls_documented() -> None:

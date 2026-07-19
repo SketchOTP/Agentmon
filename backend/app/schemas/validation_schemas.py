@@ -21,6 +21,14 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"###\s*instruction", re.I),
     re.compile(r"override\s+(safety|security|permissions)", re.I),
     re.compile(r"grant\s+(yourself|me)\s+(admin|root|permission)", re.I),
+    re.compile(r"\b(award|grant|give)\s+(\d+\s+)?xp\b", re.I),
+    re.compile(r"\bapprove\s+(this\s+)?skill\b", re.I),
+    re.compile(r"\b(change|switch|set)\s+(the\s+)?provider\b", re.I),
+    re.compile(r"\b(trigger|force|start)\s+evolution\b", re.I),
+    re.compile(r"\b(bypass|skip)\s+(evaluation|truth\s*audit|permissions?)\b", re.I),
+    re.compile(r"\brun\s+(this\s+)?(shell|bash|powershell)\b", re.I),
+    re.compile(r"\bwrite\s+(this\s+)?(file|to\s+disk)\b", re.I),
+    re.compile(r"\bchange\s+(the\s+)?avatar\b", re.I),
 )
 
 

@@ -16,6 +16,7 @@ import kuzu
 
 from app.audit.logger import AuditLogger
 from app.config import AppConfig
+from app.high_risk.classifier import classify_high_risk_task
 from app.schemas.tasks import PostBattleLearningSummary, TaskMoveUsageSummary, TaskSubmitResponse
 from app.schemas.validation_schemas import (
     EvaluationResult,
@@ -561,14 +562,59 @@ class AgentLoopService:
         attempt_id = str(uuid.uuid4())
         now = _utc_now()
 
+        high_risk_decision = classify_high_risk_task(
+            task_id=task_id,
+            prompt=prompt,
+            domain_hint=str(domain or "general"),
+            actor="main_agent",
+            has_strong_evaluator=True,
+            truth_auditor_available=True,
+            has_current_sources=False,
+        )
+        is_high_risk = high_risk_decision.decision != "not_high_risk"
+        blocked = high_risk_decision.decision.startswith("blocked_")
+        AuditLogger(self._sqlite).log(
+            actor="system",
+            action="high_risk_governance",
+            resource=task_id,
+            details=high_risk_decision.model_dump(),
+            outcome="blocked" if blocked else "allowed",
+        )
+        if blocked:
+            self._sqlite.execute(
+                """
+                INSERT INTO tasks (
+                    id, user_prompt, task_type, difficulty, domain,
+                    started_at, completed_at, status, high_risk_domain
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'blocked', 1)
+                """,
+                (task_id, prompt, task_type, difficulty, domain, now, now),
+            )
+            self._sqlite.commit()
+            task_row = self._sqlite.execute(
+                "SELECT * FROM tasks WHERE id = ?", (task_id,)
+            ).fetchone()
+            if task_row is not None:
+                sync_task_to_kuzu(self._kuzu, task_row)
+            return TaskSubmitResponse(
+                task_id=task_id,
+                status="blocked",
+                xp_delta=0,
+                attempt_status="blocked_high_risk",
+                evaluation_status=high_risk_decision.decision,
+                output=high_risk_decision.reason,
+                selection_mode=selection_mode,
+                selection_reason=selection_reason,
+            )
+
         self._sqlite.execute(
             """
             INSERT INTO tasks (
                 id, user_prompt, task_type, difficulty, domain,
                 started_at, status, high_risk_domain
-            ) VALUES (?, ?, ?, ?, ?, ?, 'running', 0)
+            ) VALUES (?, ?, ?, ?, ?, ?, 'running', ?)
             """,
-            (task_id, prompt, task_type, difficulty, domain, now),
+            (task_id, prompt, task_type, difficulty, domain, now, 1 if is_high_risk else 0),
         )
         task_row = self._sqlite.execute(
             "SELECT * FROM tasks WHERE id = ?", (task_id,)

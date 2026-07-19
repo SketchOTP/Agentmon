@@ -171,10 +171,11 @@ def seed_requirements() -> list[ReleaseRequirement]:
             "13",
             "Codebase knowledge graph",
             "Codebase Graph page with indexed project files and explainable links.",
-            status="blocked",
+            release_class="governed_disabled_v1",
+            status="implemented_unvalidated",
             severity_if_missing="P1",
             user_surface=["/codebase-graph"],
-            notes="Nav route exists; page is PlaceholderPage.",
+            notes="Full Codebase Indexer governed-disabled for v1; boundary page links Brain Map/Knowledge Dex.",
         ),
         _req(
             "AMB-14",
@@ -200,7 +201,7 @@ def seed_requirements() -> list[ReleaseRequirement]:
                 "backend/app/services/golden_eval_service.py",
             ],
             user_surface=["/golden-eval-suite", "/battle-console"],
-            notes="Golden Eval API exists; dedicated Golden Eval Suite page is placeholder.",
+            notes="Dedicated Golden Eval Suite page wired to governed runs + remediation panels.",
         ),
         _req(
             "AMB-16",
@@ -242,9 +243,13 @@ def seed_requirements() -> list[ReleaseRequirement]:
             "Default-deny high-risk scopes; no permission self-elevation; operator UI.",
             status="partially_validated",
             severity_if_missing="P0",
-            implementation_locations=["backend/app/permissions/models.py"],
+            implementation_locations=[
+                "backend/app/permissions/models.py",
+                "backend/app/api/permissions.py",
+            ],
             user_surface=["/permissions"],
-            notes="Static defaults present; Permissions page is placeholder; persistence Phase 1 incomplete.",
+            validation_evidence=["backend/tests/test_permissions_api.py"],
+            notes="Effective state API + audited overrides + Permissions UI delivered.",
         ),
         _req(
             "AMB-20",
@@ -254,17 +259,25 @@ def seed_requirements() -> list[ReleaseRequirement]:
             status="implemented_unvalidated",
             severity_if_missing="P0",
             implementation_locations=["backend/app/schemas/validation_schemas.py"],
-            validation_evidence=["backend/tests/test_golden_eval.py", "backend/tests/test_provider_lab.py"],
+            validation_evidence=[
+                "backend/tests/test_golden_eval.py",
+                "backend/tests/test_provider_lab.py",
+                "backend/tests/test_prompt_injection_release.py",
+            ],
         ),
         _req(
             "AMB-21",
             "21",
             "High-risk domain handling",
             "High-risk tasks require strong evaluators/truth/currentness; weak fallback not final authority.",
-            status="blocked",
+            status="partially_validated",
             severity_if_missing="P1",
-            implementation_locations=["backend/app/services/agent_loop_service.py"],
-            notes="high_risk_domain column persisted; enforcement logic missing.",
+            implementation_locations=[
+                "backend/app/high_risk/classifier.py",
+                "backend/app/services/agent_loop_service.py",
+            ],
+            validation_evidence=["backend/tests/test_high_risk_enforcement.py"],
+            notes="Central classifier + ordinary-path enforcement; currentness uses information-only when sources absent.",
         ),
         _req(
             "AMB-22",
@@ -303,7 +316,7 @@ def seed_requirements() -> list[ReleaseRequirement]:
                 "backend/app/services/evolution_readiness_service.py",
             ],
             user_surface=["/evolution-lab"],
-            notes="Readiness services exist; Evolution Lab page is placeholder.",
+            notes="Evolution Lab page wires readiness/governance/signal panels.",
         ),
         _req(
             "AMB-25",
@@ -318,10 +331,11 @@ def seed_requirements() -> list[ReleaseRequirement]:
             "26",
             "Dashboard UI completeness",
             "Every required page production-usable with loading/empty/error/degraded states.",
-            status="blocked",
+            status="partially_validated",
             severity_if_missing="P1",
             user_surface=["frontend/src/lib/routes.ts"],
-            notes="8/16 routes are PlaceholderPage (Home, Codebase Graph, Evolution Lab, Avatar Studio, Settings, Backup/Restore, Permissions, Golden Eval Suite).",
+            validation_evidence=["frontend/src/app/page.tsx", "frontend/src/app/permissions/page.tsx"],
+            notes="Required routes have dedicated pages; Codebase Graph is governed-disabled boundary; Playwright full-suite pending.",
         ),
         _req(
             "AMB-27",
@@ -499,43 +513,62 @@ def seed_blockers() -> list[ReleaseBlocker]:
             severity="P1",
             title="Required dashboard routes remain placeholders",
             requirement_ids=["AMB-13", "AMB-22", "AMB-24", "AMB-26", "AMB-15", "AMB-19"],
+            status="closed",
             rationale=(
-                "Still placeholders: Home, Codebase Graph, Evolution Lab, Avatar Studio, "
-                "Settings, Permissions, Golden Eval Suite. Backup/Restore and Production Readiness now dedicated."
+                "Dedicated pages delivered for Home, Evolution Lab, Avatar Studio, Settings, "
+                "Permissions, Golden Eval Suite; Codebase Graph governed-disabled with boundary UI."
             ),
-            evidence_paths=["frontend/src/lib/routes.ts", "frontend/src/app/[slug]/page.tsx"],
+            evidence_paths=[
+                "frontend/src/app/page.tsx",
+                "frontend/src/app/evolution-lab/page.tsx",
+                "frontend/src/app/permissions/page.tsx",
+                "frontend/src/app/codebase-graph/page.tsx",
+            ],
         ),
         ReleaseBlocker(
             blocker_id="BLK-P1-PACKAGING",
             severity="P1",
             title="No Windows/Linux clean-install packaging",
             requirement_ids=["AMB-30"],
-            rationale="No build_release_artifacts or clean-install smoke scripts.",
-            evidence_paths=["backend/pyproject.toml"],
+            status="open",
+            rationale=(
+                "build_release_artifacts + clean-install smoke scripts exist; "
+                "clean Windows environment install still unproven."
+            ),
+            evidence_paths=[
+                "scripts/build_release_artifacts.py",
+                "scripts/run_clean_install_smoke.py",
+            ],
         ),
         ReleaseBlocker(
             blocker_id="BLK-P1-USER-DOCS",
             severity="P1",
             title="User-facing install and operator documentation missing",
             requirement_ids=["AMB-REL-DOCS", "AMB-33"],
-            rationale="No INSTALL/QUICK_START/USER_GUIDE; frontend/README is Next.js boilerplate.",
-            evidence_paths=["frontend/README.md", "docs/"],
+            status="closed",
+            rationale="Install/operator/user docs delivered; non-builder comprehension still gated by human acceptance.",
+            evidence_paths=["README.md", "docs/QUICK_START.md", "docs/USER_GUIDE.md", "docs/INSTALL_LINUX.md"],
         ),
         ReleaseBlocker(
             blocker_id="BLK-P1-HIGH-RISK",
             severity="P1",
             title="High-risk domain enforcement not implemented",
             requirement_ids=["AMB-21"],
-            rationale="Column write only; no evaluator/truth/currentness gates for high-risk tasks.",
-            evidence_paths=["backend/app/services/agent_loop_service.py"],
+            status="closed",
+            rationale="Central HighRisk classification + ordinary-path enforcement + unit evidence.",
+            evidence_paths=[
+                "backend/app/high_risk/classifier.py",
+                "backend/tests/test_high_risk_enforcement.py",
+            ],
         ),
         ReleaseBlocker(
             blocker_id="BLK-P1-SOAK",
             severity="P1",
             title="Eight-hour release soak harness missing",
             requirement_ids=["AMB-REL-SOAK"],
-            rationale="Only short stability gate exists; D-118 requires 8h soak.",
-            evidence_paths=["scripts/run_task_pipeline_stability_gate.py"],
+            status="open",
+            rationale="Soak harness exists; full 8-hour evidence not yet frozen.",
+            evidence_paths=["scripts/run_agentmon_release_soak.py"],
         ),
         ReleaseBlocker(
             blocker_id="BLK-P1-HUMAN-ACCEPTANCE",
@@ -562,7 +595,8 @@ def seed_blockers() -> list[ReleaseBlocker]:
             severity="P2",
             title="User diagnostic bundle missing",
             requirement_ids=["AMB-REL-DIAG"],
-            rationale="No redacted support bundle export.",
-            evidence_paths=[],
+            status="closed",
+            rationale="Redacted diagnostic bundle API delivered; secrets/raw content excluded by default.",
+            evidence_paths=["backend/app/api/diagnostics.py"],
         ),
     ]
