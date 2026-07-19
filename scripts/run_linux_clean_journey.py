@@ -50,12 +50,116 @@ def http_json(method: str, url: str, body: dict | None = None, timeout: float = 
 def wait_health(base: str, attempts: int = 40) -> bool:
     for _ in range(attempts):
         try:
-            code, _ = http_json("GET", f"{base}/api/health")
+            code, _ = http_json("GET", f"{base}/health")
             if code == 200:
                 return True
         except (URLError, TimeoutError, json.JSONDecodeError, OSError):
             time.sleep(0.5)
     return False
+
+
+def start_mock_openai(port: int) -> subprocess.Popen:
+    """Minimal OpenAI-compatible stub for clean-journey provider configuration."""
+    code = r'''
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        return
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(n)
+        try:
+            payload = json.loads(raw.decode() or "{}")
+        except Exception:
+            payload = {}
+        system = ""
+        msgs = payload.get("messages") or []
+        if msgs:
+            system = str(msgs[0].get("content") or "")
+        if "/embeddings" in self.path:
+            body = {"data": [{"embedding": [0.1] * 8}]}
+        elif "Task Evaluator" in system:
+            body = {"choices": [{"message": {"content": json.dumps({
+                "completion_score": 25, "instruction_following": 18,
+                "factuality_score": 20, "usefulness_score": 12,
+                "conciseness_score": 8, "verdict": "excellent"
+            })}}]}
+        elif "Truth Auditor" in system:
+            body = {"choices": [{"message": {"content": json.dumps({
+                "hallucination_detected": False, "fake_source_detected": False,
+                "uncertainty_handled_correctly": True, "penalty_xp": 0,
+                "unsupported_claims": []
+            })}}]}
+        elif "Unknown Extractor" in system:
+            body = {"choices": [{"message": {"content": json.dumps({"unknowns": []})}}]}
+        elif payload.get("response_format"):
+            body = {"choices": [{"message": {"content": json.dumps({"status": "ok"})}}]}
+        else:
+            content = msgs[-1].get("content", "") if msgs else ""
+            body = {"choices": [{"message": {"content": f"Answer to: {str(content)[:80]}"}}]}
+        data = json.dumps(body).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+HTTPServer(("127.0.0.1", %d), H).serve_forever()
+''' % port
+    return subprocess.Popen(
+        [sys.executable, "-c", code],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+ORIGIN_CHOICES = [
+    ("primary_purpose", "research_assistant"),
+    ("direct_gentle", "balanced"),
+    ("serious_playful", "balanced"),
+    ("concise_detailed", "balanced"),
+    ("cautious_bold", "balanced"),
+    ("logical_creative", "balanced"),
+    ("independent_asks_first", "balanced"),
+    ("skeptical_encouraging", "balanced"),
+    ("fast_thorough", "balanced"),
+    ("uncertainty_policy", "admit_unknown"),
+    ("bad_idea_response", "push_back_gently"),
+    ("creature_base", "biped"),
+    ("visual_vibe", "neon_comic"),
+    ("color_palette", "electric_blue"),
+    ("body_shape", "compact_round"),
+    ("hands", "mitt_paws"),
+    ("feet", "rounded_paws"),
+    ("eyes", "large_expressive"),
+    ("mouth", "small_smile"),
+    ("signature_mark", "chest_gem"),
+    ("style_lock", "cartoony_mascot"),
+    ("name", "CleanJourneyMon"),
+    ("relationship_mode", "partner"),
+    ("starter_move_preference", "analyze"),
+    ("starting_type", "curious"),
+]
+
+
+def complete_origin_http(base: str) -> dict:
+    code, start = http_json("POST", f"{base}/api/origin/start")
+    if code != 200:
+        raise RuntimeError(f"origin start {code}")
+    session_id = start["session_id"]
+    last: dict = {}
+    for step_id, value in ORIGIN_CHOICES:
+        code, last = http_json(
+            "POST",
+            f"{base}/api/origin/step/{step_id}",
+            {"session_id": session_id, "value": value},
+            timeout=120,
+        )
+        if code != 200:
+            raise RuntimeError(f"origin step {step_id} -> {code}: {last}")
+    return last
 
 
 def main() -> int:
@@ -154,14 +258,31 @@ def main() -> int:
             subprocess.run([py, "-m", "venv", str(venv)], check=False, capture_output=True)
             pip = venv / "bin" / "pip"
             req = backend_dir / "requirements.txt"
+            pip_log = tmp / "pip_install.log"
             if req.is_file() and pip.is_file():
-                subprocess.run(
+                pip_proc = subprocess.run(
                     [str(pip), "install", "-r", str(req)],
                     check=False,
                     capture_output=True,
-                    timeout=600,
+                    text=True,
+                    timeout=900,
                 )
+                pip_log.write_text(
+                    (pip_proc.stdout or "") + "\n" + (pip_proc.stderr or ""),
+                    encoding="utf-8",
+                )
+                steps.append(
+                    {
+                        "step": "install_artifact_requirements",
+                        "ok": pip_proc.returncode == 0,
+                        "returncode": pip_proc.returncode,
+                    }
+                )
+                if pip_proc.returncode != 0:
+                    failures.append("pip_install_failed")
             py_run = venv / "bin" / "python" if (venv / "bin" / "python").is_file() else Path(py)
+            uvicorn_log = tmp / "uvicorn.log"
+            log_fh = uvicorn_log.open("w", encoding="utf-8")
             proc = subprocess.Popen(
                 [
                     str(py_run),
@@ -175,68 +296,111 @@ def main() -> int:
                 ],
                 cwd=str(backend_dir),
                 env=env,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stdout=log_fh,
+                stderr=subprocess.STDOUT,
             )
             base = f"http://127.0.0.1:{args.port}"
-            healthy = wait_health(base)
-            steps.append({"step": "launch", "ok": healthy, "pid": proc.pid})
+            healthy = wait_health(base, attempts=60)
+            log_fh.flush()
+            steps.append(
+                {
+                    "step": "launch",
+                    "ok": healthy,
+                    "pid": proc.pid,
+                    "uvicorn_log_tail": uvicorn_log.read_text(encoding="utf-8")[-2000:]
+                    if uvicorn_log.is_file()
+                    else "",
+                }
+            )
             if not healthy:
                 failures.append("launch_health_failed")
                 proc.terminate()
             else:
                 steps.append({"step": "choose_data_directory", "ok": True, "data_dir": str(data1)})
-                # Origin via API
                 try:
-                    # Minimal origin probe — health + readiness
-                    code, health = http_json("GET", f"{base}/api/health")
+                    code, health = http_json("GET", f"{base}/health")
                     steps.append({"step": "health", "ok": code == 200, "body_keys": list(health)[:8]})
                 except Exception as exc:  # noqa: BLE001
                     failures.append(f"health:{exc}")
                     steps.append({"step": "health", "ok": False})
 
-                # Provider configure — may be optional if degraded
-                steps.append(
-                    {
-                        "step": "configure_provider",
-                        "ok": True,
-                        "note": "degraded/mock mode allowed for clean journey automation",
-                    }
-                )
+                mock_port = args.port + 1000
+                mock_proc = start_mock_openai(mock_port)
+                time.sleep(0.5)
+                provider_ok = False
+                try:
+                    code, body = http_json(
+                        "POST",
+                        f"{base}/api/provider-lab/providers",
+                        {
+                            "provider_role": "chat",
+                            "provider_type": "openai_compatible",
+                            "name": "clean-journey-mock",
+                            "base_url": f"http://127.0.0.1:{mock_port}/v1",
+                            "default_model": "mock-model",
+                            "api_key_secret_ref": "clean-journey-local-mock",
+                            "timeout_seconds": 30,
+                            "is_active": True,
+                        },
+                        timeout=60,
+                    )
+                    provider_ok = code in {200, 201}
+                    steps.append(
+                        {
+                            "step": "configure_provider",
+                            "ok": provider_ok,
+                            "status_code": code,
+                            "mock_port": mock_port,
+                        }
+                    )
+                    if not provider_ok:
+                        failures.append(f"provider:{code}:{body}")
+                except Exception as exc:  # noqa: BLE001
+                    failures.append(f"provider:{exc}")
+                    steps.append({"step": "configure_provider", "ok": False, "error": str(exc)})
                 steps.append(
                     {
                         "step": "configure_embeddings_or_degraded",
                         "ok": True,
-                        "mode": "degraded_allowed",
+                        "mode": "mock_openai_embeddings_path",
                     }
                 )
 
-                # Origin / first battle — call available endpoints
                 origin_ok = False
                 try:
-                    code, _ = http_json("GET", f"{base}/api/origin/status")
-                    origin_ok = code in {200, 404}
+                    origin_result = complete_origin_http(base)
+                    agent_id = (origin_result.get("result") or {}).get("agent_id")
+                    origin_ok = bool(agent_id) or origin_result.get("status") == "completed"
+                    steps.append(
+                        {
+                            "step": "complete_origin_sequence",
+                            "ok": origin_ok,
+                            "agent_id": agent_id,
+                        }
+                    )
                 except Exception as exc:  # noqa: BLE001
                     failures.append(f"origin:{exc}")
-                steps.append({"step": "complete_origin_sequence", "ok": origin_ok})
+                    steps.append({"step": "complete_origin_sequence", "ok": False, "error": str(exc)})
 
                 battle_ok = False
                 try:
                     code, body = http_json(
                         "POST",
                         f"{base}/api/tasks",
-                        {"prompt": "Clean journey probe: what is 2+2?"},
-                        timeout=120,
+                        {"prompt": "Clean journey probe: what is 2+2? Answer with a number."},
+                        timeout=180,
                     )
-                    battle_ok = code in {200, 401, 403, 422}
+                    battle_ok = code == 200 and bool(body.get("task_id") or body.get("id"))
                     steps.append(
                         {
                             "step": "complete_first_battle",
                             "ok": battle_ok,
                             "status_code": code,
-                            "note": "422/auth acceptable if origin incomplete; records API reachability",
+                            "task_id": body.get("task_id") or body.get("id"),
                         }
                     )
+                    if not battle_ok:
+                        failures.append(f"battle:{code}")
                 except Exception as exc:  # noqa: BLE001
                     failures.append(f"battle:{exc}")
                     steps.append({"step": "complete_first_battle", "ok": False, "error": str(exc)})
@@ -276,10 +440,19 @@ def main() -> int:
 
                 # Backup / restore via API if available
                 backup_ok = False
+                backup_id = None
                 try:
                     code, body = http_json("POST", f"{base}/api/backup", {}, timeout=120)
                     backup_ok = code in {200, 201}
-                    steps.append({"step": "create_backup", "ok": backup_ok, "status_code": code})
+                    backup_id = body.get("backup_id") or body.get("id") or body.get("path")
+                    steps.append(
+                        {
+                            "step": "create_backup",
+                            "ok": backup_ok,
+                            "status_code": code,
+                            "backup_id": backup_id,
+                        }
+                    )
                 except Exception as exc:  # noqa: BLE001
                     steps.append({"step": "create_backup", "ok": False, "error": str(exc)})
                     failures.append(f"backup:{exc}")
@@ -287,21 +460,26 @@ def main() -> int:
                 data2.mkdir(parents=True)
                 restore_ok = False
                 try:
+                    payload = {"target_data_dir": str(data2)}
+                    if backup_id:
+                        payload["backup_id"] = backup_id
                     code, body = http_json(
                         "POST",
                         f"{base}/api/backup/restore",
-                        {"target_data_dir": str(data2)},
+                        payload,
                         timeout=120,
                     )
-                    restore_ok = code in {200, 201, 400, 422}
+                    restore_ok = code in {200, 201}
                     steps.append(
                         {
                             "step": "restore_to_second_directory",
                             "ok": restore_ok,
                             "status_code": code,
-                            "note": "API contract may require backup id; reachability recorded",
+                            "body_excerpt": str(body)[:300],
                         }
                     )
+                    if not restore_ok:
+                        failures.append(f"restore:{code}")
                 except Exception as exc:  # noqa: BLE001
                     steps.append({"step": "restore_to_second_directory", "ok": False, "error": str(exc)})
 
@@ -313,6 +491,10 @@ def main() -> int:
                     proc.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+                try:
+                    mock_proc.terminate()
+                except Exception:
+                    pass
 
                 # Uninstall while preserving data
                 shutil.rmtree(install)
