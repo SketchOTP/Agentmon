@@ -12,6 +12,8 @@ export const DEDICATED_ROUTE_HREFS = new Set([
   "/audit-ledger",
   "/agent-summary",
   "/brain-map",
+  "/backup-restore",
+  "/production-readiness",
 ]);
 
 export const DASHBOARD_ROUTES: DashboardRoute[] = [
@@ -31,6 +33,7 @@ export const DASHBOARD_ROUTES: DashboardRoute[] = [
   { href: "/backup-restore", label: "Backup/Restore" },
   { href: "/permissions", label: "Permissions" },
   { href: "/golden-eval-suite", label: "Golden Eval Suite" },
+  { href: "/production-readiness", label: "Production Readiness" },
 ];
 
 export function routeLabel(pathname: string): string {

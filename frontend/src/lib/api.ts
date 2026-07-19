@@ -4031,3 +4031,55 @@ export const fetchExactResponseProductionAuthorityAttempts = fetchExactResponseP
 export const fetchExactResponseProductionAuthorityConsumerAudit = fetchExactResponseProductionDeploymentConsumerAudit;
 export const fetchExactResponseProductionAuthorityDisagreements = fetchExactResponseProductionDeploymentDisagreements;
 export const fetchExactResponseProductionAuthorityInvariants = fetchExactResponseProductionDeploymentInvariants;
+
+export type ProductionReleaseReadiness = {
+  notice: string;
+  architecture_version: string;
+  release_version: string;
+  source_commit: string;
+  coverage_percent: number;
+  requirement_counts: Record<string, unknown>;
+  open_blockers: Record<string, number>;
+  d117: {
+    disposition?: string;
+    status?: string | null;
+    natural_production?: number | null;
+    path?: string;
+  };
+  candidate: Record<string, unknown>;
+  decision: { decision?: string; rationale?: string; tag?: string | null };
+  forbidden_controls: string[];
+};
+
+export function fetchProductionReleaseReadiness(): Promise<ProductionReleaseReadiness> {
+  return fetchJson<ProductionReleaseReadiness>("/api/agent/production-release-readiness");
+}
+
+export function postProductionReleaseAudit(): Promise<{ audit: Record<string, unknown> }> {
+  return fetchJson("/api/agent/production-release-audits", { method: "POST" });
+}
+
+export function fetchBackups(): Promise<{ backups: Array<Record<string, unknown>> }> {
+  return fetchJson("/api/backup");
+}
+
+export function createBackup(label = "manual"): Promise<{ backup_id: string; includes?: Record<string, unknown> }> {
+  return fetchJson("/api/backup", {
+    method: "POST",
+    body: JSON.stringify({ label }),
+  });
+}
+
+export function restoreBackup(
+  backupId: string,
+  targetDataDir: string,
+): Promise<{
+  restored: boolean;
+  target_data_dir: string;
+  identity?: { agent_id?: string | null };
+}> {
+  return fetchJson("/api/backup/restore", {
+    method: "POST",
+    body: JSON.stringify({ backup_id: backupId, target_data_dir: targetDataDir }),
+  });
+}
