@@ -3806,3 +3806,228 @@ export function fetchExactResponseProductionDeploymentCandidates(params?: {
     `/api/agent/exact-response-production-deployment-candidates${suffix}`,
   );
 }
+
+// --- D-117 Exact Response Limited Production ---
+
+export type ExactResponseProductionDeploymentMetrics = {
+  eligible_task_count?: number;
+  ineligible_task_count?: number;
+  verified_pass_count?: number;
+  verified_fail_count?: number;
+  authority_legacy_agreement_count?: number;
+  authority_legacy_disagreement_count?: number;
+  provenance_integrity_rate?: number;
+  maximum_tasks?: number;
+  total_attempts?: number;
+  [key: string]: unknown;
+};
+
+export type ExactResponseProductionDeploymentDetail = {
+  deployment_id: string;
+  request_id?: string;
+  profile?: string;
+  profile_version?: string;
+  readiness_id?: string;
+  trial_id?: string;
+  canary_id?: string;
+  production_candidate_id?: string;
+  authorization_id?: string;
+  cohort_id?: string;
+  status?: string;
+  kill_switch_status?: string;
+  authority_scope?: string;
+  production_authority?: boolean;
+  maximum_tasks?: number;
+  maximum_duration_days?: number;
+  expires_at?: string;
+  terminal_decision?: string;
+  metrics?: ExactResponseProductionDeploymentMetrics;
+  fingerprint?: string;
+  created_at?: string;
+  completed_at?: string | null;
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+  authority_status?: string;
+};
+
+export type ExactResponseProductionDeploymentListResponse = {
+  deployments: ExactResponseProductionDeploymentDetail[];
+  notice?: string;
+  product_notice?: string;
+  response_notice?: string;
+};
+
+export type ExactResponseProductionDeploymentAttemptDetail = {
+  attempt_id: string;
+  deployment_id?: string;
+  task_id?: string;
+  task_attempt_id?: string;
+  status?: string;
+  authority_outcome?: string;
+  completion_decision?: string;
+  combined_outcome?: string;
+  provenance_decision?: string;
+  legacy_comparison?: string;
+  disagreement_classification?: string;
+  raw_response_fingerprint?: string;
+  contract_fingerprint?: string;
+  created_at?: string;
+};
+
+export type ExactResponseProductionDeploymentAttemptList = {
+  attempts: ExactResponseProductionDeploymentAttemptDetail[];
+  notice?: string;
+};
+
+export type ExactResponseProductionDeploymentDisagreementDetail = {
+  disagreement_id: string;
+  deployment_id?: string;
+  attempt_id?: string;
+  classification?: string;
+  created_at?: string;
+};
+
+export type ExactResponseProductionDeploymentDisagreementList = {
+  disagreements: ExactResponseProductionDeploymentDisagreementDetail[];
+  notice?: string;
+};
+
+export type ExactResponseProductionDeploymentInvariantDetail = {
+  invariant_id: string;
+  deployment_id?: string;
+  phase?: string;
+  invariants?: Record<string, unknown>;
+  created_at?: string;
+};
+
+export type ExactResponseProductionDeploymentInvariantList = {
+  invariants: ExactResponseProductionDeploymentInvariantDetail[];
+  notice?: string;
+};
+
+export type ExactResponseProductionDeploymentConsumerAuditDetail = {
+  audit_id: string;
+  deployment_id?: string;
+  consumer?: string;
+  decision?: string;
+  task_id?: string;
+  attempt_id?: string;
+  created_at?: string;
+};
+
+export type ExactResponseProductionDeploymentConsumerAuditList = {
+  audits: ExactResponseProductionDeploymentConsumerAuditDetail[];
+  notice?: string;
+};
+
+export type ExactResponsePermanentAuthorityCandidateDetail = {
+  candidate_id: string;
+  deployment_id?: string;
+  trial_id?: string;
+  readiness_id?: string;
+  candidate_status?: string;
+  authority_status?: string;
+  fingerprint?: string;
+  created_at?: string;
+  notice?: string;
+};
+
+export function fetchExactResponseProductionDeployments(params?: {
+  limit?: number;
+}): Promise<ExactResponseProductionDeploymentListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson<ExactResponseProductionDeploymentListResponse>(
+    `/api/agent/exact-response-production-deployments${suffix}`,
+  );
+}
+
+export function fetchExactResponseProductionDeployment(
+  deploymentId: string,
+): Promise<ExactResponseProductionDeploymentDetail> {
+  return fetchJson<ExactResponseProductionDeploymentDetail>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}`,
+  );
+}
+
+export function fetchExactResponseProductionDeploymentTasks(
+  deploymentId: string,
+): Promise<ExactResponseProductionDeploymentAttemptList> {
+  return fetchJson<ExactResponseProductionDeploymentAttemptList>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}/tasks`,
+  );
+}
+
+export function fetchExactResponseProductionDeploymentDisagreements(
+  deploymentId: string,
+): Promise<ExactResponseProductionDeploymentDisagreementList> {
+  return fetchJson<ExactResponseProductionDeploymentDisagreementList>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}/disagreements`,
+  );
+}
+
+export function fetchExactResponseProductionDeploymentInvariants(
+  deploymentId: string,
+): Promise<ExactResponseProductionDeploymentInvariantList> {
+  return fetchJson<ExactResponseProductionDeploymentInvariantList>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}/invariants`,
+  );
+}
+
+export function fetchExactResponseProductionDeploymentConsumerAudit(
+  deploymentId: string,
+): Promise<ExactResponseProductionDeploymentConsumerAuditList> {
+  return fetchJson<ExactResponseProductionDeploymentConsumerAuditList>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}/consumer-audit`,
+  );
+}
+
+export function disableExactResponseProductionDeployment(
+  deploymentId: string,
+  body: { actor: string; reason: string },
+): Promise<ExactResponseProductionDeploymentDetail> {
+  return fetchJson<ExactResponseProductionDeploymentDetail>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}/disable`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export function rollbackExactResponseProductionDeployment(
+  deploymentId: string,
+  body: { actor: string; reason: string },
+): Promise<ExactResponseProductionDeploymentDetail> {
+  return fetchJson<ExactResponseProductionDeploymentDetail>(
+    `/api/agent/exact-response-production-deployments/${encodeURIComponent(deploymentId)}/rollback`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export function fetchExactResponsePermanentAuthorityCandidates(params?: {
+  limit?: number;
+}): Promise<{ candidates: ExactResponsePermanentAuthorityCandidateDetail[]; notice?: string }> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return fetchJson(
+    `/api/agent/exact-response-permanent-authority-candidates${suffix}`,
+  );
+}
+
+export type ExactResponseProductionAuthorityDetail = ExactResponseProductionDeploymentDetail;
+export type ExactResponseProductionAuthorityAttemptDetail = ExactResponseProductionDeploymentAttemptDetail;
+export type ExactResponseProductionAuthorityInvariantDetail = ExactResponseProductionDeploymentInvariantDetail;
+export const disableExactResponseProductionAuthority = disableExactResponseProductionDeployment;
+export const fetchExactResponseProductionAuthorityAttempts = fetchExactResponseProductionDeploymentTasks;
+export const fetchExactResponseProductionAuthorityConsumerAudit = fetchExactResponseProductionDeploymentConsumerAudit;
+export const fetchExactResponseProductionAuthorityDisagreements = fetchExactResponseProductionDeploymentDisagreements;
+export const fetchExactResponseProductionAuthorityInvariants = fetchExactResponseProductionDeploymentInvariants;

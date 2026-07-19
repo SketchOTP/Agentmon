@@ -2994,6 +2994,166 @@ CREATE INDEX IF NOT EXISTS idx_erac_auth_status ON exact_response_authority_cana
 CREATE INDEX IF NOT EXISTS idx_erac_cand_canary ON exact_response_production_deployment_candidates(canary_id);
 """
 
+EXACT_RESPONSE_LIMITED_PRODUCTION_DDL = """
+CREATE TABLE IF NOT EXISTS exact_response_production_deployments (
+    deployment_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL DEFAULT '',
+    profile TEXT NOT NULL DEFAULT '',
+    profile_version TEXT NOT NULL DEFAULT '1',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    trial_id TEXT NOT NULL DEFAULT '',
+    canary_id TEXT NOT NULL DEFAULT '',
+    production_candidate_id TEXT NOT NULL DEFAULT '',
+    authorization_id TEXT NOT NULL DEFAULT '',
+    cohort_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'created',
+    kill_switch_status TEXT NOT NULL DEFAULT 'not_applicable',
+    authority_scope TEXT NOT NULL DEFAULT 'limited_production_exact_response_only',
+    production_authority INTEGER NOT NULL DEFAULT 0,
+    maximum_tasks INTEGER NOT NULL DEFAULT 100,
+    maximum_duration_days INTEGER NOT NULL DEFAULT 14,
+    expires_at TEXT NOT NULL DEFAULT '',
+    terminal_decision TEXT NOT NULL DEFAULT '',
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    pre_invariants_json TEXT NOT NULL DEFAULT '{}',
+    post_invariants_json TEXT NOT NULL DEFAULT '{}',
+    candidate_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_deployment_tasks (
+    attempt_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL,
+    task_id TEXT NOT NULL DEFAULT '',
+    task_attempt_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT '',
+    authority_outcome TEXT NOT NULL DEFAULT '',
+    completion_decision TEXT NOT NULL DEFAULT '',
+    combined_outcome TEXT NOT NULL DEFAULT '',
+    official_completion_status TEXT NOT NULL DEFAULT '',
+    provenance_decision TEXT NOT NULL DEFAULT '',
+    legacy_comparison TEXT NOT NULL DEFAULT '',
+    disagreement_classification TEXT NOT NULL DEFAULT '',
+    raw_response_fingerprint TEXT NOT NULL DEFAULT '',
+    contract_fingerprint TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL DEFAULT '',
+    scope TEXT NOT NULL DEFAULT '',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    trial_id TEXT NOT NULL DEFAULT '',
+    canary_id TEXT NOT NULL DEFAULT '',
+    production_candidate_id TEXT NOT NULL DEFAULT '',
+    cohort_fingerprint TEXT NOT NULL DEFAULT '',
+    bound_versions_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'created',
+    claim_id TEXT NOT NULL DEFAULT '',
+    maximum_tasks INTEGER NOT NULL DEFAULT 100,
+    maximum_main_agent_calls INTEGER NOT NULL DEFAULT 100,
+    maximum_legacy_te_calls INTEGER NOT NULL DEFAULT 100,
+    maximum_truth_calls INTEGER NOT NULL DEFAULT 100,
+    maximum_authorizations INTEGER NOT NULL DEFAULT 1,
+    expires_at TEXT NOT NULL DEFAULT '',
+    claimed_at TEXT,
+    consumed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT '',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_claims (
+    claim_id TEXT PRIMARY KEY,
+    authorization_id TEXT NOT NULL,
+    deployment_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'claimed',
+    claimed_at TEXT NOT NULL,
+    completed_at TEXT,
+    failure_reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_completions (
+    completion_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL,
+    attempt_id TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    completion_decision TEXT NOT NULL DEFAULT '',
+    official_completion_status TEXT NOT NULL DEFAULT '',
+    authority_outcome TEXT NOT NULL DEFAULT '',
+    authority_source TEXT NOT NULL DEFAULT 'exact_response_verifier',
+    downstream_consequences TEXT NOT NULL DEFAULT 'withheld',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_disagreements (
+    disagreement_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL,
+    attempt_id TEXT NOT NULL DEFAULT '',
+    classification TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_invariants (
+    invariant_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL,
+    phase TEXT NOT NULL DEFAULT '',
+    invariants_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_consumer_audit (
+    audit_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL,
+    consumer TEXT NOT NULL DEFAULT '',
+    decision TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_kill_switch_audit (
+    audit_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL,
+    kill_switch_status TEXT NOT NULL DEFAULT '',
+    actor TEXT NOT NULL DEFAULT '',
+    reason TEXT NOT NULL DEFAULT '',
+    triggers_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_permanent_authority_candidates (
+    candidate_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL DEFAULT '',
+    canary_id TEXT NOT NULL DEFAULT '',
+    trial_id TEXT NOT NULL DEFAULT '',
+    readiness_id TEXT NOT NULL DEFAULT '',
+    candidate_status TEXT NOT NULL DEFAULT '',
+    authority_status TEXT NOT NULL DEFAULT 'not_authorized_for_unbounded_operation',
+    record_json TEXT NOT NULL DEFAULT '{}',
+    fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS exact_response_production_assignments (
+    assignment_id TEXT PRIMARY KEY,
+    deployment_id TEXT NOT NULL DEFAULT '',
+    task_id TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    profile TEXT NOT NULL DEFAULT '',
+    assignment_decision TEXT NOT NULL DEFAULT '',
+    contract_fingerprint TEXT NOT NULL DEFAULT '',
+    verification_plan_fingerprint TEXT NOT NULL DEFAULT '',
+    assignment_policy_version TEXT NOT NULL DEFAULT '1',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_erpd_created ON exact_response_production_deployments(created_at);
+CREATE INDEX IF NOT EXISTS idx_erpd_task_dep ON exact_response_production_deployment_tasks(deployment_id);
+CREATE INDEX IF NOT EXISTS idx_erpd_auth_status ON exact_response_production_authorizations(status);
+CREATE INDEX IF NOT EXISTS idx_erpd_cand_dep ON exact_response_permanent_authority_candidates(deployment_id);
+"""
+
+# ponytail: D-117 DDL appended after D-116 canary DDL; upgrade path is migration if columns drift.
+
 CORE_DDL: tuple[str, ...] = (
     AGENTS_DDL,
     TASKS_DDL,
@@ -3078,6 +3238,7 @@ CORE_DDL: tuple[str, ...] = (
     VERIFICATION_GOVERNANCE_READINESS_DDL,
     EXACT_RESPONSE_AUTHORITY_TRIAL_DDL,
     EXACT_RESPONSE_AUTHORITY_CANARY_DDL,
+    EXACT_RESPONSE_LIMITED_PRODUCTION_DDL,
     BIRTH_CERTIFICATES_IMMUTABILITY_TRIGGERS,
     XP_LEDGER_IMMUTABILITY_TRIGGERS,
 )

@@ -102,6 +102,10 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > (ordinary-pipeline exact-response authority canary; exact_response_authority_canary_* tables),
 > `app/exact_response_authority_canary/` (cohort/eligibility/policy/kill-switch/quarantine),
 > and `tests/test_exact_response_authority_canary.py` (canary/auth/mutation-safety proofs).
+> D-117 update: added `app/services/exact_response_limited_production_service.py`
+> (limited exact-response production authority; exact_response_production_* tables),
+> `app/exact_response_limited_production/` (eligibility/policy/kill-switch/quarantine/cohort),
+> and `tests/test_exact_response_limited_production.py` (deployment/activation/mutation-safety proofs).
 
 ### Must-include (previously omitted)
 
@@ -210,6 +214,8 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/test_exact_response_authority_trial.py` — D-115 trial/eligibility/mutation-safety proofs
 - `app/services/exact_response_authority_canary_service.py` — D-116 ordinary-pipeline exact-response authority canary
 - `tests/test_exact_response_authority_canary.py` — D-116 canary/auth/mutation-safety proofs
+- `app/services/exact_response_limited_production_service.py` — D-117 limited exact-response production authority
+- `tests/test_exact_response_limited_production.py` — D-117 deployment/activation/mutation-safety proofs
 - `tests/test_remediation_learning_effectiveness.py` — D-094 deterministic learning-trace reconstruction/diagnosis proofs
 - `tests/test_failure_lessons.py` — D-095 failure-lesson pipeline acceptance proofs
 - `tests/evolution_pece_helpers.py` — shared PECE test helpers used by confidence/gate suites

@@ -373,6 +373,67 @@ class AgentLoopService:
             return None
         return {"canary_id": str(active["canary_id"]), "status": str(active["status"])}
 
+
+    def _limited_production_downstream_quarantine(self, task_id: str) -> dict[str, Any] | None:
+        """Detect ordinary tasks under an active exact-response limited production deployment."""
+        linked = self._sqlite.execute(
+            """
+            SELECT a.deployment_id, d.status
+            FROM exact_response_production_deployment_tasks a
+            JOIN exact_response_production_deployments d ON d.deployment_id = a.deployment_id
+            WHERE a.task_id = ?
+            ORDER BY a.created_at DESC LIMIT 1
+            """,
+            (task_id,),
+        ).fetchone()
+        if linked is not None:
+            return {"deployment_id": str(linked["deployment_id"]), "status": str(linked["status"])}
+        active = self._sqlite.execute(
+            """
+            SELECT deployment_id, status FROM exact_response_production_deployments
+            WHERE status IN ('active', 'paused', 'claimed')
+            ORDER BY created_at DESC LIMIT 1
+            """
+        ).fetchone()
+        if active is None:
+            return None
+        return {"deployment_id": str(active["deployment_id"]), "status": str(active["status"]), "pending_assignment": True}
+
+    def _record_limited_production_consumer_skip(
+        self,
+        *,
+        deployment_id: str,
+        consumer: str,
+        task_id: str,
+        attempt_id: str,
+    ) -> None:
+        from app.exact_response_limited_production.quarantine import audit_consumer_skip
+
+        audit = audit_consumer_skip(
+            deployment_id=deployment_id,
+            consumer=consumer,
+            task_id=task_id,
+            attempt_id=attempt_id,
+        )
+        self._sqlite.execute(
+            """
+            INSERT OR IGNORE INTO exact_response_production_consumer_audit (
+                audit_id, deployment_id, consumer, decision, task_id, attempt_id,
+                record_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                str(audit.get("audit_id") or ""),
+                deployment_id,
+                str(audit.get("consumer") or consumer),
+                str(audit.get("decision") or "withheld_exact_response_authority_deployment"),
+                task_id,
+                attempt_id,
+                json.dumps(audit),
+                _utc_now(),
+            ),
+        )
+
     def _record_canary_consumer_skip(
         self,
         *,
@@ -597,12 +658,29 @@ class AgentLoopService:
         xp_delta: int | None = None
         completed_at = _utc_now()
         canary_quarantine = self._canary_downstream_quarantine(task_id)
+        limited_production_quarantine = self._limited_production_downstream_quarantine(task_id)
+        authority_quarantine = canary_quarantine or (
+            None
+            if limited_production_quarantine is None
+            else {
+                "canary_id": str(limited_production_quarantine.get("deployment_id") or ""),
+                "deployment_id": str(limited_production_quarantine.get("deployment_id") or ""),
+                "status": str(limited_production_quarantine.get("status") or ""),
+                "limited_production": True,
+            }
+        )
         if canary_quarantine is not None:
             from app.services.exact_response_authority_canary_service import (
                 ExactResponseAuthorityCanaryService,
             )
 
             ExactResponseAuthorityCanaryService(self._sqlite).ensure_tables()
+        if limited_production_quarantine is not None:
+            from app.services.exact_response_limited_production_service import (
+                ExactResponseLimitedProductionService,
+            )
+
+            ExactResponseLimitedProductionService(self._sqlite).ensure_tables()
 
         self._sqlite.execute(
             """
@@ -720,7 +798,7 @@ class AgentLoopService:
             )
 
         unknown_ids: list[str] = []
-        if unknown_result is not None and canary_quarantine is None:
+        if unknown_result is not None and authority_quarantine is None:
             for item in unknown_result.unknowns:
                 unknown_id = str(uuid.uuid4())
                 unknown_ids.append(unknown_id)
@@ -744,16 +822,24 @@ class AgentLoopService:
                     ),
                 )
 
-        if unknown_result is not None and canary_quarantine is not None:
-            self._record_canary_consumer_skip(
-                canary_id=str(canary_quarantine["canary_id"]),
-                consumer="unknowns",
-                task_id=task_id,
-                attempt_id=attempt_id,
-            )
+        if unknown_result is not None and authority_quarantine is not None:
+            if authority_quarantine.get("limited_production"):
+                self._record_limited_production_consumer_skip(
+                    deployment_id=str(authority_quarantine["deployment_id"]),
+                    consumer="unknowns",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
+            else:
+                self._record_canary_consumer_skip(
+                    canary_id=str(authority_quarantine["canary_id"]),
+                    consumer="unknowns",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
 
         xp_event_id: str | None = None
-        if evaluation_status == "scored" and eval_result is not None and canary_quarantine is None:
+        if evaluation_status == "scored" and eval_result is not None and authority_quarantine is None:
             reliability_factor = GoldenEvalService(
                 self._sqlite, self._providers
             ).get_reliability_factor()
@@ -785,15 +871,23 @@ class AgentLoopService:
                 self._sqlite, self._kuzu, str(agent["id"])
             )
 
-        if evaluation_status == "scored" and eval_result is not None and canary_quarantine is not None:
-            self._record_canary_consumer_skip(
-                canary_id=str(canary_quarantine["canary_id"]),
-                consumer="xp_ledger",
-                task_id=task_id,
-                attempt_id=attempt_id,
-            )
+        if evaluation_status == "scored" and eval_result is not None and authority_quarantine is not None:
+            if authority_quarantine.get("limited_production"):
+                self._record_limited_production_consumer_skip(
+                    deployment_id=str(authority_quarantine["deployment_id"]),
+                    consumer="xp_ledger",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
+            else:
+                self._record_canary_consumer_skip(
+                    canary_id=str(authority_quarantine["canary_id"]),
+                    consumer="xp_ledger",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
 
-        if selected_skills and canary_quarantine is None:
+        if selected_skills and authority_quarantine is None:
             battle_metadata = {
                 "selection_reason": selection_reason,
                 "candidate_reviews": candidate_reviews,
@@ -832,13 +926,21 @@ class AgentLoopService:
                     created_at=completed_at,
                 )
 
-        if selected_skills and canary_quarantine is not None:
-            self._record_canary_consumer_skip(
-                canary_id=str(canary_quarantine["canary_id"]),
-                consumer="skill_usage",
-                task_id=task_id,
-                attempt_id=attempt_id,
-            )
+        if selected_skills and authority_quarantine is not None:
+            if authority_quarantine.get("limited_production"):
+                self._record_limited_production_consumer_skip(
+                    deployment_id=str(authority_quarantine["deployment_id"]),
+                    consumer="skill_usage",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
+            else:
+                self._record_canary_consumer_skip(
+                    canary_id=str(authority_quarantine["canary_id"]),
+                    consumer="skill_usage",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
 
         if canary_quarantine is not None and response_contract:
             from app.services.exact_response_authority_canary_service import (
@@ -860,6 +962,57 @@ class AgentLoopService:
                 task_attempt_id=attempt_id,
                 task_id=task_id,
                 canary_id=str(canary_quarantine["canary_id"]),
+            )
+        elif (
+            limited_production_quarantine is not None
+            and response_contract
+            and not limited_production_quarantine.get("pending_assignment")
+        ):
+            from app.services.exact_response_limited_production_service import (
+                ExactResponseLimitedProductionService,
+            )
+
+            ExactResponseLimitedProductionService(self._sqlite).process_ordinary_attempt(
+                task_authoritative={
+                    "task_id": task_id,
+                    "task_prompt": prompt,
+                    "verification_profile": "exact_response_contract",
+                    "task_metadata": {
+                        "authority_deployment_id": str(
+                            limited_production_quarantine["deployment_id"]
+                        ),
+                    },
+                    "response_contract": dict(response_contract),
+                    "semantic_requirements": [],
+                },
+                raw_response=main_output,
+                task_attempt_id=attempt_id,
+                task_id=task_id,
+                deployment_id=str(limited_production_quarantine["deployment_id"]),
+            )
+        elif limited_production_quarantine is not None and response_contract:
+            # Active deployment: assign + process for exact-response contracts.
+            from app.services.exact_response_limited_production_service import (
+                ExactResponseLimitedProductionService,
+            )
+
+            ExactResponseLimitedProductionService(self._sqlite).process_ordinary_attempt(
+                task_authoritative={
+                    "task_id": task_id,
+                    "task_prompt": prompt,
+                    "verification_profile": "exact_response_contract",
+                    "task_metadata": {
+                        "authority_deployment_id": str(
+                            limited_production_quarantine["deployment_id"]
+                        ),
+                    },
+                    "response_contract": dict(response_contract),
+                    "semantic_requirements": [],
+                },
+                raw_response=main_output,
+                task_attempt_id=attempt_id,
+                task_id=task_id,
+                deployment_id=str(limited_production_quarantine["deployment_id"]),
             )
 
         final_status = "completed" if evaluation_status != "unscorable" else "unscorable"
@@ -905,7 +1058,7 @@ class AgentLoopService:
                     if self._config is not None
                     else True
                 )
-                and canary_quarantine is None,
+                and authority_quarantine is None,
                 mastery_xp_reward=self._config.mastery_xp_reward
                 if self._config is not None
                 else MASTERY_XP_REWARD,
@@ -955,13 +1108,21 @@ class AgentLoopService:
             logger.exception(
                 "post-battle learning cycle failed task_id=%s", task_id
             )
-        if canary_quarantine is not None:
-            self._record_canary_consumer_skip(
-                canary_id=str(canary_quarantine["canary_id"]),
-                consumer="post_battle_learning",
-                task_id=task_id,
-                attempt_id=attempt_id,
-            )
+        if authority_quarantine is not None:
+            if authority_quarantine.get("limited_production"):
+                self._record_limited_production_consumer_skip(
+                    deployment_id=str(authority_quarantine["deployment_id"]),
+                    consumer="post_battle_learning",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
+            else:
+                self._record_canary_consumer_skip(
+                    canary_id=str(authority_quarantine["canary_id"]),
+                    consumer="post_battle_learning",
+                    task_id=task_id,
+                    attempt_id=attempt_id,
+                )
 
         try:
             from app.services.task_outcome_shadow_governance_service import (

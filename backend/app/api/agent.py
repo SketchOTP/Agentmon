@@ -258,6 +258,9 @@ from app.services.exact_response_authority_trial_service import (
 from app.services.exact_response_authority_canary_service import (
     ExactResponseAuthorityCanaryService,
 )
+from app.services.exact_response_limited_production_service import (
+    ExactResponseLimitedProductionService,
+)
 from app.schemas.hybrid_task_evaluator import (
     HybridEvaluatorPairHoldoutDetail,
     HybridTaskEvaluatorRunDetail,
@@ -334,6 +337,24 @@ from app.schemas.exact_response_authority_trial import (
     disagreement_detail_from_row as erat_disagreement_detail_from_row,
     invariant_detail_from_row as erat_invariant_detail_from_row,
     trial_detail_from_row as erat_trial_detail_from_row,
+)
+from app.schemas.exact_response_limited_production import (
+    ExactResponseProductionDeploymentCreateRequest,
+    ExactResponseProductionDeploymentDetail,
+    ExactResponseProductionDeploymentDisableRequest,
+    ExactResponseProductionDeploymentRollbackRequest,
+    ExactResponseProductionDeploymentList,
+    ExactResponseProductionDeploymentAttemptList,
+    ExactResponseProductionDeploymentDisagreementList,
+    ExactResponseProductionDeploymentInvariantList,
+    ExactResponseProductionDeploymentConsumerAuditList,
+    ExactResponsePermanentAuthorityCandidateList,
+    erpd_deployment_detail_from_row,
+    erpd_attempt_detail_from_row,
+    erpd_disagreement_detail_from_row,
+    erpd_invariant_detail_from_row,
+    erpd_consumer_audit_detail_from_row,
+    erpd_permanent_candidate_detail_from_row,
 )
 from app.schemas.exact_response_authority_canary import (
     ExactResponseAuthorityCanaryAttemptList,
@@ -3008,6 +3029,12 @@ def _exact_response_authority_trial_service(
     return ExactResponseAuthorityTrialService(request.app.state.sqlite)
 
 
+def _exact_response_limited_production_service(
+    request: Request,
+) -> ExactResponseLimitedProductionService:
+    return ExactResponseLimitedProductionService(request.app.state.sqlite)
+
+
 def _exact_response_authority_canary_service(
     request: Request,
 ) -> ExactResponseAuthorityCanaryService:
@@ -3621,3 +3648,176 @@ def get_task_verification_benchmark(
     if payload is None:
         raise HTTPException(status_code=404, detail="task verification benchmark run not found")
     return benchmark_run_detail_from_row(payload)
+
+
+# --- exact-response limited production routes (D-117) ---
+
+@router.post(
+    "/exact-response-production-deployments",
+    response_model=ExactResponseProductionDeploymentDetail,
+)
+def create_exact_response_production_deployment(
+    body: ExactResponseProductionDeploymentCreateRequest,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentDetail:
+    """Preflight, authorize, claim, and activate bounded limited production deployment."""
+    result = service.create_and_activate_deployment(
+        request_id=body.request_id,
+        version=body.version,
+    )
+    if body.run_after_create and result.get("status") == "active":
+        result = service.run_activation_proof(
+            deployment_id=str(result.get("deployment_id") or ""),
+            version=body.version,
+        )
+    return erpd_deployment_detail_from_row(result)
+
+
+@router.get(
+    "/exact-response-production-deployments",
+    response_model=ExactResponseProductionDeploymentList,
+)
+def list_exact_response_production_deployments(
+    limit: int = 20,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentList:
+    rows = service.list_deployments(limit=limit)
+    return ExactResponseProductionDeploymentList(
+        deployments=[erpd_deployment_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-production-deployments/{deployment_id}",
+    response_model=ExactResponseProductionDeploymentDetail,
+)
+def get_exact_response_production_deployment(
+    deployment_id: str,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentDetail:
+    payload = service.get_deployment(deployment_id)
+    if payload is None:
+        raise HTTPException(status_code=404, detail="production deployment not found")
+    return erpd_deployment_detail_from_row(payload)
+
+
+@router.get(
+    "/exact-response-production-deployments/{deployment_id}/tasks",
+    response_model=ExactResponseProductionDeploymentAttemptList,
+)
+def list_exact_response_production_deployment_tasks(
+    deployment_id: str,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentAttemptList:
+    rows = service.list_attempts(deployment_id)
+    return ExactResponseProductionDeploymentAttemptList(
+        attempts=[erpd_attempt_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-production-deployments/{deployment_id}/disagreements",
+    response_model=ExactResponseProductionDeploymentDisagreementList,
+)
+def list_exact_response_production_deployment_disagreements(
+    deployment_id: str,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentDisagreementList:
+    rows = service.list_disagreements(deployment_id)
+    return ExactResponseProductionDeploymentDisagreementList(
+        disagreements=[erpd_disagreement_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-production-deployments/{deployment_id}/invariants",
+    response_model=ExactResponseProductionDeploymentInvariantList,
+)
+def list_exact_response_production_deployment_invariants(
+    deployment_id: str,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentInvariantList:
+    rows = service.list_invariants(deployment_id)
+    return ExactResponseProductionDeploymentInvariantList(
+        invariants=[erpd_invariant_detail_from_row(row) for row in rows]
+    )
+
+
+@router.get(
+    "/exact-response-production-deployments/{deployment_id}/consumer-audit",
+    response_model=ExactResponseProductionDeploymentConsumerAuditList,
+)
+def list_exact_response_production_deployment_consumer_audit(
+    deployment_id: str,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentConsumerAuditList:
+    rows = service.list_consumer_audit(deployment_id)
+    return ExactResponseProductionDeploymentConsumerAuditList(
+        audits=[erpd_consumer_audit_detail_from_row(row) for row in rows]
+    )
+
+
+@router.post(
+    "/exact-response-production-deployments/{deployment_id}/disable",
+    response_model=ExactResponseProductionDeploymentDetail,
+)
+def disable_exact_response_production_deployment(
+    deployment_id: str,
+    body: ExactResponseProductionDeploymentDisableRequest,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentDetail:
+    result = service.disable_deployment(
+        deployment_id, actor=body.actor, reason=body.reason
+    )
+    return erpd_deployment_detail_from_row(result)
+
+
+@router.post(
+    "/exact-response-production-deployments/{deployment_id}/rollback",
+    response_model=ExactResponseProductionDeploymentDetail,
+)
+def rollback_exact_response_production_deployment(
+    deployment_id: str,
+    body: ExactResponseProductionDeploymentRollbackRequest,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponseProductionDeploymentDetail:
+    result = service.rollback_deployment(
+        deployment_id, actor=body.actor, reason=body.reason
+    )
+    # reload full row
+    payload = service.get_deployment(deployment_id) or result
+    return erpd_deployment_detail_from_row(payload)
+
+
+@router.get(
+    "/exact-response-permanent-authority-candidates",
+    response_model=ExactResponsePermanentAuthorityCandidateList,
+)
+def list_exact_response_permanent_authority_candidates(
+    limit: int = 20,
+    service: ExactResponseLimitedProductionService = Depends(
+        _exact_response_limited_production_service
+    ),
+) -> ExactResponsePermanentAuthorityCandidateList:
+    rows = service.list_permanent_candidates(limit=limit)
+    return ExactResponsePermanentAuthorityCandidateList(
+        candidates=[erpd_permanent_candidate_detail_from_row(row) for row in rows]
+    )
