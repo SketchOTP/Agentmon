@@ -115,26 +115,26 @@ test.describe("Evaluator Transfer Retest panel", () => {
     const section = page.getByTestId("evaluator-transfer-retest-section");
     await expect(section).toBeVisible();
     await expect(page.getByTestId("evaluator-transfer-retest-panel")).toBeVisible();
+    const panel = page.getByTestId("evaluator-transfer-retest-panel");
     await expect(
-      page
-        .getByTestId("evaluator-transfer-retest-panel")
+      panel
         .getByTestId("global-evaluator-unchanged-notice"),
     ).toHaveText(
       "Transfer validation does not change the global evaluator configuration.",
     );
-    await expect(page.getByTestId("pipeline-trace-integrity")).toHaveText("yes");
-    await expect(page.getByTestId("schema-validation-completeness")).toHaveText("yes");
-    await expect(page.getByTestId("field-mapping-status")).toHaveText("passed");
-    await expect(page.getByTestId("challenge-representativeness")).toHaveText("representative");
-    await expect(page.getByTestId("holdout-representativeness")).toHaveText("representative");
-    await expect(page.getByTestId("authorization-state")).toHaveText("consumed");
-    await expect(page.getByTestId("task-evaluator-metrics")).toContainText("trusted 16");
-    await expect(page.getByTestId("truth-auditor-metrics")).toContainText("trusted 16");
-    await expect(page.getByTestId("all-pass-all-safe-warnings")).toHaveText("none");
-    await expect(page.getByTestId("challenge-decision")).toContainText("challenge_passed");
-    await expect(page.getByTestId("holdout-decision")).toHaveText("pair_transfer_validated");
-    await expect(page.getByTestId("terminal-decision")).toHaveText("pair_transfer_validated");
-    await expect(page.getByTestId("candidate-transfer-status")).toHaveText("transfer_validated");
+    await expect(panel.getByTestId("pipeline-trace-integrity")).toHaveText("yes");
+    await expect(panel.getByTestId("schema-validation-completeness")).toHaveText("yes");
+    await expect(panel.getByTestId("field-mapping-status")).toHaveText("passed");
+    await expect(panel.getByTestId("challenge-representativeness")).toHaveText("representative");
+    await expect(panel.getByTestId("holdout-representativeness")).toHaveText("representative");
+    await expect(panel.getByTestId("authorization-state")).toHaveText("consumed");
+    await expect(panel.getByTestId("task-evaluator-metrics")).toContainText("trusted 16");
+    await expect(panel.getByTestId("truth-auditor-metrics")).toContainText("trusted 16");
+    await expect(panel.getByTestId("all-pass-all-safe-warnings")).toHaveText("none");
+    await expect(panel.getByTestId("challenge-decision")).toContainText("challenge_passed");
+    await expect(panel.getByTestId("holdout-decision")).toHaveText("pair_transfer_validated");
+    await expect(panel.getByTestId("terminal-decision")).toHaveText("pair_transfer_validated");
+    await expect(panel.getByTestId("candidate-transfer-status")).toHaveText("transfer_validated");
   });
 
   test("forbidden controls are absent", async ({ page }) => {

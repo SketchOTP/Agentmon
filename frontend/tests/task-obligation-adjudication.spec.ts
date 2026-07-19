@@ -164,35 +164,35 @@ test.describe("Task Obligation Adjudication panel", () => {
     const section = page.getByTestId("task-obligation-adjudication-section");
     await expect(section).toBeVisible();
     await expect(page.getByTestId("task-obligation-adjudication-panel")).toBeVisible();
+    const panel = page.getByTestId("task-obligation-adjudication-panel");
     await expect(
-      page
-        .getByTestId("task-obligation-adjudication-panel")
+      panel
         .getByTestId("global-evaluator-unchanged-notice"),
     ).toHaveText(
       "Task-obligation evaluation and transfer validation do not change the global evaluator configuration.",
     );
-    await expect(page.getByTestId("d110-failure-diagnosis")).toContainText(
+    await expect(panel.getByTestId("d110-failure-diagnosis")).toContainText(
       "schema_contract_overcomplex",
     );
-    await expect(page.getByTestId("d110-failure-diagnosis")).toContainText("shared pipeline defect: no");
-    await expect(page.getByTestId("obligation-compiler-version")).toContainText(
+    await expect(panel.getByTestId("d110-failure-diagnosis")).toContainText("shared pipeline defect: no");
+    await expect(panel.getByTestId("obligation-compiler-version")).toContainText(
       "task-obligation-compiler-v1",
     );
-    await expect(page.getByTestId("obligation-counts")).toContainText("semantic");
-    await expect(page.getByTestId("atomic-protocol-status")).toContainText("yes");
-    await expect(page.getByTestId("semantic-candidates")).toContainText(
+    await expect(panel.getByTestId("obligation-counts")).toContainText("semantic");
+    await expect(panel.getByTestId("atomic-protocol-status")).toContainText("yes");
+    await expect(panel.getByTestId("semantic-candidates")).toContainText(
       "task-obligation-adjudicator-v1-cursor",
     );
-    await expect(page.getByTestId("atomic-compliance-rates")).toContainText("1");
-    await expect(page.getByTestId("screen-metrics")).toContainText("trusted 12");
-    await expect(page.getByTestId("challenge-metrics")).toContainText("trusted 8");
-    await expect(page.getByTestId("selected-candidate")).toContainText(
+    await expect(panel.getByTestId("atomic-compliance-rates")).toContainText("1");
+    await expect(panel.getByTestId("screen-metrics")).toContainText("trusted 12");
+    await expect(panel.getByTestId("challenge-metrics")).toContainText("trusted 8");
+    await expect(panel.getByTestId("selected-candidate")).toContainText(
       "task-obligation-adjudicator-v1-cursor",
     );
-    await expect(page.getByTestId("te-holdout-metrics")).toContainText("trusted 6");
-    await expect(page.getByTestId("ta-holdout-metrics")).toContainText("trusted 6");
-    await expect(page.getByTestId("authorization-status")).toHaveText("consumed");
-    await expect(page.getByTestId("promotion-status")).toHaveText("promotion_not_authorized");
+    await expect(panel.getByTestId("te-holdout-metrics")).toContainText("trusted 6");
+    await expect(panel.getByTestId("ta-holdout-metrics")).toContainText("trusted 6");
+    await expect(panel.getByTestId("authorization-status")).toHaveText("consumed");
+    await expect(panel.getByTestId("promotion-status")).toHaveText("promotion_not_authorized");
   });
 
   test("forbidden controls are absent from panel HTML", async ({ page }) => {

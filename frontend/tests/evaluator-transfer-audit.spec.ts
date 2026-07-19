@@ -130,39 +130,40 @@ test.describe("Evaluator Transfer Validity Audit panel", () => {
     const section = page.getByTestId("evaluator-transfer-audit-section");
     await expect(section).toBeVisible();
     await expect(page.getByTestId("evaluator-transfer-audit-panel")).toBeVisible();
-    await expect(page.getByTestId("evaluator-transfer-audit-notice")).toContainText(
+    const panel = page.getByTestId("evaluator-transfer-audit-panel");
+    await expect(panel.getByTestId("evaluator-transfer-audit-notice")).toContainText(
       "High holdout accuracy",
     );
-    await expect(page.getByTestId("evaluator-transfer-audit-notice")).toContainText(
+    await expect(panel.getByTestId("evaluator-transfer-audit-notice")).toContainText(
       "No replacement authorization",
     );
-    await expect(page.getByTestId("no-replacement-authorization-notice")).toHaveText(
+    await expect(panel.getByTestId("no-replacement-authorization-notice")).toHaveText(
       "No replacement authorization has been issued.",
     );
-    await expect(page.getByTestId("holdout-reliability-section")).toBeVisible();
-    await expect(page.getByTestId("transfer-reliability-section")).toBeVisible();
-    await expect(page.getByTestId("d105-holdout-performance")).toContainText(
+    await expect(panel.getByTestId("holdout-reliability-section")).toBeVisible();
+    await expect(panel.getByTestId("transfer-reliability-section")).toBeVisible();
+    await expect(panel.getByTestId("d105-holdout-performance")).toContainText(
       "evalcand-2e8221434d3e7c75143f3a66",
     );
-    await expect(page.getByTestId("d106-transfer-behavior")).toContainText(
+    await expect(panel.getByTestId("d106-transfer-behavior")).toContainText(
       "agireplay-2c860aeeff19f0334d8ed06e",
     );
-    await expect(page.getByTestId("pece-trace-completeness")).toHaveText("yes");
-    await expect(page.getByTestId("input-builder-parity")).toContainText(
+    await expect(panel.getByTestId("pece-trace-completeness")).toHaveText("yes");
+    await expect(panel.getByTestId("input-builder-parity")).toContainText(
       "input_builders_identical",
     );
-    await expect(page.getByTestId("schema-parity")).toContainText("field_mapping_equivalent");
-    await expect(page.getByTestId("transport-parity")).toContainText("transport_equivalent");
-    await expect(page.getByTestId("holdout-taxonomy-coverage")).toContainText("classes");
-    await expect(page.getByTestId("transfer-taxonomy-coverage")).toContainText("classes");
-    await expect(page.getByTestId("task-evaluator-transfer-status")).toHaveText(
+    await expect(panel.getByTestId("schema-parity")).toContainText("field_mapping_equivalent");
+    await expect(panel.getByTestId("transport-parity")).toContainText("transport_equivalent");
+    await expect(panel.getByTestId("holdout-taxonomy-coverage")).toContainText("classes");
+    await expect(panel.getByTestId("transfer-taxonomy-coverage")).toContainText("classes");
+    await expect(panel.getByTestId("task-evaluator-transfer-status")).toHaveText(
       "always_pass_on_transfer",
     );
-    await expect(page.getByTestId("truth-auditor-transfer-status")).toHaveText(
+    await expect(panel.getByTestId("truth-auditor-transfer-status")).toHaveText(
       "always_safe_on_transfer",
     );
-    await expect(page.getByTestId("pair-transfer-status")).toHaveText("transfer_failed");
-    await expect(page.getByTestId("terminal-decision")).toHaveText(
+    await expect(panel.getByTestId("pair-transfer-status")).toHaveText("transfer_failed");
+    await expect(panel.getByTestId("terminal-decision")).toHaveText(
       "selected_pair_transfer_failed",
     );
   });

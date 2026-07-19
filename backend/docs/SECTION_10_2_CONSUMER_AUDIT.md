@@ -106,6 +106,9 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 > (limited exact-response production authority; exact_response_production_* tables),
 > `app/exact_response_limited_production/` (eligibility/policy/kill-switch/quarantine/cohort),
 > and `tests/test_exact_response_limited_production.py` (deployment/activation/mutation-safety proofs).
+> D-118W3 update: added `app/api/diagnostics.py`, `app/api/permissions.py`,
+> `app/services/backup_restore_service.py`, and `tests/test_backup_restore.py`
+> (release diagnostics, permissions state, backup/restore roundtrip consumers).
 
 ### Must-include (previously omitted)
 
@@ -120,11 +123,14 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 
 - `app/api/agent.py`
 - `app/api/audit_ledger.py` **(must-include)**
+- `app/api/diagnostics.py` — D-118 redacted diagnostic bundle
 - `app/api/golden.py` **(must-include)** — SQL via `golden_eval_service.py` (non-§10.2 fixtures)
 - `app/api/moves.py`
+- `app/api/permissions.py` — D-118 permissions effective-state API
 - `app/audit/logger.py`
 - `app/db/kuzudb.py` **(must-include)**
 - `app/services/agent_loop_service.py`
+- `app/services/backup_restore_service.py` — D-118 backup/restore with checksums
 - `app/services/birth_certificate_service.py`
 - `app/services/golden_eval_service.py`
 - `app/services/golden_eval_execution_service.py` — D-091 governed Golden Eval execution + PECE linkage
@@ -184,6 +190,7 @@ cd backend && .venv/bin/python -m pytest tests/test_sqlite_consumer_column_audit
 - `tests/schema_foundation_helpers.py`
 - `tests/test_agent_loop_evaluator_contract.py`
 - `tests/test_agent_summary.py` **(must-include)**
+- `tests/test_backup_restore.py` — D-118 backup/restore roundtrip proofs
 - `tests/test_foundation.py`
 - `tests/test_golden_eval.py`
 - `tests/test_golden_eval_execution.py` — D-091 governed execution governance/idempotency/PECE proofs

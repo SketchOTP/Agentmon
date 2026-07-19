@@ -116,8 +116,8 @@ echo Set AGENTMON_DATA_DIR to isolate user data. See docs\\QUICK_START.md.
     return bat
 
 
-def build_platform(platform: str, commit: str) -> dict:
-    out_dir = RELEASE_ROOT / platform
+def build_platform(platform: str, commit: str, *, release_root: Path, version: str) -> dict:
+    out_dir = release_root / platform
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
@@ -156,7 +156,7 @@ def build_platform(platform: str, commit: str) -> dict:
 
     manifest = {
         "schema": "agentmon_release_manifest.v1",
-        "version": VERSION,
+        "version": version,
         "platform": platform,
         "source_commit": commit,
         "built_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
@@ -179,24 +179,35 @@ def main() -> int:
         default=["linux", "windows"],
         choices=["linux", "windows"],
     )
+    parser.add_argument("--version", default=VERSION, help="Release version label")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Override release root (default: dist/release/<version>)",
+    )
     args = parser.parse_args()
 
+    version = args.version
+    release_root = (
+        args.output_dir if args.output_dir is not None else (REPO_ROOT / "dist" / "release" / version)
+    )
     commit = git_head()
-    RELEASE_ROOT.mkdir(parents=True, exist_ok=True)
+    release_root.mkdir(parents=True, exist_ok=True)
     index: dict[str, object] = {
-        "version": VERSION,
+        "version": version,
         "source_commit": commit,
         "platforms": {},
     }
     for platform in args.platforms:
-        manifest = build_platform(platform, commit)
+        manifest = build_platform(platform, commit, release_root=release_root, version=version)
         index["platforms"][platform] = {
-            "path": str(RELEASE_ROOT / platform),
+            "path": str(release_root / platform),
             "file_count": manifest["file_count"],
         }
-        print(f"Built {platform} artifact at {RELEASE_ROOT / platform}")
+        print(f"Built {platform} artifact at {release_root / platform}")
 
-    (RELEASE_ROOT / "index.json").write_text(
+    (release_root / "index.json").write_text(
         json.dumps(index, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )

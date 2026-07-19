@@ -17,6 +17,11 @@ from app.production_release.contract import (
     seed_blockers,
     seed_requirements,
 )
+from app.production_release.evidence import (
+    ReleaseEvidenceManifest,
+    build_requirement_evidence_map,
+    promote_from_manifest,
+)
 from app.production_release.models import (
     ARCHITECTURE_VERSION,
     DECISION_BLOCKED_BACKUP_RESTORE,
@@ -53,12 +58,14 @@ class ProductionReleaseReadinessService:
         requirements: list[ReleaseRequirement] | None = None,
         blockers: list[ReleaseBlocker] | None = None,
         evidence: list[ReleaseEvidence] | None = None,
+        evidence_manifest: ReleaseEvidenceManifest | None = None,
     ) -> None:
         self.sqlite = sqlite
         self.source_commit = source_commit
         self.requirements = list(requirements if requirements is not None else seed_requirements())
         self.blockers = list(blockers if blockers is not None else seed_blockers())
         self.evidence = list(evidence or [])
+        self.evidence_manifest = evidence_manifest
 
     def list_requirements(self) -> list[ReleaseRequirement]:
         return list(self.requirements)
@@ -275,6 +282,27 @@ class ProductionReleaseReadinessService:
         )
         return payload
 
+    def promote_evidence(self, manifest: ReleaseEvidenceManifest | None = None) -> dict[str, Any]:
+        """Deterministically promote requirement statuses from a frozen evidence manifest.
+
+        Seed statuses in contract.py are audits, not promotions. Callers must supply
+        sealed evidence; this method never invents validated from file existence.
+        """
+        bag = manifest if manifest is not None else self.evidence_manifest
+        if bag is None:
+            bag = ReleaseEvidenceManifest(
+                source_commit=self.source_commit,
+                requirement_mappings=build_requirement_evidence_map(self.requirements),
+            )
+        if not bag.requirement_mappings:
+            bag.requirement_mappings = build_requirement_evidence_map(self.requirements)
+        self.evidence_manifest = bag
+        return promote_from_manifest(
+            self.requirements,
+            bag,
+            candidate_commit=self.source_commit,
+        )
+
     def readiness_summary(self) -> dict[str, Any]:
         candidate = self.build_candidate()
         decision = self.decide()
@@ -291,4 +319,5 @@ class ProductionReleaseReadinessService:
             "candidate": candidate.model_dump(),
             "decision": decision.model_dump(),
             "forbidden_controls": sorted(FORBIDDEN_CONTROLS),
+            "evidence_manifest_present": self.evidence_manifest is not None,
         }

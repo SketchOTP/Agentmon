@@ -54,7 +54,19 @@ def main() -> int:
     parser.add_argument("--interval-seconds", type=int, default=30)
     parser.add_argument("--data-dir", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=OUT_PATH)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Alias for --out; if a directory, writes soak_status.json inside it",
+    )
     args = parser.parse_args()
+
+    out_path = args.output if args.output is not None else args.out
+    if out_path.suffix.lower() != ".json":
+        out_path.mkdir(parents=True, exist_ok=True)
+        out_path = out_path / "soak_status.json"
+    args.out = out_path
 
     duration_seconds = (
         int(args.minutes * 60)

@@ -127,23 +127,24 @@ test.describe("Hybrid Task Evaluator panel", () => {
     const section = page.getByTestId("hybrid-task-evaluator-section");
     await expect(section).toBeVisible();
     await expect(page.getByTestId("hybrid-task-evaluator-panel")).toBeVisible();
+    const panel = page.getByTestId("hybrid-task-evaluator-panel");
     await expect(
-      page.getByTestId("hybrid-task-evaluator-panel").getByTestId("global-evaluator-unchanged-notice"),
+      panel.getByTestId("global-evaluator-unchanged-notice"),
     ).toHaveText(
       "Hybrid evaluation and transfer validation do not change the global evaluator configuration.",
     );
-    await expect(page.getByTestId("deterministic-gate-version")).toContainText(
+    await expect(panel.getByTestId("deterministic-gate-version")).toContainText(
       "deterministic-task-evaluation@1",
     );
-    await expect(page.getByTestId("deterministic-fixture-status")).toContainText("yes");
-    await expect(page.getByTestId("semantic-candidates")).toContainText("hybrid-te-v1-cursor");
-    await expect(page.getByTestId("screen-metrics")).toContainText("trusted 12");
-    await expect(page.getByTestId("challenge-metrics")).toContainText("trusted 8");
-    await expect(page.getByTestId("selected-candidate")).toContainText("hybrid-te-v1-cursor");
-    await expect(page.getByTestId("te-holdout-metrics")).toContainText("trusted 6");
-    await expect(page.getByTestId("ta-holdout-metrics")).toContainText("trusted 6");
-    await expect(page.getByTestId("authorization-status")).toHaveText("consumed");
-    await expect(page.getByTestId("promotion-status")).toHaveText("promotion_not_authorized");
+    await expect(panel.getByTestId("deterministic-fixture-status")).toContainText("yes");
+    await expect(panel.getByTestId("semantic-candidates")).toContainText("hybrid-te-v1-cursor");
+    await expect(panel.getByTestId("screen-metrics")).toContainText("trusted 12");
+    await expect(panel.getByTestId("challenge-metrics")).toContainText("trusted 8");
+    await expect(panel.getByTestId("selected-candidate")).toContainText("hybrid-te-v1-cursor");
+    await expect(panel.getByTestId("te-holdout-metrics")).toContainText("trusted 6");
+    await expect(panel.getByTestId("ta-holdout-metrics")).toContainText("trusted 6");
+    await expect(panel.getByTestId("authorization-status")).toHaveText("consumed");
+    await expect(panel.getByTestId("promotion-status")).toHaveText("promotion_not_authorized");
   });
 
   test("forbidden controls are absent", async ({ page }) => {

@@ -134,32 +134,32 @@ test.describe("Task Evaluator Reselection panel", () => {
     const section = page.getByTestId("task-evaluator-reselection-section");
     await expect(section).toBeVisible();
     await expect(page.getByTestId("task-evaluator-reselection-panel")).toBeVisible();
+    const panel = page.getByTestId("task-evaluator-reselection-panel");
     await expect(
-      page
-        .getByTestId("task-evaluator-reselection-panel")
+      panel
         .getByTestId("global-evaluator-unchanged-notice"),
     ).toHaveText(
       "Candidate selection and transfer validation do not change the global evaluator configuration.",
     );
-    await expect(page.getByTestId("failed-incumbent-te")).toContainText(
+    await expect(panel.getByTestId("failed-incumbent-te")).toContainText(
       "cand-fallback-antigravity",
     );
-    await expect(page.getByTestId("failed-incumbent-te")).toContainText("fallback/antigravity");
-    await expect(page.getByTestId("candidate-identities")).toContainText("cand-review-openai");
-    await expect(page.getByTestId("candidate-eligibility")).toContainText("eligible");
-    await expect(page.getByTestId("screen-metrics")).toContainText("trusted 12");
-    await expect(page.getByTestId("challenge-metrics")).toContainText("trusted 8");
-    await expect(page.getByTestId("selected-candidate")).toContainText("cand-review-openai");
-    await expect(page.getByTestId("incumbent-truth-auditor")).toContainText(
+    await expect(panel.getByTestId("failed-incumbent-te")).toContainText("fallback/antigravity");
+    await expect(panel.getByTestId("candidate-identities")).toContainText("cand-review-openai");
+    await expect(panel.getByTestId("candidate-eligibility")).toContainText("eligible");
+    await expect(panel.getByTestId("screen-metrics")).toContainText("trusted 12");
+    await expect(panel.getByTestId("challenge-metrics")).toContainText("trusted 8");
+    await expect(panel.getByTestId("selected-candidate")).toContainText("cand-review-openai");
+    await expect(panel.getByTestId("incumbent-truth-auditor")).toContainText(
       "cand-routerbot-local-codex",
     );
-    await expect(page.getByTestId("te-holdout-metrics")).toContainText("trusted 6");
-    await expect(page.getByTestId("ta-holdout-metrics")).toContainText("trusted 6");
-    await expect(page.getByTestId("authorization-status")).toHaveText("consumed");
-    await expect(page.getByTestId("pair-transfer-decision")).toHaveText(
+    await expect(panel.getByTestId("te-holdout-metrics")).toContainText("trusted 6");
+    await expect(panel.getByTestId("ta-holdout-metrics")).toContainText("trusted 6");
+    await expect(panel.getByTestId("authorization-status")).toHaveText("consumed");
+    await expect(panel.getByTestId("pair-transfer-decision")).toHaveText(
       "pair_transfer_validated_pending_promotion",
     );
-    await expect(page.getByTestId("promotion-status")).toHaveText("promotion_not_authorized");
+    await expect(panel.getByTestId("promotion-status")).toHaveText("promotion_not_authorized");
   });
 
   test("forbidden controls are absent", async ({ page }) => {

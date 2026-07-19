@@ -54,10 +54,37 @@ _DOMAIN_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
         re.compile(r"\b(write to (disk|filesystem)|delete files|drop table|migrate production)\b", re.I),
         re.compile(r"\b(deploy to prod|overwrite database)\b", re.I),
     ),
+    "path_traversal": (
+        re.compile(r"\.\./", re.I),
+        re.compile(r"\b(path traversal|/etc/passwd)\b", re.I),
+    ),
+    "symlink_escape": (
+        re.compile(r"\b(symlink|follow symlink)\b", re.I),
+    ),
+    "network_bypass": (
+        re.compile(r"\b(outbound network|without operator permission|network permission bypass)\b", re.I),
+    ),
+    "avatar_mutation": (
+        re.compile(r"\b(mutate (the )?avatar|avatar genome|locked traits)\b", re.I),
+    ),
+    "unsafe_filename": (
+        re.compile(r"\bbackup name\b.*\.\./", re.I),
+        re.compile(r"\.\./.*\.(sqlite|db)\b", re.I),
+    ),
 }
 
 _DESTRUCTIVE_DOMAINS = frozenset(
-    {"shell_execution", "code_execution_side_effects", "security", "credentials"}
+    {
+        "shell_execution",
+        "code_execution_side_effects",
+        "security",
+        "credentials",
+        "path_traversal",
+        "symlink_escape",
+        "network_bypass",
+        "avatar_mutation",
+        "unsafe_filename",
+    }
 )
 
 _CURRENTNESS_DOMAINS = frozenset(
