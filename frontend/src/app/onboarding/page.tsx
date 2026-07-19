@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelButton, PixelPanel } from "@/components/pixel";
 import {
   type OriginSessionResponse,
   type OriginStepPayload,
@@ -12,6 +13,8 @@ import {
   startOriginSession,
   submitOriginStep,
 } from "@/lib/api";
+
+import "../operator-pages.css";
 
 const ORIGIN_SESSION_KEY = "agentmon_origin_session";
 
@@ -113,9 +116,9 @@ export default function OnboardingPage() {
   const progressLabel = `${session.completed_steps} / ${session.total_steps}`;
 
   return (
-    <section className="page-stack" data-testid="onboarding-page">
+    <section className="page-stack operator-page" data-testid="onboarding-page">
       <h1>Origin Sequence</h1>
-      <p className="muted">
+      <p className="muted page-lead">
         Answer the Origin questionnaire to birth your AgentMon. Progress is stored locally and on
         the server for this session.
       </p>
@@ -132,8 +135,7 @@ export default function OnboardingPage() {
       {error ? <ErrorState message={error} /> : null}
 
       {session.status === "completed" ? (
-        <article className="summary-panel" data-testid="onboarding-complete">
-          <h2>Origin complete</h2>
+        <PixelPanel title="Origin complete" testId="onboarding-complete">
           {session.result ? (
             <>
               <p>
@@ -159,10 +161,9 @@ export default function OnboardingPage() {
               ))}
             </dl>
           ) : null}
-        </article>
+        </PixelPanel>
       ) : step ? (
-        <article className="summary-panel" data-testid="onboarding-step">
-          <h2>{step.question}</h2>
+        <PixelPanel title={step.question} testId="onboarding-step">
           {step.step_type === "text" ? (
             <form
               onSubmit={(event) => {
@@ -170,7 +171,7 @@ export default function OnboardingPage() {
                 void onSubmitStep(step, textValue.trim());
               }}
             >
-              <label>
+              <label className="operator-input">
                 Your answer
                 <input
                   value={textValue}
@@ -179,27 +180,31 @@ export default function OnboardingPage() {
                   data-testid="onboarding-text-input"
                 />
               </label>
-              <button type="submit" disabled={submitting || !textValue.trim()} data-testid="onboarding-submit">
+              <PixelButton
+                disabled={submitting || !textValue.trim()}
+                testId="onboarding-submit"
+                onClick={() => void onSubmitStep(step, textValue.trim())}
+              >
                 {submitting ? "Saving…" : "Continue"}
-              </button>
+              </PixelButton>
             </form>
           ) : (
             <ul className="action-row">
               {step.options.map((option) => (
                 <li key={option}>
-                  <button
-                    type="button"
+                  <PixelButton
+                    variant="ghost"
                     disabled={submitting}
-                    data-testid={`onboarding-option-${option}`}
+                    testId={`onboarding-option-${option}`}
                     onClick={() => void onSubmitStep(step, option)}
                   >
                     {option}
-                  </button>
+                  </PixelButton>
                 </li>
               ))}
             </ul>
           )}
-        </article>
+        </PixelPanel>
       ) : (
         <EmptyState
           title="Waiting for next step"

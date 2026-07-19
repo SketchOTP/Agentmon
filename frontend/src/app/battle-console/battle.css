@@ -2,6 +2,48 @@
   margin-top: 0;
 }
 
+.battle-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.battle-stage-grid {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.battle-arena-canvas {
+  min-width: 0;
+}
+
+.battle-arena-dialog .dialog-box {
+  max-width: 640px;
+}
+
+@media (min-width: 720px) {
+  .battle-stage-grid {
+    grid-template-columns: minmax(0, 640px) minmax(16rem, 1fr);
+  }
+
+  .battle-moves-panel {
+    margin-bottom: 0;
+  }
+}
+
+.battle-scene-canvas {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 320 / 180;
+  image-rendering: pixelated;
+  border: 4px solid var(--px-border, var(--border));
+  box-shadow: var(--shadow);
+  background: #88c070;
+}
+
 .battle-console-lead {
   color: var(--muted);
   max-width: 42rem;
@@ -1121,9 +1163,15 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
+}
+
+@media (max-width: 719px) {
+  .battle-moves-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .battle-move-item {

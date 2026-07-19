@@ -1,11 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import BrainHealthPanel from "@/components/BrainHealthPanel";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import HubScene from "@/components/hub/HubScene";
+import TrainerCard from "@/components/hub/TrainerCard";
+import { PixelPanel } from "@/components/pixel";
 import {
   type AgentSummaryResponse,
   type BrainHealthResponse,
@@ -19,6 +23,11 @@ import {
   fetchLivingState,
   fetchProductionReleaseReadiness,
 } from "@/lib/api";
+import { hubMenuRoutes } from "@/lib/hubRoutes";
+
+function hubMenuTestId(href: string): string {
+  return `hub-menu-${href.replace(/^\//, "").replace(/\//g, "-")}`;
+}
 
 export default function HomePage() {
   const [summary, setSummary] = useState<AgentSummaryResponse | null>(null);
@@ -70,7 +79,7 @@ export default function HomePage() {
     }
     try {
       const data = await fetchJson<TaskListResponse>("/api/tasks?limit=5&offset=0");
-      setTasks(data.tasks);
+      setTasks(data.tasks ?? []);
     } catch (err) {
       setTasksError(err instanceof Error ? err.message : "Failed to load recent battles");
       setTasks([]);
@@ -114,7 +123,7 @@ export default function HomePage() {
   if (error && !summary) {
     return <ErrorState message={error} onRetry={() => void reload()} />;
   }
-  if (!summary) {
+  if (!summary?.agent) {
     return (
       <EmptyState
         title="No AgentMon yet"
@@ -124,42 +133,50 @@ export default function HomePage() {
   }
 
   const agent = summary.agent;
+  const avatarUrl = livingState?.current_form?.avatar_image_path ?? null;
 
   return (
-    <section className="page-stack" data-testid="home-page">
-      <h1>Home</h1>
-      <p className="muted">AgentMon identity, recent battles, brain health, and release governance at a glance.</p>
+    <section className="page-stack hub-page" data-testid="home-page">
+      <header className="hub-page-header">
+        <h1>World Hub</h1>
+        <p className="muted">
+          Explore the AgentMon world map, trainer stats, recent battles, and governance at a glance.
+        </p>
+      </header>
 
-      <article className="summary-panel">
-        <h2>{agent.name}</h2>
-        <dl className="summary-trait-grid">
-          <div>
-            <dt>Level</dt>
-            <dd data-testid="home-agent-level">{agent.level}</dd>
-          </div>
-          <div>
-            <dt>Stage</dt>
-            <dd data-testid="home-agent-stage">{agent.evolution_stage}</dd>
-          </div>
-          <div>
-            <dt>Total XP</dt>
-            <dd data-testid="home-agent-xp">{agent.total_xp}</dd>
-          </div>
-        </dl>
-      </article>
+      <div className="hub-page-layout">
+        <HubScene avatarUrl={avatarUrl} />
 
-      <nav className="action-row" aria-label="Quick links">
-        <a href="/battle-console" data-testid="home-link-battle-console">
-          Battle Console
-        </a>
-        <a href="/onboarding" data-testid="home-link-onboarding">
-          Origin / Onboarding
-        </a>
+        <aside className="hub-page-sidebar">
+          <TrainerCard
+            name={agent.name}
+            level={agent.level}
+            totalXp={agent.total_xp}
+            stage={agent.evolution_stage}
+            xpToNext={agent.xp_to_next_level}
+          />
+        </aside>
+      </div>
+
+      <nav className="hub-game-menu action-row" data-testid="hub-game-menu" aria-label="Game menu">
+        {hubMenuRoutes().map((route) => {
+          const testId =
+            route.href === "/battle-console" ? "home-link-battle-console" : hubMenuTestId(route.href);
+          return (
+            <Link
+              key={route.href}
+              href={route.href}
+              className="pixel-btn pixel-btn-ghost hub-game-menu-link"
+              data-testid={testId}
+            >
+              {route.label}
+            </Link>
+          );
+        })}
       </nav>
 
       {(readinessError || governanceWarnings.length > 0) && (
-        <article className="summary-panel" data-testid="home-governance-warnings">
-          <h3>Governance warnings</h3>
+        <PixelPanel title="Governance warnings" testId="home-governance-warnings">
           {readinessError ? <ErrorState message={readinessError} /> : null}
           {governanceWarnings.length === 0 && !readinessError ? (
             <p className="muted">No active governance warnings.</p>
@@ -170,7 +187,7 @@ export default function HomePage() {
               ))}
             </ul>
           )}
-        </article>
+        </PixelPanel>
       )}
 
       {livingStateError ? <ErrorState message={livingStateError} /> : null}
@@ -182,8 +199,7 @@ export default function HomePage() {
         compact
       />
 
-      <article className="summary-panel" data-testid="home-recent-battles">
-        <h3>Recent battles</h3>
+      <PixelPanel title="Recent battles" testId="home-recent-battles">
         {tasksError ? <ErrorState message={tasksError} /> : null}
         {!tasksError && tasks.length === 0 ? (
           <EmptyState
@@ -202,7 +218,7 @@ export default function HomePage() {
             ))}
           </ul>
         ) : null}
-      </article>
+      </PixelPanel>
     </section>
   );
 }

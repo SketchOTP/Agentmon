@@ -1,0 +1,15 @@
+.avatar-studio-page h1 {
+  margin-top: 0;
+}
+
+.avatar-studio-page .pixel-panel {
+  margin-bottom: 1rem;
+}
+
+.avatar-studio-name {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.avatar-studio-page .type-badge {
+  margin-bottom: 0.35rem;
+}

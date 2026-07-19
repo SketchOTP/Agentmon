@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelButton, PixelPanel } from "@/components/pixel";
 import {
   createBackup,
   fetchBackups,
@@ -11,6 +12,8 @@ import {
   restoreBackup,
   type ProductionReleaseReadiness,
 } from "@/lib/api";
+
+import "../operator-pages.css";
 
 export default function BackupRestorePage() {
   const [readiness, setReadiness] = useState<ProductionReleaseReadiness | null>(null);
@@ -77,49 +80,55 @@ export default function BackupRestorePage() {
   }
 
   return (
-    <section className="page-stack" data-testid="backup-restore-page">
+    <section className="page-stack operator-page" data-testid="backup-restore-page">
       <h1>Backup / Restore</h1>
-      <p className="muted">
+      <p className="muted page-lead">
         Secrets are excluded from exports. Restore requires an empty target data directory.
       </p>
       {error ? <ErrorState message={error} /> : null}
       {message ? <p data-testid="backup-message">{message}</p> : null}
-      <div className="action-row">
-        <button type="button" disabled={busy} onClick={() => void onCreate()} data-testid="backup-create">
-          Create backup
-        </button>
-        <label>
-          Restore target directory
-          <input
-            value={restoreDir}
-            onChange={(e) => setRestoreDir(e.target.value)}
-            placeholder="/path/to/empty-data-dir"
-            data-testid="backup-restore-dir"
-          />
-        </label>
-      </div>
-      <ul data-testid="backup-list">
-        {backups.length === 0 ? <li>No backups yet.</li> : null}
-        {backups.map((b) => {
-          const id = String(b.id ?? "");
-          return (
-            <li key={id}>
-              <code>{id}</code> — {String(b.status ?? "")} — {String(b.created_at ?? "")}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void onRestore(id)}
-                data-testid={`backup-restore-${id}`}
-              >
-                Restore
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="muted" data-testid="backup-release-note">
-        Release readiness decision: {readiness.decision?.decision ?? "unknown"}
-      </p>
+
+      <PixelPanel title="Backup controls" testId="backup-controls-panel">
+        <div className="action-row">
+          <PixelButton disabled={busy} onClick={() => void onCreate()} testId="backup-create">
+            Create backup
+          </PixelButton>
+          <label className="operator-input">
+            Restore target directory
+            <input
+              value={restoreDir}
+              onChange={(e) => setRestoreDir(e.target.value)}
+              placeholder="/path/to/empty-data-dir"
+              data-testid="backup-restore-dir"
+            />
+          </label>
+        </div>
+      </PixelPanel>
+
+      <PixelPanel title="Backup archive" testId="backup-list-panel">
+        <ul className="operator-backup-list" data-testid="backup-list">
+          {backups.length === 0 ? <li>No backups yet.</li> : null}
+          {backups.map((b) => {
+            const id = String(b.id ?? "");
+            return (
+              <li key={id}>
+                <code>{id}</code> — {String(b.status ?? "")} — {String(b.created_at ?? "")}
+                <PixelButton
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => void onRestore(id)}
+                  testId={`backup-restore-${id}`}
+                >
+                  Restore
+                </PixelButton>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="muted" data-testid="backup-release-note">
+          Release readiness decision: {readiness.decision?.decision ?? "unknown"}
+        </p>
+      </PixelPanel>
     </section>
   );
 }

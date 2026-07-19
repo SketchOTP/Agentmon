@@ -6,12 +6,14 @@ import * as d3 from "d3";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelPanel } from "@/components/pixel";
 import {
   type BrainMapEdge,
   type BrainMapNode,
   type BrainMapResponse,
   fetchBrainMap,
 } from "@/lib/api";
+import { graphLabelColor, graphNodeStroke, graphNodeStrokeWidth } from "@/lib/graphPalette";
 
 import "./brain-map.css";
 
@@ -32,20 +34,6 @@ const VIEW_OPTIONS = [
   { value: "avatar-lineage", label: "Avatar Lineage", active: false },
 ] as const;
 
-const LABEL_COLORS: Record<string, string> = {
-  Agent: "#38bdf8",
-  Task: "#a78bfa",
-  Skill: "#f472b6",
-  AvatarGenome: "#fb7185",
-  TaskAttempt: "#818cf8",
-  Evaluation: "#4ade80",
-  Unknown: "#fb923c",
-  KnowledgeClaim: "#2dd4bf",
-  ResearchResult: "#fbbf24",
-  XPEvent: "#f87171",
-  Cluster: "#94a3b8",
-};
-
 type SimNode = BrainMapNode & {
   x?: number;
   y?: number;
@@ -58,10 +46,6 @@ type SimNode = BrainMapNode & {
 type SimLink = d3.SimulationLinkDatum<SimNode> & {
   rel_type: string;
 };
-
-function labelColor(label: string): string {
-  return LABEL_COLORS[label] ?? "#94a3b8";
-}
 
 function buildVisibleGraph(
   data: BrainMapResponse,
@@ -227,7 +211,15 @@ function BrainMapGraph({
     nodeSel
       .append("circle")
       .attr("r", (d) => (d.isCluster ? 20 : 14))
-      .attr("fill", (d) => (d.isCluster ? labelColor("Cluster") : labelColor(d.label)));
+      .attr("fill", (d) => (d.isCluster ? graphLabelColor("Cluster") : graphLabelColor(d.label)))
+      .attr("stroke", (d) => {
+        const fill = d.isCluster ? graphLabelColor("Cluster") : graphLabelColor(d.label);
+        return graphNodeStroke(fill);
+      })
+      .attr("stroke-width", (d) => {
+        const fill = d.isCluster ? graphLabelColor("Cluster") : graphLabelColor(d.label);
+        return graphNodeStrokeWidth(fill);
+      });
 
     nodeSel
       .append("text")
@@ -343,7 +335,8 @@ export default function BrainMapPage() {
         </p>
       </header>
 
-      <div className="brain-map-toolbar">
+      <PixelPanel title="Graph filters" testId="brain-map-toolbar" className="brain-map-toolbar-wrap">
+        <div className="brain-map-toolbar">
         <div className="brain-map-field">
           <label htmlFor="brain-view">View</label>
           <select
@@ -407,6 +400,7 @@ export default function BrainMapPage() {
           />
         </div>
       </div>
+      </PixelPanel>
 
       {loading && <LoadingState message="Loading brain map…" />}
       {!loading && error && <ErrorState message={error} onRetry={() => void loadMap()} />}
@@ -419,7 +413,7 @@ export default function BrainMapPage() {
 
       {!loading && !error && data && data.nodes.length > 0 && (
         <div className="brain-map-layout">
-          <div className="brain-map-canvas-panel">
+          <PixelPanel title="Mind graph" testId="brain-map-canvas" className="brain-map-canvas-panel">
             <BrainMapGraph
               data={data}
               collapsedLabels={collapsedLabels}
@@ -429,11 +423,13 @@ export default function BrainMapPage() {
               onSelectNode={setSelectedNode}
               onToggleCluster={toggleCluster}
             />
-          </div>
-          <aside className="brain-map-drawer" aria-label="Node detail drawer">
-            <h3>Node Details</h3>
+          </PixelPanel>
+          <PixelPanel title="Node details" testId="brain-map-drawer" className="brain-map-drawer">
             {!selectedNode && (
-              <p className="brain-map-drawer-empty">Click a node to inspect its properties.</p>
+              <EmptyState
+                title="No node selected"
+                message="Click a node in the graph to inspect its properties."
+              />
             )}
             {selectedNode && (
               <dl className="brain-map-prop-grid">
@@ -457,7 +453,7 @@ export default function BrainMapPage() {
                 ))}
               </dl>
             )}
-          </aside>
+          </PixelPanel>
         </div>
       )}
     </section>

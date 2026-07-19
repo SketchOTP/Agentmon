@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Theme = "monster" | "operator";
+type Theme = "pixel" | "pixel-lab";
 
 const STORAGE_KEY = "agentmon-theme";
 
@@ -11,17 +11,17 @@ function applyTheme(theme: Theme) {
 }
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("monster");
+  const [theme, setTheme] = useState<Theme>("pixel");
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    const initial = stored === "operator" ? "operator" : "monster";
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const initial: Theme = stored === "pixel-lab" ? "pixel-lab" : "pixel";
     setTheme(initial);
     applyTheme(initial);
   }, []);
 
   function toggleTheme() {
-    const next: Theme = theme === "monster" ? "operator" : "monster";
+    const next: Theme = theme === "pixel" ? "pixel-lab" : "pixel";
     setTheme(next);
     applyTheme(next);
     localStorage.setItem(STORAGE_KEY, next);
@@ -29,7 +29,7 @@ export default function ThemeToggle() {
 
   return (
     <button type="button" className="theme-toggle" onClick={toggleTheme}>
-      Theme: {theme === "monster" ? "Monster UI" : "Operator UI"}
+      Theme: {theme === "pixel" ? "Field" : "Lab"}
     </button>
   );
 }

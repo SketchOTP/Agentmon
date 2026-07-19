@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelPanel } from "@/components/pixel";
 import {
   type MovesResponse,
   type MoveSkill,
@@ -70,61 +71,65 @@ export default function MovesPage() {
       {!loading && error && <ErrorState message={error} onRetry={() => void loadMoves()} />}
       {apiEmpty && (
         <EmptyState
-          title="No moves equipped"
-          message="The API returned zero skills and zero slot capacity. Complete Origin Sequence or promote skills to populate this deck."
+          title="No moves learned!"
+          message="Win battles in the Battle Arena to learn and equip moves. If slots stay at zero after onboarding, check Origin Sequence completion."
         />
       )}
 
       {!loading && !error && data && !apiEmpty && (
         <>
-          <div className="moves-stats-panel">
-            <div className="moves-stat">
-              <span className="moves-stat-label">Agent Level</span>
-              <span className="moves-stat-value">{data.agent_level}</span>
-            </div>
-            <div className="moves-stat">
-              <span className="moves-stat-label">Active Slots</span>
-              <span className="moves-stat-value">
-                {skills.length} / {capacity}
-              </span>
-            </div>
-            <div className="moves-stat">
-              <span className="moves-stat-label">Open Slots</span>
-              <span className="moves-stat-value">{emptySlots}</span>
-            </div>
-          </div>
-
-          <div className="moves-slot-grid">
-            {skills.map((skill) => (
-              <MoveCard key={skill.id} skill={skill} active onActionComplete={() => void loadMoves()} />
-            ))}
-            {Array.from({ length: emptySlots }, (_, index) => (
-              <div key={`empty-${index}`} className="move-card move-card-empty">
-                <span className="move-slot-badge move-slot-inactive">empty</span>
-                <p className="move-empty-label">Open slot</p>
-                <p className="move-empty-hint">Unlock or promote a skill to equip here.</p>
+          <PixelPanel title="Move deck stats" testId="moves-stats-panel">
+            <div className="moves-stats-grid">
+              <div className="moves-stat">
+                <span className="moves-stat-label">Agent Level</span>
+                <span className="moves-stat-value">{data.agent_level}</span>
               </div>
-            ))}
-          </div>
+              <div className="moves-stat">
+                <span className="moves-stat-label">Active Slots</span>
+                <span className="moves-stat-value">
+                  {skills.length} / {capacity}
+                </span>
+              </div>
+              <div className="moves-stat">
+                <span className="moves-stat-label">Open Slots</span>
+                <span className="moves-stat-value">{emptySlots}</span>
+              </div>
+            </div>
+          </PixelPanel>
 
-          {skills.length === 0 && capacity > 0 && (
-            <EmptyState
-              title="All slots open"
-              message="No skills are equipped yet. Open slots are shown above—promote or unlock moves to fill them."
-            />
-          )}
+          <PixelPanel title="Equipped moves" testId="moves-slot-grid">
+            <div className="moves-slot-grid">
+              {skills.map((skill) => (
+                <MoveCard key={skill.id} skill={skill} active onActionComplete={() => void loadMoves()} />
+              ))}
+              {Array.from({ length: emptySlots }, (_, index) => (
+                <div key={`empty-${index}`} className="move-card move-card-empty">
+                  <span className="move-slot-badge move-slot-inactive">empty</span>
+                  <p className="move-empty-label">Open slot</p>
+                  <p className="move-empty-hint">Unlock or promote a skill to equip here.</p>
+                </div>
+              ))}
+            </div>
 
-          <section className="skillsmith-proposals-section" aria-labelledby="skillsmith-proposals-heading">
-            <header className="skillsmith-proposals-header">
-              <h2 id="skillsmith-proposals-heading">Skillsmith proposals</h2>
-              <p className="skillsmith-proposals-lead">
-                Candidate moves learned from repeated successful battles. Runtime governance
-                (duplicate auditor, skill evaluator, librarian) autonomously promotes safe
-                moves to probation or rejects duplicates — operator review is override only.
-              </p>
-            </header>
+            {skills.length === 0 && capacity > 0 && (
+              <EmptyState
+                title="All slots open"
+                message="No skills are equipped yet. Open slots are shown above — promote or unlock moves to fill them."
+              />
+            )}
+          </PixelPanel>
+
+          <PixelPanel title="Skillsmith proposals" testId="skillsmith-proposals-section">
+            <p className="skillsmith-proposals-lead">
+              Candidate moves learned from repeated successful battles. Runtime governance
+              (duplicate auditor, skill evaluator, librarian) autonomously promotes safe
+              moves to probation or rejects duplicates — operator review is override only.
+            </p>
             {proposals.length === 0 ? (
-              <p className="skillsmith-proposals-empty">No Skillsmith proposals yet.</p>
+              <EmptyState
+                title="Skillsmith is scouting"
+                message="No candidate moves yet. Win more battles with repeatable patterns to spark Skillsmith proposals."
+              />
             ) : (
               <div className="skillsmith-proposals-grid">
                 {proposals.map((proposal) => (
@@ -132,7 +137,7 @@ export default function MovesPage() {
                 ))}
               </div>
             )}
-          </section>
+          </PixelPanel>
         </>
       )}
     </section>

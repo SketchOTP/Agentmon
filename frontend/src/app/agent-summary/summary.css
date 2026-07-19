@@ -16,12 +16,7 @@
 }
 
 .summary-panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
   padding: 1rem 1.1rem;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(8px);
 }
 
 .summary-panel h2,
@@ -47,16 +42,7 @@
   );
 }
 
-.summary-profile-badge {
-  display: inline-block;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent-strong);
+.summary-profile-card .type-badge {
   margin-bottom: 0.5rem;
 }
 
@@ -214,21 +200,21 @@
 }
 
 .summary-graph-edge {
-  stroke: color-mix(in srgb, var(--accent) 45%, var(--muted));
+  stroke: color-mix(in srgb, var(--px-link) 55%, var(--px-ink));
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
   opacity: 0.85;
 }
 
 .summary-graph-label {
-  fill: var(--muted);
+  fill: var(--px-ink);
   font-size: 9px;
   font-family: inherit;
   pointer-events: none;
 }
 
 .summary-graph-node circle {
-  stroke: rgba(255, 255, 255, 0.35);
+  stroke: var(--px-ink);
   stroke-width: 1.5;
 }
 

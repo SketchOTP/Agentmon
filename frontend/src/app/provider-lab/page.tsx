@@ -22,11 +22,15 @@ import ExactResponseAuthorityCanaryPanel from "@/components/ExactResponseAuthori
 import ExactResponseProductionAuthorityPanel from "@/components/ExactResponseProductionAuthorityPanel";
 import SemanticMicroOperationsPanel from "@/components/SemanticMicroOperationsPanel";
 import TransportAdaptationPanel from "@/components/TransportAdaptationPanel";
+import { PixelButton, PixelPanel } from "@/components/pixel";
 import {
   type ProviderLabStatus,
   apiBaseUrl,
   fetchJson,
 } from "@/lib/api";
+
+import "../operator-pages.css";
+import "./provider-lab.css";
 
 function statusClass(status: string): string {
   return status === "connected" ? "status-pill status-ok" : "status-pill status-bad";
@@ -82,21 +86,21 @@ export default function ProviderLabPage() {
   const searchMode = data?.search_mode;
 
   return (
-    <section className="provider-lab">
+    <section className="provider-lab operator-page provider-lab-page">
       <header className="provider-lab-header">
         <div>
           <h1>Provider Lab</h1>
-          <p className="provider-lab-lead">
+          <p className="provider-lab-lead page-lead">
             Live provider status, capability probes, and connection health from the AgentMon Brain API.
           </p>
         </div>
         <div className="provider-lab-actions">
-          <button type="button" className="btn-secondary" onClick={() => void load()} disabled={loading}>
+          <PixelButton variant="ghost" onClick={() => void load()} disabled={loading}>
             Refresh
-          </button>
-          <button type="button" className="btn-primary" onClick={() => void rerunProbes()} disabled={probing}>
+          </PixelButton>
+          <PixelButton onClick={() => void rerunProbes()} disabled={probing}>
             {probing ? "Probing…" : "Re-run probes"}
-          </button>
+          </PixelButton>
         </div>
       </header>
 
@@ -125,7 +129,8 @@ export default function ProviderLabPage() {
 
       {data && (
         <>
-          <div className="provider-grid">
+          <PixelPanel title="Provider roles" testId="provider-lab-roles-panel">
+            <div className="provider-grid">
             {roles.map(([role, roleStatus]) => (
               <article key={role} className="provider-card">
                 <div className="provider-card-head">
@@ -178,7 +183,8 @@ export default function ProviderLabPage() {
                 )}
               </article>
             ))}
-          </div>
+            </div>
+          </PixelPanel>
 
           <section className="contract-enforcement-section" data-testid="contract-enforcement-section">
             <ContractEnforcementPanel />
@@ -305,43 +311,44 @@ export default function ProviderLabPage() {
             <ExactResponseProductionAuthorityPanel />
           </section>
 
-          <section className="capability-history">
-            <h2>Capability test history</h2>
+          <PixelPanel title="Capability test history" testId="provider-lab-capability-history">
             {data.capability_test_history.length === 0 ? (
               <p className="muted">No capability tests recorded yet.</p>
             ) : (
-              <table className="capability-table">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Provider</th>
-                    <th>Test</th>
-                    <th>Model</th>
-                    <th>Result</th>
-                    <th>Latency</th>
-                    <th>Tier</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.capability_test_history.map((test) => (
-                    <tr key={test.id}>
-                      <td>{formatTime(test.tested_at)}</td>
-                      <td className="mono">{test.provider_id}</td>
-                      <td>{test.test_name}</td>
-                      <td>{test.model_name}</td>
-                      <td>
-                        <span className={test.passed ? "status-pill status-ok" : "status-pill status-bad"}>
-                          {test.passed ? "pass" : "fail"}
-                        </span>
-                      </td>
-                      <td>{test.latency_ms != null ? `${test.latency_ms} ms` : "—"}</td>
-                      <td>{test.capability_tier ?? "—"}</td>
+              <div className="operator-table-wrap">
+                <table className="capability-table ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Provider</th>
+                      <th>Test</th>
+                      <th>Model</th>
+                      <th>Result</th>
+                      <th>Latency</th>
+                      <th>Tier</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {data.capability_test_history.map((test) => (
+                      <tr key={test.id}>
+                        <td>{formatTime(test.tested_at)}</td>
+                        <td className="mono">{test.provider_id}</td>
+                        <td>{test.test_name}</td>
+                        <td>{test.model_name}</td>
+                        <td>
+                          <span className={test.passed ? "status-pill status-ok" : "status-pill status-bad"}>
+                            {test.passed ? "pass" : "fail"}
+                          </span>
+                        </td>
+                        <td>{test.latency_ms != null ? `${test.latency_ms} ms` : "—"}</td>
+                        <td>{test.capability_tier ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
-          </section>
+          </PixelPanel>
         </>
       )}
     </section>

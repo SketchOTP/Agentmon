@@ -1,25 +1,21 @@
 # CURRENT.md
 
 ## Active directive
-- ID: D-20260717-d114-category-verification-readiness
-- Project directive: D-114
-- Goal: Category-scoped verification governance readiness
-- Status: done — committed ea8f33d
-- Acceptance: met (governance_readiness_established; full validation green; D-113 5921c06 intact)
-- Touched files: verification_governance_readiness/*, service, API/CLI/UI/tests
-- Next action: D-115 bounded authority trial for exact_response_contract only (still no XP/evolution)
+- ID: D-20260719-2027-pixel-world-sdd
+- Goal: Pixel World dashboard redesign (subagent-driven)
+- Status: implementation complete — awaiting human integrate choice
+- Branch: feat/pixel-world-dashboard
+- Spec: docs/superpowers/specs/2026-07-19-pixel-world-dashboard-design.md
+- Plan: docs/superpowers/plans/2026-07-19-pixel-world-dashboard.md
+- Progress: .superpowers/sdd/progress.md
+- Next action: human picks commit / PR / merge / keep branch
 
-## Repo facts needed now
-- D-112: bdfd201
-- D-113: 5921c06
-- D-114: ea8f33d
-- Live: d114-verification-governance-readiness-1 → governance_readiness_established
-- exact_response_contract: pos+neg ready_for_bounded_authority_trial (24/4/20)
-- False authority: 0/0
+## Validation
+- Playwright full suite: 134/134 PASS with --workers=2
+- After final-review fixes: hub+battle+brain+pixel 10/10 PASS
+- Backup API smoke still OK earlier in Task 8
 
-## Last validation
-- Command: pytest 1621; focused 94; nav; stability 20/20; build; playwright 89 :3048; live CLI
-- Result: green; committed ea8f33d
-
-## Open blockers
-- none
+## Notes
+- Work is uncommitted (user rule)
+- Many new untracked files under frontend/public/fonts, components/pixel|hub|battle, etc.
+- Open http://localhost:3018 for visual check

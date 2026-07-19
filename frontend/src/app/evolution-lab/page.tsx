@@ -8,6 +8,7 @@ import EvolutionGovernancePanel from "@/components/EvolutionGovernancePanel";
 import EvolutionReadinessPanel from "@/components/EvolutionReadinessPanel";
 import EvolutionSignalIntegrationPanel from "@/components/EvolutionSignalIntegrationPanel";
 import LoadingState from "@/components/LoadingState";
+import { PixelPanel } from "@/components/pixel";
 import {
   type AgentProfile,
   type AvatarEvolutionGenomeReviewResponse,
@@ -22,6 +23,8 @@ import {
   runAvatarEvolutionImageReview,
   runEvolutionReview,
 } from "@/lib/api";
+
+import "./evolution-lab.css";
 
 export default function EvolutionLabPage() {
   const [agent, setAgent] = useState<AgentProfile | null>(null);
@@ -138,50 +141,58 @@ export default function EvolutionLabPage() {
   }
 
   return (
-    <section className="page-stack" data-testid="evolution-lab-page">
+    <section className="page-stack evolution-lab-page" data-testid="evolution-lab-page">
       <h1>Evolution Lab</h1>
       <p className="muted">
         Inspect evolution readiness, governance gates, and signal integration before stage changes.
       </p>
 
-      <AgentGrowthPanel
-        agent={agent}
-        readiness={readiness}
-        evolutionReview={evolutionReview}
-        avatarGenomeReview={avatarGenomeReview}
-        avatarImageReview={avatarImageReview}
-        readinessLoading={readinessLoading}
-        readinessError={readinessError}
-        onEvolutionReview={() => void handleEvolutionReview()}
-        onAvatarGenomeReview={() => void handleAvatarGenomeReview()}
-        onAvatarImageReview={() => void handleAvatarImageReview()}
-        evolutionReviewing={evolutionReviewing}
-        avatarGenomeReviewing={avatarGenomeReviewing}
-        avatarImageReviewing={avatarImageReviewing}
-        loading={loading}
-        error={error}
-      />
+      <PixelPanel title="Growth overview" testId="evolution-lab-growth">
+        <AgentGrowthPanel
+          agent={agent}
+          readiness={readiness}
+          evolutionReview={evolutionReview}
+          avatarGenomeReview={avatarGenomeReview}
+          avatarImageReview={avatarImageReview}
+          readinessLoading={readinessLoading}
+          readinessError={readinessError}
+          onEvolutionReview={() => void handleEvolutionReview()}
+          onAvatarGenomeReview={() => void handleAvatarGenomeReview()}
+          onAvatarImageReview={() => void handleAvatarImageReview()}
+          evolutionReviewing={evolutionReviewing}
+          avatarGenomeReviewing={avatarGenomeReviewing}
+          avatarImageReviewing={avatarImageReviewing}
+          loading={loading}
+          error={error}
+        />
+      </PixelPanel>
 
-      <EvolutionGovernancePanel
-        readiness={readiness}
-        review={evolutionReview}
-        loading={readinessLoading}
-        error={readinessError}
-        onReview={() => void handleEvolutionReview()}
-        reviewing={evolutionReviewing}
-      />
+      <PixelPanel title="Evolution governance" testId="evolution-lab-governance">
+        <EvolutionGovernancePanel
+          readiness={readiness}
+          review={evolutionReview}
+          loading={readinessLoading}
+          error={readinessError}
+          onReview={() => void handleEvolutionReview()}
+          reviewing={evolutionReviewing}
+        />
+      </PixelPanel>
 
-      <EvolutionReadinessPanel
-        readiness={readiness}
-        loading={readinessLoading}
-        error={readinessError}
-      />
+      <PixelPanel title="Readiness signals" testId="evolution-lab-readiness">
+        <EvolutionReadinessPanel
+          readiness={readiness}
+          loading={readinessLoading}
+          error={readinessError}
+        />
+      </PixelPanel>
 
-      <EvolutionSignalIntegrationPanel
-        data={signalIntegrationAudit}
-        loading={signalLoading}
-        error={signalError}
-      />
+      <PixelPanel title="Signal integration" testId="evolution-lab-signals">
+        <EvolutionSignalIntegrationPanel
+          data={signalIntegrationAudit}
+          loading={signalLoading}
+          error={signalError}
+        />
+      </PixelPanel>
     </section>
   );
 }

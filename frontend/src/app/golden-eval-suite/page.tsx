@@ -13,6 +13,8 @@ import {
   fetchGoldenEvalRuns,
 } from "@/lib/api";
 
+import "../operator-pages.css";
+
 export default function GoldenEvalSuitePage() {
   const [goldenEvalRuns, setGoldenEvalRuns] = useState<GoldenEvalRunListResponse | null>(null);
   const [goldenEvalRemediation, setGoldenEvalRemediation] =
@@ -70,9 +72,9 @@ export default function GoldenEvalSuitePage() {
   }
 
   return (
-    <section className="page-stack" data-testid="golden-eval-suite-page">
+    <section className="page-stack operator-page" data-testid="golden-eval-suite-page">
       <h1>Golden Eval Suite</h1>
-      <p className="muted">
+      <p className="muted page-lead">
         Governed Golden Eval runs and remediation campaigns for release-grade evaluation evidence.
       </p>
 

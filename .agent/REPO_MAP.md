@@ -111,9 +111,14 @@
 
 ## Frontend
 - `frontend/src/app/layout.tsx` — dashboard shell, nav, theme toggle
+- `frontend/src/app/operator-pages.css` — shared operator/governance pixel page chrome
 - `frontend/src/app/provider-lab/page.tsx` — Provider Lab live status UI
-- `frontend/src/app/battle-console/page.tsx` — Battle Console prompt submit and history
-- `frontend/src/app/battle-console/battle.css` — Battle Console page styles
+- `frontend/src/app/battle-console/page.tsx` — Battle Console prompt submit, canvas arena, history
+- `frontend/src/app/battle-console/battle.css` — Battle Console page and arena styles
+- `frontend/src/lib/battleScene.ts` — pure drawBattleScene helper and BattleSceneState
+- `frontend/src/components/battle/BattleScene.tsx` — battle canvas component (320×180)
+- `frontend/scripts/check_battle_scene.mjs` — text check for battleScene exports
+- `frontend/tests/battle-scene.spec.ts` — Playwright smoke for battle canvas + move panel
 - `frontend/src/app/unknown-quests/page.tsx` — Unknown Quests board and research details
 - `frontend/src/app/unknown-quests/quests.css` — Unknown Quests page styles
 - `backend/app/api/moves.py` — GET/POST/PATCH/archive moves via SkillLifecycleService
@@ -152,12 +157,19 @@
 - `frontend/src/app/brain-map/page.tsx` — Brain Map D3 graph, filters, node drawer
 - `frontend/src/app/brain-map/brain-map.css` — Brain Map page styles
 - `frontend/tests/brain-map.spec.ts` — Brain Map Playwright E2E tests
-- `frontend/src/components/LoadingState.tsx` — shared loading UI
-- `frontend/src/components/EmptyState.tsx` — shared empty UI
-- `frontend/src/components/ErrorState.tsx` — shared error UI with retry
+- `frontend/src/components/LoadingState.tsx` — shared loading UI (pixel-loading class)
+- `frontend/src/components/EmptyState.tsx` — shared empty UI wrapper → PixelEmptyState
+- `frontend/src/components/ErrorState.tsx` — shared error UI with retry (pixel-error class)
+- `frontend/src/components/pixel/` — PixelPanel, PixelButton, StatBar, TypeBadge, DialogBox, PixelEmptyState + pixel.css
+- `frontend/src/components/hub/TrainerCard.tsx` — hub overlay trainer stats card (level/XP/stage)
+- `frontend/src/components/hub/HubScene.tsx` — canvas world-map hub with door hit-testing and keyboard nav
+- `frontend/src/app/page.tsx` — Home hub page (HubScene + TrainerCard + game menu)
+- `frontend/tests/hub.spec.ts` — Playwright smoke for hub canvas and battle-console nav
+- `frontend/tests/pixel-primitives.spec.ts` — Playwright smoke for pixel empty state hook
 - `frontend/src/components/TaskHistoryList.tsx` — expandable task history list
 - `frontend/src/lib/api.ts` — backend API client for dashboard pages
 - `frontend/src/lib/routes.ts` — 16 dashboard route definitions
+- `frontend/src/lib/hubRoutes.ts` — hub primary doors + hubMenuRoutes helper
 - `frontend/src/components/PlaceholderPage.tsx` — generic page shell
 - `frontend/src/components/EvolutionReadinessPanel.tsx` — read-only evolution readiness inspection UI
 - `frontend/src/components/EvolutionSignalIntegrationPanel.tsx` — read-only evolution signal integration audit UI (D-083)
@@ -403,3 +415,80 @@
 - `backend/app/services/verification_governance_readiness_service.py` — append-only readiness audit
 - `scripts/run_verification_governance_readiness.py` — live CLI readiness audit
 - `frontend/src/components/VerificationGovernanceReadinessPanel.tsx` — read-only Provider Lab panel
+
+## Exact response authority trial (D-115)
+- `backend/app/exact_response_authority_trial/` — contract, cohort, eligibility, evaluator, policy
+- `backend/app/services/exact_response_authority_trial_service.py` — isolated trial orchestrator
+- `scripts/run_exact_response_authority_trial.py` — live CLI for bounded authority trial
+- `frontend/src/components/ExactResponseAuthorityTrialPanel.tsx` — read-only Provider Lab panel
+
+## Exact response authority canary (D-116)
+- `backend/app/exact_response_authority_canary/` — ordinary-pipeline canary cohort/policy/kill-switch
+- `backend/app/services/exact_response_authority_canary_service.py` — canary orchestrator
+- `scripts/run_exact_response_authority_canary.py` — live canary CLI
+
+## Exact response limited production (D-117 / D-117C)
+- `backend/app/exact_response_limited_production/` — eligibility, policy, kill-switch, consequence hold
+- `backend/app/exact_response_limited_production/sample.py` — sample classification + ledger row builder
+- `backend/app/exact_response_limited_production/policy.py` — natural-only thresholds; stub/ineligible probe counts
+- `backend/app/services/exact_response_limited_production_service.py` — limited production orchestrator; sample ledger; natural-production thresholds
+- `scripts/run_exact_response_limited_production.py` — live activation CLI
+- Live deployment: `erpd-d048060bd00daaadff54ebd3` (do not recreate)
+- `frontend/src/components/ExactResponseProductionAuthorityPanel.tsx` — Provider Lab panel
+## Production release (D-118)
+- `backend/app/production_release/` — release contract models + readiness service
+- `backend/app/api/production_release.py` — /api/agent/production-release-* routes
+- `backend/app/services/backup_restore_service.py` — user backup/restore with checksums
+- `backend/app/api/backup.py` — /api/backup routes
+- `.agent/AGENTMON_V1_RELEASE_CONTRACT.md` — frozen v1 release contract (local)
+- `scripts/export_d118_master_brief_coverage.py` — coverage export to .architect
+- `scripts/run_backup_restore_release_drill.py` — backup/restore drill
+- `frontend/src/app/production-readiness/page.tsx` — Production Readiness UI
+- `frontend/src/app/backup-restore/page.tsx` — Backup/Restore UI
+- `docs/superpowers/plans/2026-07-19-d118-production-release-convergence.md` — D-118 execution plan
+
+## Production release (D-118)
+- `backend/app/production_release/` — release contract, readiness, blockers
+- `backend/app/high_risk/` — HighRiskTaskClassification + governance decisions
+- `backend/app/api/permissions.py` — effective permissions + audit
+- `backend/app/api/diagnostics.py` — redacted diagnostic bundle
+- `frontend/src/app/onboarding/page.tsx` — Origin Sequence UI with resume
+- `scripts/build_release_artifacts.py` — Windows/Linux RC artifact builder
+- `scripts/run_agentmon_release_soak.py` — release soak harness
+
+## Production release evidence (D-118W3)
+- `backend/app/production_release/evidence.py` — frozen evidence models + deterministic promotion
+- `scripts/generate_d118w3_requirement_evidence_map.py` — 38-requirement evidence class map
+- `scripts/promote_release_evidence.py` — promote from sealed manifest
+- `scripts/run_origin_release_acceptance.py` — onboarding variant harness
+- `scripts/run_first_battle_acceptance_matrix.py` — first-battle matrix harness
+- `scripts/compare_release_artifact_builds.py` — dual-build reproducibility compare
+- `.architect/d118w3_*` — local W3 evidence artifacts (not committed)
+
+## D-118W4 release gates
+- `scripts/run_first_battle_acceptance_matrix.py` — 10-case first-battle acceptance harness
+- `scripts/run_migration_matrix.py` — SQLite/Kuzu migration matrix harness
+- `scripts/run_accessibility_gate.py` — accessibility gate wrapper (frontend Playwright probe)
+- `frontend/a11y_gate_probe.mjs` — landmark/keyboard a11y probe
+- `scripts/run_linux_clean_journey.py` — full Linux clean-machine artifact journey
+- `backend/app/db/sqlite.py` — schema_epoch unsupported-schema gate
+
+## D-118W6 external qualification
+- `.architect/d118w6_terminal_decision.json` — W6 terminal RC decision
+- `.architect/d118w6_windows_clean_install.json` — Windows gate evidence (blocked)
+- `.architect/d118w5_soak_evidence/` — 8h soak at 871de64 (shared with W5 restart)
+- `dist/release/final-build-1/` — authoritative Windows/Linux artifacts @ 871de64
+- `dist/release/final-build-2/` — reproducibility pair @ 871de64
+
+## D-118W7 external operator certification
+- `.architect/d118w7_terminal_decision.json` — W7 terminal RC decision
+- `.architect/d118w7_sbom/` — sealed-artifact SBOM generation report
+- `.architect/d118w7_windows_clean_install/` — Windows gate evidence (blocked)
+- `.architect/d118w7_human_acceptance/` — non-builder acceptance (not run)
+- `.architect/d118w7_independent_audit/` — independent audit (not run)
+- `dist/release/final-build-1/sbom.cdx.json` — CycloneDX SBOM @ 871de64
+- `dist/release/final-build-2/sbom.cdx.json` — CycloneDX SBOM repro pair
+
+## Design specs
+- `docs/superpowers/specs/2026-07-19-pixel-world-dashboard-design.md` — Pixel World dashboard redesign (hub+battle canvas)
+- `docs/superpowers/plans/2026-07-19-pixel-world-dashboard.md` — Pixel World dashboard implementation plan (10 tasks)

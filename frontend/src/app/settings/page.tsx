@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelPanel } from "@/components/pixel";
 import { fetchProductionReleaseReadiness, type ProductionReleaseReadiness } from "@/lib/api";
+
+import "../operator-pages.css";
 
 export default function SettingsPage() {
   const [readiness, setReadiness] = useState<ProductionReleaseReadiness | null>(null);
@@ -36,15 +39,14 @@ export default function SettingsPage() {
   const degraded = decision !== "go" && decision !== "release_ready";
 
   return (
-    <section className="page-stack" data-testid="settings-page">
+    <section className="page-stack operator-page" data-testid="settings-page">
       <h1>Settings</h1>
-      <p className="muted">
+      <p className="muted page-lead">
         Theme selection uses the toggle in the dashboard header. Data directory and provider
         configuration are managed in Provider Lab — there are no duplicate controls here.
       </p>
 
-      <article className="summary-panel" data-testid="settings-release-status">
-        <h2>Production readiness</h2>
+      <PixelPanel title="Production readiness" testId="settings-release-status">
         {degraded ? (
           <p role="alert" data-testid="settings-degraded">
             Degraded: release decision is <strong>{decision}</strong>. Review{" "}
@@ -55,10 +57,9 @@ export default function SettingsPage() {
           <p data-testid="settings-healthy">Release decision: {decision}</p>
         )}
         <p className="muted">{readiness.notice}</p>
-      </article>
+      </PixelPanel>
 
-      <article className="summary-panel">
-        <h2>Related pages</h2>
+      <PixelPanel title="Related pages" testId="settings-related-pages">
         <ul className="action-row">
           <li>
             <a href="/provider-lab">Provider Lab</a> — data directory, providers, evaluator config
@@ -73,7 +74,7 @@ export default function SettingsPage() {
             <a href="/onboarding">Onboarding</a> — Origin Sequence for new AgentMon birth
           </li>
         </ul>
-      </article>
+      </PixelPanel>
     </section>
   );
 }

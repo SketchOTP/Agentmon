@@ -17,17 +17,17 @@
 }
 
 .ledger-filter-btn {
-  border: 1px solid var(--border);
+  border: 3px solid var(--px-border);
   background: color-mix(in srgb, var(--bg) 65%, transparent);
   color: var(--text);
-  border-radius: 999px;
+  border-radius: 0;
   padding: 0.4rem 0.85rem;
   font: inherit;
   cursor: pointer;
 }
 
 .ledger-filter-active {
-  border-color: var(--accent-strong);
+  border-color: var(--px-border);
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
@@ -60,9 +60,9 @@
 }
 
 .ledger-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--bg) 35%, var(--panel));
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   padding: 0.85rem 1rem;
   box-shadow: var(--shadow);
 }
@@ -94,8 +94,8 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0.15rem 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  border-radius: 0;
+  border: 2px solid var(--px-border);
 }
 
 .ledger-kind-xp {
@@ -157,7 +157,8 @@
 .ledger-details pre {
   margin: 0.5rem 0 0;
   padding: 0.65rem;
-  border-radius: 0.45rem;
+  border-radius: 0;
+  border: 2px solid var(--px-border);
   background: color-mix(in srgb, var(--bg) 60%, transparent);
   font-size: 0.78rem;
   overflow: auto;
@@ -167,18 +168,4 @@
 .ledger-more {
   margin-top: 1rem;
   text-align: center;
-}
-
-.ledger-more-btn {
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-  border-radius: 0.55rem;
-  padding: 0.55rem 1rem;
-  font: inherit;
-  cursor: pointer;
-}
-
-.ledger-more-btn:hover {
-  border-color: var(--accent);
 }

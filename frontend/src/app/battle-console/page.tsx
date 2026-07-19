@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import BattleScene from "@/components/battle/BattleScene";
 import ResultCard from "@/components/ResultCard";
 import AgentGrowthPanel from "@/components/AgentGrowthPanel";
+import { DialogBox } from "@/components/pixel";
 import LivingStatePanel from "@/components/LivingStatePanel";
 import BrainHealthPanel from "@/components/BrainHealthPanel";
 import BrainRepairProposalsPanel from "@/components/BrainRepairProposalsPanel";
@@ -53,6 +55,7 @@ import {
   runAvatarEvolutionImageReview,
   runEvolutionReview,
 } from "@/lib/api";
+import { type BattleSceneState } from "@/lib/battleScene";
 
 import "./battle.css";
 
@@ -126,6 +129,53 @@ export default function BattleConsolePage() {
 
   const selectionCap = moves?.slot_capacity ?? 4;
   const equippedCount = moves?.skills.length ?? 0;
+
+  const dialogLines = useMemo(() => {
+    const lines: string[] = [];
+    if (submitting) {
+      lines.push("Evaluating… this may take 10–30 seconds");
+    } else if (submitError) {
+      lines.push(submitError);
+    } else if (latestResult) {
+      lines.push(`Battle ${latestResult.status}.`);
+      if (latestResult.evaluation?.verdict) {
+        lines.push(`Verdict: ${latestResult.evaluation.verdict}`);
+      } else if (evaluationFailed) {
+        lines.push("Evaluation could not be scored.");
+      }
+    } else if (growth?.name) {
+      lines.push(`${growth.name} is ready for battle.`);
+    } else {
+      lines.push("Awaiting your prompt…");
+    }
+    return lines;
+  }, [submitting, submitError, latestResult, evaluationFailed, growth?.name]);
+
+  const battleSceneState = useMemo((): BattleSceneState => {
+    const agentName = growth?.name ?? "AgentMon";
+    const foeLabel =
+      latestResult?.user_prompt?.slice(0, 24) ??
+      (prompt.trim() ? prompt.trim().slice(0, 24) : "Wild Task");
+    const foeHpMax = 1;
+    let foeHp = foeHpMax;
+    if (submitting) {
+      foeHp = foeHpMax;
+    } else if (latestResult && !evaluationFailed) {
+      foeHp = 0;
+    }
+    const agentHpMax = 100;
+    const agentHp =
+      latestResult && evaluationFailed ? Math.max(20, Math.floor(agentHpMax * 0.6)) : agentHpMax;
+    return {
+      agentName,
+      foeLabel,
+      foeHp,
+      foeHpMax,
+      agentHp,
+      agentHpMax,
+      dialogLines,
+    };
+  }, [growth?.name, latestResult, prompt, submitting, evaluationFailed, dialogLines]);
 
   const loadMoves = useCallback(async () => {
     setMovesLoading(true);
@@ -458,6 +508,101 @@ export default function BattleConsolePage() {
         </p>
       </header>
 
+      <section className="battle-primary" data-testid="battle-primary">
+        <div className="battle-stage-grid">
+          <div className="battle-arena-canvas" aria-label="Battle scene canvas">
+            <BattleScene state={battleSceneState} />
+          </div>
+
+          <section
+            className="battle-moves-panel battle-moves-autonomous"
+            aria-label="Autonomous move selection"
+            data-testid="battle-move-panel"
+          >
+            <h2 className="battle-moves-title">Moves</h2>
+            <p className="battle-moves-lead" data-testid="battle-autonomous-lead">
+              AgentMon chooses its own moves for each battle. Selection is deterministic autonomy from
+              prompt fit and usage telemetry—not operator gameplay.
+            </p>
+            {!movesLoading && !movesError && (
+              <p className="battle-moves-state" data-testid="battle-move-equipped-count">
+                {equippedCount} move{equippedCount === 1 ? "" : "s"} available · up to {selectionCap}{" "}
+                slots
+              </p>
+            )}
+            {movesLoading && (
+              <p className="battle-moves-state" role="status">
+                Loading available moves…
+              </p>
+            )}
+            {!movesLoading && movesError && (
+              <p className="battle-moves-state battle-moves-error" role="status">
+                {movesError}
+              </p>
+            )}
+
+            <details className="battle-debug-override" data-testid="battle-debug-override">
+              <summary>Debug override: force moves for this battle</summary>
+              <p className="battle-debug-override-lead">
+                Operator/debug only. Forced moves are telemetry-tagged as operator_forced and do not
+                represent normal AgentMon behavior.
+              </p>
+              {!movesLoading && !movesError && (moves?.skills.length ?? 0) === 0 && (
+                <p className="battle-moves-state">No moves available to force.</p>
+              )}
+              {!movesLoading && !movesError && (moves?.skills.length ?? 0) > 0 && (
+                <>
+                  <span className="battle-moves-count" data-testid="battle-move-selected-count">
+                    {selectedMoveIds.length} / {selectionCap} forced
+                  </span>
+                  <ul className="battle-moves-list">
+                    {(moves?.skills ?? []).map((skill) => (
+                      <BattleMoveOption
+                        key={skill.id}
+                        skill={skill}
+                        checked={selectedMoveIds.includes(skill.id)}
+                        disabled={
+                          submitting ||
+                          (!selectedMoveIds.includes(skill.id) &&
+                            selectedMoveIds.length >= selectionCap)
+                        }
+                        onToggle={() => toggleMoveSelection(skill.id)}
+                      />
+                    ))}
+                  </ul>
+                </>
+              )}
+            </details>
+          </section>
+        </div>
+
+        <section className="battle-arena-dialog" aria-label="Battle dialog">
+          <DialogBox lines={dialogLines} />
+        </section>
+
+        <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>
+          <label htmlFor="battle-prompt">Prompt</label>
+          <textarea
+            id="battle-prompt"
+            rows={3}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Ask your AgentMon to complete a task…"
+            disabled={submitting}
+          />
+          <div className="battle-prompt-actions">
+            <button type="submit" className="btn-primary" disabled={submitting || !prompt.trim()}>
+              {submitting ? "Evaluating…" : "Submit"}
+            </button>
+            {submitting && (
+              <span className="battle-loading-msg" role="status">
+                Evaluating… this may take 10–30 seconds
+              </span>
+            )}
+          </div>
+        </form>
+      </section>
+
       <AgentGrowthPanel
         agent={growth}
         readiness={readiness}
@@ -539,88 +684,6 @@ export default function BattleConsolePage() {
         compact
       />
 
-      <form className="battle-prompt-panel" onSubmit={(e) => void handleSubmit(e)}>
-        <label htmlFor="battle-prompt">Prompt</label>
-        <textarea
-          id="battle-prompt"
-          rows={3}
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Ask your AgentMon to complete a task…"
-          disabled={submitting}
-        />
-        <div className="battle-prompt-actions">
-          <button type="submit" className="btn-primary" disabled={submitting || !prompt.trim()}>
-            {submitting ? "Evaluating…" : "Submit"}
-          </button>
-          {submitting && (
-            <span className="battle-loading-msg" role="status">
-              Evaluating… this may take 10–30 seconds
-            </span>
-          )}
-        </div>
-      </form>
-
-      <section
-        className="battle-moves-panel battle-moves-autonomous"
-        aria-label="Autonomous move selection"
-        data-testid="battle-move-panel"
-      >
-        <h2 className="battle-moves-title">Moves</h2>
-        <p className="battle-moves-lead" data-testid="battle-autonomous-lead">
-          AgentMon chooses its own moves for each battle. Selection is deterministic autonomy from
-          prompt fit and usage telemetry—not operator gameplay.
-        </p>
-        {!movesLoading && !movesError && (
-          <p className="battle-moves-state" data-testid="battle-move-equipped-count">
-            {equippedCount} move{equippedCount === 1 ? "" : "s"} available · up to {selectionCap}{" "}
-            slots
-          </p>
-        )}
-        {movesLoading && (
-          <p className="battle-moves-state" role="status">
-            Loading available moves…
-          </p>
-        )}
-        {!movesLoading && movesError && (
-          <p className="battle-moves-state battle-moves-error" role="status">
-            {movesError}
-          </p>
-        )}
-
-        <details className="battle-debug-override" data-testid="battle-debug-override">
-          <summary>Debug override: force moves for this battle</summary>
-          <p className="battle-debug-override-lead">
-            Operator/debug only. Forced moves are telemetry-tagged as operator_forced and do not
-            represent normal AgentMon behavior.
-          </p>
-          {!movesLoading && !movesError && (moves?.skills.length ?? 0) === 0 && (
-            <p className="battle-moves-state">No moves available to force.</p>
-          )}
-          {!movesLoading && !movesError && (moves?.skills.length ?? 0) > 0 && (
-            <>
-              <span className="battle-moves-count" data-testid="battle-move-selected-count">
-                {selectedMoveIds.length} / {selectionCap} forced
-              </span>
-              <ul className="battle-moves-list">
-                {(moves?.skills ?? []).map((skill) => (
-                  <BattleMoveOption
-                    key={skill.id}
-                    skill={skill}
-                    checked={selectedMoveIds.includes(skill.id)}
-                    disabled={
-                      submitting ||
-                      (!selectedMoveIds.includes(skill.id) &&
-                        selectedMoveIds.length >= selectionCap)
-                    }
-                    onToggle={() => toggleMoveSelection(skill.id)}
-                  />
-                ))}
-              </ul>
-            </>
-          )}
-        </details>
-      </section>
 
       {submitError && (
         <div className="alert alert-error" role="alert">

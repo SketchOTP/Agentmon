@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { StatBar, TypeBadge } from "@/components/pixel";
 import {
   type AgentSummaryResponse,
   type AvatarEvolutionGenomeReviewResponse,
@@ -48,6 +50,7 @@ import {
   runAvatarEvolutionImageReview,
   runEvolutionReview,
 } from "@/lib/api";
+import { graphLabelColor } from "@/lib/graphPalette";
 
 import AvatarEvolutionGenomePanel from "@/components/AvatarEvolutionGenomePanel";
 import AvatarEvolutionImagePanel from "@/components/AvatarEvolutionImagePanel";
@@ -68,21 +71,6 @@ import RouterBotCapabilitySelectionPanel from "@/components/RouterBotCapabilityS
 import LearnedConstraintsPanel from "@/components/LearnedConstraintsPanel";
 
 import "./summary.css";
-
-const LABEL_COLORS: Record<string, string> = {
-  Agent: "#38bdf8",
-  Task: "#a78bfa",
-  AvatarGenome: "#f472b6",
-  KnowledgeClaim: "#4ade80",
-  Source: "#fbbf24",
-  Unknown: "#fb923c",
-  ResearchResult: "#2dd4bf",
-  XPEvent: "#f87171",
-};
-
-function labelColor(label: string): string {
-  return LABEL_COLORS[label] ?? "#94a3b8";
-}
 
 function MiniNeighborhoodGraph({
   agentId,
@@ -142,7 +130,7 @@ function MiniNeighborhoodGraph({
       ))}
 
       <g className="summary-graph-node summary-graph-node--center" filter="url(#summary-glow)">
-        <circle cx={layout.center.x} cy={layout.center.y} r={18} fill={labelColor("Agent")} />
+        <circle cx={layout.center.x} cy={layout.center.y} r={18} fill={graphLabelColor("Agent")} />
         <text x={layout.center.x} y={layout.center.y + 32} textAnchor="middle" className="summary-graph-label">
           {agentName}
         </text>
@@ -150,7 +138,7 @@ function MiniNeighborhoodGraph({
 
       {layout.neighbors.map((node) => (
         <g key={node.id} className="summary-graph-node">
-          <circle cx={node.x} cy={node.y} r={14} fill={labelColor(node.label)} />
+          <circle cx={node.x} cy={node.y} r={14} fill={graphLabelColor(node.label)} />
           <text x={node.x} y={node.y + 24} textAnchor="middle" className="summary-graph-label">
             {node.label}
           </text>
@@ -569,11 +557,6 @@ export default function AgentSummaryPage() {
     void loadSummary();
   }, [loadSummary]);
 
-  const xpPct =
-    data && data.agent.xp_to_next_level > 0
-      ? Math.min(100, (data.agent.current_level_xp / data.agent.xp_to_next_level) * 100)
-      : 0;
-
   const personalityTraits = data
     ? Object.entries(data.genome.personality).filter(
         ([key]) => !key.endsWith("_score") && key !== "starting_type",
@@ -660,7 +643,7 @@ export default function AgentSummaryPage() {
           </article>
 
           <article className="summary-panel summary-profile-card">
-            <div className="summary-profile-badge">{data.agent.evolution_stage}</div>
+            <TypeBadge label={data.agent.evolution_stage} tone="accent" />
             <h2>{data.agent.name}</h2>
             <p className="summary-species">{data.agent.species_name}</p>
             <dl className="summary-profile-meta">
@@ -681,16 +664,12 @@ export default function AgentSummaryPage() {
 
           <article className="summary-panel summary-xp-panel">
             <h3>Level Progress</h3>
-            <div className="summary-xp-bar-track" aria-label="XP progress to next level">
-              <div
-                className="summary-xp-bar-fill"
-                style={{ width: `${xpPct}%` }}
-              />
-            </div>
-            <p className="summary-xp-caption">
-              {data.agent.current_level_xp} / {data.agent.xp_to_next_level} XP to level{" "}
-              {data.agent.level + 1}
-            </p>
+            <StatBar
+              label={`XP to level ${data.agent.level + 1}`}
+              value={data.agent.current_level_xp}
+              max={data.agent.xp_to_next_level}
+              testId="summary-xp-bar"
+            />
           </article>
 
           <article className="summary-panel summary-evolution-readiness-panel">
@@ -824,9 +803,10 @@ export default function AgentSummaryPage() {
               Direct KuzuDB neighbors only — static preview, max 10 nodes.
             </p>
             {data.neighborhood.nodes.length === 0 ? (
-              <p className="summary-neighborhood-empty" role="status">
-                No connections yet — complete tasks to grow your Brain
-              </p>
+              <EmptyState
+                title="Neighborhood is quiet"
+                message="No graph neighbors yet — win battles and resolve quests to grow your Brain map."
+              />
             ) : (
               <MiniNeighborhoodGraph
                 agentId={data.agent.id}

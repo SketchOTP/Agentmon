@@ -5,12 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelButton, PixelPanel } from "@/components/pixel";
 import {
   type PermissionStateItem,
   type PermissionsStateResponse,
   fetchPermissionsState,
   postPermissionChange,
 } from "@/lib/api";
+
+import "../operator-pages.css";
 
 const FORBIDDEN_MAIN_AGENT_GRANTS = new Set([
   "run_shell_command",
@@ -86,63 +89,66 @@ export default function PermissionsPage() {
   }
 
   return (
-    <section className="page-stack" data-testid="permissions-page">
+    <section className="page-stack operator-page" data-testid="permissions-page">
       <h1>Permissions</h1>
-      <p className="muted">
+      <p className="muted page-lead">
         Effective grants for operator and main agent. Overrides are audited; high-privilege main
         agent grants are forbidden.
       </p>
 
       {error ? <ErrorState message={error} /> : null}
 
-      <table data-testid="permissions-effective-table">
-        <thead>
-          <tr>
-            <th>Actor</th>
-            <th>Scope</th>
-            <th>Granted</th>
-            <th>Source</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {state.effective.map((item) => {
-            const rowKey = `${item.actor}:${item.scope}`;
-            const toggleAllowed = canToggle(item);
-            return (
-              <tr key={rowKey} data-testid={`permission-row-${rowKey}`}>
-                <td>{item.actor}</td>
-                <td>{item.scope}</td>
-                <td>{item.granted ? "yes" : "no"}</td>
-                <td data-testid={`permission-source-${rowKey}`}>{item.source}</td>
-                <td>
-                  {toggleAllowed ? (
-                    <button
-                      type="button"
-                      disabled={busyKey === rowKey}
-                      data-testid={`permission-toggle-${rowKey}`}
-                      onClick={() => void onToggle(item)}
-                    >
-                      {item.granted ? "Revoke" : "Grant"}
-                    </button>
-                  ) : (
-                    <span className="muted" data-testid={`permission-forbidden-${rowKey}`}>
-                      Forbidden
-                    </span>
-                  )}
-                </td>
+      <PixelPanel title="Effective grants" testId="permissions-effective-panel">
+        <div className="operator-table-wrap">
+          <table data-testid="permissions-effective-table">
+            <thead>
+              <tr>
+                <th>Actor</th>
+                <th>Scope</th>
+                <th>Granted</th>
+                <th>Source</th>
+                <th>Action</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {state.effective.map((item) => {
+                const rowKey = `${item.actor}:${item.scope}`;
+                const toggleAllowed = canToggle(item);
+                return (
+                  <tr key={rowKey} data-testid={`permission-row-${rowKey}`}>
+                    <td>{item.actor}</td>
+                    <td>{item.scope}</td>
+                    <td>{item.granted ? "yes" : "no"}</td>
+                    <td data-testid={`permission-source-${rowKey}`}>{item.source}</td>
+                    <td>
+                      {toggleAllowed ? (
+                        <PixelButton
+                          variant="ghost"
+                          disabled={busyKey === rowKey}
+                          testId={`permission-toggle-${rowKey}`}
+                          onClick={() => void onToggle(item)}
+                        >
+                          {item.granted ? "Revoke" : "Grant"}
+                        </PixelButton>
+                      ) : (
+                        <span className="muted" data-testid={`permission-forbidden-${rowKey}`}>
+                          Forbidden
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </PixelPanel>
 
-      <article className="summary-panel" data-testid="permissions-audit">
-        <h2>Audit trail</h2>
+      <PixelPanel title="Audit trail" testId="permissions-audit">
         {state.audit.length === 0 ? (
           <EmptyState title="No audit entries" message="Permission changes will appear here." />
         ) : (
-          <ul>
+          <ul className="action-row">
             {state.audit.map((entry) => (
               <li key={entry.audit_id} data-testid={`permission-audit-${entry.audit_id}`}>
                 {entry.created_at} — {entry.changed_by} {entry.action} {entry.scope} for{" "}
@@ -152,7 +158,7 @@ export default function PermissionsPage() {
             ))}
           </ul>
         )}
-      </article>
+      </PixelPanel>
     </section>
   );
 }

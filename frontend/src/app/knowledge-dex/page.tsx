@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelPanel } from "@/components/pixel";
 import {
   type KnowledgeDexClaim,
   type KnowledgeDexResponse,
@@ -96,7 +97,8 @@ export default function KnowledgeDexPage() {
       </header>
 
       {!loading && !error && (
-        <div className="dex-toolbar">
+        <PixelPanel title="Search & filters" testId="knowledge-dex-toolbar">
+          <div className="dex-toolbar">
           <label className="dex-search">
             <span className="dex-search-label">Search</span>
             <input
@@ -140,7 +142,8 @@ export default function KnowledgeDexPage() {
               <option value="unsourced">unsourced</option>
             </select>
           </label>
-        </div>
+          </div>
+        </PixelPanel>
       )}
 
       {loading && <LoadingState message="Loading knowledge dex…" />}
@@ -159,7 +162,8 @@ export default function KnowledgeDexPage() {
       )}
 
       {!loading && !error && filtered.length > 0 && (
-        <ul className="dex-claim-grid">
+        <PixelPanel title="Knowledge entries" testId="knowledge-dex-grid">
+          <ul className="dex-claim-grid">
           {filtered.map((claim) => (
             <li key={claim.id}>
               <article className="dex-claim-card">
@@ -200,7 +204,8 @@ export default function KnowledgeDexPage() {
               </article>
             </li>
           ))}
-        </ul>
+          </ul>
+        </PixelPanel>
       )}
     </section>
   );

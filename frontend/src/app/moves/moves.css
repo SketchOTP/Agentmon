@@ -30,6 +30,12 @@
   margin-top: 1rem;
 }
 
+.moves-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+}
+
 .moves-stats-panel {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
@@ -38,11 +44,10 @@
 }
 
 .moves-stat {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   padding: 0.85rem 1rem;
-  box-shadow: var(--shadow);
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
 }
 
 .moves-stat-label {
@@ -67,11 +72,10 @@
 }
 
 .move-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border: 3px solid var(--px-border);
+  border-radius: 0;
   padding: 0.85rem;
-  box-shadow: var(--shadow);
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
   min-height: 9rem;
   display: flex;
   flex-direction: column;

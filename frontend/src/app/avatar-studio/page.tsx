@@ -7,6 +7,7 @@ import AvatarEvolutionImagePanel from "@/components/AvatarEvolutionImagePanel";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
 import LoadingState from "@/components/LoadingState";
+import { PixelPanel, TypeBadge } from "@/components/pixel";
 import {
   type AgentSummaryResponse,
   type AvatarEvolutionGenomeReviewResponse,
@@ -15,6 +16,8 @@ import {
   runAvatarEvolutionGenomeReview,
   runAvatarEvolutionImageReview,
 } from "@/lib/api";
+
+import "./avatar-studio.css";
 
 export default function AvatarStudioPage() {
   const [summary, setSummary] = useState<AgentSummaryResponse | null>(null);
@@ -91,15 +94,13 @@ export default function AvatarStudioPage() {
   const cert = summary.birth_certificate;
 
   return (
-    <section className="page-stack" data-testid="avatar-studio-page">
+    <section className="page-stack avatar-studio-page" data-testid="avatar-studio-page">
       <h1>Avatar Studio</h1>
       <p className="muted">Review avatar genome evolution and image regeneration governance.</p>
 
-      <article className="summary-panel" data-testid="avatar-studio-identity">
-        <h2>{summary.agent.name}</h2>
-        <p>
-          Stage: <strong>{summary.agent.evolution_stage}</strong>
-        </p>
+      <PixelPanel title="Agent identity" testId="avatar-studio-identity">
+        <TypeBadge label={summary.agent.evolution_stage} tone="accent" />
+        <h2 className="avatar-studio-name">{summary.agent.name}</h2>
         {cert ? (
           <dl className="summary-trait-grid">
             <div>
@@ -125,21 +126,25 @@ export default function AvatarStudioPage() {
             message="Origin onboarding has not completed yet — birth metadata will appear here after birth."
           />
         )}
-      </article>
+      </PixelPanel>
 
       {panelError ? <ErrorState message={panelError} /> : null}
 
-      <AvatarEvolutionGenomePanel
-        review={avatarGenomeReview}
-        onReview={() => void handleAvatarGenomeReview()}
-        reviewing={avatarGenomeReviewing}
-      />
+      <PixelPanel title="Genome evolution" testId="avatar-studio-genome">
+        <AvatarEvolutionGenomePanel
+          review={avatarGenomeReview}
+          onReview={() => void handleAvatarGenomeReview()}
+          reviewing={avatarGenomeReviewing}
+        />
+      </PixelPanel>
 
-      <AvatarEvolutionImagePanel
-        review={avatarImageReview}
-        onReview={() => void handleAvatarImageReview()}
-        reviewing={avatarImageReviewing}
-      />
+      <PixelPanel title="Image evolution" testId="avatar-studio-image">
+        <AvatarEvolutionImagePanel
+          review={avatarImageReview}
+          onReview={() => void handleAvatarImageReview()}
+          reviewing={avatarImageReviewing}
+        />
+      </PixelPanel>
     </section>
   );
 }
